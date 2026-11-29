@@ -1723,14 +1723,16 @@ def ttl_variables(text) -> dict:
     number = lambda x: type(x) in (int, float) and math.isfinite(x)
     variables = {}
     for s, v in found.items():
-        if not number(v.get("value")):                             # 数でない rdf:value（ただの注記）は変数にしない
+        if type(v.get("value")) not in (int, float):                # 数でない rdf:value（ただの注記）は変数にしない
             continue
         if not all(number(x) for x in v.values()):
-            raise ValueError(f"TTL: {s} の値域は有限の数で")
+            raise ValueError(f"TTL: {s} の値と値域は有限の数で")
         x = v["value"]
-        low = ("[", v["minInclusive"]) if "minInclusive" in v else ("(", v.get("minExclusive", -math.inf))
-        high = (v["maxInclusive"], "]") if "maxInclusive" in v else (v.get("maxExclusive", math.inf), ")")
-        v["range"] = f"{low[0]}{low[1]:g}, {high[0]:g}{high[1]}"
+        low = max(v.get("minInclusive", -math.inf), v.get("minExclusive", -math.inf))
+        high = min(v.get("maxInclusive", math.inf), v.get("maxExclusive", math.inf))
+        left = "(" if v.get("minExclusive", -math.inf) == low else "["
+        right = ")" if v.get("maxExclusive", math.inf) == high else "]"
+        v["range"] = f"{left}{low:g}, {high:g}{right}"  # 全境界の交差。同じ端では exclusive が優先。
         if not (x >= v.get("minInclusive", x) and x > v.get("minExclusive", -math.inf)
                 and x <= v.get("maxInclusive", x) and x < v.get("maxExclusive", math.inf)):
             raise ValueError(f"TTL: {s} = {x:g} は値域 {v['range']} の外")

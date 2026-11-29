@@ -170,6 +170,59 @@ class TTLTest(unittest.TestCase):
                                "<http://www.w3.org/ns/shacl#minInclusive> 1 ; <http://www.w3.org/ns/shacl#maxExclusive> 4 .")
         self.assertEqual(closed["urn:x:k"]["range"], "[1, 4)")
 
+    def test_variable_range_describes_the_intersection_of_all_bounds(self):
+        from moniac_engine import RDF_VALUE, SHACL, ttl_variables
+
+        def definition(value, bounds):
+            return f"<urn:x:k> <{RDF_VALUE}> {value} ; " + " ; ".join(
+                f"<{SHACL + key}> {bound}" for key, bound in bounds.items()) + " ."
+
+        cases = [
+            ({"minInclusive": 1, "maxInclusive": 3}, "[1, 3]", (1, 2, 3), (0, 4)),
+            ({"minExclusive": 1, "maxInclusive": 3}, "(1, 3]", (2, 3), (1, 4)),
+            ({"minInclusive": 1, "maxExclusive": 3}, "[1, 3)", (1, 2), (0, 3)),
+            ({"minExclusive": 1, "maxExclusive": 3}, "(1, 3)", (2,), (1, 3)),
+            ({"minInclusive": 0, "minExclusive": 1, "maxInclusive": 3, "maxExclusive": 2.5},
+             "(1, 2.5)", (2,), (1, 2.5)),
+            ({"minInclusive": 1, "minExclusive": 0, "maxInclusive": 3, "maxExclusive": 4},
+             "[1, 3]", (1, 2, 3), (0, 4)),
+            ({"minInclusive": 1, "minExclusive": 1, "maxInclusive": 3, "maxExclusive": 3},
+             "(1, 3)", (2,), (1, 3)),
+            ({"minInclusive": 2, "maxInclusive": 2}, "[2, 2]", (2,), (1, 3)),
+        ]
+        for bounds, interval, inside, outside in cases:
+            for value in inside:
+                with self.subTest(bounds=bounds, value=value):
+                    variable = ttl_variables(definition(value, bounds))["urn:x:k"]
+                    self.assertEqual(variable["range"], interval)
+                    self.assertEqual({key: variable[key] for key in bounds}, bounds)
+            for value in outside:
+                with self.subTest(bounds=bounds, value=value):
+                    with self.assertRaises(ValueError) as error:
+                        ttl_variables(definition(value, bounds))
+                    self.assertIn(interval, str(error.exception))
+        for bounds in ({"minInclusive": 3, "maxInclusive": 1}, {"minExclusive": 2, "maxInclusive": 2},
+                       {"minInclusive": 2, "maxExclusive": 2}):
+            with self.subTest(empty=bounds), self.assertRaises(ValueError):
+                ttl_variables(definition(2, bounds))
+
+    def test_nonfinite_variable_values_and_bounds_are_rejected(self):
+        from moniac_engine import RDF_VALUE, SHACL, ttl_variables
+        predicates = [RDF_VALUE] + [SHACL + name for name in
+                                   ("minInclusive", "minExclusive", "maxInclusive", "maxExclusive")]
+        nonfinite = ['"NaN"^^<http://www.w3.org/2001/XMLSchema#double>',
+                     '"INF"^^<http://www.w3.org/2001/XMLSchema#double>',
+                     '"-INF"^^<http://www.w3.org/2001/XMLSchema#double>', "1e999", "-1e999"]
+        for predicate in predicates:
+            for value in nonfinite:
+                text = f"<urn:x:k> <{predicate}> {value} ."
+                if predicate != RDF_VALUE:
+                    text += f"\n<urn:x:k> <{RDF_VALUE}> 2 ."
+                for reader in (ttl_variables, ttl_spec):
+                    with self.subTest(reader=reader.__name__, predicate=predicate, value=value):
+                        with self.assertRaisesRegex(ValueError, "有限"):
+                            reader(text)  # An unused numeric variable must not silently disappear.
+
     def test_unequal_near_zero_tau_preserves_outlet_proportions(self):
         text = """@prefix f: <urn:ffss:field:> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
