@@ -1684,14 +1684,19 @@ def model_ttl(kind: str, models: dict) -> str:
 
 
 def ttl_model(kind: str, text) -> dict:
-    """model_ttl の逆（ほかの主語の文は読み飛ばす）。text は TTL か read_ttl の文の列。"""
+    """model_ttl の逆（ほかの主語の文は読み飛ばす）。text は TTL か read_ttl の文の列。
+    値が 🎚 変数（ttl_variables）の IRI ならその値で: 💴 の係数・▶️ 実験の引数・🔢 定数も、同じ変数を名指しできる。"""
+    triples = read_ttl(text) if isinstance(text, str) else list(text)
+    variables = ttl_variables(triples)
     models = {}
-    for s, p, o in read_ttl(text) if isinstance(text, str) else text:
+    for s, p, o in triples:
         if s.startswith(f"{FFSS}{kind}:") and p.startswith(FIELD):
             fields = models.setdefault(s[len(FFSS) + len(kind) + 1:], {})
             if p[len(FIELD):] in fields:
                 raise ValueError(f"TTL: 重なった値 {s} {p}")
-            fields[p[len(FIELD):]] = field_value(o)
+            if isinstance(o, Iri) and o not in variables:
+                raise ValueError(f"TTL: {s} {p} の {o} は変数でない（数の rdf:value が要る）")
+            fields[p[len(FIELD):]] = variables[o]["value"] if isinstance(o, Iri) else field_value(o)
     return models
 
 

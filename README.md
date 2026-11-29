@@ -138,7 +138,7 @@ ex:A f:volume 3 .                            # 初めの量（ほかは 0）
 <urn:ffss:spec> f:dt 0.5 ; f:t_end 60 .""")
 ```
 
-🎚 数の `rdf:value` を持つ主語は**変数**で、値域は SHACL（`sh:minExclusive`・`sh:minInclusive`・`sh:maxInclusive`・`sh:maxExclusive`）。係数の目的語にその IRI を書くと、その値で組む（1 か所を動かせば、使っている係数が全部動く。値域の外は `ValueError`）。値と境界は有限の数に限り、同じ側に複数の境界があればすべての交差を表示・検証する（同じ端では含まない側が優先）。FFSS の語彙ではないので、ONTO に登録した変数（ε: 0 < ε ≤ 1/100）をそのまま貼れる。0 に近い τ でも総量は 1 ulp も変わらない:
+🎚 数の `rdf:value` を持つ主語は**変数**で、値域は SHACL（`sh:minExclusive`・`sh:minInclusive`・`sh:maxInclusive`・`sh:maxExclusive`）。係数の目的語にその IRI を書くと、その値で組む（1 か所を動かせば、使っている係数が全部動く。値域の外は `ValueError`）。値と境界は有限の数に限り、同じ側に複数の境界があればすべての交差を表示・検証する（同じ端では含まない側が優先）。ε に限らず任意の変数でよく、回路の係数だけでなく ▶️ 実験の引数・🔢 定数・💴 の係数（`run --ttl`）も同じ変数を名指しできる。FFSS の語彙ではないので、ONTO に登録した変数（ε: 0 < ε ≤ 1/100）をそのまま貼れる。0 に近い τ でも総量は 1 ulp も変わらない:
 
 ```turtle
 @prefix f: <urn:ffss:field:> .  @prefix sh: <http://www.w3.org/ns/shacl#> .  @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
