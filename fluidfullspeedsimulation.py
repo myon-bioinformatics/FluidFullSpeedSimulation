@@ -16,12 +16,15 @@ MONIAC（フィリップス・マシン）の物理部品（水槽＝積分器�
 from __future__ import annotations
 
 import argparse
+import ast
+import contextlib
 import hashlib
 import importlib.util
 import inspect
 import json
 import math
 import random
+import re
 import sys
 from copy import deepcopy
 from pathlib import Path
@@ -36,7 +39,7 @@ from fluids import mariotte_constant_time, mariotte_flow, siphon_drain_time, sip
 from fluids import tip_period
 from fluids import AZEOTROPE_X, abv, bubble_t, mix_volume, mole_fraction, moles_for_abv, rayleigh_log, vle_y
 from moniac_engine import OUTLET_MODES, Network, build, critical_gain, inverse_table, jsonable, peak_to_peak, register_law, settling_time, window
-from moniac_engine import model_ttl, spec_ttl, ttl_model
+from moniac_engine import model_ttl, read_ttl, spec_ttl, ttl_model
 import pixelwater as pw
 
 FLUID_KEYS = REAL_FLUIDS  # 実験で回す流体（仮置きの流体は入れない）
@@ -4655,20 +4658,72 @@ def list_experiments() -> list[dict]:
     return [{"id": eid, "slug": slug, "icon": icon, "title": title} for eid, (slug, icon, title, _f) in EXPERIMENTS.items()]
 
 
-def run_experiment(key: str, **overrides) -> dict:
-    """実験を回す。戻り値は JSON 越しでも変わらない形（Node から ``--call run_experiment`` で呼べる）。"""
+def run_experiment(key: str, *, constants: dict | None = None, **overrides) -> dict:
+    """実験を回す。戻り値は JSON 越しでも変わらない形（Node から ``--call run_experiment`` で呼べる）。
+
+    constants は {定数名: {キー: 値}}（📜 ttl_model("constant", …) の形）。回している間だけモジュールの定数を差し替え、
+    差し替えた名前を戻り値の "constants" に残す。"""
     eid = resolve(key)
     slug, icon, title, func = EXPERIMENTS[eid]
-    out = func(**overrides)
+    with constants_overridden(constants or {}):
+        out = func(**overrides)
     checks = out["checks"]
     return jsonable({"id": eid, "slug": slug, "icon": icon, "title": title, "ok": all(c["ok"] for c in checks),
-                     "passed": sum(c["ok"] for c in checks), "total": len(checks), **out})
+                     "passed": sum(c["ok"] for c in checks), "total": len(checks), **out,
+                     **({"constants": sorted(constants)} if constants else {})})
 
 
-def verify_all(keys=None, overrides: dict | None = None) -> dict:
-    """overrides は {ID: {引数: 値}}（📜 ttl_model("experiment", …) の形）。"""
-    results = [run_experiment(k, **(overrides or {}).get(resolve(k), {})) for k in (keys or EXPERIMENTS)]
+def verify_all(keys=None, overrides: dict | None = None, constants: dict | None = None) -> dict:
+    """overrides は {ID: {引数: 値}}（📜 ttl_model("experiment", …) の形）、constants は全部の実験に効く定数の差し替え。"""
+    results = [run_experiment(k, constants=constants, **(overrides or {}).get(resolve(k), {})) for k in (keys or EXPERIMENTS)]
     return {"ok": all(r["ok"] for r in results), "results": results}
+
+
+def tunable_constants() -> dict:
+    """🔢 このファイルで決めた、数を含む定数 {名前: 今の値}（BAMBOO・STRAND・RIG_OPEN・CAM_TABLE…。HUB_FLOWS は hubs で）。
+    📜 ttl constants で書き出し、run / verify --ttl の <urn:ffss:constant:名前> で回している間だけ差し替える。"""
+    names = [target.id for node in ast.parse(inspect.getsource(sys.modules[__name__])).body if isinstance(node, ast.Assign)
+             for target in node.targets if isinstance(target, ast.Name) and target.id.isupper() and target.id != "HUB_FLOWS"]
+    numeric = lambda v: (type(v) in (int, float) or isinstance(v, (list, tuple)) and any(map(numeric, v))
+                         or isinstance(v, dict) and any(map(numeric, v.values())))
+    return {name: globals()[name] for name in dict.fromkeys(names) if numeric(globals()[name])}
+
+
+def constant_models() -> dict:
+    """tunable_constants を model_ttl の形に: 識別子のキーだけの dict はキーごと、ほかは value 1 つ。"""
+    return {name: dict(value) if isinstance(value, dict) and all(re.fullmatch(r"[a-z][a-z0-9_]*", str(k)) for k in value)
+            else {"value": value} for name, value in tunable_constants().items()}
+
+
+def _like(old, new):
+    """差し替えの値を元の形に（リストはリスト、浮動小数は浮動小数のまま）。"""
+    if isinstance(old, list) and isinstance(new, (list, tuple)):
+        return [_like(old[0] if old else None, v) for v in new]
+    if isinstance(old, dict) and isinstance(new, dict):
+        return {k: _like(old.get(k), v) for k, v in new.items()}
+    return float(new) if type(old) is float and type(new) is int else new
+
+
+@contextlib.contextmanager
+def constants_overridden(constants: dict):
+    """🔢 {定数名: {キー: 値}} を回している間だけ差し替え、終わったら必ず戻す。知らない名前・キーは ValueError。"""
+    known, saved = tunable_constants(), {}
+    try:
+        for name, fields in constants.items():
+            if name not in known:
+                raise ValueError(f"constant: 知らない定数 {name}（ttl constants が一覧）")
+            old = known[name]
+            if set(fields) == {"value"}:
+                new = fields["value"]
+            elif isinstance(old, dict) and set(fields) <= set(old):
+                new = {**old, **fields}
+            else:
+                raise ValueError(f"constant: {name} のキーは {sorted(old) if isinstance(old, dict) else ['value']}")
+            saved[name] = old
+            globals()[name] = _like(old, new)
+        yield
+    finally:
+        globals().update(saved)
 
 
 def experiment_defaults() -> dict:
@@ -4678,11 +4733,14 @@ def experiment_defaults() -> dict:
 
 
 def export_ttl(model: str) -> str:
-    """📜 hubs = 💴🪙⛏️ の係数（HUB_FLOWS）、experiments = 全実験の引数の既定値、money / gold / rare-metal = その回路。"""
+    """📜 hubs = 💴🪙⛏️ の係数（HUB_FLOWS）、experiments = 全実験の引数の既定値、constants = 実験が使う定数、
+    money / gold / rare-metal = その回路。"""
     if model == "hubs":
         return model_ttl("hub", HUB_FLOWS)
     if model == "experiments":
         return model_ttl("experiment", experiment_defaults())
+    if model == "constants":
+        return model_ttl("constant", constant_models())
     return spec_ttl(hub_spec(model))
 
 
@@ -5334,8 +5392,9 @@ def build_parser() -> argparse.ArgumentParser:
                      help="ID・識別子・アイコン（例 E10 / somen-flume / 🥢）")
     ver = sub.add_parser("verify", help="✅ 全実験を回して検証", allow_abbrev=False)
     ttl = sub.add_parser("ttl", help="📜 値・係数を TTL で書き出す（run / verify の --ttl で読み戻せる）", allow_abbrev=False)
-    ttl.add_argument("model", choices=("hubs", "experiments", *HUB_FLOWS),
-                     help="hubs = 💴🪙⛏️ の係数 / experiments = 全実験の引数の既定値 / money・gold・rare-metal = その回路（槽と管）")
+    ttl.add_argument("model", choices=("hubs", "experiments", "constants", *HUB_FLOWS),
+                     help="hubs = 💴🪙⛏️ の係数 / experiments = 全実験の引数の既定値 / constants = 実験が使う定数（竹・麺・カム表…）"
+                          " / money・gold・rare-metal = その回路（槽と管）")
     drw = sub.add_parser("draw", help="🎨 🟦 を積む断面図で溜まる・流れる・遅れるを見る（ドット絵・GIF・PNG も）",
                          allow_abbrev=False)
     scenes = RIG_SCENES + pw.SECTION_CASES + pw.SCENES
@@ -5382,7 +5441,8 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--json", action="store_true", help="結果を JSON で出す")
         sp.add_argument("--jsonl", metavar="PATH", help="プロッター記録を JSONL へ")
         sp.add_argument("--verbose", "-v", action="store_true", help="通った検証も並べる")
-        sp.add_argument("--ttl", metavar="PATH", help="📜 引数を TTL で上書き（<urn:ffss:experiment:E11> f:q1 3e-4 . の形。ttl experiments が雛形）")
+        sp.add_argument("--ttl", metavar="PATH", help="📜 引数・定数を TTL で上書き（<urn:ffss:experiment:E11> f:q1 3e-4 . ・"
+                                                     "<urn:ffss:constant:BAMBOO> f:size 0.05 . の形。ttl experiments / ttl constants が雛形）")
     return p
 
 
@@ -5432,12 +5492,18 @@ def main(argv=None) -> int:
     if args.command == "ttl":
         sys.stdout.write(export_ttl(args.model))
         return 0
-    overrides = ttl_model("experiment", Path(args.ttl).read_text(encoding="utf-8")) if args.ttl else {}
+    triples = read_ttl(Path(args.ttl).read_text(encoding="utf-8")) if args.ttl else []
+    overrides, constants = ttl_model("experiment", triples), ttl_model("constant", triples)
     unknown = set(overrides) - set(EXPERIMENTS)
     if unknown:
         parser.error(f"--ttl: 知らない実験 {sorted(unknown)}")
-    results = ([run_experiment(args.experiment, **overrides.get(args.experiment, {}))] if args.command == "run"
-               else verify_all(overrides=overrides)["results"])
+    try:
+        with constants_overridden(constants):                     # 🔢 知らない定数・キーはここで止める（回す前に）
+            pass
+    except ValueError as error:
+        parser.error(f"--ttl: {error}")
+    results = ([run_experiment(args.experiment, constants=constants, **overrides.get(args.experiment, {}))] if args.command == "run"
+               else verify_all(overrides=overrides, constants=constants)["results"])
     if args.jsonl:
         write_jsonl(args.jsonl, results)
     if args.json:
