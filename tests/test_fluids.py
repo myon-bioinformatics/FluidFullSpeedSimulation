@@ -18,7 +18,7 @@ from fluids import (
     orifice_cd, poiseuille_tau, rayleigh_log, side_spill, superelevation, table_value, temperature_range,
     torricelli_empty_time, torricelli_head, viscous_orifice, vle_y,
 )
-from network import Network, build, simulate
+from moniac_engine import Network, build, simulate
 
 
 # ──── fluids ──────────────────────────────────────────────────────

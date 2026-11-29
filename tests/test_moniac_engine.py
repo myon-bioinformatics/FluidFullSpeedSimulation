@@ -1,8 +1,8 @@
-"""🌊 水力回路のエンジン（network.py）: 総量の保存・組み立て・樋・運ばれる物、竹の傷み、麺、単弁の厳密解、丸め方 carry64。
+"""🌊 水力回路のエンジン（moniac_engine.py）: 総量の保存・組み立て・樋・運ばれる物、竹の傷み、麺、単弁の厳密解、丸め方 carry64。
 
-- network: 総量の保存・組み立て（build / spec）・樋・運ばれる物・測る道具（critical_gain ほか）
+- moniac_engine: 総量の保存・組み立て（build / spec）・樋・運ばれる物・測る道具（critical_gain ほか）
 - bamboo_wear: 🎋 竹の傷み: 節の削り残しで竹が分かれる・割れ目からの漏れも総量に入る・おかしな傷みは断る。
-- noodles: 🍜 長さ・たまり・箸の仕組み（network の麺）を小さな回路で確かめる。E12〜E14 の通しは test_experiments が回す。
+- noodles: 🍜 長さ・たまり・箸の仕組み（moniac_engine の麺）を小さな回路で確かめる。E12〜E14 の通しは test_experiments が回す。
 - single_valve_review: Independent analytic oracles; keep the default rounding policy.
 """
 
@@ -12,13 +12,13 @@ import unittest
 
 import fluidfullspeedsimulation as ffs
 from fixedq import from_q, qmul, random_scales, to_q
-from network import (
+from moniac_engine import (
     EJECT, LAWS, Network, PACKING, build, crest, critical_gain, jsonable, pile_height, register_law, settling_time,
     simulate,
 )
 
 
-# ──── network ─────────────────────────────────────────────────────
+# ──── moniac_engine ─────────────────────────────────────────────────────
 
 def mixed(dt: float, rate: float, fluid: str = "water") -> Network:
     """管の法則を一通り混ぜた回路（総量の保存を確かめる用）。"""
@@ -242,7 +242,7 @@ def _hp_two_stage(dt: float, tau1: float, tau2: float, steps: int, v0: float):
 
 
 def _two_stage(rounding: str, dt: float, v0: float, steps: int):
-    from network import Network
+    from moniac_engine import Network
 
     net = Network(dt=dt, rounding=rounding)
     net.tank("a", 1.0, volume=v0)
@@ -284,7 +284,7 @@ class Rounding(unittest.TestCase):
         assert worst["q48"] > worst["carry64"]
 
     def test_carry64_only_touches_valve_only_tanks_and_default_is_q48(self):
-        from network import ROUNDING_MODES, Network, build
+        from moniac_engine import ROUNDING_MODES, Network, build
 
         assert ROUNDING_MODES[0] == "q48" and Network(dt=1.0).rounding == "q48"
         try:
@@ -309,7 +309,7 @@ class Rounding(unittest.TestCase):
         from decimal import Decimal, localcontext
 
         from fixedq import ONE
-        from network import Network
+        from moniac_engine import Network
 
         dt, steps, v0, tau, rate = 0.25, 128, 128.0, 32.0, 0.5  # dV/dt = −V/τ − q。空になる前に測る
         worst = {}
@@ -331,7 +331,7 @@ class Rounding(unittest.TestCase):
         assert worst["carry64"] <= 4 and worst["q48"] > worst["carry64"]
 
     def test_carry64_follows_a_moving_valve(self):
-        from network import Network
+        from moniac_engine import Network
 
         net = Network(dt=0.5, rounding="carry64")
         net.tank("sea", 1.0, volume=64.0)
@@ -351,7 +351,7 @@ class Rounding(unittest.TestCase):
         import math
 
         from fixedq import ONE
-        from network import Network
+        from moniac_engine import Network
 
         got = {}
         for mode in ("exact", "independent"):
@@ -418,7 +418,7 @@ class BambooWear(unittest.TestCase):
 
 # ──── noodles ─────────────────────────────────────────────────────
 
-"""🍜 長さ・たまり・箸の仕組み（network の麺）を小さな回路で確かめる。E12〜E14 の通しは test_experiments が回す。"""
+"""🍜 長さ・たまり・箸の仕組み（moniac_engine の麺）を小さな回路で確かめる。E12〜E14 の通しは test_experiments が回す。"""
 
 
 def lip_chain(q: float = 3e-6, dt: float = 0.05, cells: int = 5) -> Network:

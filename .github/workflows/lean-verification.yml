@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "formal/**"
-      - "network.py"
+      - "moniac_engine.py"
       - "fixedq.py"
       - "tests/test_formal_bridge.py"
       - ".github/workflows/lean-verification.yml"
@@ -12,7 +12,7 @@ on:
     branches: [main]
     paths:
       - "formal/**"
-      - "network.py"
+      - "moniac_engine.py"
       - "fixedq.py"
       - "tests/test_formal_bridge.py"
       - ".github/workflows/lean-verification.yml"

@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import inspect
 import json
 import math
 import random
@@ -34,7 +35,8 @@ from fluids import G, poiseuille_head, poiseuille_tau, torricelli_empty_time, to
 from fluids import mariotte_constant_time, mariotte_flow, siphon_drain_time, siphon_drain_time_with_inflow, siphon_flow
 from fluids import tip_period
 from fluids import AZEOTROPE_X, abv, bubble_t, mix_volume, mole_fraction, moles_for_abv, rayleigh_log, vle_y
-from network import OUTLET_MODES, Network, critical_gain, inverse_table, jsonable, peak_to_peak, register_law, settling_time, window
+from moniac_engine import OUTLET_MODES, Network, build, critical_gain, inverse_table, jsonable, peak_to_peak, register_law, settling_time, window
+from moniac_engine import model_ttl, spec_ttl, ttl_model
 import pixelwater as pw
 
 FLUID_KEYS = REAL_FLUIDS  # 実験で回す流体（仮置きの流体は入れない）
@@ -933,7 +935,7 @@ def clog_prediction(q: float, strands: int, size: float, length: float, density:
     - 押し流し: ρ·g·w·Δ·(H − lip − Δ/2) ≥ Σ μ·(ρ_麺 − ρ)·g·a·L ⇔ Δ/2 + head ≥ h* = μ·PACKING·(ρ_麺/ρ − 1)·L
       → 流れ出す束の数 k* = ceil(2·(h* − head) / Δ₁)
     """
-    from network import PACKING
+    from moniac_engine import PACKING
     sec = Section(BAMBOO["shape"], BAMBOO["size"])
     w = sec.top_width(lip)
     g = 9.80665
@@ -2616,29 +2618,34 @@ def hub_names(kind: str) -> dict:
             "outside": out}
 
 
-def hub_network(kind: str, *, dt: float | None = None, inflows: str = "uniform", **over) -> Network:
-    """💴 🪙 ⛏️ の配管。源 → 拠点は issue（一定の速さ、ポンプ）か tau_feed（残りに比例、弁）。
-    拠点 → 腕（tau_arm、遅れ delay_arm）、拠点 → 外（tau_out）、腕 → 外（tau_sat）、外 → 源（tau_back）。
-    None の管は付けない。弁は 1 ステップに 1 − e^(−dt/τ) の割合（厳密離散化）。"""
+def hub_spec(kind: str, *, dt: float | None = None, inflows: str = "uniform", **over) -> dict:
+    """💴 🪙 ⛏️ の配管を build の spec で（📜 spec_ttl で TTL に）。源 → 拠点は issue（一定の速さ、ポンプ）か
+    tau_feed（残りに比例、弁）。拠点 → 腕（tau_arm、遅れ delay_arm）、拠点 → 外（tau_out）、腕 → 外（tau_sat）、
+    外 → 源（tau_back）。None の管は付けない。弁は 1 ステップに 1 − e^(−dt/τ) の割合（厳密離散化）。"""
     p = {**HUB_FLOWS[kind], **over}
     nm = hub_names(kind)
-    net = Network(dt=p["dt"] if dt is None else dt, inflows=inflows)
-    net.tank(nm["source"], 1.0, volume=p["source_volume"])
-    for hub, arm in zip(nm["hubs"], nm["arms"]):
-        net.tank(hub, 1.0).tank(arm, 1.0)
-    net.tank(nm["outside"], 1.0)
+    tanks = [{"name": nm["source"], "area": 1.0, "volume": p["source_volume"]}]
+    tanks += [{"name": name, "area": 1.0} for pair in zip(nm["hubs"], nm["arms"]) for name in pair]
+    tanks.append({"name": nm["outside"], "area": 1.0})
+    links = []
     for i, (hub, arm) in enumerate(zip(nm["hubs"], nm["arms"])):
         if p["issue"] is not None:
-            net.pump(nm["source"], hub, rate=p["issue"] * p["shares"][i], delay=p["delay_feed"])
+            links.append({"law": "pump", "src": nm["source"], "dst": hub, "rate": p["issue"] * p["shares"][i],
+                          "delay": p["delay_feed"]})
         else:
-            net.valve(nm["source"], hub, tau=p["tau_feed"][i], delay=p["delay_feed"])
-        net.valve(hub, arm, tau=p["tau_arm"], delay=p["delay_arm"])
+            links.append({"law": "valve", "src": nm["source"], "dst": hub, "tau": p["tau_feed"][i], "delay": p["delay_feed"]})
+        links.append({"law": "valve", "src": hub, "dst": arm, "tau": p["tau_arm"], "delay": p["delay_arm"]})
         if p["tau_out"] is not None:
-            net.valve(hub, nm["outside"], tau=p["tau_out"])
-        net.valve(arm, nm["outside"], tau=p["tau_sat"])
+            links.append({"law": "valve", "src": hub, "dst": nm["outside"], "tau": p["tau_out"]})
+        links.append({"law": "valve", "src": arm, "dst": nm["outside"], "tau": p["tau_sat"]})
     if p["tau_back"] is not None:
-        net.valve(nm["outside"], nm["source"], tau=p["tau_back"])
-    return net
+        links.append({"law": "valve", "src": nm["outside"], "dst": nm["source"], "tau": p["tau_back"]})
+    return {"dt": p["dt"] if dt is None else dt, "inflows": inflows, "tanks": tanks, "links": links}
+
+
+def hub_network(kind: str, *, dt: float | None = None, inflows: str = "uniform", **over) -> Network:
+    """💴 🪙 ⛏️ の回路（hub_spec を build したもの）。"""
+    return build(hub_spec(kind, dt=dt, inflows=inflows, **over))
 
 
 def hub_columns(kind: str, net: Network) -> list[str]:
@@ -4658,9 +4665,25 @@ def run_experiment(key: str, **overrides) -> dict:
                      "passed": sum(c["ok"] for c in checks), "total": len(checks), **out})
 
 
-def verify_all(keys=None) -> dict:
-    results = [run_experiment(k) for k in (keys or EXPERIMENTS)]
+def verify_all(keys=None, overrides: dict | None = None) -> dict:
+    """overrides は {ID: {引数: 値}}（📜 ttl_model("experiment", …) の形）。"""
+    results = [run_experiment(k, **(overrides or {}).get(resolve(k), {})) for k in (keys or EXPERIMENTS)]
     return {"ok": all(r["ok"] for r in results), "results": results}
+
+
+def experiment_defaults() -> dict:
+    """▶️ 各実験の引数の既定値 {ID: {引数: 値}}。📜 model_ttl("experiment", …) で TTL に、run --ttl で上書きに使う。"""
+    return {eid: {name: p.default for name, p in inspect.signature(func).parameters.items()}
+            for eid, (_slug, _icon, _title, func) in EXPERIMENTS.items()}
+
+
+def export_ttl(model: str) -> str:
+    """📜 hubs = 💴🪙⛏️ の係数（HUB_FLOWS）、experiments = 全実験の引数の既定値、money / gold / rare-metal = その回路。"""
+    if model == "hubs":
+        return model_ttl("hub", HUB_FLOWS)
+    if model == "experiments":
+        return model_ttl("experiment", experiment_defaults())
+    return spec_ttl(hub_spec(model))
 
 
 # --- 表示 -----------------------------------------------------------------
@@ -5310,6 +5333,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("experiment", type=experiment_arg, choices=sorted(EXPERIMENTS),
                      help="ID・識別子・アイコン（例 E10 / somen-flume / 🥢）")
     ver = sub.add_parser("verify", help="✅ 全実験を回して検証", allow_abbrev=False)
+    ttl = sub.add_parser("ttl", help="📜 値・係数を TTL で書き出す（run / verify の --ttl で読み戻せる）", allow_abbrev=False)
+    ttl.add_argument("model", choices=("hubs", "experiments", *HUB_FLOWS),
+                     help="hubs = 💴🪙⛏️ の係数 / experiments = 全実験の引数の既定値 / money・gold・rare-metal = その回路（槽と管）")
     drw = sub.add_parser("draw", help="🎨 🟦 を積む断面図で溜まる・流れる・遅れるを見る（ドット絵・GIF・PNG も）",
                          allow_abbrev=False)
     scenes = RIG_SCENES + pw.SECTION_CASES + pw.SCENES
@@ -5356,6 +5382,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--json", action="store_true", help="結果を JSON で出す")
         sp.add_argument("--jsonl", metavar="PATH", help="プロッター記録を JSONL へ")
         sp.add_argument("--verbose", "-v", action="store_true", help="通った検証も並べる")
+        sp.add_argument("--ttl", metavar="PATH", help="📜 引数を TTL で上書き（<urn:ffss:experiment:E11> f:q1 3e-4 . の形。ttl experiments が雛形）")
     return p
 
 
@@ -5402,7 +5429,15 @@ def main(argv=None) -> int:
         return _draw(args)
     if args.command == "demos":
         return _demos(args)
-    results = [run_experiment(args.experiment)] if args.command == "run" else verify_all()["results"]
+    if args.command == "ttl":
+        sys.stdout.write(export_ttl(args.model))
+        return 0
+    overrides = ttl_model("experiment", Path(args.ttl).read_text(encoding="utf-8")) if args.ttl else {}
+    unknown = set(overrides) - set(EXPERIMENTS)
+    if unknown:
+        parser.error(f"--ttl: 知らない実験 {sorted(unknown)}")
+    results = ([run_experiment(args.experiment, **overrides.get(args.experiment, {}))] if args.command == "run"
+               else verify_all(overrides=overrides)["results"])
     if args.jsonl:
         write_jsonl(args.jsonl, results)
     if args.json:

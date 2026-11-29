@@ -38,7 +38,7 @@ FFSS の実行時依存は Python 標準ライブラリだけです。Lean は�
 
 ## 三つの検証を組み合わせる
 
-1. **数値実験・回帰テスト**: 既存の `test_network.py`、`test_fixedq.py`、
+1. **数値実験・回帰テスト**: 既存の `test_moniac_engine.py`、`test_fixedq.py`、
    `test_experiments.py` が、実際の回路や実験結果を確認します。
 2. **境界条件・反例探索**: `tests/test_formal_bridge.py` は小さい整数の状態を列挙し、
    空の水槽、在庫を超える要求、整数の端数、Q48 や浮動小数点の精度を超える大きな整数、

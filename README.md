@@ -93,6 +93,8 @@ uv run python fluidfullspeedsimulation.py draw 🪙 --frames 4 --rows 16        
 uv run python fluidfullspeedsimulation.py draw 🫙 --view files --out-dir build/pixel  # 🎞️ 断面図も GIF・PNG・受領記録に
 uv run python fluidfullspeedsimulation.py demos --check                      # 🎞️ README のデモが今のコードと同じか
 uv run python fluidfullspeedsimulation.py run 🚧                             # 🚧 慣性が要る題材をどれだけ外すか（数で記す）
+uv run python fluidfullspeedsimulation.py ttl experiments > p.ttl             # 📜 全実験の引数の既定値を TTL に（hubs・money・gold・rare-metal も）
+uv run python fluidfullspeedsimulation.py run E11 --ttl p.ttl                 # 📜 TTL で書き換えた値・係数で回す（verify --ttl も）
 uv run python -m pytest -q                              # 🧪 テスト（python -S -m unittest discover -s tests でも可）
 ```
 
@@ -102,10 +104,11 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 |---|---|---|
 | 🧮 | `tests/test_fixedq.py` | Q 整数・遅れ・カム |
 | 🧪 | `tests/test_fluids.py` | 物性・閉じた式・🧊 水温・🍯 粘度・🍷 混合物 |
-| 🌊 | `tests/test_network.py` | 回路・🎋 竹の傷み・🍜 麺・🚰 単弁・🧮 丸め方 |
+| 🌊 | `tests/test_moniac_engine.py` | 回路・🎋 竹の傷み・🍜 麺・🚰 単弁・🧮 丸め方 |
 | 🔬 | `tests/test_experiments.py` | E01〜E33・📒 記録 |
 | 🟦 | `tests/test_pixelwater.py` | ドット絵・断面図・PNG / GIF・🎞️ デモ |
 | ⌨️ | `tests/test_cli.py` | コマンド・絵文字の引数 |
+| 📜 | `tests/test_ttl.py` | TTL ⇄ 係数・実験の引数・回路、🧠 概念の拡散 |
 | 🔒 | `tests/test_fleet.py` | vendor の lock・親 workflow の固定 commit（親の `fleet_check.py`） |
 
 ### 🐍 / 🟩 名前で呼ぶ（`__main__` を通らない）
@@ -114,7 +117,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 from fluidfullspeedsimulation import run_experiment
 run_experiment("E05", gain_high=0.03)          # 既定値を上書きして回す
 
-from network import simulate                    # 🧩 回路を JSON の仕様で組む
+from moniac_engine import simulate                    # 🧩 回路を JSON の仕様で組む
 simulate({"dt": 0.02, "tanks": [{"name": "sea", "area": 1, "volume": 1}],
           "channels": [{"prefix": "flume", "dst": "sea", "length": 2, "cells": 20, "slope": 0.05,
                         "section": {"shape": "semicircle", "size": 0.04}}],
@@ -123,10 +126,25 @@ simulate({"dt": 0.02, "tanks": [{"name": "sea", "area": 1, "volume": 1}],
           "t_end": 25})
 ```
 
+📜 同じ仕様は TTL でも書ける（`spec_ttl` ⇄ `ttl_spec`。RDF の依存なし）。槽 `<urn:ffss:tank:名前>`、管 `<urn:ffss:link:番号>`、全体 `<urn:ffss:spec>`、係数 `<urn:ffss:field:キー>`。述語に `f:direction "forward"`（片方向）または `"both"`（双方向）を指定した関係が流路になる。述語に `f:tau` だけを指定すると双方向。全体の既定係数だけでは流路は増えない。
+
+```python
+simulate("""@prefix ex: <urn:example:> .
+@prefix f: <urn:ffss:field:> .
+ex:relatedTo f:tau 2 .                       # ⏱ 道の弁の時定数
+ex:A ex:relatedTo ex:B , ex:C .
+ex:A f:volume 3 .                            # 初めの量（ほかは 0）
+<urn:ffss:spec> f:dt 0.5 ; f:t_end 60 .""")
+```
+
+📦 係数を変えて流し続けるときは `build(新しい spec).carry(今の回路)`（槽と遅れの管の中身を引き継ぐ。`add={槽: 量}` で ⚡ 刺激）。
+
+読めるのは Turtle の 1 部（`@prefix`・`@base`・`a`・`;`・`,`・数・文字列・型・言語タグ）。空白ノード・`( )` は読まない。組・表・`None` は `"…"^^<urn:ffss:parameter-json>`（JSON の字句）。
+
 ```bash
 # vendor/py_launch.cjs（親リポジトリの py_launch.cjs を vendor.lock.json で固定。Node 26+）
 node vendor/py_launch.cjs --call run_experiment -- fluidfullspeedsimulation.py E08
-node vendor/py_launch.cjs --call simulate -- network.py '{"dt":1,"tanks":[...],"links":[...],"t_end":10}'
+node vendor/py_launch.cjs --call simulate -- moniac_engine.py '{"dt":1,"tanks":[...],"links":[...],"t_end":10}'
 ```
 
 ### 🔒 vendor
@@ -654,7 +672,7 @@ uv run python fluidfullspeedsimulation.py draw 🫗 🟩                     # �
 - 🔀 切り替え: `Network(rounding="carry64")`、JSON の仕様は `"rounding"`。既定は `q48` で、今までの結果は 1 ulp も変わらない
 - 🎯 `carry64` が効くのは、弁とポンプだけが出ている槽（槽ごとに厳密に解く設定）。浮きで動く弁は、開き具合が変わるたびに係数を出し直す（開き具合そのものの刻み 2^-48 は変わらない）。ほかの出口がある槽と、成分モード（🍷）は `q48` のまま
 - 💧 管を流れる量は整数のままなので、総量は 1 ulp も変わらない
-- 📏 2 段の槽（V0 = 128、384 ステップ）で、下の槽の量は 60 桁の小数で進めた値から 4 ulp 以内（`tests/test_network.py` の `Rounding`）
+- 📏 2 段の槽（V0 = 128、384 ステップ）で、下の槽の量は 60 桁の小数で進めた値から 4 ulp 以内（`tests/test_moniac_engine.py` の `Rounding`）
 - 🚿 開き具合が 1 でない弁 1 本の槽も、既定で厳密に解く（V·(1 − e^(−開き具合·dt/τ))）。以前は法則のまま V·k·開き具合 で取っていて、刻みの 1 乗ずれていた（開き具合 1/2・t = 2τ・dt/τ = 1/8 で +3.2 %）。法則のままにしたいときは `outlets="independent"`
 - 🚰 ポンプが出ている槽は、弁の合計 V·Φ − P·(1 − Φ/L) の P·(1 − Φ/L) も同じ係数と繰り越しで出す（2 段と同じく、厳密な答えから 4 ulp 以内）
 - 🔬 もとの実証は [Aoi のサイクル3](https://github.com/myon-bioinformatics/Aoi/tree/main/cycles/c003-outlets)の第13弾・第14弾（丸めの底は係数の丸め。係数の桁を増やして繰り越すと 4 桁近く下がる）。エンジン本体での判定は第15弾

@@ -1,4 +1,7 @@
-"""🌊 network — 水槽・樋（ストック）と管（フロー）をつないだ汎用の水力回路。
+"""🏛️ moniac_engine — MONIAC 式の回路: 槽・樋（ストック）を管・弁（フロー）でつなぎ、何を流しても総量を 1 ulp も失わない。
+
+名前は MONIAC（水で国民所得を計算した 1949 年の水力計算機）から。「ネットワーク」はニューラルネットではなく、
+節点（槽・樋のセル）と、法則を持つ管（リンク）のグラフ。水・💴 お金・🪙 金・🧠 概念（📜 TTL の関係）を同じ部品で流す。
 
 MONIAC は「水が流れ落ちる様子」の手本。部品は物理のまま持ち、組み合わせで流しそうめんの台のような
 別の題材にも広げられるようにする。
@@ -31,8 +34,13 @@ MONIAC は「水が流れ落ちる様子」の手本。部品は物理のまま�
 from __future__ import annotations
 
 import bisect
+import json
 import math
 import random
+import re
+import urllib.parse
+from collections import deque
+from dataclasses import dataclass
 from typing import Callable
 
 from fractions import Fraction
@@ -824,6 +832,30 @@ class Network:
         transit = sum((ln["line"].in_transit if ln["line"] else 0) + ln["pending"] for ln in self.links)
         return inside + transit
 
+    def carry(self, other: "Network", add: dict | None = None) -> "Network":
+        """📦 同じ形の回路 other（槽の名前と順、管の順・向き・法則・遅れの段数が同じ）から中身を引き継ぐ: 槽の量、遅れの管の
+        中の水、弁の浮き → 弁の遅れ。係数（弁の τ・ポンプの速さ…）を変えて流し続けるのに使う（🏛️ 実験台の弁を動かす）。
+        総量は 1 ulp も変わらない。add は {槽: 足す量}（⚡ 刺激。総量はその分だけ増える）。"""
+        shape = lambda net: ([(k, nd["kind"]) for k, nd in net.nodes.items()],
+                             [(ln["kind"], ln["src"], ln["dst"], ln["delay_steps"], len(ln.get("z", ()))) for ln in net.links])
+        if self.species is not None or other.species is not None or shape(self) != shape(other):
+            raise ValueError("carry needs the same tanks and links (and no species)")
+        for name, nd in other.nodes.items():
+            self.nodes[name]["v"] = nd["v"]
+        for mine, theirs in zip(self.links, other.links):
+            mine["pending"] = theirs["pending"]
+            if theirs["line"] is not None:
+                mine["line"]._q = deque(theirs["line"]._q)
+            for key in ("z", "last_opening"):
+                if key in theirs:
+                    mine[key] = list(theirs[key]) if key == "z" else theirs[key]
+        self.last_flow = list(other.last_flow)
+        for name, amount in (add or {}).items():
+            if self.nodes[name]["v"] + to_q(amount) < 0:
+                raise ValueError(f"{name}: below empty")
+            self.nodes[name]["v"] += to_q(amount)
+        return self
+
     def _by_src(self) -> dict[str, list[int]]:
         if self._groups is None or self._groups[0] != len(self.links):
             groups: dict[str, list[int]] = {}
@@ -1407,12 +1439,14 @@ def build(spec: dict) -> Network:
     return net
 
 
-def simulate(spec: dict) -> dict:
+def simulate(spec: dict | str) -> dict:
     """build(spec) して spec["t_end"] まで流す。Node から JSON のまま呼べる:
-    ``node py_launch.cjs --call simulate -- network.py '<spec の JSON>'``
+    ``node py_launch.cjs --call simulate -- moniac_engine.py '<spec の JSON>'``。spec が文字列なら TTL（ttl_spec）。
 
     2^53 を超える整数（Q の体積）は JSON で桁落ちしないよう 10 進文字列にして返す。
     """
+    if isinstance(spec, str):
+        spec = ttl_spec(spec)
     if "t_end" not in spec:
         raise ValueError("spec needs t_end")
     net = build(spec)
@@ -1433,6 +1467,292 @@ def jsonable(obj):
     if isinstance(obj, (list, tuple)):
         return [jsonable(v) for v in obj]
     return obj
+
+
+# --- 📜 TTL: 値・係数・数値を Turtle で（RDF の依存なし） -----------------------------
+# 槽は <urn:ffss:tank:名前>、管は <urn:ffss:link:番号>、回路全体は <urn:ffss:spec>、係数は <urn:ffss:field:キー>。
+# 💴 HUB_FLOWS は <urn:ffss:hub:名前>、▶️ 実験の引数は <urn:ffss:experiment:E01> のように同じ形で書ける。
+# 述語に f:tau または f:direction を指定した関係だけが流路になる。
+# 読めるのは Turtle の 1 部（@prefix・@base・a・; ・,・数・文字列・型・言語タグ）。空白ノードと ( ) は読まない。
+FFSS = "urn:ffss:"
+FIELD = FFSS + "field:"
+JSON_TYPE = FFSS + "parameter-json"  # 組・表・None は JSON の字句で（組は読み戻すとタプル）
+_TTL = re.compile(r'''\s+|\#[^\n]*|(?P<iri><[^<>"{}|^`\\\s]*>)
+  |(?P<str>"""(?:[^"\\]|\\.|"(?!""))*"""|\'\'\'(?:[^'\\]|\\.|'(?!''))*\'\'\'|"(?:[^"\\\n\r]|\\.)*"|'(?:[^'\\\n\r]|\\.)*')
+     (?:@(?P<lang>[A-Za-z]+(?:-[A-Za-z0-9]+)*)|(?P<typed>\^\^))?
+  |(?P<num>[+-]?(?:\d+\.\d*[eE][+-]?\d+|\.\d+[eE][+-]?\d+|\d+[eE][+-]?\d+|\d*\.\d+|\d+))
+  |(?P<pname>(?:[A-Za-z][\w-]*(?:\.[\w-]+)*)?:(?:[\w:%-](?:[\w.:%-]*[\w:%-])?)?)
+  |(?P<word>@?[A-Za-z]+)|(?P<punct>[.;,])|(?P<bad>.)''', re.X | re.S)
+_ECHAR = re.compile(r'\\(?:u([0-9A-Fa-f]{4})|U([0-9A-Fa-f]{8})|(.))', re.S)
+
+
+class Iri(str):
+    """TTL の IRI（文字列のリテラルと区別する）。"""
+
+
+@dataclass(frozen=True)
+class Literal:
+    """An annotated RDF literal. Convert to a Python value only at a model field."""
+    lexical: str
+    datatype: str | None = None
+    language: str | None = None
+
+
+def field_value(term):
+    if isinstance(term, Literal):
+        if term.language:
+            raise ValueError("TTL: language-tagged model field")
+        return _literal(term.lexical, term.datatype)
+    return term
+
+
+def _restore(value):
+    if isinstance(value, list):
+        return tuple(_restore(v) for v in value)
+    if isinstance(value, dict):
+        return {k: _restore(v) for k, v in value.items()}
+    return value
+
+
+def _literal(lexical: str, datatype: str | None):
+    if datatype == JSON_TYPE:
+        return _restore(json.loads(lexical))
+    local = (datatype or "").removeprefix("http://www.w3.org/2001/XMLSchema#")
+    if datatype and local != datatype:
+        if local in ("decimal", "double", "float"):
+            return float(lexical)
+        if local == "boolean":
+            return lexical.strip() in ("true", "1")
+        if local.lower().endswith(("integer", "long", "int", "short", "byte")):
+            return int(lexical)
+    return lexical
+
+
+def read_ttl(text: str) -> list[tuple]:
+    """Turtle → 文 (主語, 述語, 目的語) の列。主語・述語は IRI の文字列、目的語は Iri か値（int・float・str・bool・組）。"""
+    tokens = []
+    for m in _TTL.finditer(text):
+        kind = m.lastgroup if m.lastgroup not in ("lang", "typed") else "str"
+        if kind == "bad":
+            raise ValueError(f"TTL: 読めない文字 {m.group()!r}（空白ノード・( ) は未対応）")
+        if kind:
+            tokens.append((kind, m))
+    prefixes, base, triples, i = {}, "", [], 0
+
+    def take(*kinds):
+        nonlocal i
+        if i >= len(tokens) or (kinds and tokens[i][0] not in kinds):
+            raise ValueError(f"TTL: {' / '.join(kinds) or '続き'} が要る（{len(triples) + 1} 文目のあたり）")
+        i += 1
+        return tokens[i - 1]
+
+    def iri(kind, m):
+        if kind == "iri":
+            ref = m.group()[1:-1]
+            if not base or re.match(r"[A-Za-z][\w+.-]*:", ref):
+                return Iri(ref)
+            return Iri(urllib.parse.urljoin(base, ref) if "//" in base else base + ref)
+        if kind == "pname":
+            prefix, _, local = m.group().partition(":")
+            if prefix not in prefixes:
+                raise ValueError(f"TTL: 未定義の接頭辞 {prefix}:")
+            return Iri(prefixes[prefix] + re.sub(r"\\(.)", r"\1", local))
+        if kind == "word" and m.group() == "a":
+            return Iri("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
+        raise ValueError(f"TTL: IRI が要る（{m.group()!r}）")
+
+    def term(predicate):
+        kind, m = take()
+        if kind == "num":
+            text = m.group()
+            if not predicate.startswith(FIELD):
+                datatype = "double" if "e" in text.lower() else "decimal" if "." in text else "integer"
+                return Literal(text, datatype="http://www.w3.org/2001/XMLSchema#" + datatype)
+            return int(text) if re.fullmatch(r"[+-]?\d+", text) else float(text)
+        if kind == "str":
+            raw = m.group("str")
+            body = raw[3:-3] if raw[:3] in ('"""', "'''") else raw[1:-1]
+            lexical = _ECHAR.sub(lambda e: chr(int(e[1] or e[2], 16)) if e[1] or e[2] else
+                                 {"t": "\t", "b": "\b", "n": "\n", "r": "\r", "f": "\f"}.get(e[3], e[3]), body)
+            if m.group("typed"):
+                return Literal(lexical, datatype=iri(*take("iri", "pname")))
+            if m.group("lang"):
+                return Literal(lexical, language=m.group("lang"))
+            return lexical
+        if kind == "word" and m.group() in ("true", "false"):
+            return m.group() == "true"
+        return iri(kind, m)
+
+    while i < len(tokens):
+        kind, m = take()
+        word = m.group().lower() if kind == "word" else ""
+        if word in ("@prefix", "prefix"):
+            name = take("pname")[1].group()
+            if not name.endswith(":"):
+                raise ValueError(f"TTL: 接頭辞の名前 {name!r}")
+            prefixes[name[:-1]] = iri(*take("iri"))
+        elif word in ("@base", "base"):
+            base = iri(*take("iri"))
+        else:
+            subject = iri(kind, m)
+            while True:
+                predicate = iri(*take())
+                triples.append((subject, predicate, term(predicate)))
+                while tokens[i:i + 1] and tokens[i][1].group() == ",":
+                    i += 1
+                    triples.append((subject, predicate, term(predicate)))
+                if not (tokens[i:i + 1] and tokens[i][1].group() == ";"):
+                    break
+                while tokens[i:i + 1] and tokens[i][1].group() == ";":
+                    i += 1
+                if tokens[i:i + 1] and tokens[i][1].group() == ".":
+                    break
+            if take("punct")[1].group() != ".":
+                raise ValueError("TTL: 文の終わりの . が要る")
+            continue
+        if word.startswith("@") and take("punct")[1].group() != ".":
+            raise ValueError("TTL: @prefix / @base の終わりの . が要る")
+    return triples
+
+
+def _ttl_term(value) -> str:
+    if isinstance(value, Literal):
+        suffix = "@" + value.language if value.language else "^^<" + value.datatype + ">"
+        return json.dumps(value.lexical, ensure_ascii=False) + suffix
+    if isinstance(value, Iri):
+        if value.startswith(FIELD) and re.fullmatch(r"[a-z][a-z0-9_]*", value[len(FIELD):]):
+            return "f:" + value[len(FIELD):]
+        return f"<{value}>"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if type(value) is int:
+        return str(value)
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise ValueError("TTL: 有限の数だけ")
+        return repr(value)
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    lexical = json.dumps(value, ensure_ascii=False, allow_nan=False)
+    return f"{json.dumps(lexical, ensure_ascii=False)}^^<{JSON_TYPE}>"
+
+
+def write_ttl(triples) -> str:
+    """文の列 → Turtle（1 行 1 文。係数の述語は f: で短く）。read_ttl で同じ値・同じ型に戻る。"""
+    lines = [f"@prefix f: <{FIELD}> ."]
+    for s, p, o in triples:
+        lines.append(f"{_ttl_term(Iri(s))} {_ttl_term(Iri(p))} {_ttl_term(o)} .")
+    return "\n".join(lines) + "\n"
+
+
+def _field(key: str) -> Iri:
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", key):
+        raise ValueError(f"TTL: キー {key!r}")
+    return Iri(FIELD + key)
+
+
+def model_ttl(kind: str, models: dict) -> str:
+    """{名前: {キー: 値}}（💴 HUB_FLOWS・▶️ 実験の引数など）→ <urn:ffss:kind:名前> <urn:ffss:field:キー> 値 。"""
+    if not re.fullmatch(r"[a-z]+", kind):
+        raise ValueError(f"TTL: 種類 {kind!r}")
+    triples = []
+    for name, fields in models.items():
+        if not re.fullmatch(r"[A-Za-z0-9][\w.-]*", name) or not fields:
+            raise ValueError(f"TTL: 名前 {name!r}")
+        triples += [(f"{FFSS}{kind}:{name}", _field(key), value) for key, value in fields.items()]
+    return write_ttl(triples)
+
+
+def ttl_model(kind: str, text) -> dict:
+    """model_ttl の逆（ほかの主語の文は読み飛ばす）。text は TTL か read_ttl の文の列。"""
+    models = {}
+    for s, p, o in read_ttl(text) if isinstance(text, str) else text:
+        if s.startswith(f"{FFSS}{kind}:") and p.startswith(FIELD):
+            fields = models.setdefault(s[len(FFSS) + len(kind) + 1:], {})
+            if p[len(FIELD):] in fields:
+                raise ValueError(f"TTL: 重なった値 {s} {p}")
+            fields[p[len(FIELD):]] = field_value(o)
+    return models
+
+
+def spec_ttl(spec: dict) -> str:
+    """build の spec → TTL。槽は <urn:ffss:tank:名前>、管は <urn:ffss:link:番号>（src・dst・sensor は槽の IRI）、
+    ほかは <urn:ffss:spec> の係数（樋・トレーサーなどの表も JSON の字句で）。"""
+    tank = lambda name: Iri(f"{FFSS}tank:{name}")
+    triples = [(f"{FFSS}spec", _field(k), v) for k, v in spec.items() if k not in ("tanks", "links")]
+    for t in spec.get("tanks", []):
+        triples += [(tank(t["name"]), _field(k), v) for k, v in t.items() if k != "name"]
+    for n, ln in enumerate(spec.get("links", []), 1):
+        triples += [(f"{FFSS}link:{n}", _field(k), tank(v) if k in ("src", "dst", "sensor") else v) for k, v in ln.items()]
+    return write_ttl(triples)
+
+
+def ttl_spec(text) -> dict:
+    """TTL（か read_ttl の文の列）→ build の spec。書かれていない槽は断面 1（area）・空で作る。
+
+    述語の f:direction は "forward" または "both"。従来の述語上の f:tau は双方向。
+    <urn:ffss:link> の既定係数だけでは意味的な関係を弁にしない。
+    """
+    triples = read_ttl(text) if isinstance(text, str) else list(text)
+    fields: dict[str, dict] = {}
+    for s, p, o in triples:
+        if p.startswith(FIELD):
+            here = fields.setdefault(s, {})
+            if p[len(FIELD):] in here:
+                raise ValueError(f"TTL: 重なった値 {s} {p}")
+            here[p[len(FIELD):]] = o[len(FFSS) + 5:] if isinstance(o, Iri) and o.startswith(FFSS + "tank:") else field_value(o)
+    kinds = {p for _, p, _ in triples}
+    directions = {}
+    for predicate in kinds & fields.keys():
+        params = fields[predicate]
+        if "direction" in params or "tau" in params:
+            direction = params.get("direction", "both")
+            if direction not in ("forward", "both") or isinstance(direction, Iri):
+                raise ValueError(f"TTL: {predicate} f:direction must be forward or both")
+            directions[predicate] = direction
+    spec = dict(fields.get(FFSS + "spec", {}))
+    tanks: dict[str, dict] = {}
+
+    def tank(name: str, own: dict | None = None) -> str:
+        if name not in tanks:
+            tanks[name] = {"name": name, **(own or {})}
+            if "area" not in tanks[name] and "profile" not in tanks[name]:
+                tanks[name]["area"] = 1.0
+        return name
+
+    links = []
+    relations = {}
+    for s, p, o in triples:
+        if s.startswith(FFSS + "tank:"):
+            tank(s[len(FFSS) + 5:], fields.get(s))
+        elif not s.startswith(FFSS) and p.startswith(FIELD) and s not in directions:
+            if p[len(FIELD):] in ("volume", "area", "profile"):
+                tank(s, fields[s])
+        if p in directions and isinstance(o, Iri) and s != o:
+            tank(s, fields.get(s)), tank(o, fields.get(o))
+            relations[s, p, o] = None
+            if directions[p] == "both":
+                relations[o, p, s] = None
+    for s, own in fields.items():
+        if s.startswith(FFSS + "link:"):
+            if "law" not in own or "src" not in own or "dst" not in own:
+                raise ValueError(f"TTL: {s} に law・src・dst が要る")
+            tank(own["src"]), tank(own["dst"])
+            if own.get("sensor") is not None:
+                tank(own["sensor"])
+            links.append(dict(own))
+    default = fields.get(FFSS + "link", {})
+    for s, p, o in relations:
+        params = {"law": "valve", **default, **fields.get(p, {})}
+        params.pop("direction", None)
+        if params["law"] == "valve" and "tau" not in params:
+            raise ValueError(f"TTL: {p} の弁に f:tau が要る（述語か <{FFSS}link> に）")
+        links.append({**params, "src": s, "dst": o})
+    if tanks:
+        spec["tanks"] = list(tanks.values())
+    if links:
+        spec["links"] = links
+    return spec
 
 
 # --- 解析の物差し ---------------------------------------------------------
