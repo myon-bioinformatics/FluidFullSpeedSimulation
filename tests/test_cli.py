@@ -27,6 +27,15 @@ class CliCase(unittest.TestCase):
             code = ffs.main(list(argv))
         return code, out.getvalue()
 
+    def assert_successful_run(self, experiment_id, *args):
+        code, text = self.call("run", *args)
+        self.assertEqual(code, 0)
+        prefix = f"✅ {experiment_id} "
+        if hasattr(self, "assertStartsWith"):
+            self.assertStartsWith(text, prefix)
+        else:
+            self.assertEqual(text[:len(prefix)], prefix)
+
     def usage_error(self, *argv):
         with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as cm:
             ffs.main(list(argv))
@@ -43,9 +52,7 @@ class Commands(CliCase):
         code, text = self.call("fluids")
         self.assertEqual(code, 0)
         self.assertIn("ethanol", text)
-        code, text = self.call("run", "tank-integrator", "-v")
-        self.assertEqual(code, 0)
-        self.assertTrue(text.startswith("✅ E01"))
+        self.assert_successful_run("E01", "tank-integrator", "-v")
 
     def test_json_and_jsonl(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -77,9 +84,7 @@ class EmojiArguments(CliCase):
         for e in ffs.list_experiments():
             self.assertEqual(ffs.resolve(e["icon"]), e["id"])
         self.assertEqual(ffs.resolve("🏛"), "E11")  # 異体字セレクタなしでも同じ
-        code, text = self.call("run", "🧮")
-        self.assertEqual(code, 0)
-        self.assertTrue(text.startswith("✅ E01"))
+        self.assert_successful_run("E01", "🧮")
 
     def test_fluid_blocks_and_icons(self):
         aliases = ffs.fluid_aliases()
@@ -217,9 +222,7 @@ class PeriodicScenes(CliCase):
 
 class InertiaLimitsScene(CliCase):
     def test_run_and_draw_by_icon(self):
-        code, text = self.call("run", "🚧")
-        self.assertEqual(code, 0)
-        self.assertTrue(text.startswith("✅ E23"))
+        self.assert_successful_run("E23", "🚧")
         code, text = self.call("draw", "🚧", "--frames", "2", "--rows", "4")
         self.assertEqual(code, 0)
         self.assertIn("🟦", text)
