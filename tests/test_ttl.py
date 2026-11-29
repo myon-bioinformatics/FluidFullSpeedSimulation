@@ -5,7 +5,7 @@ import unittest
 from fixedq import ONE
 
 from fluidfullspeedsimulation import EXPERIMENTS, HUB_FLOWS, experiment_defaults, export_ttl, hub_network, hub_spec, main, run_experiment
-from moniac import FIELD, Iri, build, model_ttl, read_ttl, simulate, spec_ttl, ttl_model, ttl_spec, write_ttl
+from moniac_engine import FIELD, Iri, build, model_ttl, read_ttl, simulate, spec_ttl, ttl_model, ttl_spec, write_ttl
 
 
 def tries(seed, n=4, digits=(1, 3)):

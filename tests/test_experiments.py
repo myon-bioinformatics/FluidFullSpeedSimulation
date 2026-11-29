@@ -29,7 +29,7 @@ from fluids import (
     overland_t_e_power_law, plan_width, rayleigh_log, siphon_drain_time, siphon_drain_time_with_inflow, siphon_flow,
     tip_period, torricelli_empty_time, wave_celerity,
 )
-from moniac import Network, build, simulate
+from moniac_engine import Network, build, simulate
 
 
 # ──── experiments ─────────────────────────────────────────────────
@@ -876,11 +876,11 @@ class Outlets(unittest.TestCase):
         self.assertEqual(res["conservation_error_q"], 0)
 
     def test_outlet_mode_switch(self):
-        import moniac
+        import moniac_engine
         with self.assertRaises(ValueError):
-            moniac.Network(dt=1.0, outlets="sometimes")
+            moniac_engine.Network(dt=1.0, outlets="sometimes")
         with self.assertRaises(ValueError):
-            moniac.Network(dt=1.0).tank("a", 1.0, outlets="sometimes")
+            moniac_engine.Network(dt=1.0).tank("a", 1.0, outlets="sometimes")
         shares = [[0.25] * 4, [0.25] * 4]
         mixed = ffs.outlet_network(shares, tau=30.0, dt=0.5, modes=("independent", None)).run(60.0)
         both = ffs.outlet_network(shares, tau=30.0, dt=0.5, outlets="independent", modes=(None, "exact")).run(60.0)
@@ -890,7 +890,7 @@ class Outlets(unittest.TestCase):
                                                       {"name": "b", "area": 1.0}, {"name": "c", "area": 1.0}],
                 "links": [{"law": "valve", "src": "a", "dst": "b", "tau": 60.0},
                           {"law": "valve", "src": "a", "dst": "c", "tau": 60.0}]}
-        left = {mode: moniac.simulate({**spec, "outlets": mode})["volumes_q"]["a"] for mode in moniac.OUTLET_MODES}
+        left = {mode: moniac_engine.simulate({**spec, "outlets": mode})["volumes_q"]["a"] for mode in moniac_engine.OUTLET_MODES}
         self.assertLess(left["independent"], left["exact"])
         self.assertAlmostEqual(from_q(left["exact"]) / (128.0 * 0.1353352832366127), 1.0, places=9)
 
@@ -901,15 +901,15 @@ class Outlets(unittest.TestCase):
 
     def test_uniform_inflows_pump_fed_and_combined_tank_are_exact(self):
         import math as m
-        import moniac
+        import moniac_engine
         for item in random_scales(293, 4, n_min=0, n_max=2):
             h = min(item["value"], 0.5)
             tau, dt = 20.0, 20.0 * h
             steps = max(1, round(2.0 / h))
             t = steps * dt
             got = {}
-            for mode in moniac.INFLOW_MODES:
-                net = moniac.Network(dt=dt, inflows=mode)
+            for mode in moniac_engine.INFLOW_MODES:
+                net = moniac_engine.Network(dt=dt, inflows=mode)
                 net.tank("sea", 1.0, volume=1e6).tank("b", 1.0).tank("s", 1.0)
                 net.pump("sea", "b", rate=3.0)
                 net.valve("b", "s", tau=tau)
@@ -920,7 +920,7 @@ class Outlets(unittest.TestCase):
                 self.assertAlmostEqual(got["uniform"], 0.0, places=9)
                 self.assertAlmostEqual(got["end"], h / -m.expm1(-h) - 1.0, places=9)  # 入った量が半ステップ減りそこねる
             # 入るポンプ + 弁 3 本 + 出るポンプ: V∞ + (V0 − V∞)·e^(−K·t)
-            net = moniac.Network(dt=dt)
+            net = moniac_engine.Network(dt=dt)
             net.tank("sea", 1.0, volume=1e6).tank("p", 1.0, volume=100.0).tank("gone", 1.0)
             net.pump("sea", "p", rate=2.0)
             for j, share in enumerate((0.6, 0.3, 0.1)):
@@ -934,8 +934,8 @@ class Outlets(unittest.TestCase):
                 self.assertEqual(res["conservation_error_q"], 0)
 
     def test_uniform_inflows_fill_an_empty_tank_and_keep_totals_in_a_ring(self):
-        import moniac
-        net = moniac.Network(dt=4.0)
+        import moniac_engine
+        net = moniac_engine.Network(dt=4.0)
         net.tank("a", 1.0, volume=128.0).tank("b", 1.0)
         net.valve("a", "b", tau=16.0)
         net.valve("b", "a", tau=8.0)
@@ -948,15 +948,15 @@ class Outlets(unittest.TestCase):
         self.assertAlmostEqual(from_q(net.nodes["a"]["v"]) / 128.0, 16.0 / 24.0, places=9)
 
     def test_inflow_mode_switch(self):
-        import moniac
+        import moniac_engine
         with self.assertRaises(ValueError):
-            moniac.Network(dt=1.0, inflows="sometimes")
+            moniac_engine.Network(dt=1.0, inflows="sometimes")
         spec = {"dt": 2.0, "t_end": 40.0, "tanks": [{"name": "a", "area": 1.0, "volume": 128.0},
                                                       {"name": "b", "area": 1.0}, {"name": "c", "area": 1.0}],
                 "links": [{"law": "valve", "src": "a", "dst": "b", "tau": 20.0},
                           {"law": "valve", "src": "b", "dst": "c", "tau": 10.0}]}
-        left = {mode: moniac.simulate({**spec, "inflows": mode})["volumes_q"]["b"] for mode in moniac.INFLOW_MODES}
-        self.assertEqual(moniac.simulate(spec)["volumes_q"]["b"], left["uniform"])  # 既定は uniform
+        left = {mode: moniac_engine.simulate({**spec, "inflows": mode})["volumes_q"]["b"] for mode in moniac_engine.INFLOW_MODES}
+        self.assertEqual(moniac_engine.simulate(spec)["volumes_q"]["b"], left["uniform"])  # 既定は uniform
         self.assertGreater(left["end"], left["uniform"])  # 終わりに足す扱いは下の槽が多く出る
 
     def test_short_gifs_play_slower(self):

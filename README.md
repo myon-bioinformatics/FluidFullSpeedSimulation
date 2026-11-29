@@ -104,7 +104,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 |---|---|---|
 | 🧮 | `tests/test_fixedq.py` | Q 整数・遅れ・カム |
 | 🧪 | `tests/test_fluids.py` | 物性・閉じた式・🧊 水温・🍯 粘度・🍷 混合物 |
-| 🌊 | `tests/test_moniac.py` | 回路・🎋 竹の傷み・🍜 麺・🚰 単弁・🧮 丸め方 |
+| 🌊 | `tests/test_moniac_engine.py` | 回路・🎋 竹の傷み・🍜 麺・🚰 単弁・🧮 丸め方 |
 | 🔬 | `tests/test_experiments.py` | E01〜E33・📒 記録 |
 | 🟦 | `tests/test_pixelwater.py` | ドット絵・断面図・PNG / GIF・🎞️ デモ |
 | ⌨️ | `tests/test_cli.py` | コマンド・絵文字の引数 |
@@ -117,7 +117,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 from fluidfullspeedsimulation import run_experiment
 run_experiment("E05", gain_high=0.03)          # 既定値を上書きして回す
 
-from moniac import simulate                    # 🧩 回路を JSON の仕様で組む
+from moniac_engine import simulate                    # 🧩 回路を JSON の仕様で組む
 simulate({"dt": 0.02, "tanks": [{"name": "sea", "area": 1, "volume": 1}],
           "channels": [{"prefix": "flume", "dst": "sea", "length": 2, "cells": 20, "slope": 0.05,
                         "section": {"shape": "semicircle", "size": 0.04}}],
@@ -144,7 +144,7 @@ ex:A f:volume 3 .                            # 初めの量（ほかは 0）
 ```bash
 # vendor/py_launch.cjs（親リポジトリの py_launch.cjs を vendor.lock.json で固定。Node 26+）
 node vendor/py_launch.cjs --call run_experiment -- fluidfullspeedsimulation.py E08
-node vendor/py_launch.cjs --call simulate -- moniac.py '{"dt":1,"tanks":[...],"links":[...],"t_end":10}'
+node vendor/py_launch.cjs --call simulate -- moniac_engine.py '{"dt":1,"tanks":[...],"links":[...],"t_end":10}'
 ```
 
 ### 🔒 vendor
@@ -672,7 +672,7 @@ uv run python fluidfullspeedsimulation.py draw 🫗 🟩                     # �
 - 🔀 切り替え: `Network(rounding="carry64")`、JSON の仕様は `"rounding"`。既定は `q48` で、今までの結果は 1 ulp も変わらない
 - 🎯 `carry64` が効くのは、弁とポンプだけが出ている槽（槽ごとに厳密に解く設定）。浮きで動く弁は、開き具合が変わるたびに係数を出し直す（開き具合そのものの刻み 2^-48 は変わらない）。ほかの出口がある槽と、成分モード（🍷）は `q48` のまま
 - 💧 管を流れる量は整数のままなので、総量は 1 ulp も変わらない
-- 📏 2 段の槽（V0 = 128、384 ステップ）で、下の槽の量は 60 桁の小数で進めた値から 4 ulp 以内（`tests/test_moniac.py` の `Rounding`）
+- 📏 2 段の槽（V0 = 128、384 ステップ）で、下の槽の量は 60 桁の小数で進めた値から 4 ulp 以内（`tests/test_moniac_engine.py` の `Rounding`）
 - 🚿 開き具合が 1 でない弁 1 本の槽も、既定で厳密に解く（V·(1 − e^(−開き具合·dt/τ))）。以前は法則のまま V·k·開き具合 で取っていて、刻みの 1 乗ずれていた（開き具合 1/2・t = 2τ・dt/τ = 1/8 で +3.2 %）。法則のままにしたいときは `outlets="independent"`
 - 🚰 ポンプが出ている槽は、弁の合計 V·Φ − P·(1 − Φ/L) の P·(1 − Φ/L) も同じ係数と繰り越しで出す（2 段と同じく、厳密な答えから 4 ulp 以内）
 - 🔬 もとの実証は [Aoi のサイクル3](https://github.com/myon-bioinformatics/Aoi/tree/main/cycles/c003-outlets)の第13弾・第14弾（丸めの底は係数の丸め。係数の桁を増やして繰り越すと 4 桁近く下がる）。エンジン本体での判定は第15弾

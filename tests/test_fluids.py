@@ -18,7 +18,7 @@ from fluids import (
     orifice_cd, poiseuille_tau, rayleigh_log, side_spill, superelevation, table_value, temperature_range,
     torricelli_empty_time, torricelli_head, viscous_orifice, vle_y,
 )
-from moniac import Network, build, simulate
+from moniac_engine import Network, build, simulate
 
 
 # ──── fluids ──────────────────────────────────────────────────────
@@ -164,7 +164,7 @@ class Temperature(unittest.TestCase):
         with self.assertRaises(ValueError):
             get_fluid("methanol", 30.0)
 
-    def test_moniac_and_spec_take_temperature(self):
+    def test_network_and_spec_take_temperature(self):
         warm = Network(1.0).tank("a", 0.01, head=0.3).tank("b", 1.0)
         cold = Network(1.0, temp_c=10.0).tank("a", 0.01, head=0.3).tank("b", 1.0)
         tw = warm.pipe("a", "b", radius=1e-3, length=0.5)["tau"]
@@ -207,7 +207,7 @@ class Knob(unittest.TestCase):
             self.assertEqual(channel_flow(sec, h, 0.05, "manning", nu=nu),
                              channel_flow(sec, h, 0.05, "manning", nu=nu / k))
 
-    def test_moniac_and_spec(self):
+    def test_network_and_spec(self):
         self.assertAlmostEqual(Network(0.1, mu_scale=4.0).fluid.nu / get_fluid("water").nu, 4.0, places=12)
         spec = {"dt": 1.0, "mu_scale": 2.0, "tanks": [{"name": "a", "area": 0.01, "head": 0.1}, {"name": "b", "area": 1}],
                 "links": [{"law": "pipe", "src": "a", "dst": "b", "radius": 1e-3, "length": 0.5}], "t_end": 10.0}
