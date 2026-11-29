@@ -39,6 +39,7 @@ import math
 import random
 import re
 import urllib.parse
+from collections import deque
 from typing import Callable
 
 from fractions import Fraction
@@ -829,6 +830,30 @@ class Network:
         inside = sum(nd["v"] for nd in self.nodes.values())
         transit = sum((ln["line"].in_transit if ln["line"] else 0) + ln["pending"] for ln in self.links)
         return inside + transit
+
+    def carry(self, other: "Network", add: dict | None = None) -> "Network":
+        """📦 同じ形の回路 other（槽の名前と順、管の順・向き・法則・遅れの段数が同じ）から中身を引き継ぐ: 槽の量、遅れの管の
+        中の水、弁の浮き → 弁の遅れ。係数（弁の τ・ポンプの速さ…）を変えて流し続けるのに使う（🏛️ 実験台の弁を動かす）。
+        総量は 1 ulp も変わらない。add は {槽: 足す量}（⚡ 刺激。総量はその分だけ増える）。"""
+        shape = lambda net: ([(k, nd["kind"]) for k, nd in net.nodes.items()],
+                             [(ln["kind"], ln["src"], ln["dst"], ln["delay_steps"], len(ln.get("z", ()))) for ln in net.links])
+        if self.species is not None or other.species is not None or shape(self) != shape(other):
+            raise ValueError("carry needs the same tanks and links (and no species)")
+        for name, nd in other.nodes.items():
+            self.nodes[name]["v"] = nd["v"]
+        for mine, theirs in zip(self.links, other.links):
+            mine["pending"] = theirs["pending"]
+            if theirs["line"] is not None:
+                mine["line"]._q = deque(theirs["line"]._q)
+            for key in ("z", "last_opening"):
+                if key in theirs:
+                    mine[key] = list(theirs[key]) if key == "z" else theirs[key]
+        self.last_flow = list(other.last_flow)
+        for name, amount in (add or {}).items():
+            if self.nodes[name]["v"] + to_q(amount) < 0:
+                raise ValueError(f"{name}: below empty")
+            self.nodes[name]["v"] += to_q(amount)
+        return self
 
     def _by_src(self) -> dict[str, list[int]]:
         if self._groups is None or self._groups[0] != len(self.links):

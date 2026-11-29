@@ -137,6 +137,8 @@ ex:A f:volume 3 .                            # 初めの量（ほかは 0）
 <urn:ffss:spec> f:dt 0.5 ; f:t_end 60 .""")
 ```
 
+📦 係数を変えて流し続けるときは `build(新しい spec).carry(今の回路)`（槽と遅れの管の中身を引き継ぐ。`add={槽: 量}` で ⚡ 刺激）。
+
 読めるのは Turtle の 1 部（`@prefix`・`@base`・`a`・`;`・`,`・数・文字列・型・言語タグ）。空白ノード・`( )` は読まない。組・表・`None` は `"…"^^<urn:ffss:parameter-json>`（JSON の字句）。
 
 ```bash

@@ -83,6 +83,26 @@ class TTLTest(unittest.TestCase):
                 self.assertEqual(sum(res["volumes_q"].values()), 3 * ONE)               # ⚖️ 1 ulp も減らない
                 self.assertTrue(all(abs(v / ONE - 1.0) < 1e-3 for v in res["volumes_q"].values()))   # 3 つに均される
 
+    def test_carry_keeps_every_drop_while_retuning(self):
+        """📦 係数を変えて組み直しても、槽と遅れの管の中身を引き継ぐ（💴 は遅れの管あり）。同じ係数なら続きもビット単位で同じ。"""
+        for name in HUB_FLOWS:
+            with self.subTest(name=name):
+                spec = ttl_spec(export_ttl(name))
+                first, twin = build(spec), build(spec)
+                for n in range(40):
+                    first.step(n), twin.step(n)
+                same = build(spec).carry(first)
+                for tau in tries(3, digits=(-2, -1)):
+                    tuned = build({**spec, "links": [{**ln, "tau": tau} if "tau" in ln else ln for ln in spec["links"]]})
+                    self.assertEqual(tuned.carry(first).total_q(), first.total_q())
+                for n in range(40, 80):
+                    twin.step(n), same.step(n)
+                self.assertEqual([nd["v"] for nd in same.nodes.values()], [nd["v"] for nd in twin.nodes.values()])
+                bumped = build(spec).carry(first, add={spec["tanks"][1]["name"]: 1})
+                self.assertEqual(bumped.total_q(), first.total_q() + ONE)
+        with self.assertRaises(ValueError):
+            build(hub_spec("money")).carry(build(hub_spec("gold")))
+
     def test_relation_defaults_and_errors(self):
         text = "<urn:x:a> <urn:x:p> <urn:x:b> .\n"
         with self.assertRaisesRegex(ValueError, "f:tau"):
