@@ -241,6 +241,37 @@ ex:a ex:p ex:b ; ex:q ex:c ; f:volume 3 .
         self.assertAlmostEqual(values["urn:x:b"] / ONE, 2.0, places=12)
         self.assertAlmostEqual(values["urn:x:c"] / ONE, 1.0, places=12)
 
+    def test_any_model_field_can_name_a_variable(self):
+        """🎚 ε に限らない: 任意の変数 x を、▶️ 実験の引数・🔢 定数・💴 の係数が名指しできる（値域の外・変数でない IRI は止める）。"""
+        head = ("@prefix f: <urn:ffss:field:> .\n@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <urn:x:> .\n"
+                "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n")
+        for rate in tries(8, digits=(4, 4)):
+            with self.subTest(rate=rate):
+                text = (head + f"ex:x rdf:value {rate!r} ; sh:minInclusive 1e-4 ; sh:maxInclusive 1e-3 .\n"
+                        "<urn:ffss:experiment:E01> f:rate ex:x .\n<urn:ffss:experiment:E02> f:rate ex:x .\n"
+                        "<urn:ffss:constant:BAMBOO> f:size ex:x .\n<urn:ffss:hub:money> f:tau_arm ex:x .\n")
+                self.assertEqual(ttl_model("experiment", text), {"E01": {"rate": rate}, "E02": {"rate": rate}})   # 1 つの変数を 2 つの実験が
+                self.assertEqual(ttl_model("constant", text), {"BAMBOO": {"size": rate}})
+                self.assertEqual(ttl_model("hub", text), {"money": {"tau_arm": rate}})
+                self.assertEqual(run_experiment("E01", **ttl_model("experiment", text)["E01"])["checks"],
+                                 run_experiment("E01", rate=rate)["checks"])
+        outside = head + "ex:x rdf:value 5e-3 ; sh:minInclusive 1e-4 ; sh:maxInclusive 1e-3 .\n<urn:ffss:experiment:E01> f:rate ex:x .\n"
+        with self.assertRaisesRegex(ValueError, r"値域 \[0\.0001, 0\.001\] の外"):
+            ttl_model("experiment", outside)
+        with self.assertRaisesRegex(ValueError, "変数でない"):
+            ttl_model("experiment", head + "<urn:ffss:experiment:E01> f:rate ex:nope .\n")
+        import contextlib, io, pathlib, tempfile
+        with tempfile.TemporaryDirectory() as tmp:                                          # ⌨️ run --ttl でも同じ
+            path = pathlib.Path(tmp) / "x.ttl"
+            path.write_text(outside.replace("5e-3", "2.5e-4"), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["run", "E01", "--ttl", str(path)]), 0)
+            path.write_text(outside, encoding="utf-8")
+            err = io.StringIO()
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(err):
+                main(["run", "E01", "--ttl", str(path)])
+            self.assertIn("値域 [0.0001, 0.001] の外", err.getvalue())                      # traceback ではなく 1 行で
+
     def test_a_valve_whose_gain_sits_on_one_keeps_other_valves_bit_for_bit(self):
         """k がちょうど 1 に乗る弁（τ ≲ dt/34）は量子化前の dt/τ で分ける。乗らない弁だけの回路は今までと 1 ビットも変わらない。"""
         from moniac_engine import Network
