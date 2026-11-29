@@ -109,6 +109,9 @@ class TTLTest(unittest.TestCase):
             ttl_spec(text)
         spec = ttl_spec(text + f"<urn:ffss:link> <{FIELD}tau> 4 .\n<urn:x:q> <{FIELD}tau> 9 .\n<urn:x:a> <urn:x:q> <urn:x:b> .\n")
         self.assertEqual([ln["tau"] for ln in spec["links"]], [4, 4, 9, 9])          # 述語の係数が既定より先
+        self.assertEqual([t["name"] for t in spec["tanks"]], ["urn:x:a", "urn:x:b"])   # 述語（urn:x:q）は槽にならない
+        alone = ttl_spec(text + f"<urn:ffss:link> <{FIELD}tau> 4 .\n<urn:x:c> <urn:x:label> \"c\"@en .\n")
+        self.assertEqual([t["name"] for t in alone["tanks"]], ["urn:x:a", "urn:x:b", "urn:x:c"])   # 値だけの概念も空の槽
         for bad in (f"<urn:ffss:link:1> <{FIELD}law> \"pump\" .", f"<urn:ffss:spec> <{FIELD}dt> 1 .\n<urn:ffss:spec> <{FIELD}dt> 2 .",
                     "[] <urn:x:p> <urn:x:b> .", "ex:a <urn:x:p> <urn:x:b> .", "<urn:x:a> <urn:x:p> <urn:x:b>"):
             with self.subTest(bad=bad), self.assertRaises(ValueError):

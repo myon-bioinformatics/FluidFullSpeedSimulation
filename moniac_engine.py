@@ -1665,7 +1665,7 @@ def ttl_spec(text) -> dict:
 
     ほかの IRI どうしの文 ``ex:A ex:relatedTo ex:B`` は向きによらず 1 本の道で、A → B と B → A の弁（既定 law valve）。
     弁の係数（tau など）は述語の主語（``ex:relatedTo f:tau 2``）か、全部の道の既定 ``<urn:ffss:link> f:tau 2`` から。
-    ``ex:A f:volume 3`` は概念 A の初めの量。文字列などの値（ex:A ex:label "…"）は回路に使わない。
+    ``ex:A f:volume 3`` は概念 A の初めの量。文字列などの値（ex:A ex:label "…"）は回路に使わない（A は空の槽で残る）。
     """
     triples = read_ttl(text) if isinstance(text, str) else list(text)
     fields: dict[str, dict] = {}
@@ -1692,11 +1692,12 @@ def ttl_spec(text) -> dict:
         return name
 
     links = []
-    for s, own in fields.items():
-        if s.startswith(FFSS + "tank:"):
-            tank(s[len(FFSS) + 5:], own)
-        elif not s.startswith(FFSS) and s not in kinds:
-            tank(s, own)
+    for s, p, o in triples:                                    # 🏛️ 槽は出てきた順に。ほかの IRI の主語・関係の目的語は概念の槽
+        for term in (s,) if p.startswith(FIELD) or s.startswith(FFSS) or not isinstance(o, Iri) else (s, o):
+            if term.startswith(FFSS + "tank:"):
+                tank(term[len(FFSS) + 5:], fields.get(term))
+            elif not term.startswith(FFSS) and term not in kinds:
+                tank(term, fields.get(term))
     for s, own in fields.items():
         if s.startswith(FFSS + "link:"):
             if "law" not in own or "src" not in own or "dst" not in own:
