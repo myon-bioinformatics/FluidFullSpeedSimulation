@@ -1,4 +1,7 @@
-"""🌊 network — 水槽・樋（ストック）と管（フロー）をつないだ汎用の水力回路。
+"""🏛️ moniac — MONIAC 式の回路: 槽・樋（ストック）を管・弁（フロー）でつなぎ、何を流しても総量を 1 ulp も失わない。
+
+名前は MONIAC（水で国民所得を計算した 1949 年の水力計算機）から。「ネットワーク」はニューラルネットではなく、
+節点（槽・樋のセル）と、法則を持つ管（リンク）のグラフ。水・💴 お金・🪙 金・🧠 概念（📜 TTL の関係）を同じ部品で流す。
 
 MONIAC は「水が流れ落ちる様子」の手本。部品は物理のまま持ち、組み合わせで流しそうめんの台のような
 別の題材にも広げられるようにする。
@@ -1412,7 +1415,7 @@ def build(spec: dict) -> Network:
 
 def simulate(spec: dict | str) -> dict:
     """build(spec) して spec["t_end"] まで流す。Node から JSON のまま呼べる:
-    ``node py_launch.cjs --call simulate -- network.py '<spec の JSON>'``。spec が文字列なら TTL（ttl_spec）。
+    ``node py_launch.cjs --call simulate -- moniac.py '<spec の JSON>'``。spec が文字列なら TTL（ttl_spec）。
 
     2^53 を超える整数（Q の体積）は JSON で桁落ちしないよう 10 進文字列にして返す。
     """

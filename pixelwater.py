@@ -734,7 +734,7 @@ def _pick(n: int, count: int | None) -> list[int]:
 def network_frames(res: dict, columns, *, frames: int | None = 6, rows: int = SECTION_ROWS,
                    cap_mode: str = "run-max", caps: dict | None = None, fill: str | None = None,
                    empty: str = EMPTY_BLOCK, carried: str = CARRIED, in_pipe: str = IN_PIPE) -> dict:
-    """network.Network.run の結果を、時刻ごとの断面図（🟦 を下から積む）にする。
+    """moniac.Network.run の結果を、時刻ごとの断面図（🟦 を下から積む）にする。
 
     series の各行を時刻とみなす（細かく見るなら run の sample_every を小さく）。frames は並べる時刻の数。
     arrivals は列ごとに最初の 1 段が積まれた時刻（水の先端が届いた時刻）、readback_error は全時刻での
@@ -826,12 +826,12 @@ def pixel_frames(res: dict, *, frames: int | None = 6, fill: str | None = None) 
 
 def section_case(name: str = "flume", fluid: str = "water", *, dt: float = 0.05, mu: float | None = None,
                  mu_scale: float | None = None) -> tuple[dict, list[str]]:
-    """断面図を試す回路（network の部品だけで組む）。戻り値は (run の結果, 列)。
+    """断面図を試す回路（moniac の部品だけで組む）。戻り値は (run の結果, 列)。
 
     - flume: 空の樋（長方形、層流、20 区間）へポンプで流し込み、10 秒後にトレーサー 🍜 を放す
     - flume-hopper: ポンプ → じょうご（小さな水槽）→ 遅れ 3 秒の細管 → 樋。じょうごに溜まってから流れる
     """
-    from network import Network  # 遅延 import（pixelwater 単体はセル・オートマトンだけで使える）
+    from moniac import Network  # 遅延 import（pixelwater 単体はセル・オートマトンだけで使える）
 
     net = Network(dt, fluid, mu=mu, mu_scale=mu_scale).tank("sea", 1.0, volume=1.0)
     net.channel("flume", "sea", length=2.0, cells=20, slope=0.05, section={"shape": "rect", "size": 0.05},

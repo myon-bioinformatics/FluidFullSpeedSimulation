@@ -35,8 +35,8 @@ from fluids import G, poiseuille_head, poiseuille_tau, torricelli_empty_time, to
 from fluids import mariotte_constant_time, mariotte_flow, siphon_drain_time, siphon_drain_time_with_inflow, siphon_flow
 from fluids import tip_period
 from fluids import AZEOTROPE_X, abv, bubble_t, mix_volume, mole_fraction, moles_for_abv, rayleigh_log, vle_y
-from network import OUTLET_MODES, Network, build, critical_gain, inverse_table, jsonable, peak_to_peak, register_law, settling_time, window
-from network import model_ttl, spec_ttl, ttl_model
+from moniac import OUTLET_MODES, Network, build, critical_gain, inverse_table, jsonable, peak_to_peak, register_law, settling_time, window
+from moniac import model_ttl, spec_ttl, ttl_model
 import pixelwater as pw
 
 FLUID_KEYS = REAL_FLUIDS  # 実験で回す流体（仮置きの流体は入れない）
@@ -935,7 +935,7 @@ def clog_prediction(q: float, strands: int, size: float, length: float, density:
     - 押し流し: ρ·g·w·Δ·(H − lip − Δ/2) ≥ Σ μ·(ρ_麺 − ρ)·g·a·L ⇔ Δ/2 + head ≥ h* = μ·PACKING·(ρ_麺/ρ − 1)·L
       → 流れ出す束の数 k* = ceil(2·(h* − head) / Δ₁)
     """
-    from network import PACKING
+    from moniac import PACKING
     sec = Section(BAMBOO["shape"], BAMBOO["size"])
     w = sec.top_width(lip)
     g = 9.80665

@@ -25,7 +25,7 @@ log(Euler/厳密)=-T*a²*h/2+O(h²)。
 
 ## 追加回帰
 
-tests/test_network.py の `SingleValveReview` は次を解析式と照合する。
+tests/test_moniac.py の `SingleValveReview` は次を解析式と照合する。
 
 - 開度0、1/4、1/2、3/4、1と刻み1/8、1/64。
 - 弁1本と2本（合計開度を同じにする）。
@@ -64,7 +64,7 @@ E01〜E29の合格と全数値の同一性は別であり、E11の値は上記�
 再現:
 
 ```python
-from network import Network
+from moniac import Network
 net = Network(64).tank("a", 1, volume=8).tank("b", 1)
 net.valve("a", "b", tau=1, opening=.25)
 net.run(64)  # ValueError: math domain error (q48)

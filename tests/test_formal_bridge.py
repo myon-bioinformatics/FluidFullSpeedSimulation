@@ -11,7 +11,7 @@ import unittest
 from fractions import Fraction
 
 from fixedq import ONE, DelayLine
-from network import Network
+from moniac import Network
 
 
 def quantity(integer):
