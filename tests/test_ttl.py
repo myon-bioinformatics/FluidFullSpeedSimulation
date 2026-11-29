@@ -170,6 +170,24 @@ class TTLTest(unittest.TestCase):
                                "<http://www.w3.org/ns/shacl#minInclusive> 1 ; <http://www.w3.org/ns/shacl#maxExclusive> 4 .")
         self.assertEqual(closed["urn:x:k"]["range"], "[1, 4)")
 
+    def test_unequal_near_zero_tau_preserves_outlet_proportions(self):
+        text = """@prefix f: <urn:ffss:field:> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <urn:x:> .
+ex:fast rdf:value 1e-309 .
+ex:slow rdf:value 2e-309 .
+ex:p f:tau ex:fast ; f:direction "forward" .
+ex:q f:tau ex:slow ; f:direction "forward" .
+ex:a ex:p ex:b ; ex:q ex:c ; f:volume 3 .
+<urn:ffss:spec> f:dt 1 ; f:t_end 1 .
+"""
+        res = simulate(text)
+        values = res["volumes_q"]
+        self.assertEqual(res["conservation_error_q"], 0)
+        self.assertEqual(sum(values.values()), 3 * ONE)
+        self.assertAlmostEqual(values["urn:x:b"] / ONE, 2.0, places=12)
+        self.assertAlmostEqual(values["urn:x:c"] / ONE, 1.0, places=12)
+
     def test_a_valve_whose_gain_sits_on_one_keeps_other_valves_bit_for_bit(self):
         """k がちょうど 1 に乗る弁（τ ≲ dt/34）は量子化前の dt/τ で分ける。乗らない弁だけの回路は今までと 1 ビットも変わらない。"""
         from moniac_engine import Network
