@@ -94,7 +94,8 @@ uv run python fluidfullspeedsimulation.py draw 🫙 --view files --out-dir build
 uv run python fluidfullspeedsimulation.py demos --check                      # 🎞️ README のデモが今のコードと同じか
 uv run python fluidfullspeedsimulation.py run 🚧                             # 🚧 慣性が要る題材をどれだけ外すか（数で記す）
 uv run python fluidfullspeedsimulation.py ttl experiments > p.ttl             # 📜 全実験の引数の既定値を TTL に（hubs・money・gold・rare-metal も）
-uv run python fluidfullspeedsimulation.py run E11 --ttl p.ttl                 # 📜 TTL で書き換えた値・係数で回す（verify --ttl も）
+uv run python fluidfullspeedsimulation.py ttl constants > c.ttl               # 🔢 実験が使う定数（竹・麺・カム表…）も TTL に
+uv run python fluidfullspeedsimulation.py run E11 --ttl p.ttl                 # 📜 TTL で書き換えた値・係数・定数で回す（verify --ttl も。定数は回す間だけ）
 uv run python -m pytest -q                              # 🧪 テスト（python -S -m unittest discover -s tests でも可）
 ```
 
@@ -108,7 +109,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 | 🔬 | `tests/test_experiments.py` | E01〜E33・📒 記録 |
 | 🟦 | `tests/test_pixelwater.py` | ドット絵・断面図・PNG / GIF・🎞️ デモ |
 | ⌨️ | `tests/test_cli.py` | コマンド・絵文字の引数 |
-| 📜 | `tests/test_ttl.py` | TTL ⇄ 係数・実験の引数・回路、🧠 概念の拡散 |
+| 📜 | `tests/test_ttl.py` | TTL ⇄ 係数・実験の引数・定数・回路、🧠 概念の拡散 |
 | 🔒 | `tests/test_fleet.py` | vendor の lock・親 workflow の固定 commit（親の `fleet_check.py`） |
 
 ### 🐍 / 🟩 名前で呼ぶ（`__main__` を通らない）

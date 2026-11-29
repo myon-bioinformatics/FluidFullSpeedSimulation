@@ -1,4 +1,5 @@
 """📜 TTL: 💴 HUB_FLOWS・▶️ 実験の引数・回路（spec）が同じ値・同じ型で行き来し、🧠 概念の関係が両向きの弁になる。"""
+import json
 import random
 import unittest
 
@@ -53,6 +54,32 @@ class TTLTest(unittest.TestCase):
                 self.assertTrue(out["ok"])
                 self.assertNotEqual(out["checks"], run_experiment("E01")["checks"])
 
+    def test_constants_roundtrip_and_override_only_while_running(self):
+        """🔢 実験が使う定数（竹・麺・カム表…）も TTL で。差し替えは回している間だけ、終われば元どおり。"""
+        import json
+        from fluidfullspeedsimulation import BAMBOO, constant_models, constants_overridden, tunable_constants
+        import fluidfullspeedsimulation as ffss
+        models = constant_models()
+        self.assertTrue({"BAMBOO", "STRAND", "RIG_OPEN", "CAM_TABLE", "NOODLES"} <= set(models))
+        self.assertNotIn("HUB_FLOWS", models)                                  # 💴 は hubs で
+        self.assertNotIn("ONE", models)                                        # 🔒 取り込んだ定数（fixedq）は触らない
+        self.assertEqual(json.dumps(ttl_model("constant", export_ttl("constants")), sort_keys=True),
+                         json.dumps(models, sort_keys=True))
+        before = run_experiment("E10")
+        for size in tries(4, digits=(2, 2)):
+            with self.subTest(size=size):
+                text = f"@prefix f: <{FIELD}> .\n<urn:ffss:constant:BAMBOO> f:size {size!r} .\n"
+                after = run_experiment("E10", constants=ttl_model("constant", text))
+                self.assertEqual(after["constants"], ["BAMBOO"])
+                self.assertNotEqual(after["checks"], before["checks"])
+                self.assertEqual(ffss.BAMBOO, BAMBOO)                          # 終われば元どおり
+        with constants_overridden({"CAM_TABLE": {"value": ((0, 0), (0.02, 0.0002))}}):
+            self.assertEqual(ffss.CAM_TABLE, [[0.0, 0.0], [0.02, 0.0002]])     # 元の形（リスト・浮動小数）に
+        self.assertEqual(ffss.CAM_TABLE, tunable_constants()["CAM_TABLE"])
+        for bad in ({"NOPE": {"value": 1}}, {"BAMBOO": {"sizes": 1}}, {"SKY": {"size": 1}}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                run_experiment("E10", constants=bad)
+
     def test_cli_ttl_and_run_override(self):
         import contextlib, io, tempfile, pathlib
         buf = io.StringIO()
@@ -67,6 +94,14 @@ class TTLTest(unittest.TestCase):
             path.write_text(f"<urn:ffss:experiment:E99> <{FIELD}rate> 1 .\n", encoding="utf-8")
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 main(["run", "E01", "--ttl", str(path)])
+            path.write_text(f"<urn:ffss:constant:NOPE> <{FIELD}value> 1 .\n", encoding="utf-8")
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                main(["run", "E01", "--ttl", str(path)])
+            path.write_text(f"<urn:ffss:constant:BAMBOO> <{FIELD}size> 0.05 .\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(main(["run", "E10", "--ttl", str(path), "--json"]), 0)
+            self.assertEqual(json.loads(out.getvalue())["constants"], ["BAMBOO"])
 
     def test_concepts_diffuse_through_two_way_valves(self):
         for tau in tries(2, digits=(-1, 1)):
