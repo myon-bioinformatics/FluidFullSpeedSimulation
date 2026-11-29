@@ -109,7 +109,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 | 🔬 | `tests/test_experiments.py` | E01〜E33・📒 記録 |
 | 🟦 | `tests/test_pixelwater.py` | ドット絵・断面図・PNG / GIF・🎞️ デモ |
 | ⌨️ | `tests/test_cli.py` | コマンド・絵文字の引数 |
-| 📜 | `tests/test_ttl.py` | TTL ⇄ 係数・実験の引数・定数・回路、🧠 概念の拡散 |
+| 📜 | `tests/test_ttl.py` | TTL ⇄ 係数・実験の引数・定数・回路、🧠 概念の拡散、🎚 値域つきの変数（ε） |
 | 🔒 | `tests/test_fleet.py` | vendor の lock・親 workflow の固定 commit（親の `fleet_check.py`） |
 
 ### 🐍 / 🟩 名前で呼ぶ（`__main__` を通らない）
@@ -136,6 +136,14 @@ ex:relatedTo f:tau 2 .                       # ⏱ 道の弁の時定数
 ex:A ex:relatedTo ex:B , ex:C .
 ex:A f:volume 3 .                            # 初めの量（ほかは 0）
 <urn:ffss:spec> f:dt 0.5 ; f:t_end 60 .""")
+```
+
+🎚 数の `rdf:value` を持つ主語は**変数**で、値域は SHACL（`sh:minExclusive`・`sh:minInclusive`・`sh:maxInclusive`・`sh:maxExclusive`）。係数の目的語にその IRI を書くと、その値で組む（1 か所を動かせば、使っている係数が全部動く。値域の外は `ValueError`）。FFSS の語彙ではないので、ONTO に登録した変数（ε: 0 < ε ≤ 1/100）をそのまま貼れる。0 に近い τ でも総量は 1 ulp も変わらない:
+
+```turtle
+@prefix f: <urn:ffss:field:> .  @prefix sh: <http://www.w3.org/ns/shacl#> .  @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+<urn:onto:variable:epsilon> rdf:value 1e-9 ; sh:minExclusive 0 ; sh:maxInclusive 1e-2 .
+<urn:example:すぐ流す> f:tau <urn:onto:variable:epsilon> ; f:direction "forward" .
 ```
 
 📦 係数を変えて流し続けるときは `build(新しい spec).carry(今の回路)`（槽と遅れの管の中身を引き継ぐ。`add={槽: 量}` で ⚡ 刺激）。

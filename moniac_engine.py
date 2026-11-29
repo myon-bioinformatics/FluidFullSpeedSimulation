@@ -38,6 +38,7 @@ import json
 import math
 import random
 import re
+import sys
 import urllib.parse
 from collections import deque
 from dataclasses import dataclass
@@ -856,6 +857,14 @@ class Network:
             self.nodes[name]["v"] += to_q(amount)
         return self
 
+    def _valve_rates(self, valves: list[int]) -> list[float]:
+        """弁ごとの 開き具合 × λ·dt（λ·dt = dt/τ = −ln(1 − k)）。k がちょうど 1 に乗った弁（τ が dt の 1/34 より小さく、
+        e^(−dt/τ) が Q の刻みより小さい。🎚 ε のような 0 に近い τ）だけ、量子化の前の dt/τ で出す（−ln 0 = ∞ を避ける）。
+        ほかの弁の値は 1 ビットも変わらない。合計が float に収まるよう上を切る。"""
+        top = sys.float_info.max / max(len(valves), 1)
+        return [from_q(ln["last_opening"]) * (-math.log1p(-from_q(ln["k"])) if ln["k"] < ONE else min(self.dt / ln["tau"], top))
+                for ln in (self.links[i] for i in valves)]
+
     def _by_src(self) -> dict[str, list[int]]:
         if self._groups is None or self._groups[0] != len(self.links):
             groups: dict[str, list[int]] = {}
@@ -938,7 +947,7 @@ class Network:
             if not valves or (len(valves) == 1 and not pumped and self.links[valves[0]]["last_opening"] >= ONE):
                 continue  # 全開の弁 1 本だけなら法則のままで厳密。開き具合が 1 でなければ、下で 1 − e^(−開き具合·dt/τ) に置き直す
             # 速さ × dt = 開き具合 × dt/τ（dt/τ = −ln(1 − k)。k は弁を作ったときの厳密離散化ゲイン）
-            weights = [from_q(self.links[i]["last_opening"]) * -math.log1p(-from_q(self.links[i]["k"])) for i in valves]
+            weights = self._valve_rates(valves)
             scale = sum(weights)
             if node["v"] <= 0 or scale <= 0.0:
                 continue
@@ -986,7 +995,7 @@ class Network:
                 req[valves[-1]] += rest
                 continue
             valves = [i for i in idx if self.links[i]["kind"] == "valve"]
-            weights = [from_q(self.links[i]["last_opening"]) * -math.log1p(-from_q(self.links[i]["k"])) for i in valves]
+            weights = self._valve_rates(valves)
             scale = sum(weights)
             if scale <= 0.0:
                 continue
@@ -1473,10 +1482,13 @@ def jsonable(obj):
 # 槽は <urn:ffss:tank:名前>、管は <urn:ffss:link:番号>、回路全体は <urn:ffss:spec>、係数は <urn:ffss:field:キー>。
 # 💴 HUB_FLOWS は <urn:ffss:hub:名前>、▶️ 実験の引数は <urn:ffss:experiment:E01> のように同じ形で書ける。
 # 述語に f:tau または f:direction を指定した関係だけが流路になる。
+# 🎚 数の rdf:value を持つ主語は変数（値域は sh:minExclusive など）。係数の目的語にその IRI を書くと、その値で組む。
 # 読めるのは Turtle の 1 部（@prefix・@base・a・; ・,・数・文字列・型・言語タグ）。空白ノードと ( ) は読まない。
 FFSS = "urn:ffss:"
 FIELD = FFSS + "field:"
 JSON_TYPE = FFSS + "parameter-json"  # 組・表・None は JSON の字句で（組は読み戻すとタプル）
+RDF_VALUE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#value"  # 🎚 変数の値。値域は SHACL（ttl_variables）
+SHACL = "http://www.w3.org/ns/shacl#"
 _TTL = re.compile(r'''\s+|\#[^\n]*|(?P<iri><[^<>"{}|^`\\\s]*>)
   |(?P<str>"""(?:[^"\\]|\\.|"(?!""))*"""|\'\'\'(?:[^'\\]|\\.|'(?!''))*\'\'\'|"(?:[^"\\\n\r]|\\.)*"|'(?:[^'\\\n\r]|\\.)*')
      (?:@(?P<lang>[A-Za-z]+(?:-[A-Za-z0-9]+)*)|(?P<typed>\^\^))?
@@ -1687,20 +1699,56 @@ def spec_ttl(spec: dict) -> str:
     return write_ttl(triples)
 
 
+def ttl_variables(text) -> dict:
+    """🎚 変数 {IRI: {"value": 数, "range": "(0, 0.01]", "minExclusive": 0, …}}: 数の rdf:value を持つ主語。値域は SHACL の
+    sh:minInclusive・sh:minExclusive・sh:maxInclusive・sh:maxExclusive（FFSS の語彙ではないので、ONTO に登録した変数を
+    そのまま貼れる）。値が値域の外なら ValueError。係数の目的語に変数の IRI を書くと（``ex:関連 f:tau ex:ε .``）ttl_spec は
+    その値で組む: 値を 1 か所で動かせば、使っている係数が全部動く。"""
+    triples = read_ttl(text) if isinstance(text, str) else list(text)
+    found: dict[str, dict] = {}
+    for s, p, o in triples:
+        key = "value" if p == RDF_VALUE else p[len(SHACL):] if p.startswith(SHACL) else ""
+        if key in ("value", "minInclusive", "minExclusive", "maxInclusive", "maxExclusive") and not isinstance(o, Iri):
+            if key in found.setdefault(s, {}):
+                raise ValueError(f"TTL: 重なった値 {s} {p}")
+            found[s][key] = None if isinstance(o, Literal) and o.language else field_value(o)
+    number = lambda x: type(x) in (int, float) and math.isfinite(x)
+    variables = {}
+    for s, v in found.items():
+        if not number(v.get("value")):                             # 数でない rdf:value（ただの注記）は変数にしない
+            continue
+        if not all(number(x) for x in v.values()):
+            raise ValueError(f"TTL: {s} の値域は有限の数で")
+        x = v["value"]
+        low = ("[", v["minInclusive"]) if "minInclusive" in v else ("(", v.get("minExclusive", -math.inf))
+        high = (v["maxInclusive"], "]") if "maxInclusive" in v else (v.get("maxExclusive", math.inf), ")")
+        v["range"] = f"{low[0]}{low[1]:g}, {high[0]:g}{high[1]}"
+        if not (x >= v.get("minInclusive", x) and x > v.get("minExclusive", -math.inf)
+                and x <= v.get("maxInclusive", x) and x < v.get("maxExclusive", math.inf)):
+            raise ValueError(f"TTL: {s} = {x:g} は値域 {v['range']} の外")
+        variables[s] = v
+    return variables
+
+
 def ttl_spec(text) -> dict:
     """TTL（か read_ttl の文の列）→ build の spec。書かれていない槽は断面 1（area）・空で作る。
 
     述語の f:direction は "forward" または "both"。従来の述語上の f:tau は双方向。
     <urn:ffss:link> の既定係数だけでは意味的な関係を弁にしない。
+    係数の目的語が 🎚 変数（ttl_variables）の IRI なら、その値で組む。
     """
     triples = read_ttl(text) if isinstance(text, str) else list(text)
+    variables = ttl_variables(triples)
     fields: dict[str, dict] = {}
     for s, p, o in triples:
         if p.startswith(FIELD):
             here = fields.setdefault(s, {})
             if p[len(FIELD):] in here:
                 raise ValueError(f"TTL: 重なった値 {s} {p}")
-            here[p[len(FIELD):]] = o[len(FFSS) + 5:] if isinstance(o, Iri) and o.startswith(FFSS + "tank:") else field_value(o)
+            here[p[len(FIELD):]] = (o[len(FFSS) + 5:] if isinstance(o, Iri) and o.startswith(FFSS + "tank:")
+                                    else variables[o]["value"] if isinstance(o, Iri) and o in variables else field_value(o))
+            if isinstance(o, Iri) and here[p[len(FIELD):]] is o and p[len(FIELD):] not in ("src", "dst", "sensor"):
+                raise ValueError(f"TTL: {s} {p} の {o} は変数でない（数の rdf:value が要る）")
     kinds = {p for _, p, _ in triples}
     directions = {}
     for predicate in kinds & fields.keys():

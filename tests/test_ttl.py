@@ -1,5 +1,6 @@
 """📜 TTL: 💴 HUB_FLOWS・▶️ 実験の引数・回路（spec）が同じ値・同じ型で行き来し、🧠 概念の関係が両向きの弁になる。"""
 import json
+import math
 import random
 import unittest
 
@@ -137,6 +138,54 @@ class TTLTest(unittest.TestCase):
                 self.assertEqual(bumped.total_q(), first.total_q() + ONE)
         with self.assertRaises(ValueError):
             build(hub_spec("money")).carry(build(hub_spec("gold")))
+
+    def test_variables_with_a_range_move_every_coefficient_that_names_them(self):
+        """🎚 数の rdf:value を持つ主語は変数。値域（SHACL）の中ならどこでも組め、外は止める。0 に近い τ（ε）でも ⚖️ ±0。"""
+        from moniac_engine import ttl_variables
+        text = ("@prefix f: <urn:ffss:field:> .\n@prefix sh: <http://www.w3.org/ns/shacl#> .\n"
+                "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix ex: <urn:x:> .\n"
+                "ex:eps rdf:value {eps!r} ; sh:minExclusive 0 ; sh:maxInclusive 1e-2 ; ex:note \"ε\"@ja .\n"
+                "ex:p f:tau ex:eps ; f:direction \"forward\" .\nex:q f:tau ex:eps ; f:direction \"forward\" .\n"
+                "ex:a ex:p ex:b ; ex:q ex:c ; f:volume 3 .\n<urn:ffss:spec> f:t_end 2 .\n")
+        known = ttl_variables(text.format(eps=1e-9))
+        self.assertEqual(known, {"urn:x:eps": {"value": 1e-9, "minExclusive": 0, "maxInclusive": 0.01, "range": "(0, 0.01]"}})
+        rng = random.Random(6)
+        picks = [round(rng.uniform(1, 9.99), 2) * 10.0 ** -rng.randint(3, 307) for _ in range(6)] + [1e-2, 5e-324]   # A×10^-N と両端
+        for eps in picks:
+            with self.subTest(eps=eps):
+                spec = ttl_spec(text.format(eps=eps))
+                self.assertEqual([ln["tau"] for ln in spec["links"]], [eps, eps])       # 1 か所の値が両方の弁に
+                res = simulate(text.format(eps=eps))
+                self.assertEqual(res["conservation_error_q"], 0)
+                self.assertEqual(sum(res["volumes_q"].values()), 3 * ONE)
+                self.assertLessEqual(res["volumes_q"]["urn:x:a"], 1)                    # ほぼ瞬時: 元の槽には 1 ulp も残らない程度
+                self.assertLessEqual(abs(res["volumes_q"]["urn:x:b"] - res["volumes_q"]["urn:x:c"]), 1024)   # 同じ τ なら半分ずつ
+        for eps in (0, 0.5, -1e-3):
+            with self.subTest(eps=eps), self.assertRaisesRegex(ValueError, r"値域 \(0, 0\.01\] の外"):
+                ttl_spec(text.format(eps=eps))
+        with self.assertRaisesRegex(ValueError, "変数でない"):                                # 綴りの違う IRI・数でない rdf:value
+            ttl_spec(text.format(eps=1e-9).replace("f:tau ex:eps ; f:direction \"forward\" .\nex:q", "f:tau ex:epss ; f:direction \"forward\" .\nex:q"))
+        self.assertEqual(ttl_variables('<urn:x:n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#value> "注記"@ja .'), {})
+        closed = ttl_variables("<urn:x:k> <http://www.w3.org/1999/02/22-rdf-syntax-ns#value> 2 ; "
+                               "<http://www.w3.org/ns/shacl#minInclusive> 1 ; <http://www.w3.org/ns/shacl#maxExclusive> 4 .")
+        self.assertEqual(closed["urn:x:k"]["range"], "[1, 4)")
+
+    def test_a_valve_whose_gain_sits_on_one_keeps_other_valves_bit_for_bit(self):
+        """k がちょうど 1 に乗る弁（τ ≲ dt/34）は量子化前の dt/τ で分ける。乗らない弁だけの回路は今までと 1 ビットも変わらない。"""
+        from moniac_engine import Network
+        net = Network(dt=1.0)
+        for name, volume in (("a", 3.0), ("b", 0.0), ("c", 0.0)):
+            net.tank(name, area=1.0, volume=volume)
+        fast, slow = net.valve("a", "b", tau=1e-3), net.valve("a", "c", tau=2.0)
+        self.assertEqual(net.links[0]["k"], ONE)
+        net.step(0)
+        fast_rate, slow_rate = net._valve_rates([0, 1])
+        self.assertEqual(fast_rate, 1000.0)                                               # dt/τ（k = 1 に乗った方）
+        self.assertEqual(slow_rate, -math.log1p(-net.links[1]["k"] / ONE))                # −ln(1 − k)（今までどおり）
+        for n in range(1, 4):
+            net.step(n)
+        self.assertEqual(net.total_q(), 3 * ONE)
+        self.assertGreater(net.nodes["b"]["v"], 2000 * net.nodes["c"]["v"] // 2)          # ほとんどが速い弁へ
 
     def test_relation_defaults_and_errors(self):
         text = "<urn:x:a> <urn:x:p> <urn:x:b> .\n"
