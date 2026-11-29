@@ -858,12 +858,20 @@ class Network:
         return self
 
     def _valve_rates(self, valves: list[int]) -> list[float]:
-        """弁ごとの 開き具合 × λ·dt（λ·dt = dt/τ = −ln(1 − k)）。k がちょうど 1 に乗った弁（τ が dt の 1/34 より小さく、
-        e^(−dt/τ) が Q の刻みより小さい。🎚 ε のような 0 に近い τ）だけ、量子化の前の dt/τ で出す（−ln 0 = ∞ を避ける）。
-        ほかの弁の値は 1 ビットも変わらない。合計が float に収まるよう上を切る。"""
-        top = sys.float_info.max / max(len(valves), 1)
-        return [from_q(ln["last_opening"]) * (-math.log1p(-from_q(ln["k"])) if ln["k"] < ONE else min(self.dt / ln["tau"], top))
-                for ln in (self.links[i] for i in valves)]
+        """弁ごとの 開き具合 × λ·dt。ゲインが 1 に丸まる弁は量子化前の dt/τ を使う。"""
+        links = [self.links[i] for i in valves]
+        openings = [from_q(ln["last_opening"]) for ln in links]
+        rates = [opening * (-math.log1p(-from_q(ln["k"])) if ln["k"] < ONE else self.dt / ln["tau"])
+                 if opening else 0.0 for ln, opening in zip(links, openings)]
+        if math.isfinite(sum(rates)):
+            return rates
+        # Beyond the float range, the transfer fraction is already 1. Scale all
+        # rates together so both outlet shares and the uniform-inflow path keep their ratios.
+        dt = Fraction(self.dt)
+        exact = [Fraction(opening) * dt / Fraction(ln["tau"]) if opening and ln["k"] == ONE else Fraction(rate)
+                 for ln, opening, rate in zip(links, openings, rates)]
+        factor = Fraction(1 << 512) / max(exact)
+        return [float(rate * factor) for rate in exact]
 
     def _by_src(self) -> dict[str, list[int]]:
         if self._groups is None or self._groups[0] != len(self.links):
