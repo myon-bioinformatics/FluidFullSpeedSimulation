@@ -5442,7 +5442,8 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--jsonl", metavar="PATH", help="プロッター記録を JSONL へ")
         sp.add_argument("--verbose", "-v", action="store_true", help="通った検証も並べる")
         sp.add_argument("--ttl", metavar="PATH", help="📜 引数・定数を TTL で上書き（<urn:ffss:experiment:E11> f:q1 3e-4 . ・"
-                                                     "<urn:ffss:constant:BAMBOO> f:size 0.05 . の形。ttl experiments / ttl constants が雛形）")
+                                                     "<urn:ffss:constant:BAMBOO> f:size 0.05 . の形。ttl experiments / ttl constants が雛形。"
+                                                     "値には 🎚 値域つきの変数の IRI も書ける）")
     return p
 
 
@@ -5492,16 +5493,16 @@ def main(argv=None) -> int:
     if args.command == "ttl":
         sys.stdout.write(export_ttl(args.model))
         return 0
-    triples = read_ttl(Path(args.ttl).read_text(encoding="utf-8")) if args.ttl else []
-    overrides, constants = ttl_model("experiment", triples), ttl_model("constant", triples)
-    unknown = set(overrides) - set(EXPERIMENTS)
-    if unknown:
-        parser.error(f"--ttl: 知らない実験 {sorted(unknown)}")
-    try:
-        with constants_overridden(constants):                     # 🔢 知らない定数・キーはここで止める（回す前に）
+    try:                                                          # 📜 読めない TTL・値域の外の変数・知らない定数は回す前に止める
+        triples = read_ttl(Path(args.ttl).read_text(encoding="utf-8")) if args.ttl else []
+        overrides, constants = ttl_model("experiment", triples), ttl_model("constant", triples)
+        with constants_overridden(constants):
             pass
     except ValueError as error:
         parser.error(f"--ttl: {error}")
+    unknown = set(overrides) - set(EXPERIMENTS)
+    if unknown:
+        parser.error(f"--ttl: 知らない実験 {sorted(unknown)}")
     results = ([run_experiment(args.experiment, constants=constants, **overrides.get(args.experiment, {}))] if args.command == "run"
                else verify_all(overrides=overrides, constants=constants)["results"])
     if args.jsonl:

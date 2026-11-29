@@ -79,9 +79,12 @@ PLACEHOLDER_MU_SCALE = {"namekian-water": 0.8, "poison-water": 5.0}
 for _key, _name, _icon, _note in (("namekian-water", "Namekian Water", "🟢", "さらさら"),
                                   ("poison-water", "Poison Water", "☠️", "どろっと")):
     _k = PLACEHOLDER_MU_SCALE[_key]
-    FLUIDS[_key] = Fluid(_key, _name, _icon, _W.rho, _W.mu * _k, (_W.mu_range[0] * _k, _W.mu_range[1] * _k), _W.temp_c,
-                         (f"仮置き: 密度は水と同じ、粘度は水の {_k:g} 倍（{_note}。架空の値で、中身は後で決める）",),
-                         placeholder=True)
+    FLUIDS[_key] = replace(
+        _W, key=_key, name=_name, icon=_icon, mu=_W.mu * _k,
+        mu_range=(_W.mu_range[0] * _k, _W.mu_range[1] * _k),
+        sources=(f"仮置き: 密度は水と同じ、粘度は水の {_k:g} 倍（{_note}。架空の値で、中身は後で決める）",),
+        placeholder=True,
+    )
 REAL_FLUIDS = tuple(k for k, f in FLUIDS.items() if not f.placeholder)
 
 
