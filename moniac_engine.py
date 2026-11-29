@@ -40,6 +40,7 @@ import random
 import re
 import urllib.parse
 from collections import deque
+from dataclasses import dataclass
 from typing import Callable
 
 from fractions import Fraction
@@ -1471,7 +1472,7 @@ def jsonable(obj):
 # --- 📜 TTL: 値・係数・数値を Turtle で（RDF の依存なし） -----------------------------
 # 槽は <urn:ffss:tank:名前>、管は <urn:ffss:link:番号>、回路全体は <urn:ffss:spec>、係数は <urn:ffss:field:キー>。
 # 💴 HUB_FLOWS は <urn:ffss:hub:名前>、▶️ 実験の引数は <urn:ffss:experiment:E01> のように同じ形で書ける。
-# ほかの IRI どうしの文（ex:A ex:relatedTo ex:B）は 🧠 両向きの弁（拡散）。弁の係数はその述語か <urn:ffss:link> に書く。
+# 述語に f:tau または f:direction を指定した関係だけが流路になる。
 # 読めるのは Turtle の 1 部（@prefix・@base・a・; ・,・数・文字列・型・言語タグ）。空白ノードと ( ) は読まない。
 FFSS = "urn:ffss:"
 FIELD = FFSS + "field:"
@@ -1487,6 +1488,22 @@ _ECHAR = re.compile(r'\\(?:u([0-9A-Fa-f]{4})|U([0-9A-Fa-f]{8})|(.))', re.S)
 
 class Iri(str):
     """TTL の IRI（文字列のリテラルと区別する）。"""
+
+
+@dataclass(frozen=True)
+class Literal:
+    """An annotated RDF literal. Convert to a Python value only at a model field."""
+    lexical: str
+    datatype: str | None = None
+    language: str | None = None
+
+
+def field_value(term):
+    if isinstance(term, Literal):
+        if term.language:
+            raise ValueError("TTL: language-tagged model field")
+        return _literal(term.lexical, term.datatype)
+    return term
 
 
 def _restore(value):
@@ -1544,17 +1561,24 @@ def read_ttl(text: str) -> list[tuple]:
             return Iri("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
         raise ValueError(f"TTL: IRI が要る（{m.group()!r}）")
 
-    def term():
+    def term(predicate):
         kind, m = take()
         if kind == "num":
             text = m.group()
+            if not predicate.startswith(FIELD):
+                datatype = "double" if "e" in text.lower() else "decimal" if "." in text else "integer"
+                return Literal(text, datatype="http://www.w3.org/2001/XMLSchema#" + datatype)
             return int(text) if re.fullmatch(r"[+-]?\d+", text) else float(text)
         if kind == "str":
             raw = m.group("str")
             body = raw[3:-3] if raw[:3] in ('"""', "'''") else raw[1:-1]
             lexical = _ECHAR.sub(lambda e: chr(int(e[1] or e[2], 16)) if e[1] or e[2] else
                                  {"t": "\t", "b": "\b", "n": "\n", "r": "\r", "f": "\f"}.get(e[3], e[3]), body)
-            return _literal(lexical, iri(*take("iri", "pname")) if m.group("typed") else None)
+            if m.group("typed"):
+                return Literal(lexical, datatype=iri(*take("iri", "pname")))
+            if m.group("lang"):
+                return Literal(lexical, language=m.group("lang"))
+            return lexical
         if kind == "word" and m.group() in ("true", "false"):
             return m.group() == "true"
         return iri(kind, m)
@@ -1573,10 +1597,10 @@ def read_ttl(text: str) -> list[tuple]:
             subject = iri(kind, m)
             while True:
                 predicate = iri(*take())
-                triples.append((subject, predicate, term()))
+                triples.append((subject, predicate, term(predicate)))
                 while tokens[i:i + 1] and tokens[i][1].group() == ",":
                     i += 1
-                    triples.append((subject, predicate, term()))
+                    triples.append((subject, predicate, term(predicate)))
                 if not (tokens[i:i + 1] and tokens[i][1].group() == ";"):
                     break
                 while tokens[i:i + 1] and tokens[i][1].group() == ";":
@@ -1592,6 +1616,9 @@ def read_ttl(text: str) -> list[tuple]:
 
 
 def _ttl_term(value) -> str:
+    if isinstance(value, Literal):
+        suffix = "@" + value.language if value.language else "^^<" + value.datatype + ">"
+        return json.dumps(value.lexical, ensure_ascii=False) + suffix
     if isinstance(value, Iri):
         if value.startswith(FIELD) and re.fullmatch(r"[a-z][a-z0-9_]*", value[len(FIELD):]):
             return "f:" + value[len(FIELD):]
@@ -1644,7 +1671,7 @@ def ttl_model(kind: str, text) -> dict:
             fields = models.setdefault(s[len(FFSS) + len(kind) + 1:], {})
             if p[len(FIELD):] in fields:
                 raise ValueError(f"TTL: 重なった値 {s} {p}")
-            fields[p[len(FIELD):]] = o
+            fields[p[len(FIELD):]] = field_value(o)
     return models
 
 
@@ -1663,24 +1690,26 @@ def spec_ttl(spec: dict) -> str:
 def ttl_spec(text) -> dict:
     """TTL（か read_ttl の文の列）→ build の spec。書かれていない槽は断面 1（area）・空で作る。
 
-    ほかの IRI どうしの文 ``ex:A ex:relatedTo ex:B`` は向きによらず 1 本の道で、A → B と B → A の弁（既定 law valve）。
-    弁の係数（tau など）は述語の主語（``ex:relatedTo f:tau 2``）か、全部の道の既定 ``<urn:ffss:link> f:tau 2`` から。
-    ``ex:A f:volume 3`` は概念 A の初めの量。文字列などの値（ex:A ex:label "…"）は回路に使わない（A は空の槽で残る）。
+    述語の f:direction は "forward" または "both"。従来の述語上の f:tau は双方向。
+    <urn:ffss:link> の既定係数だけでは意味的な関係を弁にしない。
     """
     triples = read_ttl(text) if isinstance(text, str) else list(text)
     fields: dict[str, dict] = {}
-    relations, paths = [], set()
     for s, p, o in triples:
         if p.startswith(FIELD):
             here = fields.setdefault(s, {})
             if p[len(FIELD):] in here:
                 raise ValueError(f"TTL: 重なった値 {s} {p}")
-            here[p[len(FIELD):]] = o[len(FFSS) + 5:] if isinstance(o, Iri) and o.startswith(FFSS + "tank:") else o
-        elif isinstance(o, Iri) and not s.startswith(FFSS) and not o.startswith(FFSS) and s != o:
-            if (min(s, o), max(s, o), p) not in paths:
-                paths.add((min(s, o), max(s, o), p))
-                relations.append((s, p, o))
-    kinds = {p for _s, p, _o in relations}
+            here[p[len(FIELD):]] = o[len(FFSS) + 5:] if isinstance(o, Iri) and o.startswith(FFSS + "tank:") else field_value(o)
+    kinds = {p for _, p, _ in triples}
+    directions = {}
+    for predicate in kinds & fields.keys():
+        params = fields[predicate]
+        if "direction" in params or "tau" in params:
+            direction = params.get("direction", "both")
+            if direction not in ("forward", "both") or isinstance(direction, Iri):
+                raise ValueError(f"TTL: {predicate} f:direction must be forward or both")
+            directions[predicate] = direction
     spec = dict(fields.get(FFSS + "spec", {}))
     tanks: dict[str, dict] = {}
 
@@ -1692,12 +1721,18 @@ def ttl_spec(text) -> dict:
         return name
 
     links = []
-    for s, p, o in triples:                                    # 🏛️ 槽は出てきた順に。ほかの IRI の主語・関係の目的語は概念の槽
-        for term in (s,) if p.startswith(FIELD) or s.startswith(FFSS) or not isinstance(o, Iri) else (s, o):
-            if term.startswith(FFSS + "tank:"):
-                tank(term[len(FFSS) + 5:], fields.get(term))
-            elif not term.startswith(FFSS) and term not in kinds:
-                tank(term, fields.get(term))
+    relations = {}
+    for s, p, o in triples:
+        if s.startswith(FFSS + "tank:"):
+            tank(s[len(FFSS) + 5:], fields.get(s))
+        elif not s.startswith(FFSS) and p.startswith(FIELD) and s not in directions:
+            if p[len(FIELD):] in ("volume", "area", "profile"):
+                tank(s, fields[s])
+        if p in directions and isinstance(o, Iri) and s != o:
+            tank(s, fields.get(s)), tank(o, fields.get(o))
+            relations[s, p, o] = None
+            if directions[p] == "both":
+                relations[o, p, s] = None
     for s, own in fields.items():
         if s.startswith(FFSS + "link:"):
             if "law" not in own or "src" not in own or "dst" not in own:
@@ -1709,10 +1744,10 @@ def ttl_spec(text) -> dict:
     default = fields.get(FFSS + "link", {})
     for s, p, o in relations:
         params = {"law": "valve", **default, **fields.get(p, {})}
+        params.pop("direction", None)
         if params["law"] == "valve" and "tau" not in params:
             raise ValueError(f"TTL: {p} の弁に f:tau が要る（述語か <{FFSS}link> に）")
-        for a, b in ((s, o), (o, s)):
-            links.append({**params, "src": tank(a), "dst": tank(b)})
+        links.append({**params, "src": s, "dst": o})
     if tanks:
         spec["tanks"] = list(tanks.values())
     if links:

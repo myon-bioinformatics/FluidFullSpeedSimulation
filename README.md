@@ -126,7 +126,7 @@ simulate({"dt": 0.02, "tanks": [{"name": "sea", "area": 1, "volume": 1}],
           "t_end": 25})
 ```
 
-📜 同じ仕様は TTL でも書ける（`spec_ttl` ⇄ `ttl_spec`。RDF の依存なし）。槽 `<urn:ffss:tank:名前>`、管 `<urn:ffss:link:番号>`、全体 `<urn:ffss:spec>`、係数 `<urn:ffss:field:キー>`。ほかの IRI どうしの文は 🧠 両向きの弁（拡散）で、係数は述語か `<urn:ffss:link>` に書く:
+📜 同じ仕様は TTL でも書ける（`spec_ttl` ⇄ `ttl_spec`。RDF の依存なし）。槽 `<urn:ffss:tank:名前>`、管 `<urn:ffss:link:番号>`、全体 `<urn:ffss:spec>`、係数 `<urn:ffss:field:キー>`。述語に `f:direction "forward"`（片方向）または `"both"`（双方向）を指定した関係が流路になる。述語に `f:tau` だけを指定すると双方向。全体の既定係数だけでは流路は増えない。
 
 ```python
 simulate("""@prefix ex: <urn:example:> .

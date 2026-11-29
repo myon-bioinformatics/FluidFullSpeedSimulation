@@ -5,7 +5,7 @@ import unittest
 from fixedq import ONE
 
 from fluidfullspeedsimulation import EXPERIMENTS, HUB_FLOWS, experiment_defaults, export_ttl, hub_network, hub_spec, main, run_experiment
-from moniac_engine import FIELD, Iri, build, model_ttl, read_ttl, simulate, spec_ttl, ttl_model, ttl_spec, write_ttl
+from moniac_engine import FIELD, Iri, Literal, field_value, build, model_ttl, read_ttl, simulate, spec_ttl, ttl_model, ttl_spec, write_ttl
 
 
 def tries(seed, n=4, digits=(1, 3)):
@@ -105,13 +105,11 @@ class TTLTest(unittest.TestCase):
 
     def test_relation_defaults_and_errors(self):
         text = "<urn:x:a> <urn:x:p> <urn:x:b> .\n"
-        with self.assertRaisesRegex(ValueError, "f:tau"):
-            ttl_spec(text)
-        spec = ttl_spec(text + f"<urn:ffss:link> <{FIELD}tau> 4 .\n<urn:x:q> <{FIELD}tau> 9 .\n<urn:x:a> <urn:x:q> <urn:x:b> .\n")
-        self.assertEqual([ln["tau"] for ln in spec["links"]], [4, 4, 9, 9])          # 述語の係数が既定より先
-        self.assertEqual([t["name"] for t in spec["tanks"]], ["urn:x:a", "urn:x:b"])   # 述語（urn:x:q）は槽にならない
-        alone = ttl_spec(text + f"<urn:ffss:link> <{FIELD}tau> 4 .\n<urn:x:c> <urn:x:label> \"c\"@en .\n")
-        self.assertEqual([t["name"] for t in alone["tanks"]], ["urn:x:a", "urn:x:b", "urn:x:c"])   # 値だけの概念も空の槽
+        self.assertEqual(ttl_spec(text), {})
+        declared = text + f'<urn:ffss:link> <{FIELD}tau> 4 .\n<urn:x:q> <{FIELD}direction> "forward" .\n'
+        spec = ttl_spec(declared + "<urn:x:a> <urn:x:q> <urn:x:b> .")
+        self.assertEqual(spec["links"], [dict(src="urn:x:a", dst="urn:x:b", tau=4, law="valve")])
+        self.assertEqual(ttl_spec(text + f"<urn:ffss:link> <{FIELD}tau> 4 ."), {})
         for bad in (f"<urn:ffss:link:1> <{FIELD}law> \"pump\" .", f"<urn:ffss:spec> <{FIELD}dt> 1 .\n<urn:ffss:spec> <{FIELD}dt> 2 .",
                     "[] <urn:x:p> <urn:x:b> .", "ex:a <urn:x:p> <urn:x:b> .", "<urn:x:a> <urn:x:p> <urn:x:b>"):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
@@ -125,8 +123,9 @@ class TTLTest(unittest.TestCase):
         self.assertEqual(triples[0], ("urn:b:s", "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", "urn:example:C"))
         self.assertIsInstance(triples[0][2], Iri)
         values = [o for _s, _p, o in triples[1:]]
-        self.assertEqual(values, [7, 0.5, 1e-3, -2, 0.5, 'two\nlines "quoted"', "it's", "é\t", True, (1, (2,))])
-        self.assertEqual([type(v) for v in values[:5]], [int, float, float, int, float])
+        self.assertEqual([field_value(v) for v in values], [7, 0.5, 1e-3, -2, 0.5, 'two\nlines "quoted"', "it's", "é\t", True, (1, (2,))])
+        self.assertEqual([type(field_value(v)) for v in values[:5]], [int, float, float, int, float])
+        self.assertIsInstance(values[0], Literal)
         self.assertEqual(read_ttl(write_ttl(triples)), triples)
 
 
