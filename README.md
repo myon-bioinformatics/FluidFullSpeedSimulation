@@ -93,6 +93,8 @@ uv run python fluidfullspeedsimulation.py draw 🪙 --frames 4 --rows 16        
 uv run python fluidfullspeedsimulation.py draw 🫙 --view files --out-dir build/pixel  # 🎞️ 断面図も GIF・PNG・受領記録に
 uv run python fluidfullspeedsimulation.py demos --check                      # 🎞️ README のデモが今のコードと同じか
 uv run python fluidfullspeedsimulation.py run 🚧                             # 🚧 慣性が要る題材をどれだけ外すか（数で記す）
+uv run python fluidfullspeedsimulation.py ttl experiments > p.ttl             # 📜 全実験の引数の既定値を TTL に（hubs・money・gold・rare-metal も）
+uv run python fluidfullspeedsimulation.py run E11 --ttl p.ttl                 # 📜 TTL で書き換えた値・係数で回す（verify --ttl も）
 uv run python -m pytest -q                              # 🧪 テスト（python -S -m unittest discover -s tests でも可）
 ```
 
@@ -106,6 +108,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 | 🔬 | `tests/test_experiments.py` | E01〜E33・📒 記録 |
 | 🟦 | `tests/test_pixelwater.py` | ドット絵・断面図・PNG / GIF・🎞️ デモ |
 | ⌨️ | `tests/test_cli.py` | コマンド・絵文字の引数 |
+| 📜 | `tests/test_ttl.py` | TTL ⇄ 係数・実験の引数・回路、🧠 概念の拡散 |
 | 🔒 | `tests/test_fleet.py` | vendor の lock・親 workflow の固定 commit（親の `fleet_check.py`） |
 
 ### 🐍 / 🟩 名前で呼ぶ（`__main__` を通らない）
@@ -122,6 +125,19 @@ simulate({"dt": 0.02, "tanks": [{"name": "sea", "area": 1, "volume": 1}],
           "tracers": [{"name": "somen", "node": "flume:0", "release": 15, "stop": "sea"}],
           "t_end": 25})
 ```
+
+📜 同じ仕様は TTL でも書ける（`spec_ttl` ⇄ `ttl_spec`。RDF の依存なし）。槽 `<urn:ffss:tank:名前>`、管 `<urn:ffss:link:番号>`、全体 `<urn:ffss:spec>`、係数 `<urn:ffss:field:キー>`。ほかの IRI どうしの文は 🧠 両向きの弁（拡散）で、係数は述語か `<urn:ffss:link>` に書く:
+
+```python
+simulate("""@prefix ex: <urn:example:> .
+@prefix f: <urn:ffss:field:> .
+ex:relatedTo f:tau 2 .                       # ⏱ 道の弁の時定数
+ex:A ex:relatedTo ex:B , ex:C .
+ex:A f:volume 3 .                            # 初めの量（ほかは 0）
+<urn:ffss:spec> f:dt 0.5 ; f:t_end 60 .""")
+```
+
+読めるのは Turtle の 1 部（`@prefix`・`@base`・`a`・`;`・`,`・数・文字列・型・言語タグ）。空白ノード・`( )` は読まない。組・表・`None` は `"…"^^<urn:ffss:parameter-json>`（JSON の字句）。
 
 ```bash
 # vendor/py_launch.cjs（親リポジトリの py_launch.cjs を vendor.lock.json で固定。Node 26+）
