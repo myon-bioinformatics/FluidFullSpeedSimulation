@@ -17,6 +17,9 @@ jobs:
   changes:
     name: Change detection
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-change-detection.yml@main
+    with:
+      suite_paths: >-
+        {"pytest-only":["tests/test_cli.py","tests/test_experiments.py","tests/test_fixedq.py","tests/test_fleet.py","tests/test_fluids.py","tests/test_formal_bridge.py","tests/test_moniac_engine.py","tests/test_pixelwater.py","tests/test_ttl.py"]}
 
   test:
     name: pytest (Python ${{ matrix.python-version }})
@@ -33,8 +36,8 @@ jobs:
       fail-fast: false
       matrix:
         # failure-identity の expected-reports と揃えること
-        # PR は最新 (3.15) の回帰テストと 3.12 の CLI 照合。ほかの版は push で確かめる。
-        python-version: ${{ github.event_name == 'pull_request' && fromJSON('["3.12", "3.15"]') || fromJSON('["3.11", "3.12", "3.13", "3.14", "3.15"]') }}
+        # 通常のテストファイルだけの PR は 3.15。CLI の入力・実装・設定が変わる場合は 3.12 でも照合する。
+        python-version: ${{ github.event_name == 'pull_request' && (needs.changes.outputs.run_all == 'false' && contains(fromJSON(needs.changes.outputs.selected_suites || '[]'), 'pytest-only')) && fromJSON('["3.15"]') || github.event_name == 'pull_request' && fromJSON('["3.12", "3.15"]') || fromJSON('["3.11", "3.12", "3.13", "3.14", "3.15"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,6 +85,6 @@ jobs:
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-junit-identity.yml@main
     with:
       commit-sha: ${{ github.event.pull_request.head.sha || github.sha }}
-      expected-reports: ${{ github.event_name == 'pull_request' && '["junit-py3.12/pytest-3.12.xml","junit-py3.15/pytest-3.15.xml"]' || '["junit-py3.11/pytest-3.11.xml","junit-py3.12/pytest-3.12.xml","junit-py3.13/pytest-3.13.xml","junit-py3.14/pytest-3.14.xml","junit-py3.15/pytest-3.15.xml"]' }}
+      expected-reports: ${{ github.event_name == 'pull_request' && (needs.changes.outputs.run_all == 'false' && contains(fromJSON(needs.changes.outputs.selected_suites || '[]'), 'pytest-only')) && '["junit-py3.15/pytest-3.15.xml"]' || github.event_name == 'pull_request' && '["junit-py3.12/pytest-3.12.xml","junit-py3.15/pytest-3.15.xml"]' || '["junit-py3.11/pytest-3.11.xml","junit-py3.12/pytest-3.12.xml","junit-py3.13/pytest-3.13.xml","junit-py3.14/pytest-3.14.xml","junit-py3.15/pytest-3.15.xml"]' }}
       artifact-pattern: "junit-py*"
       output-artifact: "failure-identity"
