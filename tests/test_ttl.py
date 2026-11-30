@@ -289,6 +289,21 @@ ex:a ex:p ex:b ; ex:q ex:c ; f:volume 3 .
         self.assertEqual(net.total_q(), 3 * ONE)
         self.assertGreater(net.nodes["b"]["v"], 2000 * net.nodes["c"]["v"] // 2)          # ほとんどが速い弁へ
 
+    def test_one_relation_pipe_takes_its_own_coefficient(self):
+        """🎛 f:law なしの <urn:ffss:link:…> は、その向きの関係の管 1 本だけを述語の係数の上で変える（逆向き・ほかの管は述語のまま）。"""
+        head = ("@prefix ex: <urn:example:> .\n@prefix f: <urn:ffss:field:> .\n"
+                "ex:r f:tau 2 .\nex:A ex:r ex:B , ex:C .\nex:A f:volume 3 .\n<urn:ffss:spec> f:dt 0.5 ; f:t_end 20 .\n")
+        for tau in tries(3, digits=(-1, 1)):
+            with self.subTest(tau=tau):
+                spec = ttl_spec(head + f"<urn:ffss:link:A-B> f:src ex:A ; f:dst ex:B ; f:tau {tau!r} .\n")
+                taus = {(ln["src"][-1], ln["dst"][-1]): ln["tau"] for ln in spec["links"]}
+                self.assertEqual(taus, {("A", "B"): tau, ("B", "A"): 2, ("A", "C"): 2, ("C", "A"): 2})
+                self.assertTrue(all(ln["law"] == "valve" for ln in spec["links"]))
+                self.assertEqual(ttl_spec(spec_ttl(spec)), spec)                         # 📜 書き出すと管ごとの係数
+                self.assertEqual(simulate(head + f"<urn:ffss:link:A-B> f:src ex:A ; f:dst ex:B ; f:tau {tau!r} .\n")["conservation_error_q"], 0)
+        with self.assertRaisesRegex(ValueError, "関係（述語の管）がない"):
+            ttl_spec(head + "<urn:ffss:link:B-C> f:src ex:B ; f:dst ex:C ; f:tau 1 .\n")
+
     def test_relation_defaults_and_errors(self):
         text = "<urn:x:a> <urn:x:p> <urn:x:b> .\n"
         self.assertEqual(ttl_spec(text), {})
