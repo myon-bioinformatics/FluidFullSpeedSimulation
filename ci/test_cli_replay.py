@@ -17,6 +17,15 @@ def test_default_experiments_match_reference(tmp_path):
                 [python, "-S", str(CLI), "verify", "--json", "--jsonl", "runs.jsonl"],
                 cwd=directory, stdout=summary, check=True,
             )
+        with (directory / "experiments.ttl").open("wb") as turtle:
+            subprocess.run(
+                [python, "-S", str(CLI), "ttl", "experiments"],
+                cwd=directory, stdout=turtle, check=True,
+            )
+        subprocess.run(
+            [python, "-S", str(CLI), "run", "E11", "--ttl", "experiments.ttl", "--jsonl", "moniac.jsonl"],
+            cwd=directory, stdout=subprocess.DEVNULL, check=True,
+        )
 
     reference = tmp_path / "reference"
     candidate = tmp_path / "candidate"
@@ -25,7 +34,7 @@ def test_default_experiments_match_reference(tmp_path):
         run(sys.executable, candidate)
         job.result()
 
-    for name in ("summary.json", "runs.jsonl"):
+    for name in ("summary.json", "runs.jsonl", "experiments.ttl", "moniac.jsonl"):
         expected, actual = reference / name, candidate / name
         assert expected.stat().st_size > 0, name
         with expected.open("rb") as left, actual.open("rb") as right:

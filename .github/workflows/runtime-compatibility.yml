@@ -24,17 +24,6 @@ jobs:
       commands: |
         python -S -m unittest discover -s tests -v
         python -S fluidfullspeedsimulation.py run E01
-        # Compare the published CLI formats once on Linux, with the latest lane as the reference.
-        if [[ "$RUNNER_OS" == Linux ]] && python -c 'import sys; sys.exit(sys.version_info[:2] != (3, 15))'; then
-          output_dir=$(mktemp -d)
-          trap 'rm -rf "$output_dir"' EXIT
-          for version in 3.15 3.12; do
-            uv run --no-project --python "$version" python -S fluidfullspeedsimulation.py ttl experiments > "$output_dir/experiments-$version.ttl"
-            uv run --no-project --python "$version" python -S fluidfullspeedsimulation.py run E11 --ttl "$output_dir/experiments-$version.ttl" --jsonl "$output_dir/moniac-$version.jsonl"
-          done
-          diff -u "$output_dir/experiments-3.15.ttl" "$output_dir/experiments-3.12.ttl"
-          diff -u "$output_dir/moniac-3.15.jsonl" "$output_dir/moniac-3.12.jsonl"
-        fi
 
   # 🔁 own sources follow main: on schedule / manual run, take main of own repositories and push to main
   follow-main:
