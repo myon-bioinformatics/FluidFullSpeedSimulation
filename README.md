@@ -74,6 +74,8 @@
 
 ## 🚀 使い方
 
+🐍 Python 3.11 以降（✅ 3.12 は 3.15 との CLI 照合で確認済み ／ 🧪 実装とテストは最新の 3.x ／ ⭐ 推奨: 最新の 3.x）
+
 ```bash
 uv sync --locked                                       # 🔒 uv.lock どおり（実行は標準ライブラリだけ）
 uv run python fluidfullspeedsimulation.py verify        # ✅ 全実験 → 終了コード 0 / 1
