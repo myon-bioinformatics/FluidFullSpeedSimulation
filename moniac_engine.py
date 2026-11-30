@@ -1750,6 +1750,8 @@ def ttl_spec(text) -> dict:
 
     述語の f:direction は "forward" または "both"。従来の述語上の f:tau は双方向。
     <urn:ffss:link> の既定係数だけでは意味的な関係を弁にしない。
+    🎛 f:law を書かず f:src・f:dst だけの <urn:ffss:link:名前> は、同じ向き（src → dst）の関係の管 1 本の係数を、述語の係数の上に置く
+    （述語ごとの指定はそのまま、管 1 本だけ変えられる）。その向きの関係がなければ ValueError。
     係数の目的語が 🎚 変数（ttl_variables）の IRI なら、その値で組む。
     """
     triples = read_ttl(text) if isinstance(text, str) else list(text)
@@ -1785,6 +1787,7 @@ def ttl_spec(text) -> dict:
 
     links = []
     relations = {}
+    tuned: dict[tuple, dict] = {}                      # 🎛 (src, dst) → 関係の管 1 本の係数
     for s, p, o in triples:
         if s.startswith(FFSS + "tank:"):
             tank(s[len(FFSS) + 5:], fields.get(s))
@@ -1798,19 +1801,28 @@ def ttl_spec(text) -> dict:
                 relations[o, p, s] = None
     for s, own in fields.items():
         if s.startswith(FFSS + "link:"):
-            if "law" not in own or "src" not in own or "dst" not in own:
+            if "src" not in own or "dst" not in own:
                 raise ValueError(f"TTL: {s} に law・src・dst が要る")
+            if "law" not in own:
+                tuned[own["src"], own["dst"]] = {k: v for k, v in own.items() if k not in ("src", "dst")}
+                continue
             tank(own["src"]), tank(own["dst"])
             if own.get("sensor") is not None:
                 tank(own["sensor"])
             links.append(dict(own))
     default = fields.get(FFSS + "link", {})
+    used = set()
     for s, p, o in relations:
-        params = {"law": "valve", **default, **fields.get(p, {})}
+        params = {"law": "valve", **default, **fields.get(p, {}), **tuned.get((s, o), {})}
+        if (s, o) in tuned:
+            used.add((s, o))
         params.pop("direction", None)
         if params["law"] == "valve" and "tau" not in params:
             raise ValueError(f"TTL: {p} の弁に f:tau が要る（述語か <{FFSS}link> に）")
         links.append({**params, "src": s, "dst": o})
+    if set(tuned) - used:
+        src, dst = sorted(set(tuned) - used)[0]
+        raise ValueError(f"TTL: {src} → {dst} の関係（述語の管）がない（新しい管なら f:law も）")
     if tanks:
         spec["tanks"] = list(tanks.values())
     if links:

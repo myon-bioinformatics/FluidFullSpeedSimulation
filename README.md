@@ -131,7 +131,7 @@ simulate({"dt": 0.02, "tanks": [{"name": "sea", "area": 1, "volume": 1}],
           "t_end": 25})
 ```
 
-📜 同じ仕様は TTL でも書ける（`spec_ttl` ⇄ `ttl_spec`。RDF の依存なし）。槽 `<urn:ffss:tank:名前>`、管 `<urn:ffss:link:番号>`、全体 `<urn:ffss:spec>`、係数 `<urn:ffss:field:キー>`。述語に `f:direction "forward"`（片方向）または `"both"`（双方向）を指定した関係が流路になる。述語に `f:tau` だけを指定すると双方向。全体の既定係数だけでは流路は増えない。
+📜 同じ仕様は TTL でも書ける（`spec_ttl` ⇄ `ttl_spec`。RDF の依存なし）。槽 `<urn:ffss:tank:名前>`、管 `<urn:ffss:link:番号>`、全体 `<urn:ffss:spec>`、係数 `<urn:ffss:field:キー>`。述語に `f:direction "forward"`（片方向）または `"both"`（双方向）を指定した関係が流路になる。述語に `f:tau` だけを指定すると双方向。全体の既定係数だけでは流路は増えない。🎛 `f:law` を書かず `f:src`・`f:dst` だけの `<urn:ffss:link:名前>` は、その向きの関係の管 1 本だけ係数を変える（述語の係数はほかの管のまま）。
 
 ```python
 simulate("""@prefix ex: <urn:example:> .
