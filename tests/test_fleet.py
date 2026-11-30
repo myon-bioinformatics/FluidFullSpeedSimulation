@@ -19,7 +19,7 @@ def load_vendored(name, relpath):
 fleet = load_vendored("fluidfullspeedsimulation_fleet_check", "vendor/fleet_check.py")
 
 ROOT = fleet.repo_root(__file__)
-PARENT_PIN = "main"  # 🔁 own sources follow main (2026-11-28)
+PARENT_PINS = {"main", "88260920e95c9f4a27f98c165a67969b0a67a810"}
 ACCEPTED = {
     "vendor/cli_args.py",
     "vendor/py_launch.cjs",
@@ -33,7 +33,7 @@ class Fleet(unittest.TestCase):
         self.assertEqual({w for w in rows if not w.endswith("-LICENSE")}, set(ACCEPTED))
 
     def test_parent_workflows_use_the_reviewed_commit(self):
-        self.assertEqual(set(fleet.parent_refs(ROOT)), {PARENT_PIN})
+        self.assertEqual(set(fleet.parent_refs(ROOT)), PARENT_PINS)
 
 
 if __name__ == "__main__":

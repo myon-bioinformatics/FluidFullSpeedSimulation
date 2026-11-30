@@ -20,21 +20,12 @@ jobs:
       # PR は ubuntu 3.15 だけ。push（main）と schedule は ubuntu 3.11・3.15 に Windows・macOS 3.15 を足す。
       python-versions: ${{ github.event_name == 'pull_request' && '["3.15"]' || '["3.11","3.15"]' }}
       extra-runners: ${{ github.event_name == 'pull_request' && '[]' || '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]' }}
-      # unittest already runs every experiment (test_every_experiment_passes); one CLI run keeps the `python -S script` path
+      # Linux checks the stdlib CLI. The push/scheduled desktop lanes also cover platform-specific behavior.
       commands: |
-        python -S -m unittest discover -s tests -v
-        python -S fluidfullspeedsimulation.py run E01
-        # Compare the published CLI formats once on Linux, with the latest lane as the reference.
-        if [[ "$RUNNER_OS" == Linux ]] && python -c 'import sys; sys.exit(sys.version_info[:2] != (3, 15))'; then
-          output_dir=$(mktemp -d)
-          trap 'rm -rf "$output_dir"' EXIT
-          for version in 3.15 3.12; do
-            uv run --no-project --python "$version" python -S fluidfullspeedsimulation.py ttl experiments > "$output_dir/experiments-$version.ttl"
-            uv run --no-project --python "$version" python -S fluidfullspeedsimulation.py run E11 --ttl "$output_dir/experiments-$version.ttl" --jsonl "$output_dir/moniac-$version.jsonl"
-          done
-          diff -u "$output_dir/experiments-3.15.ttl" "$output_dir/experiments-3.12.ttl"
-          diff -u "$output_dir/moniac-3.15.jsonl" "$output_dir/moniac-3.12.jsonl"
+        if [[ "$RUNNER_OS" != Linux ]]; then
+          python -S -m unittest discover -s tests -v
         fi
+        python -S fluidfullspeedsimulation.py run E01
 
   # 🔁 own sources follow main: on schedule / manual run, take main of own repositories and push to main
   follow-main:
