@@ -21,15 +21,15 @@ from pathlib import Path
 import unittest
 
 import fluidfullspeedsimulation as ffs
-import pixelwater as pw
-from fixedq import from_q, qmul, random_scales, to_q
-from fluids import (
+import fluidlib.pixelwater as pw
+from fluidlib.fixedq import from_q, qmul, random_scales, to_q
+from fluidlib.fluids import (
     G, Section, abv, channel_flow, get_fluid, mariotte_constant_time, mariotte_flow, mix_volume, mole_fraction,
     moles_for_abv, overland_equilibrium, overland_power_law, overland_recession, overland_rise,
     overland_t_e_power_law, plan_width, rayleigh_log, siphon_drain_time, siphon_drain_time_with_inflow, siphon_flow,
     tip_period, torricelli_empty_time, wave_celerity,
 )
-from moniac_engine import Network, build, simulate
+from fluidlib.moniac_engine import Network, build, simulate
 
 
 # ──── experiments ─────────────────────────────────────────────────
@@ -876,7 +876,7 @@ class Outlets(unittest.TestCase):
         self.assertEqual(res["conservation_error_q"], 0)
 
     def test_outlet_mode_switch(self):
-        import moniac_engine
+        from fluidlib import moniac_engine
         with self.assertRaises(ValueError):
             moniac_engine.Network(dt=1.0, outlets="sometimes")
         with self.assertRaises(ValueError):
@@ -901,7 +901,7 @@ class Outlets(unittest.TestCase):
 
     def test_uniform_inflows_pump_fed_and_combined_tank_are_exact(self):
         import math as m
-        import moniac_engine
+        from fluidlib import moniac_engine
         for item in random_scales(293, 4, n_min=0, n_max=2):
             h = min(item["value"], 0.5)
             tau, dt = 20.0, 20.0 * h
@@ -934,7 +934,7 @@ class Outlets(unittest.TestCase):
                 self.assertEqual(res["conservation_error_q"], 0)
 
     def test_uniform_inflows_fill_an_empty_tank_and_keep_totals_in_a_ring(self):
-        import moniac_engine
+        from fluidlib import moniac_engine
         net = moniac_engine.Network(dt=4.0)
         net.tank("a", 1.0, volume=128.0).tank("b", 1.0)
         net.valve("a", "b", tau=16.0)
@@ -948,7 +948,7 @@ class Outlets(unittest.TestCase):
         self.assertAlmostEqual(from_q(net.nodes["a"]["v"]) / 128.0, 16.0 / 24.0, places=9)
 
     def test_inflow_mode_switch(self):
-        import moniac_engine
+        from fluidlib import moniac_engine
         with self.assertRaises(ValueError):
             moniac_engine.Network(dt=1.0, inflows="sometimes")
         spec = {"dt": 2.0, "t_end": 40.0, "tanks": [{"name": "a", "area": 1.0, "volume": 128.0},

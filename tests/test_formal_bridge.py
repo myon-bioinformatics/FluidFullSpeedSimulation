@@ -10,8 +10,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from fixedq import ONE, DelayLine
-from moniac_engine import Network
+from fluidlib.fixedq import ONE, DelayLine
+from fluidlib.moniac_engine import Network
 
 
 def quantity(integer):

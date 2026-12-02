@@ -1,4 +1,4 @@
-"""🌊 水力回路のエンジン（moniac_engine.py）: 総量の保存・組み立て・樋・運ばれる物、竹の傷み、麺、単弁の厳密解、丸め方 carry64。
+"""🌊 水力回路のエンジン（fluidlib/moniac_engine.py）: 総量の保存・組み立て・樋・運ばれる物、竹の傷み、麺、単弁の厳密解、丸め方 carry64。
 
 - moniac_engine: 総量の保存・組み立て（build / spec）・樋・運ばれる物・測る道具（critical_gain ほか）
 - bamboo_wear: 🎋 竹の傷み: 節の削り残しで竹が分かれる・割れ目からの漏れも総量に入る・おかしな傷みは断る。
@@ -11,8 +11,8 @@ import math
 import unittest
 
 import fluidfullspeedsimulation as ffs
-from fixedq import from_q, qmul, random_scales, to_q
-from moniac_engine import (
+from fluidlib.fixedq import from_q, qmul, random_scales, to_q
+from fluidlib.moniac_engine import (
     EJECT, LAWS, Network, PACKING, build, crest, critical_gain, jsonable, pile_height, register_law, settling_time,
     simulate,
 )
@@ -242,7 +242,7 @@ def _hp_two_stage(dt: float, tau1: float, tau2: float, steps: int, v0: float):
 
 
 def _two_stage(rounding: str, dt: float, v0: float, steps: int):
-    from moniac_engine import Network
+    from fluidlib.moniac_engine import Network
 
     net = Network(dt=dt, rounding=rounding)
     net.tank("a", 1.0, volume=v0)
@@ -261,7 +261,7 @@ class Rounding(unittest.TestCase):
         from decimal import Decimal, localcontext
         from fractions import Fraction
 
-        from fixedq import exp_neg_q
+        from fluidlib.fixedq import exp_neg_q
 
         for x in (Fraction(1, 512), Fraction(5, 96), Fraction(3, 4), Fraction(7, 2), Fraction(40), Fraction(0)):
             with localcontext() as ctx:
@@ -270,7 +270,7 @@ class Rounding(unittest.TestCase):
                 assert abs(exp_neg_q(x, 64) - want) <= Decimal("0.5000001")
 
     def test_carry64_keeps_total_and_stays_within_a_few_ulps(self):
-        from fixedq import ONE
+        from fluidlib.fixedq import ONE
 
         dt, steps = 0.25, 384
         worst = {}
@@ -284,7 +284,7 @@ class Rounding(unittest.TestCase):
         assert worst["q48"] > worst["carry64"]
 
     def test_carry64_only_touches_valve_only_tanks_and_default_is_q48(self):
-        from moniac_engine import ROUNDING_MODES, Network, build
+        from fluidlib.moniac_engine import ROUNDING_MODES, Network, build
 
         assert ROUNDING_MODES[0] == "q48" and Network(dt=1.0).rounding == "q48"
         try:
@@ -308,8 +308,8 @@ class Rounding(unittest.TestCase):
     def test_carry64_with_a_pump_out_matches_the_exact_answer(self):
         from decimal import Decimal, localcontext
 
-        from fixedq import ONE
-        from moniac_engine import Network
+        from fluidlib.fixedq import ONE
+        from fluidlib.moniac_engine import Network
 
         dt, steps, v0, tau, rate = 0.25, 128, 128.0, 32.0, 0.5  # dV/dt = −V/τ − q。空になる前に測る
         worst = {}
@@ -331,7 +331,7 @@ class Rounding(unittest.TestCase):
         assert worst["carry64"] <= 4 and worst["q48"] > worst["carry64"]
 
     def test_carry64_follows_a_moving_valve(self):
-        from moniac_engine import Network
+        from fluidlib.moniac_engine import Network
 
         net = Network(dt=0.5, rounding="carry64")
         net.tank("sea", 1.0, volume=64.0)
@@ -350,8 +350,8 @@ class Rounding(unittest.TestCase):
         """🚿 開き具合が 1 でない弁 1 本の槽: 既定（槽ごとに厳密）は V0·e^(−開き具合·t/τ) と合う。法則のまま（independent）は刻みの 1 次ずれる。"""
         import math
 
-        from fixedq import ONE
-        from moniac_engine import Network
+        from fluidlib.fixedq import ONE
+        from fluidlib.moniac_engine import Network
 
         got = {}
         for mode in ("exact", "independent"):

@@ -122,7 +122,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 from fluidfullspeedsimulation import run_experiment
 run_experiment("E05", gain_high=0.03)          # 既定値を上書きして回す
 
-from moniac_engine import simulate                    # 🧩 回路を JSON の仕様で組む
+from fluidlib.moniac_engine import simulate           # 🧩 回路を JSON の仕様で組む
 simulate({"dt": 0.02, "tanks": [{"name": "sea", "area": 1, "volume": 1}],
           "channels": [{"prefix": "flume", "dst": "sea", "length": 2, "cells": 20, "slope": 0.05,
                         "section": {"shape": "semicircle", "size": 0.04}}],
@@ -152,14 +152,14 @@ ex:A f:volume 3 .                            # 初めの量（ほかは 0）
 
 📦 係数を変えて流し続けるときは `build(新しい spec).carry(今の回路)`（槽と遅れの管の中身を引き継ぐ。`add={槽: 量}` で ⚡ 刺激）。
 
-🌐 ブラウザでは [🌊 流れの実験室](https://myon-bioinformatics.github.io/tools/#flow)（github.io）が、公開時のこの `moniac_engine.py` を Pyodide でそのまま動かす。TTL を貼る・🎛 係数を流しながら変える・2D / 3D で見る。💴🪙⛏️ は `ttl money|gold|rare-metal` の TTL のまま並ぶ。
+🌐 ブラウザでは [🌊 流れの実験室](https://myon-bioinformatics.github.io/tools/#flow)（github.io）が、公開時のこの `fluidlib/moniac_engine.py` を Pyodide でそのまま動かす。TTL を貼る・🎛 係数を流しながら変える・2D / 3D で見る。💴🪙⛏️ は `ttl money|gold|rare-metal` の TTL のまま並ぶ。
 
 読めるのは Turtle の 1 部（`@prefix`・`@base`・`a`・`;`・`,`・数・文字列・型・言語タグ）。空白ノード・`( )` は読まない。組・表・`None` は `"…"^^<urn:ffss:parameter-json>`（JSON の字句）。
 
 ```bash
 # vendor/py_launch.cjs（親リポジトリの py_launch.cjs を vendor.lock.json で固定。Node 26+）
 node vendor/py_launch.cjs --call run_experiment -- fluidfullspeedsimulation.py E08
-node vendor/py_launch.cjs --call simulate -- moniac_engine.py '{"dt":1,"tanks":[...],"links":[...],"t_end":10}'
+node vendor/py_launch.cjs --call simulate -- fluidlib/moniac_engine.py '{"dt":1,"tanks":[...],"links":[...],"t_end":10}'
 ```
 
 ### 🔒 vendor
@@ -282,7 +282,7 @@ uv run python fluidfullspeedsimulation.py draw moniac-drain --fluid ethanol --sc
     --file-prefix demo- --file-suffix _try   # 🎞️ GIF + 🖼️ PNG + 🧾 受領記録 JSON
 ```
 
-- 🧱 `pixelwater.py`: 1 行 = int 1 つのビット盤。落下（真下 → 斜め下）は毎ティック、横の広がりは流体ごとの整数スケジュール（base_rate × ν_water/ν、Bresenham 型の積算）。⚠️ 見た目のたとえで、粘性流れの物理モデルではない
+- 🧱 `fluidlib/pixelwater.py`: 1 行 = int 1 つのビット盤。落下（真下 → 斜め下）は毎ティック、横の広がりは流体ごとの整数スケジュール（base_rate × ν_water/ν、Bresenham 型の積算）。⚠️ 見た目のたとえで、粘性流れの物理モデルではない
 - 📛 名前: `<prefix><場面>_<流体>_s<seed>_t<ティック>_r<NN><suffix>`。`r<NN>` は同じ条件の何回目か（既存なら次の番号）。隣の `<name>.json` に plan（再現の引数）と bytes・sha256
 - 🎨 色は Ironmate の色 ID（💧 C02・🍶 C04・🧴 C01、壁 C07）と派生規則。`to_ironmate_artifact` で `ironmate-pixel-grid/1` に出せる
 - 🎞️ GIF は標準ライブラリだけ（LZW・前フレームとの差分矩形）。`scale` は 1 マスのピクセル数（既定 8）
@@ -293,7 +293,7 @@ uv run python fluidfullspeedsimulation.py draw moniac-drain --fluid ethanol --sc
 - ✂️ `take`: 取り分を切り出して端数は残りへ → 分けた合計が元と完全一致
 - 🔀 1 次遅れ（水槽 1 段）は `k = 2^−s` なら `(x − y) >> s` のシフトだけ
 - √ Torricelli・堰は `math.isqrt` の整数平方根、樋は「セル体積 → 流量」の表を二分探索で引く
-- 🎲 試す値は A×10^−N の A と N を乱数で選ぶ（`fixedq.random_scales`、Aoi の `draw_coefficients` と同じ作り方）。10^−3 刻みの決め打ちにしない
+- 🎲 試す値は A×10^−N の A と N を乱数で選ぶ（`fluidlib.fixedq.random_scales`、Aoi の `draw_coefficients` と同じ作り方）。10^−3 刻みの決め打ちにしない
 
 ## 🧪 流体（20 °C）
 
@@ -306,9 +306,9 @@ uv run python fluidfullspeedsimulation.py draw moniac-drain --fluid ethanol --sc
 | 🟢 namekian-water | 998.21 | 0.8013 | 0.803 | 🏷️ 仮置き（🟩、さらさら: 粘度は水の 0.8 倍。架空の値） |
 | ☠️ poison-water | 998.21 | 5.008 | 5.017 | 🏷️ 仮置き（🟪、どろっと: 粘度は水の 5 倍。架空の値） |
 
-`fluids.FLUIDS` に 1 行足せば流体を増やせる（出典と幅も一緒に書く）。🏷️ 仮置きの流体は描画では選べるが、実験の流体一覧には入れない（粘度の倍率は `fluids.PLACEHOLDER_MU_SCALE`）。
+`fluidlib.fluids.FLUIDS` に 1 行足せば流体を増やせる（出典と幅も一緒に書く）。🏷️ 仮置きの流体は描画では選べるが、実験の流体一覧には入れない（粘度の倍率は `fluidlib.fluids.PLACEHOLDER_MU_SCALE`）。
 
-🧊 水温: `get_fluid(key, temp_c)`・`Network(..., temp_c=10)`・spec の `"temp_c"` で μ・ρ が温度表（`fluids.TEMP_TABLES`）から動く。温度での変わり方を表から取り、20 °C では上の表の値にそろえる（比を掛ける）ので、温度を指定しない計算は 1 ビットも変わらない。
+🧊 水温: `get_fluid(key, temp_c)`・`Network(..., temp_c=10)`・spec の `"temp_c"` で μ・ρ が温度表（`fluidlib.fluids.TEMP_TABLES`）から動く。温度での変わり方を表から取り、20 °C では上の表の値にそろえる（比を掛ける）ので、温度を指定しない計算は 1 ビットも変わらない。
 
 | | 範囲 | 出典 |
 |---|---|---|
@@ -320,7 +320,7 @@ uv run python fluidfullspeedsimulation.py draw moniac-drain --fluid ethanol --sc
 
 幅 1 m・長さ 30 m・勾配 5 % の板に一様な雨（Manning: 360 mm/h、層流: 10.8 mm/h）。運動波の閉じた式は流量の形 Q(h) を問わない:
 特性線に沿って dh/dt = i、dx/dt = c(h) = dQ/dA なので、出口の水深は t_e = h_e/i（Q(h_e) = i·B·L）まで h = i·t、
-流量は Q(i·t)。やんだ後は Q(h)/(i·B) + c(h)·t = L を h について解く（`fluids.overland_*`）。
+流量は Q(i·t)。やんだ後は Q(h)/(i·B) + c(h)·t = L を h について解く（`fluidlib.fluids.overland_*`）。
 
 | 区間数 | dt [s] | 95 % 到達時刻 | 立ち上がり（0.2〜0.8 t_e） | 減衰（0.5〜2 t_e 後） | Q(t_e/2) |
 |---|---|---|---|---|---|

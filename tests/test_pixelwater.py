@@ -1,4 +1,4 @@
-"""🟦 描画（pixelwater.py）: ドット絵の水、断面図、PNG・GIF と受領記録、README のデモ GIF。
+"""🟦 描画（fluidlib/pixelwater.py）: ドット絵の水、断面図、PNG・GIF と受領記録、README のデモ GIF。
 
 - pixelwater: ビット盤の水（落下・横移動）・PNG / GIF・ファイル書き出し・断面図
 - draw_viscosity: File rendering must retain viscosity controls and reproducible receipts.
@@ -16,8 +16,8 @@ import unittest
 from pathlib import Path
 
 import fluidfullspeedsimulation as ffs
-import pixelwater as pw
-from fixedq import ONE, random_scales
+import fluidlib.pixelwater as pw
+from fluidlib.fixedq import ONE, random_scales
 
 
 # ──── pixelwater ──────────────────────────────────────────────────

@@ -4,10 +4,10 @@ import math
 import random
 import unittest
 
-from fixedq import ONE
+from fluidlib.fixedq import ONE
 
 from fluidfullspeedsimulation import EXPERIMENTS, HUB_FLOWS, experiment_defaults, export_ttl, hub_network, hub_spec, main, run_experiment
-from moniac_engine import FIELD, Iri, Literal, field_value, build, model_ttl, read_ttl, simulate, spec_ttl, ttl_model, ttl_spec, write_ttl
+from fluidlib.moniac_engine import FIELD, Iri, Literal, field_value, build, model_ttl, read_ttl, simulate, spec_ttl, ttl_model, ttl_spec, write_ttl
 
 
 def tries(seed, n=4, digits=(1, 3)):
@@ -141,7 +141,7 @@ class TTLTest(unittest.TestCase):
 
     def test_variables_with_a_range_move_every_coefficient_that_names_them(self):
         """🎚 数の rdf:value を持つ主語は変数。値域（SHACL）の中ならどこでも組め、外は止める。0 に近い τ（ε）でも ⚖️ ±0。"""
-        from moniac_engine import ttl_variables
+        from fluidlib.moniac_engine import ttl_variables
         text = ("@prefix f: <urn:ffss:field:> .\n@prefix sh: <http://www.w3.org/ns/shacl#> .\n"
                 "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix ex: <urn:x:> .\n"
                 "ex:eps rdf:value {eps!r} ; sh:minExclusive 0 ; sh:maxInclusive 1e-2 ; ex:note \"ε\"@ja .\n"
@@ -171,7 +171,7 @@ class TTLTest(unittest.TestCase):
         self.assertEqual(closed["urn:x:k"]["range"], "[1, 4)")
 
     def test_variable_range_describes_the_intersection_of_all_bounds(self):
-        from moniac_engine import RDF_VALUE, SHACL, ttl_variables
+        from fluidlib.moniac_engine import RDF_VALUE, SHACL, ttl_variables
 
         def definition(value, bounds):
             return f"<urn:x:k> <{RDF_VALUE}> {value} ; " + " ; ".join(
@@ -207,7 +207,7 @@ class TTLTest(unittest.TestCase):
                 ttl_variables(definition(2, bounds))
 
     def test_nonfinite_variable_values_and_bounds_are_rejected(self):
-        from moniac_engine import RDF_VALUE, SHACL, ttl_variables
+        from fluidlib.moniac_engine import RDF_VALUE, SHACL, ttl_variables
         predicates = [RDF_VALUE] + [SHACL + name for name in
                                    ("minInclusive", "minExclusive", "maxInclusive", "maxExclusive")]
         nonfinite = ['"NaN"^^<http://www.w3.org/2001/XMLSchema#double>',
@@ -274,7 +274,7 @@ ex:a ex:p ex:b ; ex:q ex:c ; f:volume 3 .
 
     def test_a_valve_whose_gain_sits_on_one_keeps_other_valves_bit_for_bit(self):
         """k がちょうど 1 に乗る弁（τ ≲ dt/34）は量子化前の dt/τ で分ける。乗らない弁だけの回路は今までと 1 ビットも変わらない。"""
-        from moniac_engine import Network
+        from fluidlib.moniac_engine import Network
         net = Network(dt=1.0)
         for name, volume in (("a", 3.0), ("b", 0.0), ("c", 0.0)):
             net.tank(name, area=1.0, volume=volume)

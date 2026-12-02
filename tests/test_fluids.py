@@ -1,4 +1,4 @@
-"""🧪 作動流体の物性と閉じた式（fluids.py）: 断面・樋・継ぎ目、水温、粘度のつまみ、エタノール・水の混合物。
+"""🧪 作動流体の物性と閉じた式（fluidlib/fluids.py）: 断面・樋・継ぎ目、水温、粘度のつまみ、エタノール・水の混合物。
 
 - fluids: 物性・閉じた式（Torricelli・Poiseuille）・断面・継ぎ目と曲がり
 - temperature: 🧊 水温: 温度表から μ・ρ を引く（get_fluid(key, temp_c)）と、Network・spec への通し方。
@@ -10,15 +10,15 @@ import math
 import random
 import unittest
 
-import pixelwater as pw
-from fixedq import from_q, random_scales
-from fluids import (
+import fluidlib.pixelwater as pw
+from fluidlib.fixedq import from_q, random_scales
+from fluidlib.fluids import (
     ABV_CHECK_ROWS, AZEOTROPE_X, FLUIDS, M_ETHANOL, M_WATER, Section, TEMP_TABLES, abv, bubble_t, channel_flow,
     density_20, fall_time, fluid_table, get_fluid, lip_flow, lip_head, mix_volume, moles_for_abv, normal_depth,
     orifice_cd, poiseuille_tau, rayleigh_log, side_spill, superelevation, table_value, temperature_range,
     torricelli_empty_time, torricelli_head, viscous_orifice, vle_y,
 )
-from moniac_engine import Network, build, simulate
+from fluidlib.moniac_engine import Network, build, simulate
 
 
 # ──── fluids ──────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ class Properties(unittest.TestCase):
         self.assertEqual({row["key"] for row in fluid_table()}, set(FLUIDS))
 
     def test_placeholders_scale_water_and_stay_out_of_experiments(self):
-        from fluids import PLACEHOLDER_MU_SCALE, REAL_FLUIDS
+        from fluidlib.fluids import PLACEHOLDER_MU_SCALE, REAL_FLUIDS
         w = get_fluid("water")
         for key, k in PLACEHOLDER_MU_SCALE.items():
             f = get_fluid(key)

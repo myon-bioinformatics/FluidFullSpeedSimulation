@@ -2,7 +2,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from fixedq import (
+from fluidlib.fixedq import (
     FRAC_BITS, ONE, Cam, DelayLine, from_q, lag_gain, lag_step, qdiv, qmul, qsqrt, random_scales, shift_lag_step,
     take, to_q,
 )
