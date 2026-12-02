@@ -46,8 +46,8 @@ from typing import Callable
 
 from fractions import Fraction
 
-from fixedq import ONE, Cam, DelayLine, clamp, exp_neg_q, from_q, lag_gain, lag_step, qdiv, qmul, qsqrt, to_q
-from fluids import (
+from fluidlib.fixedq import ONE, Cam, DelayLine, clamp, exp_neg_q, from_q, lag_gain, lag_step, qdiv, qmul, qsqrt, to_q
+from fluidlib.fluids import (
     G, RE_LAMINAR, Section, bisection, channel_flow, fall_time, get_fluid, lip_flow, plan_width, reynolds, side_spill,
     superelevation, viscous_orifice,
 )
@@ -217,7 +217,7 @@ def _law_valve(net, ln, n):
 def _law_boil(net, ln, n):
     """🔥 単式蒸留の釜: 熱 power [W] で 1 ステップに P·dt / λ(y) mol の蒸気をつくり、気液平衡の y で
     エタノールと水に分けて dst（受け器）へ送る。成分モード（ethanol・water、モル）専用。"""
-    from fluids import latent_heat, vle_y
+    from fluidlib.fluids import latent_heat, vle_y
     parts = net.nodes[ln["src"]]["parts"]
     ne, nw = parts["ethanol"], parts["water"]
     if ne + nw <= 0 or n < ln["start_step"] or (ln["until_step"] is not None and n >= ln["until_step"]):
@@ -236,7 +236,7 @@ def _law_boil(net, ln, n):
 
 def _cut(net, ln, n, y):
     """✂️ 蒸留の切り替え: 流れ出る留液の度数（running ABV）か、その受け器にたまった体積で、次の受け器へ移る。"""
-    from fluids import abv, mix_volume
+    from fluidlib.fluids import abv, mix_volume
     running = abv(y, 1.0 - y)
     ln["last_abv"] = running
     while ln["cut_index"] < len(ln["cuts"]) - 1:
@@ -604,7 +604,7 @@ class Network:
                 viscous: bool = False, delta: float | None = None) -> dict:
         """小孔（Torricelli）。viscous=True で、粘度で下がる流量係数（fluids.orifice_cd）を毎ステップ解く。
         省くと Cd 一定のまま（粘度によらない）。どちらでも結果に Re と、Re の低さの印 viscous_regime を残す。"""
-        from fluids import ORIFICE_DELTA
+        from fluidlib.fluids import ORIFICE_DELTA
         coef = to_q(cd * area * math.sqrt(2.0 * self.g) * self.dt)
         return self._link("orifice", src, dst, delay, coef=coef, orifice_area=area, cd=cd, viscous=viscous,
                           delta=ORIFICE_DELTA if delta is None else delta, diameter=math.sqrt(4.0 * area / math.pi),
@@ -1430,7 +1430,7 @@ def build(spec: dict) -> Network:
     species = spec.get("species")
     volume_of = None
     if species and set(species) == {"ethanol", "water"}:  # 🍷 エタノール・水なら密度表で体積を出す
-        from fluids import mix_volume
+        from fluidlib.fluids import mix_volume
         volume_of = lambda p: mix_volume(p["ethanol"], p["water"])
     net = Network(spec.get("dt", 0.1), spec.get("fluid", "water"), temp_c=spec.get("temp_c"), mu=spec.get("mu"),
                   mu_scale=spec.get("mu_scale"), species=species, volume_of=volume_of,
@@ -1458,7 +1458,7 @@ def build(spec: dict) -> Network:
 
 def simulate(spec: dict | str) -> dict:
     """build(spec) して spec["t_end"] まで流す。Node から JSON のまま呼べる:
-    ``node py_launch.cjs --call simulate -- moniac_engine.py '<spec の JSON>'``。spec が文字列なら TTL（ttl_spec）。
+    ``node py_launch.cjs --call simulate -- fluidlib/moniac_engine.py '<spec の JSON>'``。spec が文字列なら TTL（ttl_spec）。
 
     2^53 を超える整数（Q の体積）は JSON で桁落ちしないよう 10 進文字列にして返す。
     """

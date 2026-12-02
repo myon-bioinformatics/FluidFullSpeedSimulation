@@ -29,18 +29,18 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 
-from fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
-from fluids import FLUIDS, PLACEHOLDER_MU_SCALE, REAL_FLUIDS, RE_LAMINAR, Section, channel_reynolds, fall_time
-from fluids import bisection, fluid_table, get_fluid, lip_head
-from fluids import ORIFICE_DELTA, TEMP_TABLES, normal_depth, superelevation, table_value, viscous_orifice
-from fluids import overland_equilibrium, overland_power_law, overland_recession, overland_rise, overland_t_e_power_law
-from fluids import G, poiseuille_head, poiseuille_tau, torricelli_empty_time, torricelli_head, transport_delay
-from fluids import mariotte_constant_time, mariotte_flow, siphon_drain_time, siphon_drain_time_with_inflow, siphon_flow
-from fluids import tip_period
-from fluids import AZEOTROPE_X, abv, bubble_t, mix_volume, mole_fraction, moles_for_abv, rayleigh_log, vle_y
-from moniac_engine import OUTLET_MODES, Network, build, critical_gain, inverse_table, jsonable, peak_to_peak, register_law, settling_time, window
-from moniac_engine import model_ttl, read_ttl, spec_ttl, ttl_model
-import pixelwater as pw
+from fluidlib.fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
+from fluidlib.fluids import FLUIDS, PLACEHOLDER_MU_SCALE, REAL_FLUIDS, RE_LAMINAR, Section, channel_reynolds, fall_time
+from fluidlib.fluids import bisection, fluid_table, get_fluid, lip_head
+from fluidlib.fluids import ORIFICE_DELTA, TEMP_TABLES, normal_depth, superelevation, table_value, viscous_orifice
+from fluidlib.fluids import overland_equilibrium, overland_power_law, overland_recession, overland_rise, overland_t_e_power_law
+from fluidlib.fluids import G, poiseuille_head, poiseuille_tau, torricelli_empty_time, torricelli_head, transport_delay
+from fluidlib.fluids import mariotte_constant_time, mariotte_flow, siphon_drain_time, siphon_drain_time_with_inflow, siphon_flow
+from fluidlib.fluids import tip_period
+from fluidlib.fluids import AZEOTROPE_X, abv, bubble_t, mix_volume, mole_fraction, moles_for_abv, rayleigh_log, vle_y
+from fluidlib.moniac_engine import OUTLET_MODES, Network, build, critical_gain, inverse_table, jsonable, peak_to_peak, register_law, settling_time, window
+from fluidlib.moniac_engine import model_ttl, read_ttl, spec_ttl, ttl_model
+import fluidlib.pixelwater as pw
 
 FLUID_KEYS = REAL_FLUIDS  # 実験で回す流体（仮置きの流体は入れない）
 ALL_FLUID_KEYS = tuple(FLUIDS)  # 描画で選べる流体（仮置きも含む）
@@ -938,7 +938,7 @@ def clog_prediction(q: float, strands: int, size: float, length: float, density:
     - 押し流し: ρ·g·w·Δ·(H − lip − Δ/2) ≥ Σ μ·(ρ_麺 − ρ)·g·a·L ⇔ Δ/2 + head ≥ h* = μ·PACKING·(ρ_麺/ρ − 1)·L
       → 流れ出す束の数 k* = ceil(2·(h* − head) / Δ₁)
     """
-    from moniac_engine import PACKING
+    from fluidlib.moniac_engine import PACKING
     sec = Section(BAMBOO["shape"], BAMBOO["size"])
     w = sec.top_width(lip)
     g = 9.80665

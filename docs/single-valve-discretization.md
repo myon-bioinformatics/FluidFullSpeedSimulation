@@ -64,7 +64,7 @@ E01〜E29の合格と全数値の同一性は別であり、E11の値は上記�
 再現:
 
 ```python
-from moniac_engine import Network
+from fluidlib.moniac_engine import Network
 net = Network(64).tank("a", 1, volume=8).tank("b", 1)
 net.valve("a", "b", tau=1, opening=.25)
 net.run(64)  # ValueError: math domain error (q48)
