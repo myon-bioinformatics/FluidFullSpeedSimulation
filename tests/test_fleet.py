@@ -36,6 +36,21 @@ class Fleet(unittest.TestCase):
         self.assertEqual(set(fleet.parent_refs(ROOT)), PARENT_PINS)
 
 
+
+
+class SharedFailureHandoffTests(unittest.TestCase):
+    def test_all_ci_prerequisites_reach_parent_collector(self):
+        with self.subTest(collector="failure-identity"):
+            collector = fleet.workflow_job(ROOT, "failure-identity", "ci.yml")
+            self.assertIn("needs: [changes, test, python-result-parity]", collector)
+            self.assertIn("if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}", collector)
+            self.assertIn("producer-failed: ${{ contains(needs.*.result, 'failure') }}", collector)
+            self.assertIn("reusable-junit-identity.yml@main", collector)
+            self.assertIn("contents: read", collector)
+            self.assertIn("actions: read", collector)
+            self.assertNotIn(": write", collector)
+
+
 if __name__ == "__main__":
     unittest.main()
 
