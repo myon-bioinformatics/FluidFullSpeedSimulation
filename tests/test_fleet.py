@@ -92,6 +92,7 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertIn("python -S fluidfullspeedsimulation.py run E01", test_job)
         self.assertIn("python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml", test_job)
         self.assertNotIn("uv sync", test_job)
+        self.assertIn('UV_PYTHON: "3.15"', test_job)
         lint = fleet.workflow_job(ROOT, "actionlint", "ci.yml")
         self.assertIn("reusable-actionlint.yml@main", lint)
         self.assertIn("enforce-rfp: true", lint)
