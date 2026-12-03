@@ -53,8 +53,6 @@ jobs:
           prune-cache: true
       - name: Exercise dependency-free CLI
         run: python -S fluidfullspeedsimulation.py run E01
-      - name: Sync locked development environment
-        run: uv sync --locked
       - name: Test with JUnit
         env:
           RUN_ALL: ${{ needs.changes.outputs.run_all }}
