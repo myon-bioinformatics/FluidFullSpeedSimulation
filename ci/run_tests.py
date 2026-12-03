@@ -56,9 +56,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     cli_args = _load_cli_args()
     targets = select_targets(ROOT, args.run_all, args.selected_suites)
+    version = f"{sys.version_info.major}.{sys.version_info.minor}"
     if targets == ["tests"]:
         demo = cli_args.run_command(
-            cli_args.Command(["uv", "run", "--locked", "python", "fluidfullspeedsimulation.py", "demos", "--check"]),
+            cli_args.uv_python_command(version, "fluidfullspeedsimulation.py", "demos", "--check", locked=True),
             cwd=ROOT,
             capture=False,
         )
@@ -67,11 +68,11 @@ def main(argv: list[str] | None = None) -> int:
     junit_path = ROOT / args.junitxml
     junit_path.parent.mkdir(parents=True, exist_ok=True)
     result = cli_args.run_command(
-        cli_args.Command(["uv", "run", "--locked", "python", "-m", "pytest", "-q", *targets, f"--junitxml={args.junitxml}"]),
+        cli_args.uv_python_command(version, "-m", "pytest", "-q", *targets, f"--junitxml={args.junitxml}", locked=True),
         cwd=ROOT,
         capture=False,
     )
-    return 0 if result.returncode is None else result.returncode
+    return 1 if result.returncode is None else result.returncode
 
 
 if __name__ == "__main__":
