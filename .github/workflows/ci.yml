@@ -2,23 +2,22 @@ name: CI
 
 # docs / *.md だけの変更ではテストを走らせない（親の change-detection）。
 on:
-  schedule:
-    - cron: "20 19 * * *" # Existing 04:20 JST schedule
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "20 19 * * *"  # Existing follow-main schedule.
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}-${{ github.event_name == 'schedule' && 'scheduled' || 'interactive' }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   changes:
     name: Change detection
-    if: github.event_name != 'schedule'
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-change-detection.yml@main
     with:
       suite_paths: >-
@@ -33,7 +32,7 @@ jobs:
     permissions:
       contents: read
     needs: changes
-    if: ${{ !cancelled() && github.event_name != 'schedule' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -52,6 +51,8 @@ jobs:
           # Pull requests restore the cache and never write it; only main saves it.
           save-cache: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           prune-cache: true
+      - name: Exercise dependency-free CLI
+        run: python -S fluidfullspeedsimulation.py run E01
       - name: Sync locked development environment
         run: uv sync --locked
       - name: Test with JUnit
@@ -94,7 +95,7 @@ jobs:
   python-result-parity:
     name: Compare CLI results against Python 3.15
     needs: changes
-    if: ${{ !cancelled() && github.event_name != 'schedule' && (needs.changes.result != 'success' || (needs.changes.outputs.product_changed != 'false' && needs.changes.outputs.run_all != 'false')) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || (needs.changes.outputs.product_changed != 'false' && needs.changes.outputs.run_all != 'false')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -106,9 +107,23 @@ jobs:
           candidate-versions: "3.12"
           case: '{"script":"ci/cli_replay.py","args":["{output}"],"output_tree":true}'
 
+  runtime:
+    # Linux 3.15 CLI already runs in test. Preserve floor and desktop runtime checks.
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
+    permissions:
+      contents: read
+    uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-stdlib-runtime.yml@main
+    with:
+      python-versions: '["3.12"]'
+      extra-runners: '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]'
+      commands: |
+        python -S -m unittest discover -s tests -v
+        python -S fluidfullspeedsimulation.py run E01
+
   failure-identity:
     needs: [changes, test, python-result-parity, runtime]
-    if: ${{ !cancelled() && (contains(needs.*.result, 'failure') || (github.event_name != 'schedule' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false'))) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read
@@ -116,29 +131,10 @@ jobs:
     with:
       producer-failed: ${{ contains(needs.*.result, 'failure') }}
       commit-sha: ${{ github.event.pull_request.head.sha || github.sha }}
-      log-only: ${{ needs.test.result == 'skipped' }}
-      expected-reports: ${{ needs.test.result == 'skipped' && '[]' || '["junit-py3.15/pytest-3.15.xml"]' }}
+      expected-reports: '["junit-py3.15/pytest-3.15.xml"]'
       artifact-pattern: "junit-py*"
       output-artifact: "failure-identity"
 
-  runtime:
-    needs: changes
-    if: ${{ !cancelled() && (github.event_name == 'schedule' || needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
-    permissions:
-      contents: read
-    uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-stdlib-runtime.yml@main
-    with:
-      # PR は ubuntu 3.15 だけ。push（main）と schedule は ubuntu 3.12・3.15 に Windows・macOS 3.15 を足す。
-      python-versions: ${{ github.event_name == 'pull_request' && '["3.15"]' || '["3.12","3.15"]' }}
-      extra-runners: ${{ github.event_name == 'pull_request' && '[]' || '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]' }}
-      # Linux checks the stdlib CLI. The push/scheduled desktop lanes also cover platform-specific behavior.
-      commands: |
-        if [[ "$RUNNER_OS" != Linux ]]; then
-          python -S -m unittest discover -s tests -v
-        fi
-        python -S fluidfullspeedsimulation.py run E01
-
-  # 🔁 own sources follow main: on schedule / manual run, take main of own repositories and push to main
   follow-main:
     if: github.event_name == 'schedule'
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-follow-main.yml@main
@@ -146,5 +142,4 @@ jobs:
       contents: write
     with:
       node-version: "26"
-      check: |
-        uv run --locked python -m pytest -q
+      check: uv run --locked python -m pytest -q
