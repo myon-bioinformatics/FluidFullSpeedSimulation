@@ -53,36 +53,11 @@ jobs:
           prune-cache: true
       - name: Exercise dependency-free CLI
         run: python -S fluidfullspeedsimulation.py run E01
-      - name: Sync locked development environment
-        run: uv sync --locked
       - name: Test with JUnit
         env:
           RUN_ALL: ${{ needs.changes.outputs.run_all }}
           SELECTED_SUITES: ${{ needs.changes.outputs.selected_suites }}
-        shell: bash
-        run: |
-          suite=(tests)
-          if [[ "$RUN_ALL" == false ]] && selected=$(jq -er '
-            select(type == "array" and length > 0)
-            | select(all(.[]; type == "string" and test("^test_[a-z_]+$")))
-            | .[]
-          ' <<< "$SELECTED_SUITES"); then
-            mapfile -t names <<< "$selected"
-            suite=()
-            for name in "${names[@]}"; do
-              path="tests/$name.py"
-              if [[ ! -f "$path" ]]; then
-                suite=(tests)
-                break
-              fi
-              suite+=("$path")
-            done
-          fi
-          if [[ "${suite[0]}" == tests ]]; then
-            uv run --locked python fluidfullspeedsimulation.py demos --check
-          fi
-          mkdir -p build/test-results
-          uv run --locked python -m pytest -q "${suite[@]}" --junitxml=build/test-results/pytest-3.15.xml
+        run: python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml
       - name: Preserve raw JUnit
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -102,7 +77,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: myon-bioinformatics/myon-bioinformatics/.github/actions/compare-python-results@88260920e95c9f4a27f98c165a67969b0a67a810
+      - uses: myon-bioinformatics/myon-bioinformatics/.github/actions/compare-python-results@main
         with:
           candidate-versions: "3.12"
           case: '{"script":"ci/cli_replay.py","args":["{output}"],"output_tree":true}'
@@ -121,8 +96,17 @@ jobs:
         python -S -m unittest discover -s tests -v
         python -S fluidfullspeedsimulation.py run E01
 
+  actionlint:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.workflow_changed != 'false') }}
+    permissions:
+      contents: read
+    uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-actionlint.yml@main
+    with:
+      enforce-rfp: true
+
   failure-identity:
-    needs: [changes, test, python-result-parity, runtime]
+    needs: [changes, test, python-result-parity, runtime, actionlint]
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read

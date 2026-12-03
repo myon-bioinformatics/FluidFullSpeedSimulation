@@ -19,7 +19,7 @@ def load_vendored(name, relpath):
 fleet = load_vendored("fluidfullspeedsimulation_fleet_check", "vendor/fleet_check.py")
 
 ROOT = fleet.repo_root(__file__)
-PARENT_PINS = {"main", "88260920e95c9f4a27f98c165a67969b0a67a810"}
+PARENT_PINS = {"main"}
 ACCEPTED = {
     "vendor/cli_args.py",
     "vendor/py_launch.cjs",
@@ -42,7 +42,7 @@ class SharedFailureHandoffTests(unittest.TestCase):
     def test_all_ci_prerequisites_reach_parent_collector(self):
         with self.subTest(collector="failure-identity"):
             collector = fleet.workflow_job(ROOT, "failure-identity", "ci.yml")
-            self.assertIn("needs: [changes, test, python-result-parity, runtime]", collector)
+            self.assertIn("needs: [changes, test, python-result-parity, runtime, actionlint]", collector)
             self.assertIn("if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}", collector)
             self.assertIn("producer-failed: ${{ contains(needs.*.result, 'failure') }}", collector)
             self.assertIn("reusable-junit-identity.yml@main", collector)
@@ -88,9 +88,24 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertIn('"os":"macos-latest","python":"3.15"', runtime)
         self.assertIn("python -S -m unittest discover -s tests -v", runtime)
         self.assertIn("python -S fluidfullspeedsimulation.py run E01", runtime)
-        self.assertIn("python -S fluidfullspeedsimulation.py run E01", fleet.workflow_job(ROOT, "test", "ci.yml"))
+        test_job = fleet.workflow_job(ROOT, "test", "ci.yml")
+        self.assertIn("python -S fluidfullspeedsimulation.py run E01", test_job)
+        self.assertIn("python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml", test_job)
+        self.assertNotIn("uv sync", test_job)
+        lint = fleet.workflow_job(ROOT, "actionlint", "ci.yml")
+        self.assertIn("reusable-actionlint.yml@main", lint)
+        self.assertIn("enforce-rfp: true", lint)
         parity = fleet.workflow_job(ROOT, "python-result-parity", "ci.yml")
         self.assertIn('candidate-versions: "3.12"', parity)
+        self.assertIn("compare-python-results@main", parity)
         follow = fleet.workflow_job(ROOT, "follow-main", "ci.yml")
         self.assertIn("github.event_name == 'schedule'", follow)
         self.assertIn("check: uv run --locked python -m pytest -q", follow)
+
+    def test_ci_run_tests_selects_only_verified_suites(self):
+        mod = load_vendored("fluidfullspeedsimulation_ci_run_tests", "ci/run_tests.py")
+        self.assertEqual(mod.select_targets(ROOT, "true", '["test_cli"]'), ["tests"])
+        self.assertEqual(mod.select_targets(ROOT, "false", '["test_cli"]'), ["tests/test_cli.py"])
+        self.assertEqual(mod.select_targets(ROOT, "false", '["../bad"]'), ["tests"])
+        self.assertEqual(mod.select_targets(ROOT, "false", '["test_missing"]'), ["tests"])
+        self.assertEqual(mod.select_targets(ROOT, "false", "not-json"), ["tests"])
