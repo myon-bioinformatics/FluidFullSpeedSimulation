@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "20 19 * * *"  # Existing follow-main schedule.
 
 permissions:
   contents: read
@@ -49,6 +51,8 @@ jobs:
           # Pull requests restore the cache and never write it; only main saves it.
           save-cache: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           prune-cache: true
+      - name: Exercise dependency-free CLI
+        run: python -S fluidfullspeedsimulation.py run E01
       - name: Sync locked development environment
         run: uv sync --locked
       - name: Test with JUnit
@@ -103,8 +107,22 @@ jobs:
           candidate-versions: ${{ github.event_name == 'pull_request' && '3.11 3.12' || '3.11 3.12 3.13 3.14' }}
           case: '{"script":"ci/cli_replay.py","args":["{output}"],"output_tree":true}'
 
+  runtime:
+    # Linux 3.15 CLI already runs in test. Preserve floor and desktop runtime checks.
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
+    permissions:
+      contents: read
+    uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-stdlib-runtime.yml@main
+    with:
+      python-versions: '["3.11"]'
+      extra-runners: '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]'
+      commands: |
+        python -S -m unittest discover -s tests -v
+        python -S fluidfullspeedsimulation.py run E01
+
   failure-identity:
-    needs: [changes, test, python-result-parity]
+    needs: [changes, test, python-result-parity, runtime]
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
@@ -116,3 +134,12 @@ jobs:
       expected-reports: '["junit-py3.15/pytest-3.15.xml"]'
       artifact-pattern: "junit-py*"
       output-artifact: "failure-identity"
+
+  follow-main:
+    if: github.event_name == 'schedule'
+    uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-follow-main.yml@main
+    permissions:
+      contents: write
+    with:
+      node-version: "26"
+      check: uv run --locked python -m pytest -q

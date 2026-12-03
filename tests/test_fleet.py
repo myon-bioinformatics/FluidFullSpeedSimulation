@@ -42,7 +42,7 @@ class SharedFailureHandoffTests(unittest.TestCase):
     def test_all_ci_prerequisites_reach_parent_collector(self):
         with self.subTest(collector="failure-identity"):
             collector = fleet.workflow_job(ROOT, "failure-identity", "ci.yml")
-            self.assertIn("needs: [changes, test, python-result-parity]", collector)
+            self.assertIn("needs: [changes, test, python-result-parity, runtime]", collector)
             self.assertIn("if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}", collector)
             self.assertIn("producer-failed: ${{ contains(needs.*.result, 'failure') }}", collector)
             self.assertIn("reusable-junit-identity.yml@main", collector)
@@ -74,3 +74,21 @@ class ScriptsDescribeThemselves(unittest.TestCase):
 
     def test_no_top_level_vendor_package_imports(self):
         assert fleet.check_no_vendor_package_imports(ROOT) == []
+
+
+class ConsolidatedRuntimeTests(unittest.TestCase):
+    def test_runtime_contract_and_schedule_live_in_primary_ci(self):
+        self.assertFalse((ROOT / ".github/workflows/runtime-compatibility.yml").exists())
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn('cron: "20 19 * * *"', ci)
+        runtime = fleet.workflow_job(ROOT, "runtime", "ci.yml")
+        self.assertIn("reusable-stdlib-runtime.yml@main", runtime)
+        self.assertIn('python-versions: \'["3.11"]\'', runtime)
+        self.assertIn('"os":"windows-latest","python":"3.15"', runtime)
+        self.assertIn('"os":"macos-latest","python":"3.15"', runtime)
+        self.assertIn("python -S -m unittest discover -s tests -v", runtime)
+        self.assertIn("python -S fluidfullspeedsimulation.py run E01", runtime)
+        self.assertIn("python -S fluidfullspeedsimulation.py run E01", fleet.workflow_job(ROOT, "test", "ci.yml"))
+        follow = fleet.workflow_job(ROOT, "follow-main", "ci.yml")
+        self.assertIn("github.event_name == 'schedule'", follow)
+        self.assertIn("check: uv run --locked python -m pytest -q", follow)
