@@ -13,6 +13,18 @@
 - 🧮 量はすべて Q 整数（固定小数点）。移した量をそのまま足し引きするので、総量は 1 ulp も変わらない
 - 🟦 見せ方は絵文字のブロックを積む断面図（行 = 高さ、列 = 区間・水槽）。溜まる・流れる・遅れるがそのまま見える
 
+## 🌡️ 静止温度計
+
+`thermometer_spec(temp_c, *, minimum_c=None, maximum_c=None, fluid=None)` は摂氏温度の値を保持し、液柱の高さの比率 (0..1) を返す。`thermometer_svg(...)` は同じ表示モデルを静止 SVG にする。汎用の目盛り・UI 制御は PSWB の責務であり、FFSS は温度の意味・液柱だけを担当する。
+
+```sh
+python -S fluidfullspeedsimulation.py thermometer 36.5 > thermometer.svg
+python -S fluidfullspeedsimulation.py thermometer 20 --fluid water --json
+python -S fluidfullspeedsimulation.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
+```
+
+既定の表示範囲は 0..100 °C。流体を指定すると既存の物性表 (`temperature_range`, `get_fluid`) の範囲を使用する。表示範囲は上下限を両方指定した場合のみ変更できる。物性表の範囲外・表示範囲外・非有限値・絶対零度未満は拒否し、値の丸めや暗黙の飽和は行わない。仮置きの流体の状態は JSON に明示する。温度センサーの実測・液体の熱膨張係数・時間発展をモデル化するものではない。
+
 ## 🧭 概念図
 
 [![FluidFullSpeedSimulation の概念図。作動流体、共通の流路、そうめん・水時計・蒸留・MONIAC などの実験群、Q 整数シミュレーションエンジン。](assets/brand/repository-concept.png)](assets/brand/repository-concept.png)

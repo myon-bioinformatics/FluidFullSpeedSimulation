@@ -377,5 +377,53 @@ class SpeciesNetwork(unittest.TestCase):
         self.assertGreater(res["final"]["h:jug"], 0.0)
 
 
+class Thermometer(unittest.TestCase):
+    def test_geometry_and_exact_reading(self):
+        from xml.etree import ElementTree as ET
+        from fluidlib.thermometer import thermometer_spec, thermometer_svg
+
+        for reading, fraction in ((-20, 0), (0, 0.25), (20, 0.5), (60, 1)):
+            with self.subTest(reading=reading):
+                options = {"minimum_c": -20, "maximum_c": 60}
+                spec = thermometer_spec(reading, **options)
+                self.assertEqual(spec["temp_c"], reading)
+                self.assertEqual(spec["fraction"], fraction)
+                svg = thermometer_svg(reading, **options)
+                self.assertEqual(svg, thermometer_svg(reading, **options))
+                root = ET.fromstring(svg)
+                self.assertEqual(root.get("role"), "img")
+                ns = "{http://www.w3.org/2000/svg}"
+                column = next(r for r in root.iter(ns + "rect") if r.get("fill") == "#dc2626"
+                              and r.get("height") == f"{fraction * 160:.3f}")
+                self.assertEqual(float(column.get("y")) + float(column.get("height")), 184)
+                self.assertIn(f"{reading} °C", [t.text for t in root.iter(ns + "text")])
+                self.assertIsNone(root.find(ns + "animate"))
+        self.assertEqual(thermometer_spec(36.625)["temp_c"], 36.625)
+
+    def test_fluid_table_contract(self):
+        from fluidlib.thermometer import thermometer_spec
+        for key in FLUIDS:
+            lo, hi = temperature_range(key)
+            spec = thermometer_spec((lo + hi) / 2, fluid=key)
+            self.assertEqual((spec["minimum_c"], spec["maximum_c"]), (lo, hi))
+            self.assertEqual(spec["fraction"], 0.5)
+            self.assertEqual(spec["placeholder"], get_fluid(key).placeholder)
+            with self.assertRaises(ValueError):
+                thermometer_spec(hi + 1, minimum_c=lo, maximum_c=hi + 1, fluid=key)
+
+    def test_invalid_readings_and_ranges(self):
+        from fluidlib.thermometer import thermometer_spec, thermometer_svg
+        cases = [(float("nan"), {}), (float("inf"), {}), (True, {}), ("20", {}),
+                 (-274, {}), (-1, {}), (101, {}), (20, {"minimum_c": 0}),
+                 (20, {"minimum_c": 20, "maximum_c": 20}),
+                 (20, {"minimum_c": -300, "maximum_c": 100}),
+                 (20, {"fluid": "unknown"}), (20, {"fluid": 1})]
+        for reading, options in cases:
+            with self.subTest(reading=reading, options=options):
+                with self.assertRaises(ValueError):
+                    thermometer_spec(reading, **options)
+                with self.assertRaises(ValueError):
+                    thermometer_svg(reading, **options)
+
 if __name__ == "__main__":
     unittest.main()
