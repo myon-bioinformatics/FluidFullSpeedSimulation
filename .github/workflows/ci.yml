@@ -55,30 +55,7 @@ jobs:
         env:
           RUN_ALL: ${{ needs.changes.outputs.run_all }}
           SELECTED_SUITES: ${{ needs.changes.outputs.selected_suites }}
-        shell: bash
-        run: |
-          suite=(tests)
-          if [[ "$RUN_ALL" == false ]] && selected=$(jq -er '
-            select(type == "array" and length > 0)
-            | select(all(.[]; type == "string" and test("^test_[a-z_]+$")))
-            | .[]
-          ' <<< "$SELECTED_SUITES"); then
-            mapfile -t names <<< "$selected"
-            suite=()
-            for name in "${names[@]}"; do
-              path="tests/$name.py"
-              if [[ ! -f "$path" ]]; then
-                suite=(tests)
-                break
-              fi
-              suite+=("$path")
-            done
-          fi
-          if [[ "${suite[0]}" == tests ]]; then
-            uv run --locked python fluidfullspeedsimulation.py demos --check
-          fi
-          mkdir -p build/test-results
-          uv run --locked python -m pytest -q "${suite[@]}" --junitxml=build/test-results/pytest-3.15.xml
+        run: python -S scripts/ci_checks.py run-tests --junitxml build/test-results/pytest-3.15.xml
       - name: Preserve raw JUnit
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -98,19 +75,29 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: myon-bioinformatics/myon-bioinformatics/.github/actions/compare-python-results@88260920e95c9f4a27f98c165a67969b0a67a810
+      - uses: myon-bioinformatics/myon-bioinformatics/.github/actions/compare-python-results@main
         with:
           candidate-versions: ${{ github.event_name == 'pull_request' && '3.11 3.12' || '3.11 3.12 3.13 3.14' }}
           case: '{"script":"ci/cli_replay.py","args":["{output}"],"output_tree":true}'
 
+  actionlint:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.workflow_changed != 'false') }}
+    permissions:
+      contents: read
+    uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-actionlint.yml@main
+    with:
+      enforce-rfp: true
+
   failure-identity:
-    needs: [changes, test]
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
+    needs: [changes, test, actionlint, python-result-parity]
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-junit-identity.yml@main
     with:
+      producer-failed: ${{ contains(needs.*.result, 'failure') }}
       commit-sha: ${{ github.event.pull_request.head.sha || github.sha }}
       expected-reports: '["junit-py3.15/pytest-3.15.xml"]'
       artifact-pattern: "junit-py*"
