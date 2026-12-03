@@ -4,6 +4,8 @@ import importlib.util
 import sys
 from pathlib import Path
 import unittest
+from unittest.mock import patch
+import tempfile
 
 
 def load_vendored(name, relpath):
@@ -110,3 +112,29 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertEqual(mod.select_targets(ROOT, "false", '["../bad"]'), ["tests"])
         self.assertEqual(mod.select_targets(ROOT, "false", '["test_missing"]'), ["tests"])
         self.assertEqual(mod.select_targets(ROOT, "false", "not-json"), ["tests"])
+
+    def test_ci_runner_uses_managed_python_and_does_not_pass_unknown_exit(self):
+        mod = load_vendored("fluidfullspeedsimulation_ci_run_tests", "ci/run_tests.py")
+        cli = mod._load_cli_args()
+        version = f"{sys.version_info.major}.{sys.version_info.minor}"
+        with tempfile.TemporaryDirectory() as folder:
+            report = str(Path(folder) / "report.xml")
+            for returncode in (0, 7, None):
+                with self.subTest(returncode=returncode), patch.object(
+                        cli, "run_command",
+                        return_value=cli.CommandResult(("uv",), returncode, "", "", True)
+                ) as run:
+                    result = mod.main(["--run-all", "false", "--selected-suites",
+                                       '["test_cli"]', "--junitxml", report])
+                    self.assertEqual(result, 1 if returncode is None else returncode)
+                    run.assert_called_once()
+                    self.assertEqual(run.call_args.args[0].argv, cli.uv_python_command(
+                        version, "-m", "pytest", "-q", "tests/test_cli.py",
+                        f"--junitxml={report}", locked=True).argv)
+                    self.assertEqual(run.call_args.kwargs, {"cwd": ROOT, "capture": False})
+            with patch.object(cli, "run_command", return_value=cli.CommandResult(
+                    ("uv",), 4, "", "", True)) as run:
+                self.assertEqual(mod.main(["--run-all", "true", "--junitxml", report]), 4)
+                run.assert_called_once()
+                self.assertEqual(run.call_args.args[0].argv, cli.uv_python_command(
+                    version, "fluidfullspeedsimulation.py", "demos", "--check", locked=True).argv)

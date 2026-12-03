@@ -249,6 +249,15 @@ class Vendor(unittest.TestCase):
         cli = ffs.vendored("cli_args")
         self.assertEqual(Path(cli.__file__).resolve(), (ROOT / "vendor" / "cli_args.py").resolve())
         self.assertEqual((cli.EXIT_OK, cli.EXIT_FAILURE, cli.EXIT_USAGE), (0, 1, 2))
+        # Existing in-process tests keep their mutation/injection contracts;
+        # verify the actual public entry through the same command runner as CI.
+        result = cli.run_cli(ROOT / "fluidfullspeedsimulation.py", "list",
+                             python_options=("-S",), timeout=30, cwd=ROOT)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("E01", result.stdout)
+        bad = cli.run_cli(ROOT / "fluidfullspeedsimulation.py", "run", "E99",
+                          python_options=("-S",), timeout=30, cwd=ROOT)
+        self.assertEqual(bad.returncode, cli.EXIT_USAGE)
 
 
 if __name__ == "__main__":
