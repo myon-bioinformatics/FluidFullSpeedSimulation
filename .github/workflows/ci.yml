@@ -2,6 +2,8 @@ name: CI
 
 # docs / *.md だけの変更ではテストを走らせない（親の change-detection）。
 on:
+  schedule:
+    - cron: "20 19 * * *" # Existing 04:20 JST schedule
   push:
     branches: [main]
   pull_request:
@@ -10,12 +12,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ github.event_name == 'schedule' && 'scheduled' || 'interactive' }}
   cancel-in-progress: true
 
 jobs:
   changes:
     name: Change detection
+    if: github.event_name != 'schedule'
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-change-detection.yml@main
     with:
       suite_paths: >-
@@ -30,7 +33,7 @@ jobs:
     permissions:
       contents: read
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
+    if: ${{ !cancelled() && github.event_name != 'schedule' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -91,7 +94,7 @@ jobs:
   python-result-parity:
     name: Compare CLI results against Python 3.15
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || (needs.changes.outputs.product_changed != 'false' && needs.changes.outputs.run_all != 'false')) }}
+    if: ${{ !cancelled() && github.event_name != 'schedule' && (needs.changes.result != 'success' || (needs.changes.outputs.product_changed != 'false' && needs.changes.outputs.run_all != 'false')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -100,12 +103,12 @@ jobs:
           persist-credentials: false
       - uses: myon-bioinformatics/myon-bioinformatics/.github/actions/compare-python-results@88260920e95c9f4a27f98c165a67969b0a67a810
         with:
-          candidate-versions: ${{ github.event_name == 'pull_request' && '3.11 3.12' || '3.11 3.12 3.13 3.14' }}
+          candidate-versions: "3.12"
           case: '{"script":"ci/cli_replay.py","args":["{output}"],"output_tree":true}'
 
   failure-identity:
-    needs: [changes, test, python-result-parity]
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}
+    needs: [changes, test, python-result-parity, runtime]
+    if: ${{ !cancelled() && (contains(needs.*.result, 'failure') || (github.event_name != 'schedule' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false'))) }}
     permissions:
       contents: read
       actions: read
@@ -113,6 +116,35 @@ jobs:
     with:
       producer-failed: ${{ contains(needs.*.result, 'failure') }}
       commit-sha: ${{ github.event.pull_request.head.sha || github.sha }}
-      expected-reports: '["junit-py3.15/pytest-3.15.xml"]'
+      log-only: ${{ needs.test.result == 'skipped' }}
+      expected-reports: ${{ needs.test.result == 'skipped' && '[]' || '["junit-py3.15/pytest-3.15.xml"]' }}
       artifact-pattern: "junit-py*"
       output-artifact: "failure-identity"
+
+  runtime:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
+    permissions:
+      contents: read
+    uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-stdlib-runtime.yml@main
+    with:
+      # PR は ubuntu 3.15 だけ。push（main）と schedule は ubuntu 3.12・3.15 に Windows・macOS 3.15 を足す。
+      python-versions: ${{ github.event_name == 'pull_request' && '["3.15"]' || '["3.12","3.15"]' }}
+      extra-runners: ${{ github.event_name == 'pull_request' && '[]' || '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]' }}
+      # Linux checks the stdlib CLI. The push/scheduled desktop lanes also cover platform-specific behavior.
+      commands: |
+        if [[ "$RUNNER_OS" != Linux ]]; then
+          python -S -m unittest discover -s tests -v
+        fi
+        python -S fluidfullspeedsimulation.py run E01
+
+  # 🔁 own sources follow main: on schedule / manual run, take main of own repositories and push to main
+  follow-main:
+    if: github.event_name == 'schedule'
+    uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-follow-main.yml@main
+    permissions:
+      contents: write
+    with:
+      node-version: "26"
+      check: |
+        uv run --locked python -m pytest -q

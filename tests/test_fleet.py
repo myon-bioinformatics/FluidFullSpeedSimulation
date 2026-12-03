@@ -42,8 +42,8 @@ class SharedFailureHandoffTests(unittest.TestCase):
     def test_all_ci_prerequisites_reach_parent_collector(self):
         with self.subTest(collector="failure-identity"):
             collector = fleet.workflow_job(ROOT, "failure-identity", "ci.yml")
-            self.assertIn("needs: [changes, test, python-result-parity]", collector)
-            self.assertIn("if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}", collector)
+            self.assertIn("needs: [changes, test, python-result-parity, runtime]", collector)
+            self.assertIn("if: ${{ !cancelled() && (contains(needs.*.result, 'failure') || (github.event_name != 'schedule' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false'))) }}", collector)
             self.assertIn("producer-failed: ${{ contains(needs.*.result, 'failure') }}", collector)
             self.assertIn("reusable-junit-identity.yml@main", collector)
             self.assertIn("contents: read", collector)
@@ -74,3 +74,26 @@ class ScriptsDescribeThemselves(unittest.TestCase):
 
     def test_no_top_level_vendor_package_imports(self):
         assert fleet.check_no_vendor_package_imports(ROOT) == []
+
+
+def test_runtime_and_parity_are_consolidated_in_ci():
+    workflows = ROOT / ".github/workflows"
+    assert not (workflows / "runtime-compatibility.yml").exists()
+    text = (workflows / "ci.yml").read_text(encoding="utf-8")
+    assert 'cron: "20 19 * * *"' in text
+    assert "github.event_name != 'schedule'" in fleet.workflow_job(ROOT, "changes", "ci.yml")
+    assert "github.event_name != 'schedule'" in fleet.workflow_job(ROOT, "test", "ci.yml")
+    parity = fleet.workflow_job(ROOT, "python-result-parity", "ci.yml")
+    assert "github.event_name != 'schedule'" in parity
+    assert 'candidate-versions: "3.12"' in parity
+    runtime = fleet.workflow_job(ROOT, "runtime", "ci.yml")
+    assert "reusable-stdlib-runtime.yml@main" in runtime
+    assert '"3.12","3.15"' in runtime
+    assert "windows-latest" in runtime and "macos-latest" in runtime
+    assert "python -S fluidfullspeedsimulation.py run E01" in runtime
+    follow = fleet.workflow_job(ROOT, "follow-main", "ci.yml")
+    assert "github.event_name == 'schedule'" in follow
+    assert "reusable-follow-main.yml@main" in follow
+    collector = fleet.workflow_job(ROOT, "failure-identity", "ci.yml")
+    assert "log-only: ${{ needs.test.result == 'skipped' }}" in collector
+    assert "needs.test.result == 'skipped' && '[]'" in collector
