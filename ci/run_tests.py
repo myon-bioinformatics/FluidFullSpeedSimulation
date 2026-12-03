@@ -58,20 +58,20 @@ def main(argv: list[str] | None = None) -> int:
     targets = select_targets(ROOT, args.run_all, args.selected_suites)
     if targets == ["tests"]:
         demo = cli_args.run_command(
-            ["uv", "run", "--locked", "python", "fluidfullspeedsimulation.py", "demos", "--check"],
+            cli_args.Command(["uv", "run", "--locked", "python", "fluidfullspeedsimulation.py", "demos", "--check"]),
             cwd=ROOT,
             capture=False,
         )
         if demo.returncode != 0:
-            return demo.returncode
+            return 1 if demo.returncode is None else demo.returncode
     junit_path = ROOT / args.junitxml
     junit_path.parent.mkdir(parents=True, exist_ok=True)
     result = cli_args.run_command(
-        ["uv", "run", "--locked", "python", "-m", "pytest", "-q", *targets, f"--junitxml={args.junitxml}"],
+        cli_args.Command(["uv", "run", "--locked", "python", "-m", "pytest", "-q", *targets, f"--junitxml={args.junitxml}"]),
         cwd=ROOT,
         capture=False,
     )
-    return result.returncode
+    return 0 if result.returncode is None else result.returncode
 
 
 if __name__ == "__main__":
