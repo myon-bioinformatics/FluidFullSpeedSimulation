@@ -79,6 +79,21 @@ class Commands(CliCase):
         self.assertIn("❌", text)
 
 
+class ThermometerCommand(CliCase):
+    def test_svg_and_json(self):
+        from xml.etree import ElementTree as ET
+
+        code, output = self.call("thermometer", "20", "--minimum-c", "-20", "--maximum-c", "60")
+        self.assertEqual(code, 0)
+        self.assertEqual(ET.fromstring(output).tag, "{http://www.w3.org/2000/svg}svg")
+        code, output = self.call("thermometer", "20", "--fluid", "water", "--json")
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output), ffs.thermometer_spec(20, fluid="water"))
+        self.usage_error("thermometer", "101")
+        self.usage_error("thermometer", "nan")
+        self.usage_error("thermometer", "20", "--minimum-c", "0")
+
+
 class EmojiArguments(CliCase):
     def test_experiment_icons(self):
         for e in ffs.list_experiments():

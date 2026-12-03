@@ -41,6 +41,7 @@ from fluidlib.fluids import AZEOTROPE_X, abv, bubble_t, mix_volume, mole_fractio
 from fluidlib.moniac_engine import OUTLET_MODES, Network, build, critical_gain, inverse_table, jsonable, peak_to_peak, register_law, settling_time, window
 from fluidlib.moniac_engine import model_ttl, read_ttl, spec_ttl, ttl_model
 import fluidlib.pixelwater as pw
+from fluidlib.thermometer import thermometer_spec, thermometer_svg
 
 FLUID_KEYS = REAL_FLUIDS  # 実験で回す流体（仮置きの流体は入れない）
 ALL_FLUID_KEYS = tuple(FLUIDS)  # 描画で選べる流体（仮置きも含む）
@@ -5387,6 +5388,12 @@ def build_parser() -> argparse.ArgumentParser:
     plasma.add_argument("--blood-litres", type=_positive, default=5.0, help="成人全血量 [L]")
     plasma.add_argument("--plasma-percent", type=_positive, default=55.0, help="全血に占める血漿の割合 [%%]")
     sub.add_parser("fluids", help="🧪 流体の物性", allow_abbrev=False)
+    thermometer = sub.add_parser("thermometer", help="🌡️ 静止温度計をSVGまたはJSONで出力", allow_abbrev=False)
+    thermometer.add_argument("temp_c", type=float, help="温度 [°C]")
+    thermometer.add_argument("--minimum-c", type=float)
+    thermometer.add_argument("--maximum-c", type=float)
+    thermometer.add_argument("--fluid", type=fluid_arg, choices=ALL_FLUID_KEYS)
+    thermometer.add_argument("--json", action="store_true", help="表示モデルをJSONで出力")
     run = sub.add_parser("run", help="▶️ 実験を回す", allow_abbrev=False)
     run.add_argument("experiment", type=experiment_arg, choices=sorted(EXPERIMENTS),
                      help="ID・識別子・アイコン（例 E10 / somen-flume / 🥢）")
@@ -5482,6 +5489,15 @@ def main(argv=None) -> int:
     if args.command == "list":
         for e in list_experiments():
             print(f"{e['icon']} {e['id']} {e['slug']}  {e['title']}")
+        return 0
+    if args.command == "thermometer":
+        options = {"minimum_c": args.minimum_c, "maximum_c": args.maximum_c, "fluid": args.fluid}
+        try:
+            output = (json.dumps(thermometer_spec(args.temp_c, **options), ensure_ascii=False, allow_nan=False)
+                      if args.json else thermometer_svg(args.temp_c, **options))
+        except ValueError as error:
+            parser.error(str(error))
+        print(output)
         return 0
     if args.command == "fluids":
         print(render_fluids())
