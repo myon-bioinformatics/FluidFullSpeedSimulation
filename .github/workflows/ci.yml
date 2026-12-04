@@ -106,7 +106,7 @@ jobs:
       enforce-rfp: true
 
   failure-identity:
-    needs: [changes, test, python-result-parity, runtime, actionlint]
+    needs: [changes, test, python-result-parity, runtime, actionlint, follow-main]
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
