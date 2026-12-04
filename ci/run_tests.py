@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import re
@@ -14,14 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITE_NAME = re.compile(r"^test_[a-z_]+$")
 
 
-def _load_cli_args():
-    name = "fluidfullspeedsimulation_ci_cli_args"
-    if name not in sys.modules:
-        spec = importlib.util.spec_from_file_location(name, ROOT / "vendor/cli_args.py")
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[name] = module
-        spec.loader.exec_module(module)
-    return sys.modules[name]
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(ROOT))
+from fluidlib import load_cli_args
 
 
 def select_targets(root: Path, run_all: str, selected_suites: str) -> list[str]:
@@ -54,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--selected-suites", default=os.environ.get("SELECTED_SUITES", "[]"),
                         help="classify-changes selected_suites JSON array")
     args = parser.parse_args(argv)
-    cli_args = _load_cli_args()
+    cli_args = load_cli_args()
     targets = select_targets(ROOT, args.run_all, args.selected_suites)
     version = f"{sys.version_info.major}.{sys.version_info.minor}"
     if targets == ["tests"]:

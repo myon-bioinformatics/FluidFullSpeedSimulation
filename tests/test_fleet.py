@@ -1,6 +1,5 @@
 """🔒 共通の検査（親の vendor/fleet_check.py）: vendor.lock.json と vendor/ のバイト列、親 workflow の固定 commit。"""
 
-import importlib.util
 import sys
 from pathlib import Path
 import unittest
@@ -8,17 +7,10 @@ from unittest.mock import patch
 import tempfile
 
 
-def load_vendored(name, relpath):
-    """Load a vendored file by path under a repo-unique name (cli_args README: Loading a vendored copy)."""
-    if name not in sys.modules:
-        spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parents[1] / relpath)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[name] = module
-        spec.loader.exec_module(module)
-    return sys.modules[name]
+from fluidlib import load_cli_args
 
 
-fleet = load_vendored("fluidfullspeedsimulation_fleet_check", "vendor/fleet_check.py")
+fleet = load_cli_args().load_vendored("fluidfullspeedsimulation_fleet_check", Path(__file__).resolve().parents[1] / "vendor/fleet_check.py")
 
 ROOT = fleet.repo_root(__file__)
 PARENT_PINS = {"main"}
@@ -106,7 +98,7 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertIn("check: uv run --locked python -m pytest -q", follow)
 
     def test_ci_run_tests_selects_only_verified_suites(self):
-        mod = load_vendored("fluidfullspeedsimulation_ci_run_tests", "ci/run_tests.py")
+        mod = load_cli_args().load_vendored("fluidfullspeedsimulation_ci_run_tests", Path(__file__).resolve().parents[1] / "ci/run_tests.py")
         self.assertEqual(mod.select_targets(ROOT, "true", '["test_cli"]'), ["tests"])
         self.assertEqual(mod.select_targets(ROOT, "false", '["test_cli"]'), ["tests/test_cli.py"])
         self.assertEqual(mod.select_targets(ROOT, "false", '["../bad"]'), ["tests"])
@@ -114,8 +106,9 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertEqual(mod.select_targets(ROOT, "false", "not-json"), ["tests"])
 
     def test_ci_runner_uses_managed_python_and_does_not_pass_unknown_exit(self):
-        mod = load_vendored("fluidfullspeedsimulation_ci_run_tests", "ci/run_tests.py")
-        cli = mod._load_cli_args()
+        mod = load_cli_args().load_vendored("fluidfullspeedsimulation_ci_run_tests", Path(__file__).resolve().parents[1] / "ci/run_tests.py")
+        cli = load_cli_args()
+        self.assertIs(mod.load_cli_args(), cli)
         version = f"{sys.version_info.major}.{sys.version_info.minor}"
         with tempfile.TemporaryDirectory() as folder:
             report = str(Path(folder) / "report.xml")
