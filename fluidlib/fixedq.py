@@ -7,7 +7,7 @@
 - ``lag_step`` は 1 次遅れ（水槽 1 段）。``k = 2**-s`` なら ``(x - y) >> s`` のシフトだけになる。
 - ``qsqrt`` は ``math.isqrt`` による整数平方根（Torricelli の √h 用）。
 
-標準ライブラリのみ。Python 3.11+。
+標準ライブラリのみ。Python 3.12+。
 """
 
 from __future__ import annotations
