@@ -45,6 +45,24 @@
       "destination": "vendor/fleet_check.py",
       "blob_sha": "21e84ea7bbee60235eaed3c0759458c8bf79d580",
       "sha256": "42f9c28920cf91509120a9de85f4ffcaa788bdf76e613c8b8d1270fe878e4255"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "a39e0c031c40c2a953af8256312b180df1f124e7",
+      "source": "ssislib/shallow_water_reference.py",
+      "destination": "vendor/ssis_shallow_water_reference.py",
+      "blob_sha": "59286505605e9fea6015ab5f9f3bf0b7dc2c1dbb",
+      "sha256": "f5af8dab9ba54ced855c3168d72c84b59e0c26e7081c7bee40973dfdd2097161"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "a39e0c031c40c2a953af8256312b180df1f124e7",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_shallow_water_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }

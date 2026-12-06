@@ -709,6 +709,10 @@ uv run python fluidfullspeedsimulation.py draw 🫗 🟩                     # �
 このエンジンはストックとフロー（水槽の積分と、水位で決まる流量）だけで、運動量（ẍ）を持たない。慣性で決まる現象は
 **直さず**、どれだけ外すかを E23 🚧 `inertia-limits` が数で記す（`draw 🚧` は 1 % 勾配のダム決壊）。
 
+Ritter の解析解は [SSIS の `ssislib/shallow_water_reference.py`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/shallow_water_reference.py) を正本とする。
+FFSS は `vendor.lock.json` に記録した同一のソースを読み込み、実際の流路との比較・保存則・モデルの限界を検証する。
+この参照解の前提は水平・無摩擦の床、乾いた下流、浅水近似であり、FFSS の運動波モデルと同一の物理系ではない。
+
 | 題材 | 実物（閉じた式） | エンジン | ずれ |
 |---|---|---|---|
 | 🔔 U 字管（一様な管 r 3 mm、底 0.3 m、足 0.3 m） | L_eff·ÿ + b·ẏ + 2g·y = 0、ζ = 0.032 → 減衰振動、周期 1.35 s、減衰 7 s | 指数関数、τ = 13.6 ms、揺れは一度も出ない | 種類ごと外す（揺れ続けるものを一瞬で落ち着かせる） |

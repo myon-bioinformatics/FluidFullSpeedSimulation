@@ -1992,24 +1992,6 @@ def utube_crossover_radius(length: float, limb: float, nu: float, g: float = G, 
     return bisection(lambda r: utube_theory(math.pi * r ** 2, r, length, limb, nu, g)["zeta"] > 1.0, lo, hi)
 
 
-def ritter_depth(x: float, t: float, h0: float, g: float = G) -> float:
-    """Ritter（1892）の解: 平らで摩擦のない床、下流は乾いた床。c0 = √(g h0)、−c0·t ≤ x ≤ 2c0·t で
-    h = (2c0 − x/t)² / 9g。上流（x < −c0 t）は h0、先端（x > 2c0 t）は 0。ダム地点 x = 0 では 4/9·h0 のまま。"""
-    if t <= 0:
-        return h0 if x < 0 else 0.0
-    c0 = math.sqrt(g * h0)
-    if x <= -c0 * t:
-        return h0
-    if x >= 2.0 * c0 * t:
-        return 0.0
-    return (2.0 * c0 - x / t) ** 2 / (9.0 * g)
-
-
-def ritter_isoline_speed(fraction: float, h0: float, g: float = G) -> float:
-    """Ritter の解で水深が fraction·h0 の点が進む速さ: (2 − 3√fraction)·c0（fraction → 0 で先端の 2c0）。"""
-    return (2.0 - 3.0 * math.sqrt(fraction)) * math.sqrt(g * h0)
-
-
 def dam_break(h0: float = 0.1, reservoir: float = 2.0, dry: float = 4.0, cells_per_m: float = 5.0,
               width: float = 0.2, slope: float = 1e-3, n_manning: float = 0.010, dt: float = 0.02,
               fluid: str = "water") -> tuple[Network, dict]:
@@ -2040,6 +2022,10 @@ def _front_fit(xs: list[float], ts: list[float]) -> float | None:
 
 
 def dam_break_report(h0: float, slope: float, dt: float = 0.02, t_end: float = 30.0, fluid: str = "water") -> dict:
+    reference = load_cli_args().load_vendored(
+        "fluidfullspeedsimulation_shallow_water_reference",
+        Path(__file__).resolve().parent / "vendor/ssis_shallow_water_reference.py",
+    )
     net, info = dam_break(h0=h0, slope=slope, dt=dt, fluid=fluid)
     res = net.run(t_end, sample_every=1)
     xs, n_res = info["x"], info["n_res"]
@@ -2050,11 +2036,11 @@ def dam_break_report(h0: float, slope: float, dt: float = 0.02, t_end: float = 3
         t_j = next((row["t"] for row in res["series"] if row["h:bed"][j] >= thr), None)
         arrivals.append(t_j)
     v_engine = _front_fit(xs[n_res:], arrivals)
-    v_ritter = ritter_isoline_speed(FRONT_FRACTION, h0, net.g)
+    v_ritter = reference.ritter_isoline_speed(FRONT_FRACTION, h0, net.g)
     t_obs = info["reservoir"] / c0  # 戻りの波がダム地点に届く前（Ritter の 4/9 がまだ成り立つ）
     row = min(res["series"], key=lambda r: abs(r["t"] - t_obs))
     prof = row["h:bed"]
-    ritter = [ritter_depth(x, row["t"], h0, net.g) for x in xs]
+    ritter = [reference.ritter_depth(x, row["t"], h0, net.g) for x in xs]
     rms = math.sqrt(sum((a - b) ** 2 for a, b in zip(prof, ritter)) / len(xs)) / h0
     dam_engine = 0.5 * (prof[n_res - 1] + prof[n_res])
     dam_ritter = 0.5 * (ritter[n_res - 1] + ritter[n_res])

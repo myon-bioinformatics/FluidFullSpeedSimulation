@@ -5,7 +5,7 @@
 - rain: 🌧️ 斜面に降る雨: 運動波の閉じた式、Network.rain、spec の rains、区間数での収束、E18 の場面。
 - periodic: 🎍🍷🫗 溜まる → 閾値 → 一気に: tip / siphon / mariotte の法則と E19〜E21。
 - water_clock: 🏺 断面が高さで変わる水槽（profile）と水時計（E22）。
-- limits: 🚧 E23 inertia-limits: U 字管の閉じた式、エンジンの単調な緩和、Ritter の解、ダム決壊の外れ方、Joukowsky。
+- limits: 🚧 E23 inertia-limits: U 字管の閉じた式、エンジンの単調な緩和、SSIS の Ritter 参照解との接続、ダム決壊の外れ方、Joukowsky。
 - distillation: ⚗️ E24 ワインの蒸留（still_network、カット、draw の ⚗️）。
 - angels_share: 👼 天使の取り分（E25）: 較正・閉じた式・RH*・40 % を切る年数・木の吸い込み・描画。
 - hub_flows: 💴 🪙 ⛏️ 同じ配管に流す物を置き換える（E26〜E28）・🚿 出口の数（E29）・🫀 血液の循環（E30）・🔥 火力発電（E31、💧 水・蒸気の循環・📉 部分負荷を含む）・❄️ ヒートポンプ（E32）・🧠 脳脊髄液（E33）: 定常・総量・Bateman・決済・描画。
@@ -19,6 +19,7 @@ import math
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import fluidfullspeedsimulation as ffs
 import fluidlib.pixelwater as pw
@@ -478,7 +479,7 @@ class WaterClock(unittest.TestCase):
 
 # ──── limits ──────────────────────────────────────────────────────
 
-"""🚧 E23 inertia-limits: U 字管の閉じた式、エンジンの単調な緩和、Ritter の解、ダム決壊の外れ方、Joukowsky。"""
+"""🚧 E23 inertia-limits: U 字管の閉じた式、エンジンの単調な緩和、SSIS の Ritter 参照解との接続、ダム決壊の外れ方、Joukowsky。"""
 
 
 class UTubeTheory(unittest.TestCase):
@@ -535,30 +536,26 @@ class UTubeEngine(unittest.TestCase):
         self.assertEqual(ra["volumes_q"]["right"], rb["volumes_q"]["left"])
 
 
-class Ritter(unittest.TestCase):
-    def test_profile_landmarks(self):
-        h0, t = 0.1, 1.0
-        c0 = math.sqrt(G * h0)
-        self.assertAlmostEqual(ffs.ritter_depth(0.0, t, h0), 4 * h0 / 9, places=12)
-        self.assertAlmostEqual(ffs.ritter_depth(-c0 * t, t, h0), h0, places=12)
-        self.assertEqual(ffs.ritter_depth(2 * c0 * t, t, h0), 0.0)
-        self.assertEqual(ffs.ritter_depth(-5.0, t, h0), h0)
-        self.assertEqual(ffs.ritter_depth(1.0, 0.0, h0), 0.0)
-        self.assertAlmostEqual(ffs.ritter_isoline_speed(0.0, h0), 2 * c0, places=12)
-        self.assertAlmostEqual(ffs.ritter_isoline_speed(4 / 9, h0), 0.0, places=12)  # 4/9·h0 の点はダム地点に留まる
-
+class DamBreak(unittest.TestCase):
     def test_front_fit(self):
         self.assertAlmostEqual(ffs._front_fit([0.0, 1.0, 2.0], [0.0, 0.5, 1.0]), 2.0, places=12)
         self.assertIsNone(ffs._front_fit([0.0, 1.0], [0.0, None]))
         self.assertIsNone(ffs._front_fit([0.0, 1.0], [1.0, 1.0]))
 
-
-class DamBreak(unittest.TestCase):
     def test_engine_never_reaches_the_tip_speed(self):
+        source = Path(ffs.__file__).resolve().parent / "vendor/ssis_shallow_water_reference.py"
+        reference = ffs.load_cli_args().load_vendored("fluidfullspeedsimulation_shallow_water_reference", source)
+        self.assertEqual(Path(reference.__file__).resolve(), source)
+        self.assertFalse(hasattr(ffs, "ritter_depth"))
+        self.assertFalse(hasattr(ffs, "ritter_isoline_speed"))
         for item in random_scales(33, 2, n_min=2, n_max=2):  # h0 = 1〜10 cm
             h0 = item["value"]
             with self.subTest(h0=item["label"]):
-                rep = ffs.dam_break_report(h0, 1e-2, t_end=12.0)
+                with patch.object(reference, "ritter_depth", wraps=reference.ritter_depth) as depth, \
+                     patch.object(reference, "ritter_isoline_speed", wraps=reference.ritter_isoline_speed) as speed:
+                    rep = ffs.dam_break_report(h0, 1e-2, t_end=12.0)
+                self.assertTrue(depth.called)
+                speed.assert_called_once_with(ffs.FRONT_FRACTION, h0, G)
                 self.assertIsNotNone(rep["tip_ratio"])
                 self.assertLess(rep["tip_ratio"], 1.0)
                 self.assertTrue(rep["drawdown_reversed"])
