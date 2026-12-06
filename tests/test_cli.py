@@ -246,7 +246,7 @@ class InertiaLimitsScene(CliCase):
 
 class Vendor(unittest.TestCase):
     def test_cli_args_comes_from_vendor(self):
-        cli = ffs.vendored("cli_args")
+        cli = ffs.load_cli_args()
         self.assertEqual(Path(cli.__file__).resolve(), (ROOT / "vendor" / "cli_args.py").resolve())
         self.assertEqual((cli.EXIT_OK, cli.EXIT_FAILURE, cli.EXIT_USAGE), (0, 1, 2))
         # Existing in-process tests keep their mutation/injection contracts;

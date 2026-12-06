@@ -19,7 +19,6 @@ import argparse
 import ast
 import contextlib
 import hashlib
-import importlib.util
 import inspect
 import json
 import math
@@ -29,6 +28,7 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 
+from fluidlib import load_cli_args
 from fluidlib.fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
 from fluidlib.fluids import FLUIDS, PLACEHOLDER_MU_SCALE, REAL_FLUIDS, RE_LAMINAR, Section, channel_reynolds, fall_time
 from fluidlib.fluids import bisection, fluid_table, get_fluid, lip_head
@@ -4593,22 +4593,6 @@ def resolve(key: str) -> str:
 
 # --- 絵文字をそのままコマンドに -------------------------------------------------
 
-VENDOR = Path(__file__).resolve().parent / "vendor"
-
-
-def vendored(name: str):
-    """vendor/<name>.py（vendor.lock.json で GitHub の commit に固定したファイル）を読み込む。"""
-    if name in sys.modules:
-        return sys.modules[name]
-    spec = importlib.util.spec_from_file_location(name, VENDOR / f"{name}.py")
-    if spec is None or spec.loader is None:
-        raise ImportError(f"vendor/{name}.py not found")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
 def fluid_aliases() -> dict[str, str]:
     """流体のキー・アイコン（💧 🍶 …）・ブロック（🟦 🟨 …）→ キー。"""
     out = {}
@@ -5379,7 +5363,7 @@ def _positive(text: str) -> float:
 def build_parser() -> argparse.ArgumentParser:
     """引数は argparse の choices / type で宣言する（vendor/cli_args.py の make_parser。省略形は受け付けない）。
     実験・場面・流体は名前のほか絵文字をそのまま書ける: ``run 🥢``、``draw 🏛️ 🟩``、``draw 🥢 🟥``。"""
-    cli = vendored("cli_args")
+    cli = load_cli_args()
     p = cli.make_parser(suggest_unknown=True, prog="fluidfullspeedsimulation", description="🌊 流れ・遅れ・検証")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="🗂️ 実験の一覧", allow_abbrev=False)
