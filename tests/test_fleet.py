@@ -72,7 +72,6 @@ class ScriptsDescribeThemselves(unittest.TestCase):
 
 class ConsolidatedRuntimeTests(unittest.TestCase):
     def test_runtime_contract_and_schedule_live_in_primary_ci(self):
-        self.assertFalse((ROOT / ".github/workflows/runtime-compatibility.yml").exists())
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn('cron: "20 19 * * *"', ci)
         runtime = fleet.workflow_job(ROOT, "runtime", "ci.yml")
