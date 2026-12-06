@@ -19,6 +19,7 @@ ACCEPTED = {
     "vendor/py_launch.cjs",
     "vendor/fleet_check.py",
     "vendor/ssis_shallow_water_reference.py",
+    "vendor/ssis_thermal_reference.py",
 }  # 🔁 locked destinations; they follow main
 
 

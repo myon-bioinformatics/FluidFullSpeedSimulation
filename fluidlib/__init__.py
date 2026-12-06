@@ -10,3 +10,12 @@ def load_cli_args():
     source = Path(__file__).resolve().parents[1] / "vendor/cli_args.py"
     load = getattr(sys.modules.get("fluidfullspeedsimulation_cli_args"), "load_vendored", None) or runpy.run_path(str(source))["load_vendored"]
     return load("fluidfullspeedsimulation_cli_args", source)
+
+def load_thermal_reference():
+    """Load the exact SSIS scientific reference via the existing path loader."""
+    from pathlib import Path
+
+    return load_cli_args().load_vendored(
+        "fluidfullspeedsimulation_thermal_reference",
+        Path(__file__).resolve().parents[1] / "vendor/ssis_thermal_reference.py",
+    )

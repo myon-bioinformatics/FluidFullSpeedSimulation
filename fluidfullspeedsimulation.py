@@ -28,7 +28,7 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 
-from fluidlib import load_cli_args
+from fluidlib import load_cli_args, load_thermal_reference
 from fluidlib.fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
 from fluidlib.fluids import FLUIDS, PLACEHOLDER_MU_SCALE, REAL_FLUIDS, RE_LAMINAR, Section, channel_reynolds, fall_time
 from fluidlib.fluids import bisection, fluid_table, get_fluid, lip_head
@@ -3451,13 +3451,8 @@ def thermal_steady(kind: str, *, load: float = 1.0, slow: float = 1.0, dt: float
             **sinks, "lag": lag / power, "stored": out}
 
 
-def carnot(t_cold: float, t_hot: float) -> float:
-    return 1.0 - (t_cold + 273.15) / (t_hot + 273.15)
 
 
-def curzon_ahlborn(t_cold: float, t_hot: float) -> float:
-    """最大出力のときの効率 1 − √(Tc/Th)（温度差に比例する熱の出入りで出力を最大にした熱機関）。"""
-    return 1.0 - math.sqrt((t_cold + 273.15) / (t_hot + 273.15))
 
 
 def _thermal_checks(tag: str, kind: str, res: dict, st: dict, t_end: float) -> list[dict]:
@@ -3484,6 +3479,7 @@ def e31_thermal_power(seed: int = 31) -> dict:
     """🔥 火力発電のエネルギーの行き先。🪨 石炭（USC）と 🌀 LNG のコンバインドサイクルを、燃料 → 熱が溜まる段 → 電気・煙突・海
     と流す。効率は段ごとの割合の積、遅れは τ の和。Carnot・Curzon–Ahlborn の式とも比べる。💧 2 段目は水・蒸気の循環（水は回り、熱は水に乗る。
     🪨 はデータに無い損、🌀 は 3 圧・再熱）。📉 部分負荷は燃料も所内電力も 固定 + 比例 の直線、🌅 起動は 暖機 → 並列 → 負荷上げ。"""
+    reference = load_thermal_reference()
     t, checks, summary = THERMAL, [], {}
     t_end = 32.0 * max(tau for p in t["plants"].values() for _n, tau, _o in p["stages"])
     for i, (kind, p) in enumerate(t["plants"].items()):
@@ -3493,7 +3489,7 @@ def e31_thermal_power(seed: int = 31) -> dict:
         checks += _thermal_checks(f"{kind}:", kind, res, st, t_end)
         gross = st["gross"] / st["fuel_lhv"]
         hhv_net = st["grid"] / st["fuel_hhv"]
-        ca, cn = curzon_ahlborn(t["t_cold"], p["t_hot"]), carnot(t["t_cold"], p["t_hot"])
+        ca, cn = reference.curzon_ahlborn_efficiency(t["t_cold"], p["t_hot"]), reference.carnot_efficiency(t["t_cold"], p["t_hot"])
         checks += [
             close(f"{kind}:gross", p["icon"], gross, p["efficiency"], 1e-12,
                   note="発電端の効率（LHV）= 出典の値（割合 None の段をこれに合うように解いた）"),
@@ -3524,7 +3520,7 @@ def e31_thermal_power(seed: int = 31) -> dict:
                                     note="燃料を x 倍にすると送電も x 倍（部分負荷で効率が落ちることは入れていない）")]
     # 📚 Curzon–Ahlborn（1975）の表: 実測は Carnot より低く、CA の方が近い
     for name, tc, th, seen in t["curzon_ahlborn"]:
-        cn, ca = carnot(tc, th), curzon_ahlborn(tc, th)
+        cn, ca = reference.carnot_efficiency(tc, th), reference.curzon_ahlborn_efficiency(tc, th)
         checks.append(check(f"ca:{name}", "📚", seen < cn and abs(seen - ca) < abs(seen - cn), value=seen, expected=ca,
                             note=f"Carnot {cn:.2f}・CA {ca:.3f}。実測は Carnot より低く、CA に近い"))
         summary.setdefault("curzon_ahlborn_table", {})[name] = {"carnot": cn, "curzon_ahlborn": ca, "observed": seen}
@@ -4053,7 +4049,8 @@ def _steam_loop_checks(seed: int) -> tuple[list[dict], dict]:
     flow = bisection(lambda c: steam_loop_plan("coal", scale=c)["x"] < p["wet"], 0.5, 1.0, steps=64)
     share = p["power"] / plan["q_in"]
     coal = thermal_plan("coal")["stages"][1][2]["power"]
-    cn, ca = carnot(THERMAL["t_cold"], p["t_hot"]), curzon_ahlborn(THERMAL["t_cold"], p["t_hot"])
+    reference = load_thermal_reference()
+    cn, ca = reference.carnot_efficiency(THERMAL["t_cold"], p["t_hot"]), reference.curzon_ahlborn_efficiency(THERMAL["t_cold"], p["t_hot"])
     d_t, c_p, rho = p["cooling"]
     cooling = plan["sea"] / (c_p * d_t) * 1e3 / rho  # m³/s
     per_100 = 100.0 * cooling / p["power"]
@@ -4263,9 +4260,6 @@ def heat_pump_steady(*, slow: float = 1.0, dt: float | None = None) -> dict:
             "stored": {"evaporator": evap, "compressor": comp, "condenser": cond}}
 
 
-def carnot_cop(t_cold: float, t_hot: float) -> float:
-    """暖房の COP の上限 Th/(Th − Tc) = 1 / (Carnot の効率)。"""
-    return 1.0 / carnot(t_cold, t_hot)
 
 
 def e32_heat_pump(seed: int = 32) -> dict:
@@ -4273,6 +4267,7 @@ def e32_heat_pump(seed: int = 32) -> dict:
     上限は Carnot の COP = 1/η_Carnot。🔥 の発電所の電気で回すと、燃料 1 から部屋に η·COP の熱が届く。
     🫧 2 段目は冷媒（R32）の輪（冷媒は回り、熱は冷媒に乗る）。外気が冷たいと蒸発温度が下がり、COP も下がる。
     🏠 3 段目は外気で落ちる最大出力と部屋から逃げる熱: 交わる外気（バランス点）より冷たいと 1 台では 20 °C を保てない。"""
+    reference = load_thermal_reference()
     p, checks = HEAT_PUMP, []
     t_end = 32.0 * max(t for _n, t in p["stages"])
     st = heat_pump_steady(dt=p["dt"])
@@ -4296,7 +4291,7 @@ def e32_heat_pump(seed: int = 32) -> dict:
 
     res = heat_pump_network(t_run=t_end).run(t_end)
     checks += run_checks("", res, st)
-    limit = carnot_cop(p["t_out"], p["t_room"])
+    limit = reference.carnot_heating_cop(p["t_out"], p["t_room"])
     checks += [
         check("carnot", "📐", st["cop"] < limit, value=st["cop"], expected=limit,
               note="Carnot の上限 Th/(Th − Tc)（外気 7 °C → 室内 20 °C）より低い"),
@@ -4304,7 +4299,7 @@ def e32_heat_pump(seed: int = 32) -> dict:
     for item in random_scales(seed, 4, n_min=-2, n_max=-1):  # 🎲 温度を振る: Tc 10〜999 °C、Th = Tc + 1〜99.9 K
         tc = item["value"]
         th = tc + item["A"] * 10 ** (-item["N"] - 1)
-        cop, eta = carnot_cop(tc, th), carnot(tc, th)
+        cop, eta = reference.carnot_heating_cop(tc, th), reference.carnot_efficiency(tc, th)
         checks.append(close(f"reverse:{item['label']}", "🔁", cop * eta, 1.0, 1e-12,
                             note="Carnot のヒートポンプは Carnot の熱機関を逆に回したもの: COP × η = 1。冷房の COP は 1 小さい"))
     for item in random_scales(seed + 1, 2, n_min=1, n_max=1):  # 🎲 どの τ も c 倍（0.1〜0.999）
