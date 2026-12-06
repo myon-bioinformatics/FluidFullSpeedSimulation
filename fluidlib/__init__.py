@@ -3,23 +3,10 @@
 __all__ = ["fixedq", "fluids", "moniac_engine", "pixelwater"]
 
 def load_cli_args():
-    """Bootstrap the locked CLI provider only for checkout tools and tests."""
-    import importlib.util
-    import sys
+    """vendor/cli_args.py as "fluidfullspeedsimulation_cli_args", loaded and source-checked by its own load_vendored."""
+    import runpy, sys
     from pathlib import Path
 
-    key = "fluidfullspeedsimulation_cli_args"
-    source = (Path(__file__).resolve().parents[1] / "vendor/cli_args.py").resolve(strict=True)
-    if key not in sys.modules:
-        spec = importlib.util.spec_from_file_location(key, source)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[key] = module
-        try:
-            spec.loader.exec_module(module)
-        except BaseException:
-            sys.modules.pop(key, None)
-            raise
-    provider = sys.modules[key]
-    if Path(provider.__file__).resolve() != source:
-        raise ImportError("cli_args already loaded from a different source")
-    return provider
+    source = Path(__file__).resolve().parents[1] / "vendor/cli_args.py"
+    load = getattr(sys.modules.get("fluidfullspeedsimulation_cli_args"), "load_vendored", None) or runpy.run_path(str(source))["load_vendored"]
+    return load("fluidfullspeedsimulation_cli_args", source)
