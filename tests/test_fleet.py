@@ -97,12 +97,13 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertIn("check: uv run --locked python -m pytest -q", follow)
 
     def test_ci_run_tests_selects_only_verified_suites(self):
-        mod = load_cli_args().load_vendored("fluidfullspeedsimulation_ci_run_tests", Path(__file__).resolve().parents[1] / "ci/run_tests.py")
-        self.assertEqual(mod.select_targets(ROOT, "true", '["test_cli"]'), ["tests"])
-        self.assertEqual(mod.select_targets(ROOT, "false", '["test_cli"]'), ["tests/test_cli.py"])
-        self.assertEqual(mod.select_targets(ROOT, "false", '["../bad"]'), ["tests"])
-        self.assertEqual(mod.select_targets(ROOT, "false", '["test_missing"]'), ["tests"])
-        self.assertEqual(mod.select_targets(ROOT, "false", "not-json"), ["tests"])
+        runner = (ROOT / "ci/run_tests.py").read_text(encoding="utf-8")
+        self.assertIn('cli_args.suite_paths(ROOT, args.run_all, args.selected_suites) or ["tests"]', runner)
+        suite_paths = load_cli_args().suite_paths
+        self.assertEqual(suite_paths(ROOT, "true", '["test_cli"]'), [])
+        self.assertEqual(suite_paths(ROOT, "false", '["test_cli"]'), ["tests/test_cli.py"])
+        for bad in ('["../bad"]', '["test_missing"]', "not-json"):
+            self.assertEqual(suite_paths(ROOT, "false", bad), [])
 
     def test_ci_runner_uses_managed_python_and_does_not_pass_unknown_exit(self):
         mod = load_cli_args().load_vendored("fluidfullspeedsimulation_ci_run_tests", Path(__file__).resolve().parents[1] / "ci/run_tests.py")

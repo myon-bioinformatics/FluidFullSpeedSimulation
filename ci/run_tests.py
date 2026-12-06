@@ -3,40 +3,16 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
-import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SUITE_NAME = re.compile(r"^test_[a-z_]+$")
 
 
 if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(ROOT))
 from fluidlib import load_cli_args
-
-
-def select_targets(root: Path, run_all: str, selected_suites: str) -> list[str]:
-    """Resolve safe suite file paths from classify-changes outputs, or fall back to full tests/."""
-    if run_all != "false":
-        return ["tests"]
-    try:
-        parsed = json.loads(selected_suites)
-    except ValueError:
-        return ["tests"]
-    if not isinstance(parsed, list) or not parsed:
-        return ["tests"]
-    targets = []
-    for name in parsed:
-        if not isinstance(name, str) or not SUITE_NAME.fullmatch(name):
-            return ["tests"]
-        rel = f"tests/{name}.py"
-        if not (root / rel).is_file():
-            return ["tests"]
-        targets.append(rel)
-    return targets
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -49,7 +25,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="classify-changes selected_suites JSON array")
     args = parser.parse_args(argv)
     cli_args = load_cli_args()
-    targets = select_targets(ROOT, args.run_all, args.selected_suites)
+    targets = cli_args.suite_paths(ROOT, args.run_all, args.selected_suites) or ["tests"]
     version = f"{sys.version_info.major}.{sys.version_info.minor}"
     if targets == ["tests"]:
         demo = cli_args.run_command(
