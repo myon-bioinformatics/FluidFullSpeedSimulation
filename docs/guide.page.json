@@ -635,7 +635,7 @@
                   "items": [
                     {
                       "label": "SSISの検索例と参照配列",
-                      "href": "https://github.com/myon-bioinformatics/search_seq_including_spaces/blob/d329dabd8a09eae5b5955678c3fb362a6c43637c/docs/roadmap-tools.md#transcript-region-search"
+                      "href": "https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/d329dabd8a09eae5b5955678c3fb362a6c43637c/docs/roadmap-tools.md#transcript-region-search"
                     }
                   ]
                 }
