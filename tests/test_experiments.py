@@ -51,6 +51,21 @@ class Experiments(unittest.TestCase):
                 self.assertEqual(failed, [], ffs.render(r))
                 self.assertTrue(r["ok"])
 
+    def test_thermal_reference_is_canonical_and_reports_use_it(self):
+        reference = ffs.load_thermal_reference()
+        self.assertEqual(Path(reference.__file__).resolve(),
+                         Path(ffs.__file__).resolve().parent / "vendor/ssis_thermal_reference.py")
+        for name in ("carnot", "curzon_ahlborn", "carnot_cop"):
+            self.assertFalse(hasattr(ffs, name), name)
+        for kind, plant in ffs.THERMAL["plants"].items():
+            row = self.results["E31"]["summary"][kind]
+            cold, hot = ffs.THERMAL["t_cold"], plant["t_hot"]
+            self.assertEqual(row["carnot"], reference.carnot_efficiency(cold, hot))
+            self.assertEqual(row["curzon_ahlborn"], reference.curzon_ahlborn_efficiency(cold, hot))
+        p = ffs.HEAT_PUMP
+        self.assertEqual(self.results["E32"]["summary"]["carnot_cop"],
+                         reference.carnot_heating_cop(p["t_out"], p["t_room"]))
+
     def test_check_ids_are_unique_per_experiment(self):
         for eid, r in self.results.items():
             ids = [c["id"] for c in r["checks"]]
@@ -1074,16 +1089,17 @@ class ThermalPower(unittest.TestCase):
         self.assertAlmostEqual(gt + (1.0 - gt) * rec * st, ffs.THERMAL["plants"]["lng"]["efficiency"], places=12)
 
     def test_curzon_ahlborn_table_and_carnot(self):
+        reference = ffs.load_thermal_reference()
         published = {"West Thurrock": (0.64, 0.40), "CANDU": (0.48, 0.28), "Larderello": (0.33, 0.178)}
         for name, tc, th, _seen in ffs.THERMAL["curzon_ahlborn"]:
             cn, ca = published[name]
             with self.subTest(plant=name):
-                self.assertAlmostEqual(ffs.carnot(tc, th), cn, delta=0.0051)  # Larderello は 0.325（表により 0.33 / 0.32）
-                self.assertAlmostEqual(ffs.curzon_ahlborn(tc, th), ca, delta=0.0005 if name == "Larderello" else 0.005)
+                self.assertAlmostEqual(reference.carnot_efficiency(tc, th), cn, delta=0.0051)  # Larderello は 0.325（表により 0.33 / 0.32）
+                self.assertAlmostEqual(reference.curzon_ahlborn_efficiency(tc, th), ca, delta=0.0005 if name == "Larderello" else 0.005)
         for item in random_scales(310, 6, n_min=-3, n_max=-2):  # 高温 100〜9990 °C
             th = item["value"]
             with self.subTest(t_hot=item["label"]):
-                self.assertLess(ffs.curzon_ahlborn(25.0, th), ffs.carnot(25.0, th))
+                self.assertLess(reference.curzon_ahlborn_efficiency(25.0, th), reference.carnot_efficiency(25.0, th))
 
     def test_lag_scales_with_slow_and_shares_do_not(self):
         for kind in ffs.THERMAL["plants"]:
@@ -1407,17 +1423,18 @@ class HeatPump(unittest.TestCase):
     """❄️ 電気 + 外気の熱 → 部屋（🔥 の裏返し）。"""
 
     def test_cop_balance_and_carnot(self):
+        reference = ffs.load_thermal_reference()
         p = ffs.HEAT_PUMP
         st = ffs.heat_pump_steady()
         self.assertAlmostEqual(st["cop"], p["heat"] / p["power"], places=12)
         self.assertAlmostEqual(st["room"], p["heat"], places=12)
-        self.assertLess(st["cop"], ffs.carnot_cop(p["t_out"], p["t_room"]))
+        self.assertLess(st["cop"], reference.carnot_heating_cop(p["t_out"], p["t_room"]))
         for item in random_scales(320, 6, n_min=-2, n_max=0):  # Tc 1〜999 °C、Th = Tc + 0.1〜99.9 K
             tc = item["value"]
             th = tc + item["A"] * 10 ** (-item["N"] - 1)
             with self.subTest(t_cold=item["label"]):
-                self.assertAlmostEqual(ffs.carnot_cop(tc, th) * ffs.carnot(tc, th), 1.0, places=12)
-                self.assertGreater(ffs.carnot_cop(tc, th), 1.0)
+                self.assertAlmostEqual(reference.carnot_heating_cop(tc, th) * reference.carnot_efficiency(tc, th), 1.0, places=12)
+                self.assertGreater(reference.carnot_heating_cop(tc, th), 1.0)
 
     def test_running_on_plant_power_beats_burning_at_home(self):
         cop = ffs.heat_pump_steady()["cop"]
@@ -1442,6 +1459,7 @@ class HeatPump(unittest.TestCase):
         self.assertEqual(res["conservation_error_q"], 0)
 
     def test_refrigerant_loop(self):
+        reference = ffs.load_thermal_reference()
         p, q = ffs.HEAT_PUMP, ffs.HEAT_PUMP["r32"]
         plan = ffs.steam_loop_plan("r32")
         w = plan["water"]
@@ -1460,7 +1478,7 @@ class HeatPump(unittest.TestCase):
         cops = [ffs._refrigerant_plan(e)["cop"] for e in q["eta"]]
         self.assertEqual(cops, sorted(cops))  # 効率が良いほど COP は高い
         self.assertLess(cop_low, plan["cop"])  # 外気が冷たいほど COP は下がる
-        self.assertLess(cop_low, ffs.carnot_cop(q["low"]["t_out"], p["t_room"]))
+        self.assertLess(cop_low, reference.carnot_heating_cop(q["low"]["t_out"], p["t_room"]))
         for item in random_scales(318, 2, n_min=1, n_max=1):  # 🎲 どの τ も c 倍でも、行き渡った後の h は同じ
             net = ffs.steam_loop_network("r32", slow=item["value"], t_fuel=4096.0)
             res = net.run(4096.0)

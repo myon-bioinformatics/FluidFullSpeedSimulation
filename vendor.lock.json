@@ -63,6 +63,15 @@
       "destination": "vendor/ssis_shallow_water_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "cfa2c43359988f637b86ab7a1990126b99c5a561",
+      "source": "ssislib/thermal_reference.py",
+      "destination": "vendor/ssis_thermal_reference.py",
+      "blob_sha": "5faf2a5337b304d5f9708c8dfd0879a884ed1b2a",
+      "sha256": "43a312eb60b90fd4a5c631f0ba33ecbb04c67f43c63b06565c6778150e4b0e31"
     }
   ]
 }
