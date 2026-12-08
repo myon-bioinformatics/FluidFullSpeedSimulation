@@ -2,30 +2,36 @@
 
 import argparse
 from pathlib import Path
-import subprocess
 import sys
 
-CLI = Path(__file__).resolve().parents[1] / "fluidfullspeedsimulation.py"
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "fluidfullspeedsimulation.py"
+
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(ROOT))
+from fluidlib import load_cli_args
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new directory for TTL and JSONL output")
-    output = parser.parse_args().output
+    output = parser.parse_args(argv).output
     output.mkdir()
 
-    command = [sys.executable, "-B", "-S", str(CLI)]
+    cli_args = load_cli_args()
+    command = cli_args.Command((sys.executable, "-B", "-S", str(CLI)))
     ttl = output / "experiments.ttl"
     with ttl.open("wb") as stream:
-        subprocess.run([*command, "ttl", "experiments"], stdout=stream, check=True)
+        cli_args.run_command(command.positional("ttl", "experiments"),
+                             capture=False, stdout_file=stream, check=True)
 
     paths = [ttl]
     for experiment, name, options in (("E01", "integrator", []), ("E11", "moniac", ["--ttl", ttl])):
         summary = output / f"{name}.json"
         traces = output / f"{name}.jsonl"
         with summary.open("wb") as stream:
-            subprocess.run([*command, "run", experiment, *options, "--json", "--jsonl", traces],
-                           stdout=stream, check=True)
+            cli_args.run_command(command.positional("run", experiment, *options, "--json", "--jsonl", traces),
+                                 capture=False, stdout_file=stream, check=True)
         paths.extend((summary, traces))
 
     for path in paths:
