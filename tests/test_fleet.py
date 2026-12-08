@@ -1,5 +1,6 @@
 """🔒 共通の検査（親の vendor/fleet_check.py）: vendor.lock.json と vendor/ のバイト列、親 workflow の固定 commit。"""
 
+import subprocess
 import sys
 from pathlib import Path
 import unittest
@@ -133,3 +134,17 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
                 run.assert_called_once()
                 self.assertEqual(run.call_args.args[0].argv, cli.uv_python_command(
                     version, "fluidfullspeedsimulation.py", "demos", "--check", locked=True).argv)
+
+    def test_cli_replay_stops_on_failed_child_and_preserves_partial_bytes(self):
+        cli = load_cli_args()
+        mod = cli.load_vendored("fluidfullspeedsimulation_ci_cli_replay", ROOT / "ci/cli_replay.py")
+        self.assertIs(mod.load_cli_args(), cli)
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "failing_child.py"
+            source.write_text("import sys\nsys.stdout.buffer.write(bytes([255, 10]))\nraise SystemExit(7)\n", encoding="utf-8")
+            output = Path(folder) / "output"
+            with patch.object(mod, "CLI", source), self.assertRaises(subprocess.CalledProcessError) as caught:
+                mod.main([str(output)])
+            self.assertEqual(caught.exception.returncode, 7)
+            self.assertEqual((output / "experiments.ttl").read_bytes(), bytes([255, 10]))
+            self.assertEqual([path.name for path in output.iterdir()], ["experiments.ttl"])
