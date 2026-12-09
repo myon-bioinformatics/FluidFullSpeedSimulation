@@ -117,25 +117,3 @@ def simulate_spring_launch(
         "max_rel_energy_err": max_rel_energy_err,
         "trajectory": trajectory,
     }
-
-
-def verify_convergence(
-    theta_deg: float,
-    analytic_range_m: float,
-    *,
-    dt_coarse: float = 2e-3,
-    **params: float,
-) -> dict[str, float]:
-    """Compare coarse vs half-step errors against an independent analytic range."""
-    ref = _finite(analytic_range_m, "analytic_range_m", positive=True)
-    dt_c = _finite(dt_coarse, "dt_coarse", positive=True)
-    dt_f = dt_c * 0.5
-    res_c = simulate_spring_launch(theta_deg, dt=dt_c, **params)
-    res_f = simulate_spring_launch(theta_deg, dt=dt_f, **params)
-    err_c = abs(float(res_c["range_m"]) - ref)
-    err_f = abs(float(res_f["range_m"]) - ref)
-    return {
-        "err_coarse": err_c,
-        "err_fine": err_f,
-        "ratio": err_c / max(err_f, 1e-18),
-    }
