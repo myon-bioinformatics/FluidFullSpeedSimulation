@@ -2,3 +2,4 @@
 vendor/* -text
 *.gif binary
 *.png binary
+formal/lean-toolchain -text

@@ -72,6 +72,15 @@
       "destination": "vendor/ssis_thermal_reference.py",
       "blob_sha": "5faf2a5337b304d5f9708c8dfd0879a884ed1b2a",
       "sha256": "43a312eb60b90fd4a5c631f0ba33ecbb04c67f43c63b06565c6778150e4b0e31"
+    },
+    {
+      "repository": "myon-bioinformatics/myon-bioinformatics",
+      "ref": "main",
+      "commit": "f5d7f92534dbd88715c96457129fde23ab1c7ab6",
+      "source": "tests/fixtures/lean/lean-toolchain",
+      "destination": "formal/lean-toolchain",
+      "blob_sha": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
     }
   ]
 }

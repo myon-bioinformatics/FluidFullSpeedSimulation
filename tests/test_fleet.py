@@ -21,6 +21,7 @@ ACCEPTED = {
     "vendor/fleet_check.py",
     "vendor/ssis_shallow_water_reference.py",
     "vendor/ssis_thermal_reference.py",
+    "formal/lean-toolchain",  # 🔁 the parent's shared Lean CI pins the toolchain
 }  # 🔁 locked destinations; they follow main
 
 
