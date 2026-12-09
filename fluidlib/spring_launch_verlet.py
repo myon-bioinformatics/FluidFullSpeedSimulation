@@ -34,7 +34,13 @@ def simulate_spring_launch(
     dt: float = 1e-4,
     sample_stride: int = 50,
 ) -> dict[str, object]:
-    """Integrate spring release and 2D projectile flight using Velocity Verlet."""
+    """Integrate spring release and 2D projectile flight using Velocity Verlet.
+
+    Acceleration time ends at release; flight time starts there and ends at
+    ground contact. Total time is their sum; range starts at the release point.
+    Reject a spring with insufficient energy for positive release speed and
+    time steps outside the spring oscillator's stability interval.
+    """
     angle = _finite(theta_deg, "theta_deg", positive=True)
     if angle >= 90.0:
         raise ValueError("theta_deg must be strictly between 0 and 90")
@@ -51,6 +57,10 @@ def simulate_spring_launch(
     sin_t = math.sin(theta)
     cos_t = math.cos(theta)
     e0 = 0.5 * k * d * d
+    if 2.0 * e0 / mass - 2.0 * g * d * sin_t <= 0.0:
+        raise ValueError("insufficient spring energy to leave the spring")
+    if step_dt * math.sqrt(k / mass) >= 2.0:
+        raise ValueError("dt is outside the Velocity-Verlet stability interval")
 
     def accel_1d(pos_s: float) -> float:
         return (k * (d - pos_s)) / mass - g * sin_t
@@ -66,54 +76,67 @@ def simulate_spring_launch(
     while s < d:
         s_next = s + v * step_dt + 0.5 * a * step_dt * step_dt
         if s_next >= d:
-            frac = (d - s) / max(s_next - s, 1e-18)
-            dt_rem = step_dt * frac
-            a_end = accel_1d(d)
-            v = v + 0.5 * (a + a_end) * dt_rem
+            # Solve the local Verlet position polynomial at spring release.
+            delta = d - s
+            dt_rem = 2.0 * delta / (v + math.sqrt(max(0.0, v * v + 2.0 * a * delta)))
+            v += 0.5 * (a + accel_1d(d)) * dt_rem
             s = d
             t += dt_rem
-            break
-        a_next = accel_1d(s_next)
-        v_next = v + 0.5 * (a + a_next) * step_dt
-        if v_next < 0.0:
-            raise ValueError("mass stalled before leaving the spring")
-        s, v, a = s_next, v_next, a_next
-        t += step_dt
+        else:
+            a_next = accel_1d(s_next)
+            v_next = v + 0.5 * (a + a_next) * step_dt
+            if v_next <= 0.0 or s_next <= s:
+                raise ValueError("mass stalled before leaving the spring")
+            s, v, a = s_next, v_next, a_next
+            t += step_dt
+        # Include the partial release step, not just full steps.
         e_now = 0.5 * mass * v * v + mass * g * s * sin_t + 0.5 * k * (d - s) ** 2
         max_rel_energy_err = max(max_rel_energy_err, abs(e_now - e0) / e0)
 
+    acceleration_time = t
+    v0 = v
     x = 0.0
     y = l0 * sin_t
     vx = v * cos_t
     vy = v * sin_t
     trajectory: list[tuple[float, float]] = [(x, y)]
     steps = 0
-    while y >= 0.0 or steps == 0:
-        x_next = x + vx * step_dt
+    flight_time = 0.0
+    while True:
         y_next = y + vy * step_dt - 0.5 * g * step_dt * step_dt
-        vy_next = vy - g * step_dt
-        if y_next < 0.0 and steps > 0:
-            frac = y / max(y - y_next, 1e-18)
-            x = x + (x_next - x) * frac
-            y = 0.0
-            t += step_dt * frac
-            trajectory.append((x, y))
-            break
-        x, y, vy = x_next, y_next, vy_next
-        t += step_dt
+        landed = y_next <= 0.0
+        if landed:
+            # Constant acceleration is exact within a Verlet step. Use the
+            # positive ground-contact root, even for a first-step landing.
+            root = math.sqrt(vy * vy + 2.0 * g * y)
+            dt_flight = 2.0 * y / (root - vy) if vy < 0.0 else (vy + root) / g
+        else:
+            dt_flight = step_dt
+        x += vx * dt_flight
+        y = 0.0 if landed else y_next
+        vy -= g * dt_flight
+        flight_time += dt_flight
         steps += 1
-        if steps % sample_stride == 0:
+        if landed or steps % sample_stride == 0:
             trajectory.append((x, y))
+        # Check the touchdown state with its partial-step velocity as well.
         e_flight = (
             0.5 * mass * (vx * vx + vy * vy)
-            + mass * g * (d * sin_t + (y - l0 * sin_t))
+            + mass * g * (d * sin_t + y - l0 * sin_t)
         )
         max_rel_energy_err = max(max_rel_energy_err, abs(e_flight - e0) / e0)
+        if landed:
+            break
 
     return {
         "theta_deg": angle,
+        "e0_j": e0,
+        "v0_mps": v0,
+        "launch_height_m": l0 * sin_t,
         "range_m": x,
-        "flight_time_s": t,
+        "acceleration_time_s": acceleration_time,
+        "flight_time_s": flight_time,
+        "total_time_s": acceleration_time + flight_time,
         "max_rel_energy_err": max_rel_energy_err,
         "trajectory": trajectory,
     }
