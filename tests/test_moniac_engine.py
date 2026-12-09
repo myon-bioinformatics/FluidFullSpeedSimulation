@@ -55,6 +55,37 @@ class Conservation(unittest.TestCase):
         self.assertLess(res["volumes_q"]["b"], res["volumes_q"]["c"])
 
 
+    def test_finite_abstract_opportunity_allocation(self):
+        # An abstract conserved stock, not measured calls or physical energy.
+        # The caller supplies rates; the existing engine owns allocation.
+        for rate_a, rate_b, expected in (
+            (1.0, 0.5, (5.0, 10.0, 5.0)),
+            (0.75, 0.75, (5.0, 7.5, 7.5)),
+        ):
+            with self.subTest(rate_a=rate_a, rate_b=rate_b):
+                spec = {
+                    "dt": 1, "t_end": 10,
+                    "tanks": [
+                        {"name": "opportunities", "area": 1, "volume": 20},
+                        {"name": "provider-a", "area": 1},
+                        {"name": "provider-b", "area": 1},
+                    ],
+                    "links": [
+                        {"law": "pump", "src": "opportunities", "dst": "provider-a", "rate": rate_a},
+                        {"law": "pump", "src": "opportunities", "dst": "provider-b", "rate": rate_b},
+                    ],
+                }
+                result = simulate(spec)
+                self.assertEqual(result["steps"], 10)
+                self.assertEqual(int(result["conservation_error_q"]), 0)
+                self.assertEqual(int(result["total_q"]), to_q(20))
+                self.assertEqual(
+                    tuple(from_q(int(result["volumes_q"][name]))
+                          for name in ("opportunities", "provider-a", "provider-b")),
+                    expected,
+                )
+
+
 class Building(unittest.TestCase):
     SPEC = {
         "dt": 0.1, "fluid": "ethanol",
