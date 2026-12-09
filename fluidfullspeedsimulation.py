@@ -4707,7 +4707,13 @@ def export_ttl(model: str) -> str:
         return model_ttl("experiment", experiment_defaults())
     if model == "constants":
         return model_ttl("constant", constant_models())
-    return spec_ttl(hub_spec(model))
+    labels = None
+    if model == "money":
+        names = hub_names(model)
+        labels = {names["source"]: "中央銀行", names["outside"]: "市中"}
+        labels.update({name: "メガバンク" + group.upper() for name, group in zip(names["hubs"], HUB_GROUPS)})
+        labels.update({name: "証券" + group.upper() for name, group in zip(names["arms"], HUB_GROUPS)})
+    return spec_ttl(hub_spec(model), node_labels=labels)
 
 
 # --- 表示 -----------------------------------------------------------------
