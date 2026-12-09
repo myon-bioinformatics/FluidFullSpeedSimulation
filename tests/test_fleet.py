@@ -19,6 +19,7 @@ ACCEPTED = {
     "vendor/cli_args.py",
     "vendor/py_launch.cjs",
     "vendor/fleet_check.py",
+    "AGENTS.md",  # 📜 the parent's canonical template
     "vendor/ssis_shallow_water_reference.py",
     "vendor/ssis_thermal_reference.py",
     "formal/lean-toolchain",  # 🔁 the parent's shared Lean CI pins the toolchain
