@@ -4512,13 +4512,13 @@ def e34_daniell_cell(steps: int = 20, initial_zn_metal: int = 100, initial_cu_me
                      initial_zn_ion: int = 40, initial_cu_ion: int = 40) -> dict:
     """🔋 3 種類の仕切りでイオン・電子の移動を記録する（時間は無次元ステップ）。"""
     checks, runs = [], {}
-    extent = min(initial_zn_metal, initial_cu_ion)  # validate inventories in the simulator
     for partition in ("none", "impermeable", "porous"):
         result = simulate_daniell_cell(
             partition, steps=steps, initial_zn_metal=initial_zn_metal,
             initial_cu_metal=initial_cu_metal, initial_zn_ion=initial_zn_ion,
             initial_cu_ion=initial_cu_ion)
         history = result["history"]
+        extent = min(initial_zn_metal, initial_cu_ion)  # simulator validated all inputs
         expected = {"none": 0, "impermeable": 2 * min(1, extent),
                     "porous": 2 * min(2 * steps, extent)}[partition]
         checks.append(check(f"{partition}:conservation", "⚖️", result["conserved"]))

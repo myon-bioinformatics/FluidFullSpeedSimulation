@@ -67,6 +67,9 @@ class DaniellCellTransportTests(unittest.TestCase):
         self.assertEqual(report["id"], "E34")
         self.assertTrue(report["ok"], report["checks"])
         self.assertEqual(ffs.resolve("🔋"), "E34")
+        for bad in ("1", None, True, -1, 0.5):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "initial_zn_metal"):
+                ffs.run_experiment("E34", initial_zn_metal=bad)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "records.jsonl"
             self.assertEqual(ffs.main(["run", "E34", "--jsonl", str(path)]), 0)
