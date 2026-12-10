@@ -39,7 +39,8 @@ def simulate_spring_launch(
     Acceleration time ends at release; flight time starts there and ends at
     ground contact. Total time is their sum; range starts at the release point.
     Reject a spring with insufficient energy for positive release speed and
-    time steps outside the spring oscillator's stability interval.
+    time steps outside the spring oscillator's stability interval. A stable
+    step may still be too coarse to resolve release; reduce dt in that case.
     """
     angle = _finite(theta_deg, "theta_deg", positive=True)
     if angle >= 90.0:
@@ -86,13 +87,15 @@ def simulate_spring_launch(
             a_next = accel_1d(s_next)
             v_next = v + 0.5 * (a + a_next) * step_dt
             if v_next <= 0.0 or s_next <= s:
-                raise ValueError("mass stalled before leaving the spring")
+                raise ValueError("dt cannot resolve positive-speed release; reduce dt")
             s, v, a = s_next, v_next, a_next
             t += step_dt
         # Include the partial release step, not just full steps.
         e_now = 0.5 * mass * v * v + mass * g * s * sin_t + 0.5 * k * (d - s) ** 2
         max_rel_energy_err = max(max_rel_energy_err, abs(e_now - e0) / e0)
 
+    if not math.isfinite(v) or v <= 0.0:
+        raise ValueError("dt cannot resolve positive-speed release; reduce dt")
     acceleration_time = t
     v0 = v
     x = 0.0
