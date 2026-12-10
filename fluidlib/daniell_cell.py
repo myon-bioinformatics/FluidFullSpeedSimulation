@@ -21,8 +21,14 @@ def simulate_daniell_cell(
     """Run ``steps`` discrete transport/reaction steps for ``partition``."""
     if partition not in ("none", "impermeable", "porous"):
         raise ValueError(f"unknown partition: {partition!r}")
-    if steps < 1:
-        raise ValueError("steps must be >= 1")
+    if type(steps) is not int or steps < 1:
+        raise ValueError("steps must be a positive integer")
+    for name, value in (("initial_zn_metal", initial_zn_metal),
+                        ("initial_cu_metal", initial_cu_metal),
+                        ("initial_zn_ion", initial_zn_ion),
+                        ("initial_cu_ion", initial_cu_ion)):
+        if type(value) is not int or value < 0:
+            raise ValueError(f"{name} must be a nonnegative integer")
 
     state = {
         "zn_metal": initial_zn_metal,
@@ -63,7 +69,6 @@ def simulate_daniell_cell(
                 state["zn_metal"] -= 1
                 state["zn2_anode"] += 1
                 state["cu2_cathode"] -= 1
-                state["cu2_anode"]  # unchanged (0)
                 state["cu_metal"] += 1
                 step_electrons = 2
                 state["external_electrons"] += step_electrons
