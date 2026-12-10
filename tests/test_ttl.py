@@ -42,6 +42,22 @@ class TTLTest(unittest.TestCase):
                 self.assertEqual(ttl_spec(export_ttl(name)), spec)
                 self.assertEqual(build(ttl_spec(export_ttl(name))).run(64)["volumes_q"], hub_network(name).run(64)["volumes_q"])
 
+    def test_labelled_circuit_keeps_ids_and_numeric_model(self):
+        predicate = "http://www.w3.org/2000/01/rdf-schema#label"
+        labels = {s.removeprefix("urn:ffss:tank:"): field_value(o)
+                  for s, p, o in read_ttl(export_ttl("money")) if p == predicate}
+        self.assertEqual(labels, {"central-bank": "中央銀行", "town": "市中",
+                                  "bank-a": "メガバンクA", "bank-b": "メガバンクB", "bank-c": "メガバンクC",
+                                  "sec-a": "証券A", "sec-b": "証券B", "sec-c": "証券C"})
+        spec = hub_spec("money")
+        self.assertEqual(ttl_spec(export_ttl("money")), spec)
+        custom = spec_ttl(spec, node_labels={"central-bank": "任意の名前"})
+        self.assertEqual(ttl_spec(custom), spec)
+        self.assertIn(("urn:ffss:tank:central-bank", predicate, "任意の名前"), read_ttl(custom))
+        for invalid in ({"missing": "名前"}, {"central-bank": " "}, {"central-bank": 1}, []):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                spec_ttl(spec, node_labels=invalid)
+
     def test_experiment_defaults_roundtrip_and_override(self):
         defaults = experiment_defaults()
         self.assertEqual(set(defaults), set(EXPERIMENTS))

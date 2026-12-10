@@ -26,7 +26,7 @@ def main(argv=None):
                              capture=False, stdout_file=stream, check=True)
 
     paths = [ttl]
-    for experiment, name, options in (("E01", "integrator", []), ("E11", "moniac", ["--ttl", ttl])):
+    for experiment, name, options in (("E01", "integrator", []), ("E11", "moniac", ["--ttl", ttl]), ("E34", "daniell", [])):
         summary = output / f"{name}.json"
         traces = output / f"{name}.jsonl"
         with summary.open("wb") as stream:

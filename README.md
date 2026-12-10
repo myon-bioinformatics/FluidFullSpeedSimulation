@@ -13,6 +13,16 @@
 - 🧮 量はすべて Q 整数（固定小数点）。移した量をそのまま足し引きするので、総量は 1 ulp も変わらない
 - 🟦 見せ方は絵文字のブロックを積む断面図（行 = 高さ、列 = 区間・水槽）。溜まる・流れる・遅れるがそのまま見える
 
+## 📜 シミュレーション記録とリッチMarkdown
+
+新しい実験も `run` / `verify --jsonl` で 1 行 1 サンプルの記録を出す。FFSS は物理計算・保存則を担当し、静止図・Markdown の描画は [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing) と [PySaiyanWeBoo RenderMarket](https://github.com/myon-bioinformatics/PySaiyanWeBoo/blob/main/pswlib/render_market.py) に委譲する。例えばダニエル電池の 3 条件の電子数・各槽の電荷・粒子数を同じ記録から描く。
+
+```sh
+python -S fluidfullspeedsimulation.py run E34 --jsonl daniell.jsonl
+```
+
+`step` は無次元ステップであり秒ではない。`external_electrons` は累積電子パケット数でありアンペアではない。計算結果を再入力する図・HTML・独自の表示エンジンは追加しない。既存の動的 GIF はそのまま利用する。
+
 ## 🌡️ 静止温度計
 
 `thermometer_spec(temp_c, *, minimum_c=None, maximum_c=None, fluid=None)` は摂氏温度の値を保持し、液柱の高さの比率 (0..1) を返す。`thermometer_svg(...)` は同じ表示モデルを静止 SVG にする。汎用の目盛り・UI 制御は PSWB の責務であり、FFSS は温度の意味・液柱だけを担当する。

@@ -1700,13 +1700,21 @@ def ttl_model(kind: str, text) -> dict:
     return models
 
 
-def spec_ttl(spec: dict) -> str:
+def spec_ttl(spec: dict, *, node_labels: dict | None = None) -> str:
     """build の spec → TTL。槽は <urn:ffss:tank:名前>、管は <urn:ffss:link:番号>（src・dst・sensor は槽の IRI）、
-    ほかは <urn:ffss:spec> の係数（樋・トレーサーなどの表も JSON の字句で）。"""
+    ほかは <urn:ffss:spec> の係数（樋・トレーサーなどの表も JSON の字句で）。
+    node_labels は既存の槽 ID → 表示名。rdfs:label は数値モデルを変更しない。"""
+    node_labels = {} if node_labels is None else node_labels
+    if (not isinstance(node_labels, dict)
+            or set(node_labels) - {t["name"] for t in spec.get("tanks", [])}
+            or any(type(label) is not str or not label.strip() for label in node_labels.values())):
+        raise ValueError("node_labels needs nonempty text for declared tank IDs")
     tank = lambda name: Iri(f"{FFSS}tank:{name}")
     triples = [(f"{FFSS}spec", _field(k), v) for k, v in spec.items() if k not in ("tanks", "links")]
     for t in spec.get("tanks", []):
         triples += [(tank(t["name"]), _field(k), v) for k, v in t.items() if k != "name"]
+        if t["name"] in node_labels:
+            triples.append((tank(t["name"]), "http://www.w3.org/2000/01/rdf-schema#label", node_labels[t["name"]]))
     for n, ln in enumerate(spec.get("links", []), 1):
         triples += [(f"{FFSS}link:{n}", _field(k), tank(v) if k in ("src", "dst", "sensor") else v) for k, v in ln.items()]
     return write_ttl(triples)
