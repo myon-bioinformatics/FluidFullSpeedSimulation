@@ -52,6 +52,21 @@ class SpringLaunchVerletTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "stability interval"):
             simulate_spring_launch(39.3, dt=0.2)
 
+    def test_stable_step_can_fail_to_resolve_release(self) -> None:
+        # Stored energy is above the release threshold, but coarse steps
+        # may predict a backward release or a premature stall.
+        inputs = dict(gravity=8.0, spring_k=35.2)
+        for dt in (0.27, 0.2):
+            self.assertLess(dt * math.sqrt(inputs["spring_k"]), 2.0)
+            with self.subTest(dt=dt), self.assertRaisesRegex(ValueError, "dt cannot resolve positive-speed release"):
+                simulate_spring_launch(30.0, dt=dt, **inputs)
+        coarse = simulate_spring_launch(30.0, dt=1e-3, **inputs)
+        fine = simulate_spring_launch(30.0, dt=1e-4, **inputs)
+        self.assertAlmostEqual(fine["v0_mps"], math.sqrt(0.2), delta=1e-6)
+        self.assertGreater(fine["flight_time_s"], 0.0)
+        self.assertLess(fine["max_rel_energy_err"], coarse["max_rel_energy_err"])
+        self.assertLess(fine["max_rel_energy_err"], 1e-5)
+
     def test_invalid_inputs_rejected(self) -> None:
         with self.assertRaises(ValueError):
             simulate_spring_launch(0.0)
