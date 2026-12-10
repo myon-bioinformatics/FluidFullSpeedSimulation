@@ -8,6 +8,13 @@ without rounding drift.
 
 from __future__ import annotations
 
+from fluidlib.ion_transport import packet_charge, reaction_step, transfer_packets
+
+ANODE_CHARGES = {"zn2_anode": 2, "cu2_anode": 2, "so4_anode": -2}
+CATHODE_CHARGES = {"zn2_cathode": 2, "cu2_cathode": 2, "so4_cathode": -2}
+DIRECT_REACTION = {"zn_metal": -1, "cu2_anode": -1, "zn2_anode": 1, "cu_on_zn": 1}
+EXTERNAL_REACTION = {"zn_metal": -1, "cu2_cathode": -1, "zn2_anode": 1, "cu_metal": 1}
+
 
 def simulate_daniell_cell(
     partition: str,
@@ -50,49 +57,24 @@ def simulate_daniell_cell(
     for step in range(1, steps + 1):
         step_electrons = 0
         if partition == "none":
-            # Bulk mixing: Cu2+ enters anode compartment and reacts directly on Zn.
-            mix = min(4, state["cu2_cathode"])
-            state["cu2_cathode"] -= mix
-            state["cu2_anode"] += mix
-            so4_mix = min(mix, state["so4_cathode"])
-            state["so4_cathode"] -= so4_mix
-            state["so4_anode"] += so4_mix
-            direct = min(state["zn_metal"], state["cu2_anode"])
-            state["zn_metal"] -= direct
-            state["cu2_anode"] -= direct
-            state["zn2_anode"] += direct
-            state["cu_on_zn"] += direct
+            # Bulk mixing followed by local reduction, not external electron flow.
+            mix = transfer_packets(state, "cu2_cathode", "cu2_anode", 4)
+            transfer_packets(state, "so4_cathode", "so4_anode", mix)
+            reaction_step(state, DIRECT_REACTION, state["cu2_anode"])
         elif partition == "impermeable":
-            # No ions cross the wall: one initial charge-imbalance step halts current.
-            net_anode_divalent = state["zn2_anode"] + state["cu2_anode"] - state["so4_anode"]
-            if net_anode_divalent == 0 and state["zn_metal"] > 0 and state["cu2_cathode"] > 0:
-                state["zn_metal"] -= 1
-                state["zn2_anode"] += 1
-                state["cu2_cathode"] -= 1
-                state["cu_metal"] += 1
-                step_electrons = 2
-                state["external_electrons"] += step_electrons
+            # The idealized wall permits one initial charge-separation step.
+            if packet_charge(state, ANODE_CHARGES) == 0:
+                step_electrons = 2 * reaction_step(state, EXTERNAL_REACTION, 1)
         else:  # "porous"
-            # Porous plate blocks bulk Cu2+ mixing while passing SO4^2- / Zn2+ to keep neutrality.
-            rxn = min(2, state["zn_metal"], state["cu2_cathode"])
-            if rxn > 0:
-                state["zn_metal"] -= rxn
-                state["zn2_anode"] += rxn
-                state["cu2_cathode"] -= rxn
-                state["cu_metal"] += rxn
-                step_electrons = 2 * rxn
-                state["external_electrons"] += step_electrons
-                # Neutralize the +2*rxn anode / -2*rxn cathode imbalance via ion migration.
-                so4_shift = min(rxn, state["so4_cathode"])
-                state["so4_cathode"] -= so4_shift
-                state["so4_anode"] += so4_shift
-                zn_shift = rxn - so4_shift
-                if zn_shift > 0:
-                    state["zn2_anode"] -= zn_shift
-                    state["zn2_cathode"] += zn_shift
+            rxn = reaction_step(state, EXTERNAL_REACTION, 2)
+            step_electrons = 2 * rxn
+            # Balance separated charge through sulfate, then zinc ion migration.
+            so4_shift = transfer_packets(state, "so4_cathode", "so4_anode", rxn)
+            transfer_packets(state, "zn2_anode", "zn2_cathode", rxn - so4_shift)
 
-        anode_charge = 2 * (state["zn2_anode"] + state["cu2_anode"] - state["so4_anode"])
-        cathode_charge = 2 * (state["zn2_cathode"] + state["cu2_cathode"] - state["so4_cathode"])
+        state["external_electrons"] += step_electrons
+        anode_charge = packet_charge(state, ANODE_CHARGES)
+        cathode_charge = packet_charge(state, CATHODE_CHARGES)
         history.append({
             "step": step,
             "step_electrons": step_electrons,
