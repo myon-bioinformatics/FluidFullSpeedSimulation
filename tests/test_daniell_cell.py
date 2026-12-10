@@ -1,4 +1,7 @@
-import unittest
+import json, tempfile, unittest
+from pathlib import Path
+
+import fluidfullspeedsimulation as ffs
 
 from fluidlib.daniell_cell import simulate_daniell_cell
 
@@ -58,6 +61,26 @@ class DaniellCellTransportTests(unittest.TestCase):
                     self.assertEqual(zn - final["zn_metal"], extent if kind == "none" else external)
                     self.assertEqual(final["step_electrons"], 0)
                     self.assertTrue(result["conserved"])
+
+    def test_registered_experiment_and_jsonl_preserve_actual_history(self):
+        report = ffs.run_experiment("daniell-cell")
+        self.assertEqual(report["id"], "E34")
+        self.assertTrue(report["ok"], report["checks"])
+        self.assertEqual(ffs.resolve("🔋"), "E34")
+        for bad in ("1", None, True, -1, 0.5):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "initial_zn_metal"):
+                ffs.run_experiment("E34", initial_zn_metal=bad)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "records.jsonl"
+            self.assertEqual(ffs.main(["run", "E34", "--jsonl", str(path)]), 0)
+            rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(rows), 60)
+        for partition, expected in (("none", 0), ("impermeable", 2), ("porous", 80)):
+            observed = [row for row in rows if row["run"] == partition]
+            actual = simulate_daniell_cell(partition)["history"]
+            self.assertEqual(observed, [
+                {"id": "E34", "slug": "daniell-cell", "run": partition, **row} for row in actual])
+            self.assertEqual(observed[-1]["external_electrons"], expected)
 
     def test_rejects_invalid_inputs(self):
         with self.assertRaises(ValueError):
