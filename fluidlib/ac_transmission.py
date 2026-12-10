@@ -14,7 +14,14 @@ def simulate_ac_transmission(
     steps: int = 32,
 ) -> dict:
     """Sample one AC cycle across step-up transformer, resistive line, and step-down."""
-    if power_w < 0 or source_v <= 0 or step_up_ratio <= 0 or line_resistance_ohm < 0 or steps < 4:
+    if type(steps) is not int or not 4 <= steps <= 1_000_000:
+        raise ValueError("steps must be an integer in 4..1000000")
+    inputs = (power_w, source_v, step_up_ratio, line_resistance_ohm)
+    try:
+        finite_inputs = all(type(value) in (int, float) and math.isfinite(value) for value in inputs)
+    except OverflowError as error:
+        raise ValueError("AC transmission parameters must be finite") from error
+    if not finite_inputs or power_w < 0 or source_v <= 0 or step_up_ratio <= 0 or line_resistance_ohm < 0:
         raise ValueError("invalid AC transmission parameters")
 
     v_line_rms = source_v * step_up_ratio

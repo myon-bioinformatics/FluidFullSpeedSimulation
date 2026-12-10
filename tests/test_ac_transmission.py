@@ -21,6 +21,17 @@ class AcTransmissionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             simulate_ac_transmission(1000.0, 100.0, 1.0, 2.0, steps=2)
 
+    def test_rejects_nonfinite_inputs_and_unbounded_steps(self):
+        for index in range(4):
+            for invalid in (float("nan"), float("inf"), -float("inf"), True):
+                parameters = [1000.0, 100.0, 1.0, 2.0]
+                parameters[index] = invalid
+                with self.subTest(index=index, invalid=invalid), self.assertRaises(ValueError):
+                    simulate_ac_transmission(*parameters)
+        for invalid in (4.0, True, 1_000_001):
+            with self.subTest(steps=invalid), self.assertRaises(ValueError):
+                simulate_ac_transmission(1000.0, 100.0, 1.0, 2.0, steps=invalid)
+
 
 if __name__ == "__main__":
     unittest.main()
