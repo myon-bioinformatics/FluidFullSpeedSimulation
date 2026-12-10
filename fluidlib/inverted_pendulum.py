@@ -29,18 +29,20 @@ def simulate_inverted_pendulum(
     dt = half_period / steps_per_phase
     omega = math.pi / half_period
 
+    # The two phases have fixed coefficients. Share one cosine evaluation
+    # between angle and angular acceleration at each midpoint.
+    omega_sq = omega ** 2
+    c1, a1 = 0.5 * (theta0 - theta1), 0.5 * (theta0 + theta1)
+    c2 = a2 = -0.5 * theta1
+
     def accel_at(t: float) -> float:
         if t <= half_period:
-            c1 = 0.5 * (theta0 - theta1)
-            a1 = 0.5 * (theta0 + theta1)
-            th = c1 + a1 * math.cos(omega * t)
-            th_dd = -a1 * (omega ** 2) * math.cos(omega * t)
-            return g * th - length * th_dd
-        tau = t - half_period
-        c2 = -0.5 * theta1
-        a2 = -0.5 * theta1
-        th = c2 + a2 * math.cos(omega * tau)
-        th_dd = -a2 * (omega ** 2) * math.cos(omega * tau)
+            center, amplitude, tau = c1, a1, t
+        else:
+            center, amplitude, tau = c2, a2, t - half_period
+        cosine = math.cos(omega * tau)
+        th = center + amplitude * cosine
+        th_dd = -amplitude * omega_sq * cosine
         return g * th - length * th_dd
 
     # Midpoint integration of cart velocity and rod state
