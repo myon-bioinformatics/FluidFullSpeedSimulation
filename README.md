@@ -883,3 +883,14 @@ FFSS は `vendor.lock.json` に記録した同一のソースを読み込み、�
 - [StatPearls: Physiology, Cerebrospinal Fluid（NCBI Bookshelf: 約 150 mL = くも膜下腔 125 + 脳室 25、主に脈絡叢、くも膜顆粒から静脈洞へ）](https://www.ncbi.nlm.nih.gov/books/NBK519007/)
 - [Kanani, Head Injury I – Physiology（Cambridge: 140〜150 mL、0.35 mL/min ≈ 500 mL/日）](https://www.cambridge.org/core/product/identifier/CBO9780511584251A039/type/BOOK_PART)、[Cambridge の章の抜粋（頭蓋内 1600〜1700 mL、Monro–Kellie、1 日に量の 3〜4 倍作る）](https://assets.cambridge.org/97811070/31777/excerpt/9781107031777_excerpt.pdf)
 - [ふるなび: そうめんとひやむぎの違い（食品表示基準の太さ区分）](https://furunavi.jp/discovery/knowledge_food/202504-somen_hiyamugi/)
+
+## 確率的イベント進行（標準ライブラリ）
+
+`fluidlib.stochastic_events.jump_events(state, rates, transition, seed=..., max_events=...)`
+は状態依存の連続時間ジャンプ過程を実行します。指数待ち時間・競合ハザードによる
+イベント選択・停止上限・seed の管理をここに集約し、状態の意味、イベント率、
+遷移規則は呼出側に置きます。正のハザードがなくなれば停止し、上限内に停止しない場合は
+エラー（反復子を最後まで消費すること）。イベントは時刻・待ち時間・種類・呼出側の
+payload を返します。時間に直接依存するハザードや決定論的な予約イベントには未対応です。
+遺伝学的な合祖率・系譜構成は SSIS、グラフは ONTO、集計と評価は SakAnalytics /
+PythDRagoras の責務です。乱数自体は `random.Random` を使い、独自実装しません。
