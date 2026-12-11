@@ -4,6 +4,8 @@ import unittest
 
 from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
 from fluidlib.atmospheric_profile_sim import simulate_atmospheric_profile
+from fluidlib.autocatalytic_reaction_sim import simulate_autocatalytic_reaction
+from fluidlib.bouncing_ball_sim import simulate_bouncing_ball
 from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
 from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
 from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
@@ -11,11 +13,13 @@ from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
 from fluidlib.coupled_modes_sim import simulate_coupled_modes
 from fluidlib.damped_driven_oscillator_sim import simulate_damped_driven_oscillator
 from fluidlib.double_pendulum_sim import simulate_double_pendulum
+from fluidlib.gene_expression_sim import simulate_gene_expression
 from fluidlib.kepler_orbit_sim import simulate_kepler_orbit
 from fluidlib.leaky_integrate_fire_sim import simulate_lif_neuron
 from fluidlib.logistic_growth_sim import simulate_logistic_growth
 from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
 from fluidlib.mutual_inductance_sim import simulate_mutual_inductance_lc
+from fluidlib.planetary_energy_balance_sim import simulate_planetary_energy_balance
 from fluidlib.predator_prey_sim import simulate_predator_prey
 from fluidlib.radiative_cooling_sim import simulate_radiative_cooling
 from fluidlib.reversible_reaction_sim import simulate_reversible_reaction
@@ -25,6 +29,7 @@ from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
 from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
 from fluidlib.two_body_spring_sim import simulate_two_body_spring
 from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
+from fluidlib.van_der_pol_sim import simulate_van_der_pol
 from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
 
 
@@ -240,6 +245,46 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_radiative_cooling(emissivity=1.2)
         with self.assertRaises(ValueError):
             simulate_lif_neuron(v_th_v=-0.08, v_reset_v=-0.07)
+        with self.assertRaises(ValueError):
+            simulate_van_der_pol(mu=0.0)
+        with self.assertRaises(ValueError):
+            simulate_bouncing_ball(restitution=1.0)
+        with self.assertRaises(ValueError):
+            simulate_autocatalytic_reaction(b0=0.0)
+        with self.assertRaises(ValueError):
+            simulate_planetary_energy_balance(albedo=1.0)
+        with self.assertRaises(ValueError):
+            simulate_gene_expression(gamma_p=0.0)
+
+    def test_van_der_pol_limit_cycle_and_samples(self) -> None:
+        res = simulate_van_der_pol(duration_s=20.0, steps=4000, sample_count=5)
+        self.assertLess(res["max_energy_error"], 1e-6)
+        self.assertGreater(res["max_amplitude"], 1.9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_bouncing_ball_energy_balance_and_samples(self) -> None:
+        res = simulate_bouncing_ball(duration_s=6.0, steps=3000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-9)
+        self.assertGreater(res["bounce_count"], 2)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_autocatalytic_reaction_conservation_and_samples(self) -> None:
+        res = simulate_autocatalytic_reaction(duration_s=8.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertGreater(res["b"], 0.05)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_planetary_energy_balance_and_samples(self) -> None:
+        res = simulate_planetary_energy_balance(duration_s=5.0e8, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j_per_m2"], 1e-3)
+        self.assertGreater(res["temperature_k"], 255.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_gene_expression_and_samples(self) -> None:
+        res = simulate_gene_expression(duration_s=20.0, steps=2000, sample_count=5)
+        self.assertGreater(res["mrna"], 3.9)
+        self.assertGreater(res["protein"], 50.0)
+        self.assertEqual(len(res["samples"]), 5)
 
 
 if __name__ == "__main__":
