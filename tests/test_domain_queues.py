@@ -27,6 +27,25 @@ class DomainQueuesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             simulate_domain_flow("traffic", steps=0)
 
+    def test_rejects_noninteger_packet_parameters(self):
+        for parameter in ("inflow_per_step", "capacity_per_step", "buffer_limit", "steps"):
+            for value in (True, 1.0, 1.5, float("nan")):
+                with self.subTest(parameter=parameter, value=value):
+                    with self.assertRaisesRegex(ValueError, parameter):
+                        simulate_domain_flow("network", **{parameter: value})
+
+    def test_preserves_large_counts_exactly_with_drops(self):
+        packets = 2**53 + 1
+        result = simulate_domain_flow(
+            "network", inflow_per_step=packets, capacity_per_step=2,
+            buffer_limit=4, steps=2,
+        )
+        self.assertEqual(
+            result,
+            {"domain": "network", "total_in": 2 * packets, "processed": 4,
+             "queued": 2, "dropped": 2 * packets - 6, "conserved": True},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

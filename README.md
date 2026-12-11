@@ -13,6 +13,16 @@
 - 🧮 量はすべて Q 整数（固定小数点）。移した量をそのまま足し引きするので、総量は 1 ulp も変わらない
 - 🟦 見せ方は絵文字のブロックを積む断面図（行 = 高さ、列 = 区間・水槽）。溜まる・流れる・遅れるがそのまま見える
 
+## 📜 シミュレーション記録とリッチMarkdown
+
+新しい実験も `run` / `verify --jsonl` で 1 行 1 サンプルの記録を出す。FFSS は物理計算・保存則を担当し、静止図・Markdown の描画は [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing) と [PySaiyanWeBoo RenderMarket](https://github.com/myon-bioinformatics/PySaiyanWeBoo/blob/main/pswlib/render_market.py) に委譲する。例えばダニエル電池の 3 条件の電子数・各槽の電荷・粒子数を同じ記録から描く。
+
+```sh
+python -S fluidfullspeedsimulation.py run E34 --jsonl daniell.jsonl
+```
+
+`step` は無次元ステップであり秒ではない。`external_electrons` は累積電子パケット数でありアンペアではない。計算結果を再入力する図・HTML・独自の表示エンジンは追加しない。既存の動的 GIF はそのまま利用する。
+
 ## 🌡️ 静止温度計
 
 `thermometer_spec(temp_c, *, minimum_c=None, maximum_c=None, fluid=None)` は摂氏温度の値を保持し、液柱の高さの比率 (0..1) を返す。`thermometer_svg(...)` は同じ表示モデルを静止 SVG にする。汎用の目盛り・UI 制御は PSWB の責務であり、FFSS は温度の意味・液柱だけを担当する。
@@ -873,3 +883,14 @@ FFSS は `vendor.lock.json` に記録した同一のソースを読み込み、�
 - [StatPearls: Physiology, Cerebrospinal Fluid（NCBI Bookshelf: 約 150 mL = くも膜下腔 125 + 脳室 25、主に脈絡叢、くも膜顆粒から静脈洞へ）](https://www.ncbi.nlm.nih.gov/books/NBK519007/)
 - [Kanani, Head Injury I – Physiology（Cambridge: 140〜150 mL、0.35 mL/min ≈ 500 mL/日）](https://www.cambridge.org/core/product/identifier/CBO9780511584251A039/type/BOOK_PART)、[Cambridge の章の抜粋（頭蓋内 1600〜1700 mL、Monro–Kellie、1 日に量の 3〜4 倍作る）](https://assets.cambridge.org/97811070/31777/excerpt/9781107031777_excerpt.pdf)
 - [ふるなび: そうめんとひやむぎの違い（食品表示基準の太さ区分）](https://furunavi.jp/discovery/knowledge_food/202504-somen_hiyamugi/)
+
+## 確率的イベント進行（標準ライブラリ）
+
+`fluidlib.stochastic_events.jump_events(state, rates, transition, seed=..., max_events=...)`
+は状態依存の連続時間ジャンプ過程を実行します。指数待ち時間・競合ハザードによる
+イベント選択・停止上限・seed の管理をここに集約し、状態の意味、イベント率、
+遷移規則は呼出側に置きます。正のハザードがなくなれば停止し、上限内に停止しない場合は
+エラー（反復子を最後まで消費すること）。イベントは時刻・待ち時間・種類・呼出側の
+payload を返します。時間に直接依存するハザードや決定論的な予約イベントには未対応です。
+遺伝学的な合祖率・系譜構成は SSIS、グラフは ONTO、集計と評価は SakAnalytics /
+PythDRagoras の責務です。乱数自体は `random.Random` を使い、独自実装しません。

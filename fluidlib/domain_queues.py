@@ -21,6 +21,14 @@ def simulate_domain_flow(
     """Run ``steps`` discrete inflow/buffer/outflow steps with exact packet conservation."""
     if domain not in ("traffic", "network", "supply"):
         raise ValueError(f"unknown domain: {domain!r}")
+    for name, value in (
+        ("inflow_per_step", inflow_per_step),
+        ("capacity_per_step", capacity_per_step),
+        ("buffer_limit", buffer_limit),
+        ("steps", steps),
+    ):
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise ValueError(f"{name} must be an integer")
     if inflow_per_step < 0 or capacity_per_step < 0 or buffer_limit < 1 or steps < 1:
         raise ValueError("invalid flow or buffer parameters")
 

@@ -29,6 +29,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from fluidlib import load_cli_args, load_thermal_reference
+from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
 from fluidlib.fluids import FLUIDS, PLACEHOLDER_MU_SCALE, REAL_FLUIDS, RE_LAMINAR, Section, channel_reynolds, fall_time
 from fluidlib.fluids import bisection, fluid_table, get_fluid, lip_head
@@ -4507,6 +4508,31 @@ def e33_csf(seed: int = 33) -> dict:
 
 # --- 登録簿 ---------------------------------------------------------------
 
+def e34_daniell_cell(steps: int = 20, initial_zn_metal: int = 100, initial_cu_metal: int = 20,
+                     initial_zn_ion: int = 40, initial_cu_ion: int = 40) -> dict:
+    """🔋 3 種類の仕切りでイオン・電子の移動を記録する（時間は無次元ステップ）。"""
+    checks, runs = [], {}
+    for partition in ("none", "impermeable", "porous"):
+        result = simulate_daniell_cell(
+            partition, steps=steps, initial_zn_metal=initial_zn_metal,
+            initial_cu_metal=initial_cu_metal, initial_zn_ion=initial_zn_ion,
+            initial_cu_ion=initial_cu_ion)
+        history = result["history"]
+        extent = min(initial_zn_metal, initial_cu_ion)  # simulator validated all inputs
+        expected = {"none": 0, "impermeable": 2 * min(1, extent),
+                    "porous": 2 * min(2 * steps, extent)}[partition]
+        checks.append(check(f"{partition}:conservation", "⚖️", result["conserved"]))
+        checks.append(check(f"{partition}:electrons", "⚡", result["external_electrons"] == expected,
+                            value=result["external_electrons"], expected=expected, tol=0))
+        checks.append(check(f"{partition}:charge", "⚖️",
+                            all(row["anode_charge"] + row["cathode_charge"] == 0 for row in history)))
+        if partition == "porous":
+            checks.append(check("porous:neutrality", "⚖️", all(
+                row["anode_charge"] == row["cathode_charge"] == 0 for row in history)))
+        runs[partition] = history
+    return {"checks": checks, "runs": runs}
+
+
 EXPERIMENTS = {
     "E01": ("tank-integrator", "🧮", "水槽は積分器（整数で厳密）", e01_tank_integrator),
     "E02": ("fluid-drain", "💧", "流体ごとの排水（細管 / 小孔）", e02_fluid_drain),
@@ -4548,6 +4574,7 @@ EXPERIMENTS = {
             e32_heat_pump),
     "E33": ("csf", "🧠", "脳脊髄液（血液 → 脳室 → くも膜下腔 → 血液: 頭の中は入る = 出る、1 日 3〜4 回入れ替わる、吸収が止まると作る速さで溜まる）",
             e33_csf),
+    "E34": ("daniell-cell", "🔋", "ダニエル電池（イオン移動・電子量・電荷保存）", e34_daniell_cell),
 }
 SLUGS = {slug: eid for eid, (slug, *_rest) in EXPERIMENTS.items()}
 
@@ -4707,7 +4734,13 @@ def export_ttl(model: str) -> str:
         return model_ttl("experiment", experiment_defaults())
     if model == "constants":
         return model_ttl("constant", constant_models())
-    return spec_ttl(hub_spec(model))
+    labels = None
+    if model == "money":
+        names = hub_names(model)
+        labels = {names["source"]: "中央銀行", names["outside"]: "市中"}
+        labels.update({name: "メガバンク" + group.upper() for name, group in zip(names["hubs"], HUB_GROUPS)})
+        labels.update({name: "証券" + group.upper() for name, group in zip(names["arms"], HUB_GROUPS)})
+    return spec_ttl(hub_spec(model), node_labels=labels)
 
 
 # --- 表示 -----------------------------------------------------------------
