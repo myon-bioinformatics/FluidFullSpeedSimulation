@@ -1,0 +1,246 @@
+"""Unit tests for University of Tokyo / Kyoto University science discrete simulations."""
+
+import unittest
+
+from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
+from fluidlib.atmospheric_profile_sim import simulate_atmospheric_profile
+from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
+from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
+from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
+from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
+from fluidlib.coupled_modes_sim import simulate_coupled_modes
+from fluidlib.damped_driven_oscillator_sim import simulate_damped_driven_oscillator
+from fluidlib.double_pendulum_sim import simulate_double_pendulum
+from fluidlib.kepler_orbit_sim import simulate_kepler_orbit
+from fluidlib.leaky_integrate_fire_sim import simulate_lif_neuron
+from fluidlib.logistic_growth_sim import simulate_logistic_growth
+from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
+from fluidlib.mutual_inductance_sim import simulate_mutual_inductance_lc
+from fluidlib.predator_prey_sim import simulate_predator_prey
+from fluidlib.radiative_cooling_sim import simulate_radiative_cooling
+from fluidlib.reversible_reaction_sim import simulate_reversible_reaction
+from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
+from fluidlib.rutherford_scattering_sim import simulate_rutherford_scattering
+from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
+from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
+from fluidlib.two_body_spring_sim import simulate_two_body_spring
+from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
+from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
+
+
+class TestExamScienceSims(unittest.TestCase):
+    def test_two_body_spring_conservation_and_samples(self) -> None:
+        res = simulate_two_body_spring(duration_s=1.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-4)
+        self.assertLess(res["max_momentum_error_kg_mps"], 1e-12)
+        samples = res["samples"]
+        self.assertEqual(len(samples), 5)
+        self.assertAlmostEqual(samples[0]["time_s"], 0.0, places=12)
+        self.assertAlmostEqual(samples[-1]["time_s"], 1.0, places=12)
+        for i in range(1, len(samples)):
+            self.assertGreater(samples[i]["time_s"], samples[i - 1]["time_s"])
+
+    def test_conductor_rail_capacitor_conservation_and_samples(self) -> None:
+        res = simulate_conductor_rail_capacitor(duration_s=1.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertGreater(res["joule_heat_j"], 0.0)
+        self.assertGreater(res["charge_c"], 0.0)
+        self.assertLess(res["velocity_mps"], 5.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_adiabatic_piston_conservation_and_samples(self) -> None:
+        res = simulate_adiabatic_piston(duration_s=0.5, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-4)
+        self.assertGreater(res["pressure_pa"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_michaelis_menten_conservation_and_samples(self) -> None:
+        res = simulate_michaelis_menten(duration_s=2.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertLess(res["substrate"], 1.0)
+        self.assertGreater(res["product"], 0.0)
+        self.assertAlmostEqual(res["substrate"] + res["product"], 1.0, places=12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_two_body_spring(duration_s=-0.5)
+        with self.assertRaises(ValueError):
+            simulate_two_body_spring(steps=0)
+        with self.assertRaises(ValueError):
+            simulate_two_body_spring(sample_count=-1)
+        with self.assertRaises(ValueError):
+            simulate_two_body_spring(m1_kg=float("nan"))
+        with self.assertRaises(ValueError):
+            simulate_conductor_rail_capacitor(capacitance_f=0.0)
+        with self.assertRaises(ValueError):
+            simulate_conductor_rail_capacitor(b_tesla=True)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            simulate_adiabatic_piston(gamma=1.0)
+        with self.assertRaises(ValueError):
+            simulate_adiabatic_piston(x_init_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_michaelis_menten(s0=float("inf"))
+        with self.assertRaises(ValueError):
+            simulate_cart_pendulum(cart_mass_kg=0.0)
+        with self.assertRaises(ValueError):
+            simulate_rlc_circuit(inductance_h=0.0)
+        with self.assertRaises(ValueError):
+            simulate_viscous_projectile(drag_coeff=0.0)
+        with self.assertRaises(ValueError):
+            simulate_consecutive_reaction(k2=0.0)
+        with self.assertRaises(ValueError):
+            simulate_logistic_growth(carrying_capacity=0.0)
+
+    def test_cart_pendulum_conservation_and_samples(self) -> None:
+        res = simulate_cart_pendulum(duration_s=2.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertLess(res["max_momentum_error_kg_mps"], 1e-6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_rlc_circuit_conservation_and_samples(self) -> None:
+        res = simulate_rlc_circuit(duration_s=2.0, steps=2000, emf_v=1.5, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertGreater(res["dissipated_energy_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_viscous_projectile_conservation_and_samples(self) -> None:
+        res = simulate_viscous_projectile(duration_s=2.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertGreater(res["drag_dissipated_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_consecutive_reaction_conservation_and_samples(self) -> None:
+        res = simulate_consecutive_reaction(duration_s=3.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertGreater(res["c"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_logistic_growth_and_samples(self) -> None:
+        res = simulate_logistic_growth(duration_s=6.0, steps=1000, sample_count=5)
+        self.assertGreater(res["population"], 10.0)
+        self.assertLess(res["population"], 100.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_damped_driven_oscillator_conservation_and_samples(self) -> None:
+        res = simulate_damped_driven_oscillator(duration_s=6.0, steps=3000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertGreater(res["damped_energy_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_charged_particle_em_conservation_and_samples(self) -> None:
+        res = simulate_charged_particle_em(duration_s=4.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_kepler_orbit_conservation_and_samples(self) -> None:
+        res = simulate_kepler_orbit(duration_s=6.0, steps=3000, sample_count=5)
+        self.assertLess(res["max_energy_error_j_per_kg"], 1e-5)
+        self.assertLess(res["max_angular_momentum_error_m2_s"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_predator_prey_invariant_and_samples(self) -> None:
+        res = simulate_predator_prey(duration_s=10.0, steps=4000, sample_count=5)
+        self.assertLess(res["max_invariant_error"], 1e-7)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_two_body_thermal_conservation_and_samples(self) -> None:
+        res = simulate_two_body_thermal(duration_s=20.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-9)
+        self.assertGreater(res["entropy_production_j_per_k"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_additional_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_damped_driven_oscillator(drive_omega_rad_s=0.0)
+        with self.assertRaises(ValueError):
+            simulate_charged_particle_em(charge_c=0.0)
+        with self.assertRaises(ValueError):
+            simulate_kepler_orbit(r0_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_predator_prey(prey0=0.0)
+        with self.assertRaises(ValueError):
+            simulate_two_body_thermal(t1_0_k=0.0)
+        with self.assertRaises(ValueError):
+            simulate_coupled_modes(wall_k=0.0)
+        with self.assertRaises(ValueError):
+            simulate_mutual_inductance_lc(inductance_h=1.0, mutual_m_h=1.0)
+        with self.assertRaises(ValueError):
+            simulate_atmospheric_profile(max_altitude_m=50000.0)
+        with self.assertRaises(ValueError):
+            simulate_reversible_reaction(a0=0.0, b0=0.0)
+        with self.assertRaises(ValueError):
+            simulate_sir_epidemic(population=100.0, s0=80.0, i0=30.0)
+
+    def test_coupled_modes_conservation_and_samples(self) -> None:
+        res = simulate_coupled_modes(duration_s=6.0, steps=6000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-4)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_mutual_inductance_lc_conservation_and_samples(self) -> None:
+        res = simulate_mutual_inductance_lc(duration_s=4.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_atmospheric_profile_hydrostatic_balance_and_samples(self) -> None:
+        res = simulate_atmospheric_profile(max_altitude_m=10000.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_hydrostatic_error_pa"], 1e-6)
+        self.assertLess(res["pressure_pa"], 101325.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_reversible_reaction_conservation_and_samples(self) -> None:
+        res = simulate_reversible_reaction(duration_s=5.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_sir_epidemic_invariants_and_samples(self) -> None:
+        res = simulate_sir_epidemic(duration_s=60.0, steps=2400, sample_count=5)
+        self.assertLess(res["max_population_error"], 1e-11)
+        self.assertLess(res["max_invariant_error"], 1e-6)
+        self.assertGreater(res["peak_infected"], 10.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_double_pendulum_conservation_and_samples(self) -> None:
+        res = simulate_double_pendulum(duration_s=4.0, steps=4000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_rutherford_scattering_conservation_and_samples(self) -> None:
+        res = simulate_rutherford_scattering(duration_s=4.0, steps=4000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-5)
+        self.assertLess(res["max_angular_momentum_error_kg_m2_s"], 1e-12)
+        self.assertGreater(res["x_m"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_second_order_reaction_conservation_and_samples(self) -> None:
+        res = simulate_second_order_reaction(duration_s=5.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_stoichiometric_error"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_radiative_cooling_conservation_and_samples(self) -> None:
+        res = simulate_radiative_cooling(duration_s=1000.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-7)
+        self.assertLess(res["temperature_k"], 600.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_lif_neuron_spikes_and_samples(self) -> None:
+        res = simulate_lif_neuron(duration_s=0.2, steps=4000, sample_count=5)
+        self.assertGreater(res["spike_count"], 0)
+        self.assertGreater(res["firing_rate_hz"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_latest_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_double_pendulum(l1_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_rutherford_scattering(x_start_m=1.0)
+        with self.assertRaises(ValueError):
+            simulate_second_order_reaction(k=0.0)
+        with self.assertRaises(ValueError):
+            simulate_radiative_cooling(emissivity=1.2)
+        with self.assertRaises(ValueError):
+            simulate_lif_neuron(v_th_v=-0.08, v_reset_v=-0.07)
+
+
+if __name__ == "__main__":
+    unittest.main()
