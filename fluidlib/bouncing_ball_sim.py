@@ -81,9 +81,13 @@ def simulate_bouncing_ball(
     for step in range(1, n_steps + 1):
         rem = dt
         while rem > 0.0:
+            # A settled ball is supported by the ground, not in free fall.
+            if y == 0.0 and v == 0.0:
+                break
             y_next = y + v * rem - 0.5 * g * rem * rem
-            if y_next >= 0.0 or (y == 0.0 and v == 0.0):
-                y = max(0.0, y_next)
+            # Resolve an impact on the grid boundary in this step as well.
+            if y_next > 0.0:
+                y = y_next
                 v = v - g * rem
                 rem = 0.0
             else:

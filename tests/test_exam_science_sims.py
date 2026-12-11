@@ -268,6 +268,25 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertGreater(res["bounce_count"], 2)
         self.assertEqual(len(res["samples"]), 5)
 
+
+    def test_bouncing_ball_stays_at_rest_after_one_inelastic_impact(self) -> None:
+        for steps in (7, 8):  # Impact inside a step and exactly at a grid point.
+            with self.subTest(steps=steps):
+                result = simulate_bouncing_ball(
+                    duration_s=2.0, steps=steps, height_m=0.125,
+                    restitution=0.0, g_mps2=1.0, sample_count=steps + 1,
+                )
+                self.assertEqual(result["bounce_count"], 1)
+                self.assertEqual(result["height_m"], 0.0)
+                self.assertEqual(result["velocity_mps"], 0.0)
+                self.assertAlmostEqual(result["dissipated_energy_j"], 0.125)
+                self.assertLess(result["max_energy_error_j"], 1e-12)
+                settled = [s for s in result["samples"] if s["time_s"] >= 0.5]
+                self.assertTrue(settled)
+                for sample in settled:
+                    self.assertEqual(sample["height_m"], 0.0)
+                    self.assertEqual(sample["velocity_mps"], 0.0)
+
     def test_autocatalytic_reaction_conservation_and_samples(self) -> None:
         res = simulate_autocatalytic_reaction(duration_s=8.0, steps=1000, sample_count=5)
         self.assertLess(res["max_mass_error"], 1e-12)
