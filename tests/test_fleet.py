@@ -42,7 +42,7 @@ class SharedFailureHandoffTests(unittest.TestCase):
         with self.subTest(collector="failure-identity"):
             collector = fleet.workflow_job(ROOT, "failure-identity", "ci.yml")
             self.assertIn("needs: [changes, test, python-result-parity, runtime, actionlint, follow-main]", collector)
-            self.assertIn("if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}", collector)
+            self.assertIn("if: ${{ !cancelled() && ((needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') && github.event.schedule != '20 0-18,20-23 * * *' || contains(needs.*.result, 'failure')) }}", collector)
             self.assertIn("producer-failed: ${{ contains(needs.*.result, 'failure') }}", collector)
             self.assertIn("reusable-junit-identity.yml@main", collector)
             self.assertIn("contents: read", collector)
