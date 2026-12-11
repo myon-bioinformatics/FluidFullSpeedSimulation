@@ -3,9 +3,14 @@
 import unittest
 
 from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
+from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
 from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
+from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
+from fluidlib.logistic_growth_sim import simulate_logistic_growth
 from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
+from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
 from fluidlib.two_body_spring_sim import simulate_two_body_spring
+from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -61,6 +66,46 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_adiabatic_piston(x_init_m=0.0)
         with self.assertRaises(ValueError):
             simulate_michaelis_menten(s0=float("inf"))
+        with self.assertRaises(ValueError):
+            simulate_cart_pendulum(cart_mass_kg=0.0)
+        with self.assertRaises(ValueError):
+            simulate_rlc_circuit(inductance_h=0.0)
+        with self.assertRaises(ValueError):
+            simulate_viscous_projectile(drag_coeff=0.0)
+        with self.assertRaises(ValueError):
+            simulate_consecutive_reaction(k2=0.0)
+        with self.assertRaises(ValueError):
+            simulate_logistic_growth(carrying_capacity=0.0)
+
+    def test_cart_pendulum_conservation_and_samples(self) -> None:
+        res = simulate_cart_pendulum(duration_s=2.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertLess(res["max_momentum_error_kg_mps"], 1e-6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_rlc_circuit_conservation_and_samples(self) -> None:
+        res = simulate_rlc_circuit(duration_s=2.0, steps=2000, emf_v=1.5, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertGreater(res["dissipated_energy_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_viscous_projectile_conservation_and_samples(self) -> None:
+        res = simulate_viscous_projectile(duration_s=2.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertGreater(res["drag_dissipated_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_consecutive_reaction_conservation_and_samples(self) -> None:
+        res = simulate_consecutive_reaction(duration_s=3.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertGreater(res["c"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_logistic_growth_and_samples(self) -> None:
+        res = simulate_logistic_growth(duration_s=6.0, steps=1000, sample_count=5)
+        self.assertGreater(res["population"], 10.0)
+        self.assertLess(res["population"], 100.0)
+        self.assertEqual(len(res["samples"]), 5)
 
 
 if __name__ == "__main__":
