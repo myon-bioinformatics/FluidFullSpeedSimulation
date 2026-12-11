@@ -1,0 +1,67 @@
+"""Unit tests for University of Tokyo / Kyoto University science discrete simulations."""
+
+import unittest
+
+from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
+from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
+from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
+from fluidlib.two_body_spring_sim import simulate_two_body_spring
+
+
+class TestExamScienceSims(unittest.TestCase):
+    def test_two_body_spring_conservation_and_samples(self) -> None:
+        res = simulate_two_body_spring(duration_s=1.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-4)
+        self.assertLess(res["max_momentum_error_kg_mps"], 1e-12)
+        samples = res["samples"]
+        self.assertEqual(len(samples), 5)
+        self.assertAlmostEqual(samples[0]["time_s"], 0.0, places=12)
+        self.assertAlmostEqual(samples[-1]["time_s"], 1.0, places=12)
+        for i in range(1, len(samples)):
+            self.assertGreater(samples[i]["time_s"], samples[i - 1]["time_s"])
+
+    def test_conductor_rail_capacitor_conservation_and_samples(self) -> None:
+        res = simulate_conductor_rail_capacitor(duration_s=1.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertGreater(res["joule_heat_j"], 0.0)
+        self.assertGreater(res["charge_c"], 0.0)
+        self.assertLess(res["velocity_mps"], 5.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_adiabatic_piston_conservation_and_samples(self) -> None:
+        res = simulate_adiabatic_piston(duration_s=0.5, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-4)
+        self.assertGreater(res["pressure_pa"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_michaelis_menten_conservation_and_samples(self) -> None:
+        res = simulate_michaelis_menten(duration_s=2.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertLess(res["substrate"], 1.0)
+        self.assertGreater(res["product"], 0.0)
+        self.assertAlmostEqual(res["substrate"] + res["product"], 1.0, places=12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_two_body_spring(duration_s=-0.5)
+        with self.assertRaises(ValueError):
+            simulate_two_body_spring(steps=0)
+        with self.assertRaises(ValueError):
+            simulate_two_body_spring(sample_count=-1)
+        with self.assertRaises(ValueError):
+            simulate_two_body_spring(m1_kg=float("nan"))
+        with self.assertRaises(ValueError):
+            simulate_conductor_rail_capacitor(capacitance_f=0.0)
+        with self.assertRaises(ValueError):
+            simulate_conductor_rail_capacitor(b_tesla=True)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            simulate_adiabatic_piston(gamma=1.0)
+        with self.assertRaises(ValueError):
+            simulate_adiabatic_piston(x_init_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_michaelis_menten(s0=float("inf"))
+
+
+if __name__ == "__main__":
+    unittest.main()
