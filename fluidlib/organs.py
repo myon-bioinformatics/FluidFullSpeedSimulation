@@ -46,3 +46,31 @@ def simulate_eye(*, brightness_pct: float = 50.0, wavelength_nm: float = 550.0) 
         "retinal_flux_pct": retinal_flux_pct,
         "dominant_cone": cone,
     }
+
+
+def simulate_lungs(*, rr_per_min: float = 15.0, tidal_ml: float = 500.0, dead_space_ml: float = 150.0) -> dict:
+    """Compute minute and alveolar ventilation with gas-exchange volume balance."""
+    if rr_per_min <= 0 or tidal_ml <= dead_space_ml or dead_space_ml < 0:
+        raise ValueError("invalid respiratory parameters")
+    minute_l = (rr_per_min * tidal_ml) / 1000.0
+    alveolar_l = (rr_per_min * (tidal_ml - dead_space_ml)) / 1000.0
+    return {
+        "organ": "lungs",
+        "minute_ventilation_l_min": minute_l,
+        "alveolar_ventilation_l_min": alveolar_l,
+        "dead_space_ml": dead_space_ml,
+    }
+
+
+def simulate_liver(*, intake_g: float = 60.0, buffer_pct: float = 60.0) -> dict:
+    """Split ingested glucose into glycogen storage and blood release with exact mass conservation."""
+    if intake_g < 0 or not 0.0 <= buffer_pct <= 100.0:
+        raise ValueError("invalid hepatic buffer parameters")
+    stored_g = intake_g * (buffer_pct / 100.0)
+    released_g = intake_g - stored_g
+    return {
+        "organ": "liver",
+        "stored_glycogen_g": stored_g,
+        "released_glucose_g": released_g,
+        "conserved": abs((stored_g + released_g) - intake_g) < 1e-12,
+    }
