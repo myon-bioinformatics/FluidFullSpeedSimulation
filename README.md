@@ -174,7 +174,7 @@ ex:A f:volume 3 .                            # 初めの量（ほかは 0）
 
 📦 係数を変えて流し続けるときは `build(新しい spec).carry(今の回路)`（槽と遅れの管の中身を引き継ぐ。`add={槽: 量}` で ⚡ 刺激）。
 
-🌐 ブラウザでは [🌊 流れの実験室](https://myon-bioinformatics.github.io/tools/#flow)（github.io）が、公開時のこの `fluidlib/moniac_engine.py` を Pyodide でそのまま動かす。TTL を貼る・🎛 係数を流しながら変える・2D / 3D で見る。💴🪙⛏️ は `ttl money|gold|rare-metal` の TTL のまま並ぶ。
+🌐 ブラウザでは [🪄 4次元ポケットシミュレーション](https://myon-bioinformatics.github.io/tools/#simulation)（github.io）が、公開時のこの `fluidlib/moniac_engine.py` を Pyodide でそのまま動かす。TTL を貼る・🎛 係数を流しながら変える・2D / 3D で見る。💴🪙⛏️ は `ttl money|gold|rare-metal` の TTL のまま並ぶ。
 
 読めるのは Turtle の 1 部（`@prefix`・`@base`・`a`・`;`・`,`・数・文字列・型・言語タグ）。空白ノード・`( )` は読まない。組・表・`None` は `"…"^^<urn:ffss:parameter-json>`（JSON の字句）。
 
