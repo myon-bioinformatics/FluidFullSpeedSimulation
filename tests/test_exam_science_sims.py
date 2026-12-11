@@ -3,16 +3,21 @@
 import unittest
 
 from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
+from fluidlib.atmospheric_profile_sim import simulate_atmospheric_profile
 from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
 from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
 from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
 from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
+from fluidlib.coupled_modes_sim import simulate_coupled_modes
 from fluidlib.damped_driven_oscillator_sim import simulate_damped_driven_oscillator
 from fluidlib.kepler_orbit_sim import simulate_kepler_orbit
 from fluidlib.logistic_growth_sim import simulate_logistic_growth
 from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
+from fluidlib.mutual_inductance_sim import simulate_mutual_inductance_lc
 from fluidlib.predator_prey_sim import simulate_predator_prey
+from fluidlib.reversible_reaction_sim import simulate_reversible_reaction
 from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
+from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
 from fluidlib.two_body_spring_sim import simulate_two_body_spring
 from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
 from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
@@ -151,6 +156,44 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_predator_prey(prey0=0.0)
         with self.assertRaises(ValueError):
             simulate_two_body_thermal(t1_0_k=0.0)
+        with self.assertRaises(ValueError):
+            simulate_coupled_modes(wall_k=0.0)
+        with self.assertRaises(ValueError):
+            simulate_mutual_inductance_lc(inductance_h=1.0, mutual_m_h=1.0)
+        with self.assertRaises(ValueError):
+            simulate_atmospheric_profile(max_altitude_m=50000.0)
+        with self.assertRaises(ValueError):
+            simulate_reversible_reaction(a0=0.0, b0=0.0)
+        with self.assertRaises(ValueError):
+            simulate_sir_epidemic(population=100.0, s0=80.0, i0=30.0)
+
+    def test_coupled_modes_conservation_and_samples(self) -> None:
+        res = simulate_coupled_modes(duration_s=6.0, steps=6000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-4)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_mutual_inductance_lc_conservation_and_samples(self) -> None:
+        res = simulate_mutual_inductance_lc(duration_s=4.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_atmospheric_profile_hydrostatic_balance_and_samples(self) -> None:
+        res = simulate_atmospheric_profile(max_altitude_m=10000.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_hydrostatic_error_pa"], 1e-6)
+        self.assertLess(res["pressure_pa"], 101325.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_reversible_reaction_conservation_and_samples(self) -> None:
+        res = simulate_reversible_reaction(duration_s=5.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_sir_epidemic_invariants_and_samples(self) -> None:
+        res = simulate_sir_epidemic(duration_s=60.0, steps=2400, sample_count=5)
+        self.assertLess(res["max_population_error"], 1e-11)
+        self.assertLess(res["max_invariant_error"], 1e-6)
+        self.assertGreater(res["peak_infected"], 10.0)
+        self.assertEqual(len(res["samples"]), 5)
 
 
 if __name__ == "__main__":
