@@ -7,6 +7,7 @@ on:
   pull_request:
   schedule:
     - cron: "20 19 * * *"  # Existing follow-main schedule.
+    - cron: "20 0-18,20-23 * * *"  # 📜 hourly: follow main only when the parent's AGENTS.md template moved
 
 permissions:
   contents: read
@@ -17,6 +18,7 @@ concurrency:
 
 jobs:
   changes:
+    if: github.event.schedule != '20 0-18,20-23 * * *'
     name: Change detection
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-change-detection.yml@main
     with:
@@ -32,7 +34,7 @@ jobs:
     permissions:
       contents: read
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
+    if: ${{ !cancelled() && ((needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false')) && github.event.schedule != '20 0-18,20-23 * * *' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -70,7 +72,7 @@ jobs:
   python-result-parity:
     name: Compare CLI results against Python 3.15
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || (needs.changes.outputs.product_changed != 'false' && needs.changes.outputs.run_all != 'false')) }}
+    if: ${{ !cancelled() && ((needs.changes.result != 'success' || (needs.changes.outputs.product_changed != 'false' && needs.changes.outputs.run_all != 'false'))) && github.event.schedule != '20 0-18,20-23 * * *' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -85,7 +87,7 @@ jobs:
   runtime:
     # Linux 3.15 CLI already runs in test. Preserve floor and desktop runtime checks.
     needs: changes
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false')) && github.event.schedule != '20 0-18,20-23 * * *' }}
     permissions:
       contents: read
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-stdlib-runtime.yml@main
@@ -98,7 +100,7 @@ jobs:
 
   actionlint:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.workflow_changed != 'false') }}
+    if: ${{ !cancelled() && ((needs.changes.result != 'success' || needs.changes.outputs.workflow_changed != 'false')) && github.event.schedule != '20 0-18,20-23 * * *' }}
     permissions:
       contents: read
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-actionlint.yml@main
@@ -107,7 +109,7 @@ jobs:
 
   failure-identity:
     needs: [changes, test, python-result-parity, runtime, actionlint, follow-main]
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false' || contains(needs.*.result, 'failure')) }}
+    if: ${{ !cancelled() && ((needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false') && github.event.schedule != '20 0-18,20-23 * * *' || contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read
@@ -125,5 +127,6 @@ jobs:
     permissions:
       contents: write
     with:
+      agents-check-cron: "20 0-18,20-23 * * *"
       node-version: "26.15.0"
       check: uv run --locked python -m pytest -q
