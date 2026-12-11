@@ -4,12 +4,17 @@ import unittest
 
 from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
 from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
+from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
 from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
 from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
+from fluidlib.damped_driven_oscillator_sim import simulate_damped_driven_oscillator
+from fluidlib.kepler_orbit_sim import simulate_kepler_orbit
 from fluidlib.logistic_growth_sim import simulate_logistic_growth
 from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
+from fluidlib.predator_prey_sim import simulate_predator_prey
 from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
 from fluidlib.two_body_spring_sim import simulate_two_body_spring
+from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
 from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
 
 
@@ -106,6 +111,46 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertGreater(res["population"], 10.0)
         self.assertLess(res["population"], 100.0)
         self.assertEqual(len(res["samples"]), 5)
+
+    def test_damped_driven_oscillator_conservation_and_samples(self) -> None:
+        res = simulate_damped_driven_oscillator(duration_s=6.0, steps=3000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertGreater(res["damped_energy_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_charged_particle_em_conservation_and_samples(self) -> None:
+        res = simulate_charged_particle_em(duration_s=4.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_kepler_orbit_conservation_and_samples(self) -> None:
+        res = simulate_kepler_orbit(duration_s=6.0, steps=3000, sample_count=5)
+        self.assertLess(res["max_energy_error_j_per_kg"], 1e-5)
+        self.assertLess(res["max_angular_momentum_error_m2_s"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_predator_prey_invariant_and_samples(self) -> None:
+        res = simulate_predator_prey(duration_s=10.0, steps=4000, sample_count=5)
+        self.assertLess(res["max_invariant_error"], 1e-7)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_two_body_thermal_conservation_and_samples(self) -> None:
+        res = simulate_two_body_thermal(duration_s=20.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-9)
+        self.assertGreater(res["entropy_production_j_per_k"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_additional_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_damped_driven_oscillator(drive_omega_rad_s=0.0)
+        with self.assertRaises(ValueError):
+            simulate_charged_particle_em(charge_c=0.0)
+        with self.assertRaises(ValueError):
+            simulate_kepler_orbit(r0_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_predator_prey(prey0=0.0)
+        with self.assertRaises(ValueError):
+            simulate_two_body_thermal(t1_0_k=0.0)
 
 
 if __name__ == "__main__":
