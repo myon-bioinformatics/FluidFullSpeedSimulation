@@ -9,24 +9,29 @@ from fluidlib.bouncing_ball_sim import simulate_bouncing_ball
 from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
 from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
 from fluidlib.chemostat_sim import simulate_chemostat
+from fluidlib.competitive_inhibition_sim import simulate_competitive_inhibition
 from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
 from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
 from fluidlib.coupled_modes_sim import simulate_coupled_modes
 from fluidlib.damped_driven_oscillator_sim import simulate_damped_driven_oscillator
+from fluidlib.dielectric_capacitor_sim import simulate_dielectric_slab_motion
 from fluidlib.double_pendulum_sim import simulate_double_pendulum
 from fluidlib.elastic_wall_collisions_sim import simulate_elastic_wall_collisions
 from fluidlib.gene_expression_sim import simulate_gene_expression
+from fluidlib.heat_diffusion_1d_sim import simulate_heat_diffusion_1d
 from fluidlib.hill_kinetics_sim import simulate_hill_kinetics
 from fluidlib.kepler_orbit_sim import simulate_kepler_orbit
 from fluidlib.leaky_integrate_fire_sim import simulate_lif_neuron
 from fluidlib.logistic_growth_sim import simulate_logistic_growth
 from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
 from fluidlib.mutual_inductance_sim import simulate_mutual_inductance_lc
+from fluidlib.photoelectric_effect_sim import simulate_photoelectric_retarding_flight
 from fluidlib.planetary_energy_balance_sim import simulate_planetary_energy_balance
 from fluidlib.predator_prey_sim import simulate_predator_prey
 from fluidlib.radiative_cooling_sim import simulate_radiative_cooling
 from fluidlib.reversible_reaction_sim import simulate_reversible_reaction
 from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
+from fluidlib.rocket_ascent_sim import simulate_rocket_ascent
 from fluidlib.rutherford_scattering_sim import simulate_rutherford_scattering
 from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
 from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
@@ -330,6 +335,48 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_hill_kinetics(hill_n=0.0)
         with self.assertRaises(ValueError):
             simulate_chemostat(dilution_rate=0.0)
+
+    def test_photoelectric_retarding_flight_and_samples(self) -> None:
+        res = simulate_photoelectric_retarding_flight(duration_s=2.0e-8, steps=1000, sample_count=5)
+        self.assertTrue(res["emitted"])
+        self.assertTrue(res["reached_anode"])
+        self.assertLess(res["max_energy_error_j"], 1e-25)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_heat_diffusion_1d_and_samples(self) -> None:
+        res = simulate_heat_diffusion_1d(duration_s=200.0, steps=2000, sample_count=5)
+        self.assertLessEqual(res["cfl"], 0.5)
+        self.assertLess(res["peak_temperature_k"], 100.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_dielectric_slab_motion_conservation_and_samples(self) -> None:
+        res = simulate_dielectric_slab_motion(duration_s=0.5, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-9)
+        self.assertGreater(res["x_m"], 0.02)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_competitive_inhibition_conservation_and_samples(self) -> None:
+        res = simulate_competitive_inhibition(duration_s=3.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_rocket_ascent_and_samples(self) -> None:
+        res = simulate_rocket_ascent(duration_s=40.0, steps=2000, sample_count=5)
+        self.assertGreater(res["velocity_mps"], 3000.0)
+        self.assertGreater(res["altitude_m"], 40000.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch6_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_photoelectric_retarding_flight(wavelength_nm=0.0)
+        with self.assertRaises(ValueError):
+            simulate_heat_diffusion_1d(duration_s=200.0, steps=10, num_nodes=31)
+        with self.assertRaises(ValueError):
+            simulate_dielectric_slab_motion(rel_permittivity=0.5)
+        with self.assertRaises(ValueError):
+            simulate_competitive_inhibition(k_i=0.0)
+        with self.assertRaises(ValueError):
+            simulate_rocket_ascent(dry_mass_kg=1200.0, initial_mass_kg=1000.0)
 
 
 if __name__ == "__main__":
