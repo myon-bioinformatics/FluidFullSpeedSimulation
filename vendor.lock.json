@@ -93,7 +93,7 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "2543e115ed2e44bb9d7caa36179d9a759d5e6be4",
+      "ref": "main",
       "commit": "2543e115ed2e44bb9d7caa36179d9a759d5e6be4",
       "source": "ssislib/signal.py",
       "destination": "vendor/ssislib/signal.py",
@@ -102,7 +102,7 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "2543e115ed2e44bb9d7caa36179d9a759d5e6be4",
+      "ref": "main",
       "commit": "2543e115ed2e44bb9d7caa36179d9a759d5e6be4",
       "source": "ssislib/LICENSE.signal-MIT",
       "destination": "vendor/ssislib/LICENSE.signal-MIT",
