@@ -80,6 +80,11 @@ from fluidlib.donnan_equilibrium_sim import simulate_donnan_relaxation
 from fluidlib.shallow_water_sim import simulate_shallow_water_1d
 from fluidlib.single_slit_sim import simulate_single_slit_profile
 from fluidlib.van_der_waals_sim import simulate_van_der_waals_compression
+from fluidlib.brusselator_sim import simulate_brusselator
+from fluidlib.geostrophic_adjustment_sim import simulate_geostrophic_adjustment
+from fluidlib.langmuir_adsorption_sim import simulate_langmuir_adsorption
+from fluidlib.nonlinear_pendulum_sim import simulate_nonlinear_pendulum
+from fluidlib.plasma_oscillation_sim import simulate_plasma_oscillation
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -996,6 +1001,47 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_donnan_relaxation(m_in0_mol_l=0.2, a_in0_mol_l=0.05, z_p_conc_eq_l=0.05)
         with self.assertRaises(ValueError):
             simulate_shallow_water_1d(duration_s=100.0, steps=10)
+
+    def test_nonlinear_pendulum_sim(self) -> None:
+        res = simulate_nonlinear_pendulum(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_energy_error_j"]), 1e-3)
+        self.assertGreater(float(res["measured_period_s"]), 2.0)
+
+    def test_plasma_oscillation_sim(self) -> None:
+        res = simulate_plasma_oscillation(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_energy_error_ratio"]), 1e-3)
+        self.assertGreater(float(res["plasma_omega_rad_s"]), 1.0e9)
+
+    def test_langmuir_adsorption_sim(self) -> None:
+        res = simulate_langmuir_adsorption(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_analytic_error"]), 1e-9)
+        self.assertGreater(float(res["theta"]), 0.79)
+
+    def test_brusselator_sim(self) -> None:
+        res = simulate_brusselator(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["amplitude_x"]), 1.0)
+        self.assertGreater(float(res["min_x"]), 0.0)
+
+    def test_geostrophic_adjustment_sim(self) -> None:
+        res = simulate_geostrophic_adjustment(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_invariant_error"]), 1e-8)
+
+    def test_batch14_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_nonlinear_pendulum(theta0_rad=3.2)
+        with self.assertRaises(ValueError):
+            simulate_plasma_oscillation(electron_density_m3=0.0)
+        with self.assertRaises(ValueError):
+            simulate_langmuir_adsorption(theta0=1.2)
+        with self.assertRaises(ValueError):
+            simulate_brusselator(x0=0.0)
+        with self.assertRaises(ValueError):
+            simulate_geostrophic_adjustment(latitude_deg=0.0)
 
 
 if __name__ == "__main__":
