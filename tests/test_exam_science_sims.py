@@ -1,5 +1,6 @@
 """Unit tests for University of Tokyo / Kyoto University science discrete simulations."""
 
+import math
 import unittest
 from unittest.mock import patch
 
@@ -11,6 +12,7 @@ from fluidlib.allele_selection_sim import simulate_allele_selection
 from fluidlib.atmospheric_profile_sim import simulate_atmospheric_profile
 from fluidlib.autocatalytic_reaction_sim import simulate_autocatalytic_reaction
 from fluidlib.bouncing_ball_sim import simulate_bouncing_ball
+from fluidlib.bragg_diffraction_sim import simulate_bragg_pattern
 from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
 from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
 from fluidlib.chemostat_sim import simulate_chemostat
@@ -28,6 +30,7 @@ from fluidlib.elastic_wall_collisions_sim import simulate_elastic_wall_collision
 from fluidlib.facilitated_transport_sim import simulate_facilitated_transport
 from fluidlib.fermat_refraction_sim import simulate_fermat_ray_descent
 from fluidlib.gene_expression_sim import simulate_gene_expression
+from fluidlib.genetic_toggle_sim import simulate_genetic_toggle
 from fluidlib.heat_diffusion_1d_sim import simulate_heat_diffusion_1d
 from fluidlib.henry_partition_sim import simulate_henry_partition
 from fluidlib.hill_kinetics_sim import simulate_hill_kinetics
@@ -35,11 +38,14 @@ from fluidlib.kepler_orbit_sim import simulate_kepler_orbit
 from fluidlib.leaky_integrate_fire_sim import simulate_lif_neuron
 from fluidlib.logistic_growth_sim import simulate_logistic_growth
 from fluidlib.logistic_harvesting_sim import simulate_logistic_harvesting
+from fluidlib.magnetic_mirror_sim import simulate_magnetic_mirror
 from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
 from fluidlib.mutual_inductance_sim import simulate_mutual_inductance_lc
 from fluidlib.nernst_cell_sim import simulate_nernst_cell_discharge
+from fluidlib.osmotic_pressure_sim import simulate_osmotic_rise
 from fluidlib.photoelectric_effect_sim import simulate_photoelectric_retarding_flight
 from fluidlib.planetary_energy_balance_sim import simulate_planetary_energy_balance
+from fluidlib.poiseuille_flow_sim import simulate_poiseuille_radial_profile
 from fluidlib.predator_prey_sim import simulate_predator_prey
 from fluidlib.radiative_cooling_sim import simulate_radiative_cooling
 from fluidlib.reversible_reaction_sim import simulate_reversible_reaction
@@ -585,6 +591,45 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_nernst_cell_discharge(valence_z=0)
         with self.assertRaises(ValueError):
             simulate_facilitated_transport(k_t=0.0)
+
+    def test_bragg_pattern_and_samples(self) -> None:
+        res = simulate_bragg_pattern(num_angles=180, sample_count=5)
+        self.assertGreater(res["peak_intensity"], 100.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_magnetic_mirror_conservation_and_samples(self) -> None:
+        res = simulate_magnetic_mirror(duration_s=3.0e-5, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-19)
+        self.assertAlmostEqual(res["max_z_m"], math.sqrt(0.75), places=3)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_osmotic_rise_and_samples(self) -> None:
+        res = simulate_osmotic_rise(duration_s=50.0, steps=1000, sample_count=5)
+        self.assertGreater(res["height_m"], 10.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_poiseuille_radial_profile_and_samples(self) -> None:
+        res = simulate_poiseuille_radial_profile(num_shells=80, sample_count=5)
+        self.assertLess(res["flow_error_m3_s"] / res["exact_flow_rate_m3_s"], 1e-3)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_genetic_toggle_bistable_and_samples(self) -> None:
+        res = simulate_genetic_toggle(duration_s=15.0, steps=1500, sample_count=5)
+        self.assertGreater(res["u"], 3.0)
+        self.assertLess(res["v"], 0.5)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch10_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_bragg_pattern(num_angles=1)
+        with self.assertRaises(ValueError):
+            simulate_magnetic_mirror(pitch_angle_deg=90.0)
+        with self.assertRaises(ValueError):
+            simulate_osmotic_rise(hydraulic_k=0.0)
+        with self.assertRaises(ValueError):
+            simulate_poiseuille_radial_profile(radius_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_genetic_toggle(alpha=0.0)
 
 
 if __name__ == "__main__":
