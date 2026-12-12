@@ -21,6 +21,7 @@ from fluidlib.doppler_shift_sim import simulate_doppler_wavefronts
 from fluidlib.double_pendulum_sim import simulate_double_pendulum
 from fluidlib.eddy_brake_sim import simulate_eddy_brake
 from fluidlib.elastic_wall_collisions_sim import simulate_elastic_wall_collisions
+from fluidlib.facilitated_transport_sim import simulate_facilitated_transport
 from fluidlib.fermat_refraction_sim import simulate_fermat_ray_descent
 from fluidlib.gene_expression_sim import simulate_gene_expression
 from fluidlib.heat_diffusion_1d_sim import simulate_heat_diffusion_1d
@@ -32,6 +33,7 @@ from fluidlib.logistic_growth_sim import simulate_logistic_growth
 from fluidlib.logistic_harvesting_sim import simulate_logistic_harvesting
 from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
 from fluidlib.mutual_inductance_sim import simulate_mutual_inductance_lc
+from fluidlib.nernst_cell_sim import simulate_nernst_cell_discharge
 from fluidlib.photoelectric_effect_sim import simulate_photoelectric_retarding_flight
 from fluidlib.planetary_energy_balance_sim import simulate_planetary_energy_balance
 from fluidlib.predator_prey_sim import simulate_predator_prey
@@ -45,8 +47,11 @@ from fluidlib.rutherford_scattering_sim import simulate_rutherford_scattering
 from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
 from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
 from fluidlib.spin_precession_sim import simulate_spin_precession
+from fluidlib.stokes_settling_sim import simulate_stokes_settling
+from fluidlib.torsion_pendulum_sim import simulate_torsion_pendulum
 from fluidlib.two_body_spring_sim import simulate_two_body_spring
 from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
+from fluidlib.two_stage_rc_sim import simulate_two_stage_rc
 from fluidlib.van_der_pol_sim import simulate_van_der_pol
 from fluidlib.vibrating_string_sim import simulate_vibrating_string
 from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
@@ -485,6 +490,48 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_henry_partition(henry_h=0.0)
         with self.assertRaises(ValueError):
             simulate_logistic_harvesting(carrying_capacity=0.0)
+
+    def test_torsion_pendulum_conservation_and_samples(self) -> None:
+        res = simulate_torsion_pendulum(duration_s=5.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-8)
+        self.assertGreater(res["dissipated_energy_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_two_stage_rc_conservation_and_samples(self) -> None:
+        res = simulate_two_stage_rc(duration_s=0.01, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-8)
+        self.assertGreater(res["v2_v"], 4.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_stokes_settling_conservation_and_samples(self) -> None:
+        res = simulate_stokes_settling(duration_s=0.1, steps=1000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-9)
+        self.assertGreater(res["drag_work_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_nernst_cell_discharge_conservation_and_samples(self) -> None:
+        res = simulate_nernst_cell_discharge(duration_s=100.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error_m"], 1e-12)
+        self.assertGreater(res["c_anode_m"], 0.01)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_facilitated_transport_conservation_and_samples(self) -> None:
+        res = simulate_facilitated_transport(duration_s=10.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertGreater(res["c_in"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch9_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_torsion_pendulum(inertia_kg_m2=0.0)
+        with self.assertRaises(ValueError):
+            simulate_two_stage_rc(r1_ohm=0.0)
+        with self.assertRaises(ValueError):
+            simulate_stokes_settling(viscosity_pa_s=0.0)
+        with self.assertRaises(ValueError):
+            simulate_nernst_cell_discharge(valence_z=0)
+        with self.assertRaises(ValueError):
+            simulate_facilitated_transport(k_t=0.0)
 
 
 if __name__ == "__main__":
