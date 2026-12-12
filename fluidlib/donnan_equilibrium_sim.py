@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -35,11 +36,18 @@ def simulate_donnan_relaxation(
         raise ValueError("initial concentrations must satisfy electroneutrality m_in0 - a_in0 == z_p_conc_eq_l")
 
     dt = t_end / n_steps
-    c_out_sq = c_out * c_out
+    c_out_sq = validate_finite(c_out * c_out, "external concentration squared", positive=True)
+    if t_end > 0.0:
+        validate_finite(dt, "time step", positive=True)
+        rate_bound = validate_finite(perm * (2.0 * max(a_in, c_out) + zp), "relaxation rate bound")
+        if rate_bound * dt > 1.0:
+            raise ValueError("RK4 exceeds the physical-stage limit; increase steps")
     max_charge_err = 0.0
 
-    def _flux(m: float, a: float) -> float:
-        return perm * (c_out_sq - m * a)
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float, float]:
+        m, a = (validate_finite(v, "RK4 concentration", positive=True) for v in state)
+        flux = perm * (c_out_sq - m * a)
+        return flux, flux
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
@@ -47,14 +55,9 @@ def simulate_donnan_relaxation(
         samples.append({"time_s": 0.0, "m_in_mol_l": m_in, "a_in_mol_l": a_in})
 
     for step in range(1, n_steps + 1):
-        k1 = _flux(m_in, a_in)
-        k2 = _flux(m_in + 0.5 * dt * k1, a_in + 0.5 * dt * k1)
-        k3 = _flux(m_in + 0.5 * dt * k2, a_in + 0.5 * dt * k2)
-        k4 = _flux(m_in + dt * k3, a_in + dt * k3)
-
-        dm = (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
-        m_in += dm
-        a_in += dm
+        m_in, a_in = rk4_step(_deriv, (step - 1) * dt, (m_in, a_in), dt)
+        validate_finite(m_in, "RK4 cation concentration", positive=True)
+        validate_finite(a_in, "RK4 anion concentration", positive=True)
         max_charge_err = max(max_charge_err, abs((m_in - a_in) - zp))
 
         if step in sample_idx:

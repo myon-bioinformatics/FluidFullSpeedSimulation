@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -32,16 +33,20 @@ def simulate_bateman_decay(
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     dt = t_end / n_steps
-    total0 = n_a + n_b + n_c
+    total0 = validate_finite(n_a + n_b + n_c, "total atoms", nonnegative=True)
+    if t_end > 0.0:
+        validate_finite(dt, "time step", positive=True)
+        if max(la, lb) * dt > 1.0:
+            raise ValueError("RK4 exceeds the physical-stage limit; increase steps")
     max_n_b = n_b
     t_peak_b = 0.0
     max_err = 0.0
 
-    def _deriv(a: float, b: float) -> tuple[float, float, float]:
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float, float, float]:
+        a, b, _ = (validate_finite(v, "RK4 atom count", nonnegative=True) for v in state)
         da = -la * a
-        db = la * a - lb * b
         dc = lb * b
-        return da, db, dc
+        return da, -da - dc, dc
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
@@ -49,14 +54,9 @@ def simulate_bateman_decay(
         samples.append({"time_s": 0.0, "n_a": n_a, "n_b": n_b, "n_c": n_c})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(n_a, n_b)
-        k2 = _deriv(n_a + 0.5 * dt * k1[0], n_b + 0.5 * dt * k1[1])
-        k3 = _deriv(n_a + 0.5 * dt * k2[0], n_b + 0.5 * dt * k2[1])
-        k4 = _deriv(n_a + dt * k3[0], n_b + dt * k3[1])
-
-        n_a += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        n_b += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        n_c += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+        n_a, n_b, n_c = rk4_step(_deriv, (step - 1) * dt, (n_a, n_b, n_c), dt)
+        for value in (n_a, n_b, n_c):
+            validate_finite(value, "RK4 atom count", nonnegative=True)
 
         t_now = step * dt
         if n_b > max_n_b:

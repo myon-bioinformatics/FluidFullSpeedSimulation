@@ -931,9 +931,21 @@ class TestExamScienceSims(unittest.TestCase):
         res = simulate_bateman_decay(sample_count=5)
         self.assertEqual(len(res["samples"]), 5)
         self.assertLess(float(res["max_conservation_error"]), 1e-9)
-        ref = bateman_two_step_state(10.0) if "bateman_two_step_state" in globals() else None
-        del ref
+        for row in res["samples"]:
+            time = row["time_s"]
+            expected_a = 1000.0 * math.exp(-0.5 * time)
+            expected_b = 1000.0 * 0.5 / (0.2 - 0.5) * (math.exp(-0.5 * time) - math.exp(-0.2 * time))
+            self.assertAlmostEqual(row["n_a"], expected_a, places=6)
+            self.assertAlmostEqual(row["n_b"], expected_b, places=6)
+            self.assertAlmostEqual(row["n_c"], 1000.0 - expected_a - expected_b, places=6)
         self.assertGreater(float(res["max_n_b"]), 0.0)
+        equal = simulate_bateman_decay(lambda_b=0.5, sample_count=5)
+        for row in equal["samples"]:
+            self.assertAlmostEqual(row["n_b"], 500.0 * row["time_s"] * math.exp(-0.5 * row["time_s"]), places=6)
+        zero = simulate_bateman_decay(duration_s=0.0, n_a0=2.0, n_b0=3.0, n_c0=4.0, sample_count=2)
+        self.assertEqual((zero["n_a"], zero["n_b"], zero["n_c"]), (2.0, 3.0, 4.0))
+        with self.assertRaises(ValueError):
+            simulate_bateman_decay(duration_s=10.0, steps=1)
 
     def test_single_slit_profile_sim(self) -> None:
         res = simulate_single_slit_profile(sample_count=5)
@@ -953,6 +965,15 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertEqual(len(res["samples"]), 5)
         self.assertLess(float(res["max_charge_balance_error"]), 1e-12)
         self.assertGreater(float(res["donnan_ratio"]), 1.0)
+        equilibrium = (0.05 + math.sqrt(0.05**2 + 4.0 * 0.1**2)) / 2.0
+        for row in res["samples"]:
+            self.assertAlmostEqual(row["m_in_mol_l"] - row["a_in_mol_l"], 0.05, places=12)
+            self.assertLessEqual(row["m_in_mol_l"], equilibrium)
+        self.assertLess(abs(res["m_in_mol_l"] - equilibrium), 0.001)
+        zero = simulate_donnan_relaxation(duration_s=0.0, sample_count=2)
+        self.assertEqual((zero["m_in_mol_l"], zero["a_in_mol_l"]), (0.1, 0.05))
+        with self.assertRaises(ValueError):
+            simulate_donnan_relaxation(duration_s=20.0, steps=1)
 
     def test_shallow_water_1d_sim(self) -> None:
         res = simulate_shallow_water_1d(sample_count=5)
