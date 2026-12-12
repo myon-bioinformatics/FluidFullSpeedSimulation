@@ -3264,11 +3264,16 @@ def e30_circulation(seed: int = 30) -> dict:
             "runs": {"circulation": res["series"], "blood": flow_rows(*blood_links(), "L/min")}}
 
 
-def e35_organ_transit(sample_count: int = 241) -> dict:
+def e35_organ_transit(sample_count: int = 241, kruk_data: str = "") -> dict:
     """同じ平均通過時間で、完全混合と混合＋遅延管の初回通過を比べる。"""
     renal_mri = {"doi": "10.1097/RLI.0000000000000070", "table": 1, "dose_group": "half",
                  "kidneys": 10, "volunteers": 5, "plasma_mean_s": 4.8, "plasma_sd_s": 2.2,
                  "tubular_mean_s": 131.1, "tubular_sd_s": 60.2}
+    if kruk_data:
+        from fluidlib.kruk_transit import compare_kruk_transit
+
+        means = renal_mri["plasma_mean_s"], renal_mri["tubular_mean_s"]
+        return compare_kruk_transit(kruk_data, means, sample_count=sample_count)
     tau = circulation_taus()
     paths = {
         "renal-plasma": (renal_mri["plasma_mean_s"],),
@@ -5448,6 +5453,7 @@ def build_parser() -> argparse.ArgumentParser:
     thermometer.add_argument("--fluid", type=fluid_arg, choices=ALL_FLUID_KEYS)
     thermometer.add_argument("--json", action="store_true", help="表示モデルをJSONで出力")
     run = sub.add_parser("run", help="▶️ 実験を回す", allow_abbrev=False)
+    run.add_argument("--kruk-data", metavar="PATH", help="E35: 公開腎MRIの KRUK.dmr.zip で通過モデルを照合")
     run.add_argument("experiment", type=experiment_arg, choices=sorted(EXPERIMENTS),
                      help="ID・識別子・アイコン（例 E10 / somen-flume / 🥢）")
     ver = sub.add_parser("verify", help="✅ 全実験を回して検証", allow_abbrev=False)
@@ -5572,8 +5578,20 @@ def main(argv=None) -> int:
     unknown = set(overrides) - set(EXPERIMENTS)
     if unknown:
         parser.error(f"--ttl: 知らない実験 {sorted(unknown)}")
-    results = ([run_experiment(args.experiment, constants=constants, **overrides.get(args.experiment, {}))] if args.command == "run"
-               else verify_all(overrides=overrides, constants=constants)["results"])
+    if args.command == "run":
+        options = overrides.get(args.experiment, {})
+        if args.kruk_data:
+            if args.experiment != "E35":
+                parser.error("--kruk-data は E35（organ-transit）で使用できます")
+            options["kruk_data"] = args.kruk_data
+        try:
+            results = [run_experiment(args.experiment, constants=constants, **options)]
+        except (OSError, ValueError) as error:
+            if args.experiment != "E35" or not options.get("kruk_data"):
+                raise
+            parser.error(str(error))
+    else:
+        results = verify_all(overrides=overrides, constants=constants)["results"]
     if args.jsonl:
         write_jsonl(args.jsonl, results)
     if args.json:

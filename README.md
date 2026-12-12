@@ -477,8 +477,20 @@ python -S fluidfullspeedsimulation.py run organ-transit --json --jsonl organ-tra
 
 腎臓の血漿 4.8 ± 2.2 s と尿細管 131.1 ± 60.2 s は、無症状者 5 人・10 腎の半量群で推定された区画ごとの平均通過時間（平均 ± 標準偏差）です。
 尿細管を通る経路では両区画を直列にした仮定で合計 135.9 s になります。
-遅延を半分にした設定は比較用の仮定で、MRI の個別曲線への当てはめは行っていません。
+遅延を半分にした設定は到着時刻を比較するための仮定です。
 [Wright ほか、Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4391707/#T1)
+
+腎MRIの実測曲線との照合には、[公開 KRUK.dmr.zip](https://zenodo.org/records/20364938/files/KRUK.dmr.zip?download=1) を指定します。
+完全混合、部分遅延、全通過時間を占める固定遅延、各区画の平均通過時間を等分した2・4・8槽、部分遅延と2槽を併用した場合を、同じ平均と留保点で比較します。
+論文の4.8秒・131.1秒と、血漿側を12秒にした感度条件を出力します。結果は評価群の腎曲線ごとの増強ピークで正規化したRMSEです。
+
+```sh
+python -S fluidfullspeedsimulation.py run organ-transit --kruk-data KRUK.dmr.zip --json --jsonl renal-transit.jsonl
+```
+
+大動脈入力と区画の残留応答を畳み込み、非負の2成分の振幅を曲線内の約3分の2の点で推定し、残りの点で誤差を測ります。
+前回と同じ治療前データの被験者分割とSPGR信号変換を使い、SHA-256で公開ファイルの版を照合します。
+[Basak ほかの研究](https://doi.org/10.1016/j.mri.2019.03.005) · [公開データの版とライセンス](https://doi.org/10.5281/zenodo.20364938)
 
 肺と皮膚は E30 の模型の通過時間を使います。別の経路は `fluidlib.transit_response.simulate_transit_response` に経由順の区画平均と管の遅延を渡して比較できます。
 
