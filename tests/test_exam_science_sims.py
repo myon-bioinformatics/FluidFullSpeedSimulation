@@ -588,6 +588,81 @@ class TestExamScienceSims(unittest.TestCase):
         res = simulate_henry_partition(duration_s=10.0, steps=1000, sample_count=5)
         self.assertLess(res["max_mass_error"], 1e-12)
         self.assertEqual(len(res["samples"]), 5)
+        self.assertAlmostEqual(res["c_gas"], 0.5 + 0.5 * math.exp(-8.0), delta=1e-10)
+        self.assertAlmostEqual(res["c_liq"], 1.0 - math.exp(-8.0), delta=1e-10)
+
+    def test_henry_partition_rejects_unphysical_coarse_steps(self) -> None:
+        # Mass conservation alone missed cg=55.67, cl=-109.33 at steps=1.
+        for steps in (1, 7):
+            for count in (0, 5):
+                with self.subTest(steps=steps, sample_count=count), self.assertRaisesRegex(
+                    ValueError, "conservative physical-stage limit",
+                ):
+                    simulate_henry_partition(duration_s=10.0, steps=steps, sample_count=count)
+
+    def test_henry_partition_physical_step_boundary_and_observations(self) -> None:
+        options = {"vol_gas_l": 1.0, "vol_liq_l": 1.0, "henry_h": 1.0, "k_transfer_per_s": 0.5}
+        # lambda=1/s and dt=1s exercise the accepted boundary in both directions.
+        for cg0, cl0 in ((1.0, 0.0), (0.0, 1.0), (0.25, 0.25), (0.0, 0.0)):
+            with self.subTest(c_gas_0=cg0, c_liq_0=cl0):
+                res = simulate_henry_partition(
+                    duration_s=8.0, steps=8, c_gas_0=cg0, c_liq_0=cl0, sample_count=9, **options,
+                )
+                equilibrium = (cg0 + cl0) / 2.0
+                rows = res["samples"]
+                self.assertEqual([row["time_s"] for row in rows], list(range(9)))
+                for row in rows:
+                    for name, initial in (("c_gas", cg0), ("c_liq", cl0)):
+                        self.assertTrue(math.isfinite(row[name]))
+                        self.assertGreaterEqual(row[name], min(initial, equilibrium))
+                        self.assertLessEqual(row[name], max(initial, equilibrium))
+                    self.assertAlmostEqual(row["c_gas"] + row["c_liq"], cg0 + cl0, delta=1e-12)
+                self.assertEqual(res["c_gas"], rows[-1]["c_gas"])
+                self.assertEqual(res["c_liq"], rows[-1]["c_liq"])
+        with self.assertRaisesRegex(ValueError, "conservative physical-stage limit"):
+            simulate_henry_partition(duration_s=math.nextafter(1.0, math.inf), steps=1, **options)
+
+    def test_henry_partition_rejects_nonfinite_derived_values(self) -> None:
+        # All inputs below are finite; overflow in a derived value must fail explicitly.
+        cases = (
+            ({"c_gas_0": 1e308}, "total_moles"),
+            ({"vol_gas_l": 5e-324}, "volume ratio"),
+            ({"henry_h": 5e-324}, "relaxation rate"),
+            ({"k_transfer_per_s": 1e308}, "relaxation rate"),
+            ({"vol_gas_l": 1.0, "henry_h": 1e-308, "k_transfer_per_s": 1e-308,
+              "c_gas_0": 1e308}, "transfer flux"),
+            ({"vol_gas_l": 1e-308, "henry_h": 1e308,
+              "c_gas_0": 1e308, "c_liq_0": 1e308}, "gas derivative"),
+        )
+        for options, message in cases:
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, message):
+                simulate_henry_partition(duration_s=0.1, steps=1, **options)
+
+    def test_henry_partition_zero_duration_preserves_initial_observations(self) -> None:
+        res = simulate_henry_partition(
+            duration_s=0.0, steps=4, vol_gas_l=5e-324, henry_h=5e-324,
+            c_gas_0=1.0, c_liq_0=2.0, sample_count=5,
+        )
+        self.assertEqual(res["c_gas"], 1.0)
+        self.assertEqual(res["c_liq"], 2.0)
+        self.assertEqual(res["total_moles"], 2.0)
+        self.assertEqual(res["max_mass_error"], 0.0)
+        self.assertEqual(res["samples"], [{"time_s": 0.0, "c_gas": 1.0, "c_liq": 2.0}] * 5)
+        with self.assertRaises(ValueError):
+            simulate_henry_partition(k_transfer_per_s=0.0)
+
+    def test_henry_partition_fourth_order_step_halving_convergence(self) -> None:
+        # Independently solve the default exchange: cg=.5+.5*exp(-.8t), cl=1-exp(-.8t).
+        expected = {"c_gas": 0.5 + 0.5 * math.exp(-1.6), "c_liq": 1.0 - math.exp(-1.6)}
+        errors = []
+        for steps in (4, 8, 16):
+            res = simulate_henry_partition(duration_s=2.0, steps=steps)
+            errors.append(max(abs(res[name] - value) for name, value in expected.items()))
+        self.assertLess(errors[-1], 3e-7)
+        for coarse, fine in zip(errors, errors[1:]):
+            self.assertGreater(fine, 0.0)
+            self.assertGreater(coarse / fine, 14.0)
+            self.assertLess(coarse / fine, 20.0)
 
     def test_logistic_harvesting_and_samples(self) -> None:
         res = simulate_logistic_harvesting(duration_s=20.0, steps=2000, sample_count=5)
