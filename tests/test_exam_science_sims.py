@@ -75,6 +75,11 @@ from fluidlib.fitzhugh_nagumo_sim import simulate_fitzhugh_nagumo
 from fluidlib.lorenz_convection_sim import simulate_lorenz_convection
 from fluidlib.rabi_oscillation_sim import simulate_rabi_bloch_vector
 from fluidlib.thermal_runaway_sim import simulate_thermal_runaway
+from fluidlib.bateman_decay_sim import simulate_bateman_decay
+from fluidlib.donnan_equilibrium_sim import simulate_donnan_relaxation
+from fluidlib.shallow_water_sim import simulate_shallow_water_1d
+from fluidlib.single_slit_sim import simulate_single_slit_profile
+from fluidlib.van_der_waals_sim import simulate_van_der_waals_compression
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -921,6 +926,55 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_thermal_runaway(c_v_j_per_k=0.0)
         with self.assertRaises(ValueError):
             simulate_fitzhugh_nagumo(eps=0.0)
+
+    def test_bateman_decay_sim(self) -> None:
+        res = simulate_bateman_decay(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_conservation_error"]), 1e-9)
+        ref = bateman_two_step_state(10.0) if "bateman_two_step_state" in globals() else None
+        del ref
+        self.assertGreater(float(res["max_n_b"]), 0.0)
+
+    def test_single_slit_profile_sim(self) -> None:
+        res = simulate_single_slit_profile(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertAlmostEqual(float(res["peak_intensity"]), 1.0, places=9)
+        self.assertLess(float(res["symmetry_error"]), 1e-12)
+        self.assertAlmostEqual(float(res["first_minimum_position_m"]), 0.005, places=3)
+
+    def test_van_der_waals_compression_sim(self) -> None:
+        res = simulate_van_der_waals_compression(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["work_done_on_gas_j"]), 0.0)
+        self.assertLess(float(res["work_error_j"]), 1e-2)
+
+    def test_donnan_relaxation_sim(self) -> None:
+        res = simulate_donnan_relaxation(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_charge_balance_error"]), 1e-12)
+        self.assertGreater(float(res["donnan_ratio"]), 1.0)
+
+    def test_shallow_water_1d_sim(self) -> None:
+        res = simulate_shallow_water_1d(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLessEqual(float(res["courant"]), 1.0)
+        self.assertGreater(float(res["initial_energy"]), 0.0)
+        self.assertLess(
+            float(res["max_energy_error"]) / float(res["initial_energy"]),
+            0.05,
+        )
+
+    def test_batch13_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_bateman_decay(lambda_a=0.0)
+        with self.assertRaises(ValueError):
+            simulate_single_slit_profile(slit_points=2)
+        with self.assertRaises(ValueError):
+            simulate_van_der_waals_compression(v_final_m3_per_mol=1.0e-5)
+        with self.assertRaises(ValueError):
+            simulate_donnan_relaxation(m_in0_mol_l=0.2, a_in0_mol_l=0.05, z_p_conc_eq_l=0.05)
+        with self.assertRaises(ValueError):
+            simulate_shallow_water_1d(duration_s=100.0, steps=10)
 
 
 if __name__ == "__main__":
