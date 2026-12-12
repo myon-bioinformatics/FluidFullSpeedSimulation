@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -18,7 +19,12 @@ def simulate_two_stage_rc(
     v2_0: float = 0.0,
     sample_count: int = 0,
 ) -> dict[str, Any]:
-    """Integrate two-stage RC ladder voltages and energy balance via RK4."""
+    """Integrate RC ladder voltages and energy balance with shared RK4 steps.
+
+    Require trace * dt <= 1, where trace = (1/R1 + 1/R2)/C1 + 1/(R2*C2).
+    This conservative bound on the fastest decay is not an accuracy guarantee.
+    Voltage and input work may have either sign.
+    """
     t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
     n_steps = validate_positive_int(steps, "steps")
     r1 = validate_finite(r1_ohm, "r1_ohm", positive=True)
@@ -33,10 +39,22 @@ def simulate_two_stage_rc(
     dt = t_end / n_steps
     heat = 0.0
     w_in = 0.0
-    e0 = 0.5 * c1 * v1 * v1 + 0.5 * c2 * v2 * v2
+    e0 = validate_finite(0.5 * c1 * v1 * v1 + 0.5 * c2 * v2 * v2, "initial energy", nonnegative=True)
+    cap_e = e0
     max_energy_error = 0.0
+    if t_end > 0.0:
+        dt = validate_finite(dt, "time step", positive=True)
+        g1 = validate_finite(1.0 / r1, "first conductance")
+        g2 = validate_finite(1.0 / r2, "second conductance")
+        rate1 = validate_finite((g1 + g2) / c1, "first relaxation rate")
+        rate2 = validate_finite(g2 / c2, "second relaxation rate")
+        rate = validate_finite(rate1 + rate2, "RC relaxation bound")
+        relaxation_step = validate_finite(rate * dt, "RK4 relaxation step")
+        if relaxation_step > 1.0:
+            raise ValueError("RK4 exceeds the conservative relaxation-step limit (trace * dt <= 1); increase steps")
 
-    def _deriv(sv1: float, sv2: float) -> tuple[float, float, float, float]:
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float, float, float, float]:
+        sv1, sv2 = state[:2]
         i1 = (vin - sv1) / r1
         i2 = (sv1 - sv2) / r2
         dv1 = (i1 - i2) / c1
@@ -59,18 +77,11 @@ def simulate_two_stage_rc(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(v1, v2)
-        k2 = _deriv(v1 + 0.5 * dt * k1[0], v2 + 0.5 * dt * k1[1])
-        k3 = _deriv(v1 + 0.5 * dt * k2[0], v2 + 0.5 * dt * k2[1])
-        k4 = _deriv(v1 + dt * k3[0], v2 + dt * k3[1])
+        v1, v2, heat, w_in = rk4_step(_deriv, (step - 1) * dt, (v1, v2, heat, w_in), dt)
 
-        v1 += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        v2 += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        heat += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
-        w_in += (dt / 6.0) * (k1[3] + 2.0 * k2[3] + 2.0 * k3[3] + k4[3])
-
-        cap_e = 0.5 * c1 * v1 * v1 + 0.5 * c2 * v2 * v2
-        max_energy_error = max(max_energy_error, abs((cap_e + heat - w_in) - e0))
+        cap_e = validate_finite(0.5 * c1 * v1 * v1 + 0.5 * c2 * v2 * v2, "capacitor energy", nonnegative=True)
+        defect = validate_finite((cap_e + heat - w_in) - e0, "energy balance error")
+        max_energy_error = max(max_energy_error, abs(defect))
 
         if step in sample_idx:
             samples.append(
@@ -83,13 +94,12 @@ def simulate_two_stage_rc(
                 }
             )
 
-    cap_f = 0.5 * c1 * v1 * v1 + 0.5 * c2 * v2 * v2
     return {
         "duration_s": t_end,
         "steps": n_steps,
         "v1_v": v1,
         "v2_v": v2,
-        "capacitor_energy_j": cap_f,
+        "capacitor_energy_j": cap_e,
         "joule_heat_j": heat,
         "input_work_j": w_in,
         "initial_energy_j": e0,

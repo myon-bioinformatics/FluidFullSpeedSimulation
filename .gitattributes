@@ -1,5 +1,5 @@
 # Preserve locked vendor bytes on every operating system (lock digest checks).
-vendor/* -text
+vendor/** -text
 *.gif binary
 *.png binary
 formal/lean-toolchain -text

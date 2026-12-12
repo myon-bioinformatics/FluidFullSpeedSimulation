@@ -589,6 +589,61 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertLess(res["max_energy_error_j"], 1e-9)
         self.assertEqual(len(res["samples"]), 5)
 
+    def test_electrical_relaxation_step_bounds(self) -> None:
+        for simulate, options in (
+            (simulate_rl_transient, {"resistance_ohm": 1.0, "inductance_h": 1.0}),
+            (simulate_two_stage_rc, {"r1_ohm": 1.0, "r2_ohm": 1.0, "c1_f": 3.0, "c2_f": 3.0}),
+        ):
+            for count in (0, 5):
+                with self.subTest(simulator=simulate.__name__, sample_count=count):
+                    result = simulate(duration_s=1.0, steps=1, sample_count=count, **options)
+                    self.assertTrue(all(math.isfinite(value) for key, value in result.items() if key != "samples"))
+                    with self.assertRaisesRegex(ValueError, "conservative relaxation-step limit"):
+                        simulate(duration_s=math.nextafter(1.0, math.inf), steps=1, sample_count=count, **options)
+            with self.subTest(simulator=simulate.__name__), self.assertRaisesRegex(ValueError, "increase steps"):
+                simulate(steps=1)
+
+    def test_electrical_signed_states_and_work_remain_valid(self) -> None:
+        # These circuits can return energy to the source; work must not be clipped.
+        rl = simulate_rl_transient(duration_s=0.001, steps=4, emf_v=12.0, i0_a=-1.0, sample_count=5)
+        self.assertLess(rl["current_a"], 0.0)
+        self.assertLess(rl["emf_work_j"], 0.0)
+        self.assertGreater(rl["joule_heat_j"], 0.0)
+        rc = simulate_two_stage_rc(duration_s=0.00001, steps=4, v_in=1.0, v1_0=2.0, v2_0=-1.0, sample_count=5)
+        self.assertLess(rc["v2_v"], 0.0)
+        self.assertLess(rc["input_work_j"], 0.0)
+        self.assertGreater(rc["joule_heat_j"], 0.0)
+        for result in (rl, rc):
+            self.assertLess(result["max_energy_error_j"], 1e-8)
+            self.assertEqual(len(result["samples"]), 5)
+
+    def test_electrical_nonfinite_derived_values_are_rejected(self) -> None:
+        for simulate, cases in (
+            (simulate_rl_transient, ({"i0_a": 1e308}, {"inductance_h": 5e-324}, {"emf_v": 1e308})),
+            (simulate_two_stage_rc, ({"v1_0": 1e308}, {"r1_ohm": 5e-324}, {"c1_f": 5e-324}, {"v_in": 1e308})),
+        ):
+            for options in cases:
+                with self.subTest(simulator=simulate.__name__, options=options), self.assertRaises(ValueError):
+                    simulate(**options)
+            with self.subTest(simulator=simulate.__name__, duration_s=5e-324), self.assertRaisesRegex(ValueError, "time step"):
+                simulate(duration_s=5e-324, steps=2)
+
+    def test_electrical_zero_duration_skips_rhs_and_keeps_observations(self) -> None:
+        for simulate, options, state in (
+            (simulate_rl_transient, {"inductance_h": 5e-324, "i0_a": -1.0}, {"current_a": -1.0}),
+            (simulate_two_stage_rc, {"r1_ohm": 5e-324, "v1_0": -1.0, "v2_0": 2.0}, {"v1_v": -1.0, "v2_v": 2.0}),
+        ):
+            with self.subTest(simulator=simulate.__name__):
+                result = simulate(duration_s=0.0, steps=4, sample_count=5, **options)
+                self.assertEqual(result["max_energy_error_j"], 0.0)
+                self.assertEqual(result["joule_heat_j"], 0.0)
+                self.assertEqual(len(result["samples"]), 5)
+                for row in result["samples"]:
+                    self.assertEqual(row["time_s"], 0.0)
+                    for name, expected in state.items():
+                        self.assertEqual(row[name], expected)
+                        self.assertEqual(result[name], expected)
+
     def test_fermat_ray_descent_and_samples(self) -> None:
         res = simulate_fermat_ray_descent(iterations=200, sample_count=5)
         self.assertLess(res["snell_residual"], 1e-9)
