@@ -75,6 +75,21 @@ from fluidlib.fitzhugh_nagumo_sim import simulate_fitzhugh_nagumo
 from fluidlib.lorenz_convection_sim import simulate_lorenz_convection
 from fluidlib.rabi_oscillation_sim import simulate_rabi_bloch_vector
 from fluidlib.thermal_runaway_sim import simulate_thermal_runaway
+from fluidlib.bateman_decay_sim import simulate_bateman_decay
+from fluidlib.donnan_equilibrium_sim import simulate_donnan_relaxation
+from fluidlib.shallow_water_sim import simulate_shallow_water_1d
+from fluidlib.single_slit_sim import simulate_single_slit_profile
+from fluidlib.van_der_waals_sim import simulate_van_der_waals_compression
+from fluidlib.brusselator_sim import simulate_brusselator
+from fluidlib.geostrophic_adjustment_sim import simulate_geostrophic_adjustment
+from fluidlib.langmuir_adsorption_sim import simulate_langmuir_adsorption
+from fluidlib.nonlinear_pendulum_sim import simulate_nonlinear_pendulum
+from fluidlib.plasma_oscillation_sim import simulate_plasma_oscillation
+from fluidlib.acid_base_titration_sim import simulate_acid_base_titration
+from fluidlib.isostatic_rebound_sim import simulate_isostatic_rebound
+from fluidlib.joule_radiative_sim import simulate_joule_radiative
+from fluidlib.replicator_hawk_dove_sim import simulate_hawk_dove_replicator
+from fluidlib.ultracentrifuge_sim import simulate_ultracentrifuge_trajectory
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -921,6 +936,176 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_thermal_runaway(c_v_j_per_k=0.0)
         with self.assertRaises(ValueError):
             simulate_fitzhugh_nagumo(eps=0.0)
+
+    def test_bateman_decay_sim(self) -> None:
+        res = simulate_bateman_decay(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_conservation_error"]), 1e-9)
+        for row in res["samples"]:
+            time = row["time_s"]
+            expected_a = 1000.0 * math.exp(-0.5 * time)
+            expected_b = 1000.0 * 0.5 / (0.2 - 0.5) * (math.exp(-0.5 * time) - math.exp(-0.2 * time))
+            self.assertAlmostEqual(row["n_a"], expected_a, places=6)
+            self.assertAlmostEqual(row["n_b"], expected_b, places=6)
+            self.assertAlmostEqual(row["n_c"], 1000.0 - expected_a - expected_b, places=6)
+        self.assertGreater(float(res["max_n_b"]), 0.0)
+        equal = simulate_bateman_decay(lambda_b=0.5, sample_count=5)
+        for row in equal["samples"]:
+            self.assertAlmostEqual(row["n_b"], 500.0 * row["time_s"] * math.exp(-0.5 * row["time_s"]), places=6)
+        zero = simulate_bateman_decay(duration_s=0.0, n_a0=2.0, n_b0=3.0, n_c0=4.0, sample_count=2)
+        self.assertEqual((zero["n_a"], zero["n_b"], zero["n_c"]), (2.0, 3.0, 4.0))
+        with self.assertRaises(ValueError):
+            simulate_bateman_decay(duration_s=10.0, steps=1)
+
+    def test_single_slit_profile_sim(self) -> None:
+        res = simulate_single_slit_profile(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertAlmostEqual(float(res["peak_intensity"]), 1.0, places=9)
+        self.assertLess(float(res["symmetry_error"]), 1e-12)
+        self.assertAlmostEqual(float(res["first_minimum_position_m"]), 0.005, places=3)
+
+    def test_van_der_waals_compression_sim(self) -> None:
+        res = simulate_van_der_waals_compression(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["work_done_on_gas_j"]), 0.0)
+        self.assertLess(float(res["work_error_j"]), 1e-2)
+
+    def test_donnan_relaxation_sim(self) -> None:
+        res = simulate_donnan_relaxation(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_charge_balance_error"]), 1e-12)
+        self.assertGreater(float(res["donnan_ratio"]), 1.0)
+        equilibrium = (0.05 + math.sqrt(0.05**2 + 4.0 * 0.1**2)) / 2.0
+        for row in res["samples"]:
+            self.assertAlmostEqual(row["m_in_mol_l"] - row["a_in_mol_l"], 0.05, places=12)
+            self.assertLessEqual(row["m_in_mol_l"], equilibrium)
+        self.assertLess(abs(res["m_in_mol_l"] - equilibrium), 0.001)
+        zero = simulate_donnan_relaxation(duration_s=0.0, sample_count=2)
+        self.assertEqual((zero["m_in_mol_l"], zero["a_in_mol_l"]), (0.1, 0.05))
+        with self.assertRaises(ValueError):
+            simulate_donnan_relaxation(duration_s=20.0, steps=1)
+
+    def test_shallow_water_1d_sim(self) -> None:
+        res = simulate_shallow_water_1d(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLessEqual(float(res["courant"]), 1.0)
+        self.assertGreater(float(res["initial_energy"]), 0.0)
+        self.assertLess(
+            float(res["max_energy_error"]) / float(res["initial_energy"]),
+            0.05,
+        )
+
+    def test_batch13_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_bateman_decay(lambda_a=0.0)
+        with self.assertRaises(ValueError):
+            simulate_single_slit_profile(slit_points=2)
+        with self.assertRaises(ValueError):
+            simulate_van_der_waals_compression(v_final_m3_per_mol=1.0e-5)
+        with self.assertRaises(ValueError):
+            simulate_donnan_relaxation(m_in0_mol_l=0.2, a_in0_mol_l=0.05, z_p_conc_eq_l=0.05)
+        with self.assertRaises(ValueError):
+            simulate_shallow_water_1d(duration_s=100.0, steps=10)
+
+    def test_nonlinear_pendulum_sim(self) -> None:
+        res = simulate_nonlinear_pendulum(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_energy_error_j"]), 1e-3)
+        self.assertGreater(float(res["measured_period_s"]), 2.0)
+
+    def test_plasma_oscillation_sim(self) -> None:
+        res = simulate_plasma_oscillation(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_energy_error_ratio"]), 1e-3)
+        self.assertGreater(float(res["plasma_omega_rad_s"]), 1.0e9)
+
+    def test_langmuir_adsorption_sim(self) -> None:
+        res = simulate_langmuir_adsorption(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_analytic_error"]), 1e-9)
+        self.assertGreater(float(res["theta"]), 0.79)
+
+    def test_brusselator_sim(self) -> None:
+        res = simulate_brusselator(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["amplitude_x"]), 1.0)
+        self.assertGreater(float(res["min_x"]), 0.0)
+
+    def test_geostrophic_adjustment_sim(self) -> None:
+        res = simulate_geostrophic_adjustment(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_invariant_error"]), 1e-8)
+
+    def test_batch14_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_nonlinear_pendulum(theta0_rad=3.2)
+        with self.assertRaises(ValueError):
+            simulate_plasma_oscillation(electron_density_m3=0.0)
+        with self.assertRaises(ValueError):
+            simulate_langmuir_adsorption(theta0=1.2)
+        with self.assertRaises(ValueError):
+            simulate_brusselator(x0=0.0)
+        with self.assertRaises(ValueError):
+            simulate_geostrophic_adjustment(latitude_deg=0.0)
+
+    def test_ultracentrifuge_sim(self) -> None:
+        res = simulate_ultracentrifuge_trajectory(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["radius_m"]), 0.05)
+        self.assertLess(float(res["max_analytic_error_m"]), 1e-10)
+
+    def test_joule_radiative_sim(self) -> None:
+        res = simulate_joule_radiative(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["temperature_k"]), 300.0)
+        self.assertLess(float(res["max_energy_error_j"]), 1e-4)
+
+    def test_acid_base_titration_sim(self) -> None:
+        res = simulate_acid_base_titration(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertAlmostEqual(float(res["steepest_v_base_ml"]), 25.0, delta=0.5)
+        self.assertLess(float(res["max_charge_residual"]), 1e-12)
+
+    def test_hawk_dove_replicator_sim(self) -> None:
+        res = simulate_hawk_dove_replicator(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertAlmostEqual(float(res["hawk_freq"]), 2.0 / 3.0, places=4)
+        self.assertGreaterEqual(float(res["min_hawk_freq"]), 0.0)
+        self.assertLessEqual(float(res["max_hawk_freq"]), 1.0)
+
+    def test_isostatic_rebound_sim(self) -> None:
+        res = simulate_isostatic_rebound(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["uplift_m"]), 0.0)
+        self.assertLess(float(res["max_analytic_error_m"]), 1e-8)
+
+    def test_shared_rk4_models_zero_duration(self) -> None:
+        for simulate in (
+            simulate_brusselator, simulate_geostrophic_adjustment,
+            simulate_langmuir_adsorption, simulate_hawk_dove_replicator,
+            simulate_isostatic_rebound, simulate_ultracentrifuge_trajectory,
+            simulate_joule_radiative,
+        ):
+            with self.subTest(model=simulate.__name__):
+                samples = simulate(duration_s=0.0, steps=2, sample_count=3)["samples"]
+                self.assertEqual(len(samples), 3)
+                self.assertEqual(samples, [samples[0]] * 3)
+
+    def test_shared_rk4_rejects_nonfinite_stage(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_brusselator(x0=1e100, y0=1e100, duration_s=1.0, steps=1)
+
+    def test_batch15_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_ultracentrifuge_trajectory(r0_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_joule_radiative(emissivity=1.5)
+        with self.assertRaises(ValueError):
+            simulate_acid_base_titration(ka=0.0)
+        with self.assertRaises(ValueError):
+            simulate_hawk_dove_replicator(p0=1.2)
+        with self.assertRaises(ValueError):
+            simulate_isostatic_rebound(relaxation_tau_s=0.0)
 
 
 if __name__ == "__main__":
