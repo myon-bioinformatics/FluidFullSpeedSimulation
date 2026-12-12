@@ -43,6 +43,7 @@ from fluidlib.moniac_engine import OUTLET_MODES, Network, build, critical_gain, 
 from fluidlib.moniac_engine import model_ttl, read_ttl, spec_ttl, ttl_model
 import fluidlib.pixelwater as pw
 from fluidlib.thermometer import thermometer_spec, thermometer_svg
+from fluidlib.transit_response import simulate_transit_response
 
 FLUID_KEYS = REAL_FLUIDS  # 実験で回す流体（仮置きの流体は入れない）
 ALL_FLUID_KEYS = tuple(FLUIDS)  # 描画で選べる流体（仮置きも含む）
@@ -3263,6 +3264,59 @@ def e30_circulation(seed: int = 30) -> dict:
             "runs": {"circulation": res["series"], "blood": flow_rows(*blood_links(), "L/min")}}
 
 
+def e35_organ_transit(sample_count: int = 241) -> dict:
+    """同じ平均通過時間で、完全混合と混合＋遅延管の初回通過を比べる。"""
+    renal_mri = {"doi": "10.1097/RLI.0000000000000070", "table": 1, "dose_group": "half",
+                 "kidneys": 10, "volunteers": 5, "plasma_mean_s": 4.8, "plasma_sd_s": 2.2,
+                 "tubular_mean_s": 131.1, "tubular_sd_s": 60.2}
+    tau = circulation_taus()
+    paths = {
+        "renal-plasma": (renal_mri["plasma_mean_s"],),
+        "renal-tubular-path": (renal_mri["plasma_mean_s"], renal_mri["tubular_mean_s"]),
+        "lung": (tau["lung"],),
+        "skin": (tau["organ"],),
+    }
+    dt = 0.05
+    runs, summary, checks = {}, {}, []
+    for route, means in paths.items():
+        total_mean = sum(means)
+        steps = math.ceil(12 * total_mean / dt)
+        widths = {}
+        for mode, delays in (("mixed", None), ("delayed", [mean / 2 for mean in means])):
+            name = f"{route}:{mode}"
+            result = simulate_transit_response(
+                means, duration_s=steps * dt, steps=steps, delays_s=delays,
+                sample_count=sample_count,
+            )
+            runs[name] = result.pop("samples")
+            summary[name] = result
+            shift = sum(result["transport_delays_s"])
+            rates = [1 / time for time in result["mixing_times_s"]]
+            quantiles = [result[f"t{percent}_s"] for percent in (10, 50, 90)]
+            error = max(
+                abs(1.0 - sum(bateman(rates, reaches - shift)) - fraction) if reaches is not None else 1.0
+                for reaches, fraction in zip(quantiles, (0.1, 0.5, 0.9))
+            )
+            widths[mode] = quantiles[-1] - quantiles[0] if None not in quantiles else None
+            checks += [
+                conserved(f"{name}:conservation", result),
+                check(f"{name}:analytic-quantiles", "📐", error < 1e-3, value=error, tol=1e-3,
+                      note="出口の累積比率を遅延だけ時間移動した Bateman の式で照合"),
+                check(f"{name}:mean", "⏱️", abs(result["restricted_mean_s"] - total_mean) < dt,
+                      value=result["restricted_mean_s"], expected=total_mean, tol=dt,
+                      note="観測時間までの平均が各区画の平均の合計に刻み幅以内で一致"),
+            ]
+        checks.append(check(
+            f"{route}:arrival-width", "📏",
+            None not in widths.values() and widths["delayed"] < widths["mixed"],
+            value=widths["delayed"], expected=widths["mixed"],
+            note="到着の 10–90 % の幅は、半分を遅延管に割り当てた場合に狭まる",
+        ))
+    return {"params": {"dt_s": dt, "sample_count": sample_count, "renal_dce_mri": renal_mri, "paths_s": paths,
+                       "lung_and_skin_source": "E30"},
+            "summary": summary, "runs": runs, "checks": checks}
+
+
 # --- E31 火力発電（🔥 燃料 → 熱 → 電気。エネルギーだけを流す） ------------------------------
 
 # 時間は秒、エネルギーは MJ（速さは MW）。効率は LHV（低位発熱量）基準で持ち、燃料は HHV（高位発熱量）で入れる:
@@ -4575,6 +4629,7 @@ EXPERIMENTS = {
     "E33": ("csf", "🧠", "脳脊髄液（血液 → 脳室 → くも膜下腔 → 血液: 頭の中は入る = 出る、1 日 3〜4 回入れ替わる、吸収が止まると作る速さで溜まる）",
             e33_csf),
     "E34": ("daniell-cell", "🔋", "ダニエル電池（イオン移動・電子量・電荷保存）", e34_daniell_cell),
+    "E35": ("organ-transit", "⏱️", "臓器の初回通過（平均を揃えて完全混合と遅延管を比較）", e35_organ_transit),
 }
 SLUGS = {slug: eid for eid, (slug, *_rest) in EXPERIMENTS.items()}
 
