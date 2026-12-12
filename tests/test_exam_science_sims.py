@@ -21,12 +21,15 @@ from fluidlib.doppler_shift_sim import simulate_doppler_wavefronts
 from fluidlib.double_pendulum_sim import simulate_double_pendulum
 from fluidlib.eddy_brake_sim import simulate_eddy_brake
 from fluidlib.elastic_wall_collisions_sim import simulate_elastic_wall_collisions
+from fluidlib.fermat_refraction_sim import simulate_fermat_ray_descent
 from fluidlib.gene_expression_sim import simulate_gene_expression
 from fluidlib.heat_diffusion_1d_sim import simulate_heat_diffusion_1d
+from fluidlib.henry_partition_sim import simulate_henry_partition
 from fluidlib.hill_kinetics_sim import simulate_hill_kinetics
 from fluidlib.kepler_orbit_sim import simulate_kepler_orbit
 from fluidlib.leaky_integrate_fire_sim import simulate_lif_neuron
 from fluidlib.logistic_growth_sim import simulate_logistic_growth
+from fluidlib.logistic_harvesting_sim import simulate_logistic_harvesting
 from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
 from fluidlib.mutual_inductance_sim import simulate_mutual_inductance_lc
 from fluidlib.photoelectric_effect_sim import simulate_photoelectric_retarding_flight
@@ -34,8 +37,10 @@ from fluidlib.planetary_energy_balance_sim import simulate_planetary_energy_bala
 from fluidlib.predator_prey_sim import simulate_predator_prey
 from fluidlib.radiative_cooling_sim import simulate_radiative_cooling
 from fluidlib.reversible_reaction_sim import simulate_reversible_reaction
+from fluidlib.rl_transient_sim import simulate_rl_transient
 from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
 from fluidlib.rocket_ascent_sim import simulate_rocket_ascent
+from fluidlib.rolling_incline_sim import simulate_rolling_incline
 from fluidlib.rutherford_scattering_sim import simulate_rutherford_scattering
 from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
 from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
@@ -442,6 +447,44 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_weak_acid_relaxation(concentration_m=0.0)
         with self.assertRaises(ValueError):
             simulate_allele_selection(p0=1.2)
+
+    def test_rolling_incline_conservation_and_samples(self) -> None:
+        res = simulate_rolling_incline(duration_s=0.9, steps=1000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_rl_transient_conservation_and_samples(self) -> None:
+        res = simulate_rl_transient(duration_s=0.2, steps=1000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_fermat_ray_descent_and_samples(self) -> None:
+        res = simulate_fermat_ray_descent(iterations=200, sample_count=5)
+        self.assertLess(res["snell_residual"], 1e-9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_henry_partition_conservation_and_samples(self) -> None:
+        res = simulate_henry_partition(duration_s=10.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_logistic_harvesting_and_samples(self) -> None:
+        res = simulate_logistic_harvesting(duration_s=20.0, steps=2000, sample_count=5)
+        self.assertGreater(res["cumulative_yield"], 0.0)
+        self.assertGreater(res["population"], 500.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch8_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_rolling_incline(incline_deg=90.0)
+        with self.assertRaises(ValueError):
+            simulate_rl_transient(inductance_h=0.0)
+        with self.assertRaises(ValueError):
+            simulate_fermat_ray_descent(n1=0.0)
+        with self.assertRaises(ValueError):
+            simulate_henry_partition(henry_h=0.0)
+        with self.assertRaises(ValueError):
+            simulate_logistic_harvesting(carrying_capacity=0.0)
 
 
 if __name__ == "__main__":
