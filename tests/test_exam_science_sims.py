@@ -70,6 +70,11 @@ from fluidlib.van_der_pol_sim import simulate_van_der_pol
 from fluidlib.vibrating_string_sim import simulate_vibrating_string
 from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
 from fluidlib.weak_acid_equilibrium_sim import simulate_weak_acid_relaxation
+from fluidlib.acoustic_pipe_sim import simulate_acoustic_pipe_modes
+from fluidlib.fitzhugh_nagumo_sim import simulate_fitzhugh_nagumo
+from fluidlib.lorenz_convection_sim import simulate_lorenz_convection
+from fluidlib.rabi_oscillation_sim import simulate_rabi_bloch_vector
+from fluidlib.thermal_runaway_sim import simulate_thermal_runaway
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -808,6 +813,59 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_substrate_inhibition(k_si=0.0)
         with self.assertRaises(ValueError):
             simulate_competitive_lotka_volterra(k1=0.0)
+
+    def test_lorenz_convection_sim(self) -> None:
+        res = simulate_lorenz_convection(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["max_z"]), 10.0)
+        self.assertTrue(math.isfinite(float(res["x"])))
+        self.assertTrue(math.isfinite(float(res["y"])))
+        self.assertTrue(math.isfinite(float(res["z"])))
+
+    def test_acoustic_pipe_modes_sim(self) -> None:
+        res = simulate_acoustic_pipe_modes(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLessEqual(float(res["courant"]), 1.0)
+        self.assertGreater(float(res["initial_energy"]), 0.0)
+        self.assertLess(
+            float(res["max_energy_error"]) / float(res["initial_energy"]),
+            0.05,
+        )
+
+    def test_rabi_bloch_vector_sim(self) -> None:
+        res = simulate_rabi_bloch_vector(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_norm_error"]), 1e-6)
+        self.assertGreaterEqual(float(res["p_excited"]), 0.0)
+        self.assertLessEqual(float(res["p_excited"]), 1.0)
+
+    def test_thermal_runaway_sim(self) -> None:
+        res = simulate_thermal_runaway(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreaterEqual(float(res["max_temperature_k"]), 355.0)
+        self.assertLess(
+            float(res["max_energy_error_j"]) / max(1.0, float(res["heat_generated_j"])),
+            1e-10,
+        )
+
+    def test_fitzhugh_nagumo_sim(self) -> None:
+        res = simulate_fitzhugh_nagumo(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreaterEqual(int(res["spike_count"]), 1)
+        self.assertTrue(math.isfinite(float(res["v"])))
+        self.assertTrue(math.isfinite(float(res["w"])))
+
+    def test_batch12_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_lorenz_convection(sigma=0.0)
+        with self.assertRaises(ValueError):
+            simulate_acoustic_pipe_modes(open_ends=3)
+        with self.assertRaises(ValueError):
+            simulate_rabi_bloch_vector(rabi_omega_rad_s=-1.0)
+        with self.assertRaises(ValueError):
+            simulate_thermal_runaway(c_v_j_per_k=0.0)
+        with self.assertRaises(ValueError):
+            simulate_fitzhugh_nagumo(eps=0.0)
 
 
 if __name__ == "__main__":
