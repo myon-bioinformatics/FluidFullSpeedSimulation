@@ -3,34 +3,49 @@
 import unittest
 
 from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
+from fluidlib.allele_selection_sim import simulate_allele_selection
 from fluidlib.atmospheric_profile_sim import simulate_atmospheric_profile
 from fluidlib.autocatalytic_reaction_sim import simulate_autocatalytic_reaction
 from fluidlib.bouncing_ball_sim import simulate_bouncing_ball
 from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
 from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
+from fluidlib.chemostat_sim import simulate_chemostat
+from fluidlib.competitive_inhibition_sim import simulate_competitive_inhibition
 from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
 from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
+from fluidlib.coriolis_deflection_sim import simulate_coriolis_inertial
 from fluidlib.coupled_modes_sim import simulate_coupled_modes
 from fluidlib.damped_driven_oscillator_sim import simulate_damped_driven_oscillator
+from fluidlib.dielectric_capacitor_sim import simulate_dielectric_slab_motion
+from fluidlib.doppler_shift_sim import simulate_doppler_wavefronts
 from fluidlib.double_pendulum_sim import simulate_double_pendulum
+from fluidlib.eddy_brake_sim import simulate_eddy_brake
+from fluidlib.elastic_wall_collisions_sim import simulate_elastic_wall_collisions
 from fluidlib.gene_expression_sim import simulate_gene_expression
+from fluidlib.heat_diffusion_1d_sim import simulate_heat_diffusion_1d
+from fluidlib.hill_kinetics_sim import simulate_hill_kinetics
 from fluidlib.kepler_orbit_sim import simulate_kepler_orbit
 from fluidlib.leaky_integrate_fire_sim import simulate_lif_neuron
 from fluidlib.logistic_growth_sim import simulate_logistic_growth
 from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
 from fluidlib.mutual_inductance_sim import simulate_mutual_inductance_lc
+from fluidlib.photoelectric_effect_sim import simulate_photoelectric_retarding_flight
 from fluidlib.planetary_energy_balance_sim import simulate_planetary_energy_balance
 from fluidlib.predator_prey_sim import simulate_predator_prey
 from fluidlib.radiative_cooling_sim import simulate_radiative_cooling
 from fluidlib.reversible_reaction_sim import simulate_reversible_reaction
 from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
+from fluidlib.rocket_ascent_sim import simulate_rocket_ascent
 from fluidlib.rutherford_scattering_sim import simulate_rutherford_scattering
 from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
 from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
+from fluidlib.spin_precession_sim import simulate_spin_precession
 from fluidlib.two_body_spring_sim import simulate_two_body_spring
 from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
 from fluidlib.van_der_pol_sim import simulate_van_der_pol
+from fluidlib.vibrating_string_sim import simulate_vibrating_string
 from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
+from fluidlib.weak_acid_equilibrium_sim import simulate_weak_acid_relaxation
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -304,6 +319,129 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertGreater(res["mrna"], 3.9)
         self.assertGreater(res["protein"], 50.0)
         self.assertEqual(len(res["samples"]), 5)
+
+    def test_elastic_wall_collisions_pi_and_energy(self) -> None:
+        res = simulate_elastic_wall_collisions(
+            duration_s=15.0, steps=3000, big_mass_kg=100.0, small_mass_kg=1.0, sample_count=5
+        )
+        self.assertEqual(res["collision_count"], 31)
+        self.assertLess(res["max_energy_error_j"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_vibrating_string_conservation_and_samples(self) -> None:
+        res = simulate_vibrating_string(duration_s=1.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-5)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_spin_precession_norm_and_samples(self) -> None:
+        res = simulate_spin_precession(duration_s=10.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_norm_error"], 1e-9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_hill_kinetics_conservation_and_samples(self) -> None:
+        res = simulate_hill_kinetics(duration_s=2.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_chemostat_and_samples(self) -> None:
+        res = simulate_chemostat(duration_s=20.0, steps=2000, sample_count=5)
+        self.assertGreater(res["biomass"], 0.5)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch5_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_elastic_wall_collisions(x_big_0_m=1.0, x_small_0_m=2.0)
+        with self.assertRaises(ValueError):
+            simulate_vibrating_string(mode_n=20, num_masses=16)
+        with self.assertRaises(ValueError):
+            simulate_spin_precession(theta0_rad=3.5)
+        with self.assertRaises(ValueError):
+            simulate_hill_kinetics(hill_n=0.0)
+        with self.assertRaises(ValueError):
+            simulate_chemostat(dilution_rate=0.0)
+
+    def test_photoelectric_retarding_flight_and_samples(self) -> None:
+        res = simulate_photoelectric_retarding_flight(duration_s=2.0e-8, steps=1000, sample_count=5)
+        self.assertTrue(res["emitted"])
+        self.assertTrue(res["reached_anode"])
+        self.assertLess(res["max_energy_error_j"], 1e-25)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_heat_diffusion_1d_and_samples(self) -> None:
+        res = simulate_heat_diffusion_1d(duration_s=200.0, steps=2000, sample_count=5)
+        self.assertLessEqual(res["cfl"], 0.5)
+        self.assertLess(res["peak_temperature_k"], 100.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_dielectric_slab_motion_conservation_and_samples(self) -> None:
+        res = simulate_dielectric_slab_motion(duration_s=0.5, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-9)
+        self.assertGreater(res["x_m"], 0.02)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_competitive_inhibition_conservation_and_samples(self) -> None:
+        res = simulate_competitive_inhibition(duration_s=3.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_rocket_ascent_and_samples(self) -> None:
+        res = simulate_rocket_ascent(duration_s=40.0, steps=2000, sample_count=5)
+        self.assertGreater(res["velocity_mps"], 3000.0)
+        self.assertGreater(res["altitude_m"], 40000.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch6_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_photoelectric_retarding_flight(wavelength_nm=0.0)
+        with self.assertRaises(ValueError):
+            simulate_heat_diffusion_1d(duration_s=200.0, steps=10, num_nodes=31)
+        with self.assertRaises(ValueError):
+            simulate_dielectric_slab_motion(rel_permittivity=0.5)
+        with self.assertRaises(ValueError):
+            simulate_competitive_inhibition(k_i=0.0)
+        with self.assertRaises(ValueError):
+            simulate_rocket_ascent(dry_mass_kg=1200.0, initial_mass_kg=1000.0)
+
+    def test_coriolis_inertial_speed_and_samples(self) -> None:
+        res = simulate_coriolis_inertial(duration_s=86400.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_speed_error_mps"], 1e-9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_doppler_wavefronts_and_samples(self) -> None:
+        res = simulate_doppler_wavefronts(num_pulses=20, sample_count=5)
+        self.assertAlmostEqual(res["observed_freq_hz"], 440.0 * (350.0 / 320.0), places=9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_eddy_brake_conservation_and_samples(self) -> None:
+        res = simulate_eddy_brake(duration_s=2.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertGreater(res["joule_heat_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_weak_acid_relaxation_and_samples(self) -> None:
+        res = simulate_weak_acid_relaxation(duration_s=1.0e-4, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error_m"], 1e-12)
+        self.assertGreater(res["ph"], 2.5)
+        self.assertLess(res["ph"], 3.5)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_allele_selection_fisher_monotonic_and_samples(self) -> None:
+        res = simulate_allele_selection(generations=50, sample_count=5)
+        self.assertGreater(res["p"], 0.1)
+        self.assertGreater(res["mean_fitness"], res["initial_mean_fitness"])
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch7_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_coriolis_inertial(latitude_deg=0.0)
+        with self.assertRaises(ValueError):
+            simulate_doppler_wavefronts(v_source_mps=350.0)
+        with self.assertRaises(ValueError):
+            simulate_eddy_brake(resistance_ohm=0.0)
+        with self.assertRaises(ValueError):
+            simulate_weak_acid_relaxation(concentration_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_allele_selection(p0=1.2)
 
 
 if __name__ == "__main__":
