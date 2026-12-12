@@ -31,6 +31,7 @@ from fluidlib.fluids import (
     tip_period, torricelli_empty_time, wave_celerity,
 )
 from fluidlib.moniac_engine import Network, build, simulate
+from fluidlib.transit_response import simulate_transit_response
 
 
 # ──── experiments ─────────────────────────────────────────────────
@@ -71,6 +72,18 @@ class Experiments(unittest.TestCase):
             ids = [c["id"] for c in r["checks"]]
             self.assertEqual(len(ids), len(set(ids)), eid)
 
+    def test_organ_transit_uses_circulation_times_and_compares_arrivals(self):
+        transit = self.results["E35"]
+        circulation = self.results["E30"]["summary"]["transit_s"]
+        for route, expected in (("lung", circulation["lung"]), ("skin", circulation["organ"])):
+            self.assertEqual(transit["params"]["paths_s"][route], [expected])
+        for route in transit["params"]["paths_s"]:
+            with self.subTest(route=route):
+                mixed = transit["summary"][f"{route}:mixed"]
+                delayed = transit["summary"][f"{route}:delayed"]
+                self.assertGreater(delayed["t10_s"], mixed["t10_s"])
+                self.assertLess(delayed["t90_s"], mixed["t90_s"])
+
     def test_results_survive_json(self):
         for eid, r in self.results.items():
             self.assertEqual(json.loads(json.dumps(r, allow_nan=False)), r, eid)
@@ -84,6 +97,77 @@ class Experiments(unittest.TestCase):
             self.assertEqual(ffs.resolve(f"{e['id'].lower()}:{e['slug']}"), e["id"])
         with self.assertRaises(KeyError):
             ffs.resolve("E99")
+
+
+class TransitResponse(unittest.TestCase):
+    def test_fixed_delays_preserve_mass_and_every_arrival_quantile(self):
+        result = simulate_transit_response(
+            [4.8, 131.1], delays_s=[4.8, 131.1], duration_s=200.0, steps=2000, sample_count=2001,
+        )
+        self.assertEqual(result["mixing_times_s"], [0.0, 0.0])
+        self.assertEqual(result["conservation_error_q"], 0)
+        self.assertAlmostEqual(result["restricted_mean_s"], 135.9)
+        for percent in (10, 50, 90):
+            self.assertAlmostEqual(result[f"t{percent}_s"], 135.9)
+        self.assertEqual(result["samples"][1358]["outlet_fraction"], 0.0)
+        self.assertEqual(result["samples"][1359]["outlet_fraction"], 1.0)
+
+    def test_pure_delay_before_or_after_a_mixed_stage_has_the_same_trace(self):
+        for durations, delays in (([2.0, 4.0], [2.0, 0.0]), ([4.0, 2.0], [0.0, 2.0])):
+            with self.subTest(durations=durations):
+                result = simulate_transit_response(
+                    durations, delays_s=delays, duration_s=72.0, steps=1440, sample_count=145,
+                )
+                self.assertEqual(result["conservation_error_q"], 0)
+                self.assertAlmostEqual(result["restricted_mean_s"], 6.0, delta=0.002)
+                for row in result["samples"]:
+                    expected = -math.expm1(-max(0.0, row["t"] - 2.0) / 4.0)
+                    self.assertAlmostEqual(row["outlet_fraction"], expected, delta=1e-8)
+
+    def test_equal_mean_mixed_tanks_match_the_erlang_residence_curve(self):
+        for tanks in (2, 4, 8):
+            with self.subTest(tanks=tanks):
+                result = simulate_transit_response(
+                    [12.0 / tanks] * tanks, duration_s=72.0, steps=7200, sample_count=73,
+                )
+                self.assertEqual(result["conservation_error_q"], 0)
+                self.assertAlmostEqual(result["restricted_mean_s"], 12.0, delta=0.001)
+                for row in result["samples"]:
+                    scaled = row["t"] * tanks / 12.0
+                    expected = 1.0 - math.exp(-scaled) * sum(scaled ** j / math.factorial(j) for j in range(tanks))
+                    self.assertAlmostEqual(row["outlet_fraction"], expected, delta=1e-4)
+
+    def test_equal_mean_serial_paths_match_a_shifted_two_stage_response(self):
+        for delays, tau, shift in ((None, 6.0, 0.0), ([3.0, 3.0], 3.0, 6.0)):
+            with self.subTest(delays=delays):
+                result = simulate_transit_response(
+                    [6.0, 6.0], duration_s=72.0, steps=1440, delays_s=delays, sample_count=145,
+                )
+                self.assertEqual(result["conservation_error_q"], 0)
+                self.assertAlmostEqual(result["restricted_mean_s"], 12.0, delta=0.002)
+                for sample in result["samples"]:
+                    f = sample["outlet_fraction"]
+                    if sample["t"] <= shift:
+                        self.assertEqual(f, 0.0)
+                    else:
+                        age = (sample["t"] - shift) / tau
+                        self.assertAlmostEqual(f, 1.0 - (1.0 + age) * math.exp(-age), delta=0.0001)
+
+    def test_transit_beyond_observation_has_no_reported_arrival(self):
+        result = simulate_transit_response(
+            [10.0], delays_s=[5.0], duration_s=1.0, steps=10, sample_count=2,
+        )
+        self.assertIsNone(result["t10_s"])
+        self.assertIsNone(result["t50_s"])
+        self.assertIsNone(result["t90_s"])
+        self.assertEqual(result["remaining_fraction"], 1.0)
+        self.assertEqual(result["restricted_mean_s"], 1.0)
+        self.assertEqual(result["conservation_error_q"], 0)
+
+    def test_invalid_stages_and_delays_that_round_away_all_mixing_are_rejected(self):
+        for means, delays in (([], None), ([1.0], []), ([1.0], [-0.1]), ([1.0], [0.96])):
+            with self.subTest(means=means, delays=delays), self.assertRaises(ValueError):
+                simulate_transit_response(means, delays_s=delays, duration_s=1.0, steps=10)
 
 
 class RandomisedSweeps(unittest.TestCase):
