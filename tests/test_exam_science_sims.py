@@ -15,6 +15,7 @@ from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
 from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
 from fluidlib.chemostat_sim import simulate_chemostat
 from fluidlib.competitive_inhibition_sim import simulate_competitive_inhibition
+from fluidlib.competitive_lotka_volterra_sim import simulate_competitive_lotka_volterra
 from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
 from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
 from fluidlib.coriolis_deflection_sim import simulate_coriolis_inertial
@@ -23,12 +24,15 @@ from fluidlib.damped_driven_oscillator_sim import simulate_damped_driven_oscilla
 from fluidlib.dielectric_capacitor_sim import simulate_dielectric_slab_motion
 from fluidlib.doppler_shift_sim import simulate_doppler_wavefronts
 from fluidlib.double_pendulum_sim import simulate_double_pendulum
+from fluidlib.double_slit_sim import simulate_double_slit_profile
 from fluidlib.eddy_brake_sim import simulate_eddy_brake
 from fluidlib.elastic_wall_collisions_sim import simulate_elastic_wall_collisions
 from fluidlib.facilitated_transport_sim import simulate_facilitated_transport
 from fluidlib.fermat_refraction_sim import simulate_fermat_ray_descent
+from fluidlib.foucault_pendulum_sim import simulate_foucault_pendulum
 from fluidlib.gene_expression_sim import simulate_gene_expression
 from fluidlib.genetic_toggle_sim import simulate_genetic_toggle
+from fluidlib.hall_effect_sim import simulate_hall_charge_buildup
 from fluidlib.heat_diffusion_1d_sim import simulate_heat_diffusion_1d
 from fluidlib.henry_partition_sim import simulate_henry_partition
 from fluidlib.hill_kinetics_sim import simulate_hill_kinetics
@@ -57,6 +61,7 @@ from fluidlib.simulation_inputs import sample_indices, validate_finite, validate
 from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
 from fluidlib.spin_precession_sim import simulate_spin_precession
 from fluidlib.stokes_settling_sim import simulate_stokes_settling
+from fluidlib.substrate_inhibition_sim import simulate_substrate_inhibition
 from fluidlib.torsion_pendulum_sim import simulate_torsion_pendulum
 from fluidlib.two_body_spring_sim import simulate_two_body_spring
 from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
@@ -762,6 +767,47 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_poiseuille_radial_profile(radius_m=0.0)
         with self.assertRaises(ValueError):
             simulate_genetic_toggle(alpha=0.0)
+
+    def test_foucault_pendulum_conservation_and_samples(self) -> None:
+        res = simulate_foucault_pendulum(duration_s=300.0, steps=6000, sample_count=5)
+        self.assertLess(res["max_energy_error_j_per_kg"], 1e-6)
+        self.assertGreater(abs(res["y_m"]), 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_hall_charge_buildup_and_samples(self) -> None:
+        res = simulate_hall_charge_buildup(duration_s=8.0e-12, steps=2000, sample_count=5)
+        self.assertAlmostEqual(res["hall_voltage_v"], res["equilibrium_voltage_v"], places=6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_double_slit_profile_and_samples(self) -> None:
+        res = simulate_double_slit_profile(num_points=201, sample_count=5)
+        self.assertAlmostEqual(res["max_intensity"], 1.0, places=12)
+        self.assertGreater(res["bright_fringe_count"], 1)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_substrate_inhibition_conservation_and_samples(self) -> None:
+        res = simulate_substrate_inhibition(duration_s=10.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertGreater(res["peak_rate"], 0.5)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_competitive_lotka_volterra_and_samples(self) -> None:
+        res = simulate_competitive_lotka_volterra(duration_s=30.0, steps=1500, sample_count=5)
+        self.assertGreater(res["n1"], 70.0)
+        self.assertGreater(res["n2"], 35.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch11_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_foucault_pendulum(latitude_deg=0.0)
+        with self.assertRaises(ValueError):
+            simulate_hall_charge_buildup(carrier_charge_c=0.0)
+        with self.assertRaises(ValueError):
+            simulate_double_slit_profile(slit_width_m=1.0e-3, slit_sep_m=2.0e-4)
+        with self.assertRaises(ValueError):
+            simulate_substrate_inhibition(k_si=0.0)
+        with self.assertRaises(ValueError):
+            simulate_competitive_lotka_volterra(k1=0.0)
 
 
 if __name__ == "__main__":
