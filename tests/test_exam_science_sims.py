@@ -8,12 +8,15 @@ from fluidlib.autocatalytic_reaction_sim import simulate_autocatalytic_reaction
 from fluidlib.bouncing_ball_sim import simulate_bouncing_ball
 from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
 from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
+from fluidlib.chemostat_sim import simulate_chemostat
 from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
 from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
 from fluidlib.coupled_modes_sim import simulate_coupled_modes
 from fluidlib.damped_driven_oscillator_sim import simulate_damped_driven_oscillator
 from fluidlib.double_pendulum_sim import simulate_double_pendulum
+from fluidlib.elastic_wall_collisions_sim import simulate_elastic_wall_collisions
 from fluidlib.gene_expression_sim import simulate_gene_expression
+from fluidlib.hill_kinetics_sim import simulate_hill_kinetics
 from fluidlib.kepler_orbit_sim import simulate_kepler_orbit
 from fluidlib.leaky_integrate_fire_sim import simulate_lif_neuron
 from fluidlib.logistic_growth_sim import simulate_logistic_growth
@@ -27,9 +30,11 @@ from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
 from fluidlib.rutherford_scattering_sim import simulate_rutherford_scattering
 from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
 from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
+from fluidlib.spin_precession_sim import simulate_spin_precession
 from fluidlib.two_body_spring_sim import simulate_two_body_spring
 from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
 from fluidlib.van_der_pol_sim import simulate_van_der_pol
+from fluidlib.vibrating_string_sim import simulate_vibrating_string
 from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
 
 
@@ -285,6 +290,46 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertGreater(res["mrna"], 3.9)
         self.assertGreater(res["protein"], 50.0)
         self.assertEqual(len(res["samples"]), 5)
+
+    def test_elastic_wall_collisions_pi_and_energy(self) -> None:
+        res = simulate_elastic_wall_collisions(
+            duration_s=15.0, steps=3000, big_mass_kg=100.0, small_mass_kg=1.0, sample_count=5
+        )
+        self.assertEqual(res["collision_count"], 31)
+        self.assertLess(res["max_energy_error_j"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_vibrating_string_conservation_and_samples(self) -> None:
+        res = simulate_vibrating_string(duration_s=1.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-5)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_spin_precession_norm_and_samples(self) -> None:
+        res = simulate_spin_precession(duration_s=10.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_norm_error"], 1e-9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_hill_kinetics_conservation_and_samples(self) -> None:
+        res = simulate_hill_kinetics(duration_s=2.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_chemostat_and_samples(self) -> None:
+        res = simulate_chemostat(duration_s=20.0, steps=2000, sample_count=5)
+        self.assertGreater(res["biomass"], 0.5)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch5_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_elastic_wall_collisions(x_big_0_m=1.0, x_small_0_m=2.0)
+        with self.assertRaises(ValueError):
+            simulate_vibrating_string(mode_n=20, num_masses=16)
+        with self.assertRaises(ValueError):
+            simulate_spin_precession(theta0_rad=3.5)
+        with self.assertRaises(ValueError):
+            simulate_hill_kinetics(hill_n=0.0)
+        with self.assertRaises(ValueError):
+            simulate_chemostat(dilution_rate=0.0)
 
 
 if __name__ == "__main__":
