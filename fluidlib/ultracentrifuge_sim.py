@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -33,17 +34,16 @@ def simulate_ultracentrifuge_trajectory(
     r_init = r
     max_err = 0.0
 
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float]:
+        return (rate * state[0],)
+
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append({"time_s": 0.0, "radius_m": r, "velocity_mps": rate * r})
 
     for step in range(1, n_steps + 1):
-        k1 = rate * r
-        k2 = rate * (r + 0.5 * dt * k1)
-        k3 = rate * (r + 0.5 * dt * k2)
-        k4 = rate * (r + dt * k3)
-        r += (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        r, = rk4_step(_deriv, (step - 1) * dt, (r,), dt)
 
         t_now = step * dt
         exact = r_init * math.exp(rate * t_now)

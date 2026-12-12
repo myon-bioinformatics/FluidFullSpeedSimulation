@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -33,10 +34,11 @@ def simulate_hawk_dove_replicator(
     min_p = p
     max_p = p
 
-    def _deriv(freq: float) -> float:
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float]:
+        freq, = state
         w_h = freq * 0.5 * (v - c) + (1.0 - freq) * v
         w_d = (1.0 - freq) * 0.5 * v
-        return freq * (1.0 - freq) * (w_h - w_d)
+        return (freq * (1.0 - freq) * (w_h - w_d),)
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
@@ -44,11 +46,7 @@ def simulate_hawk_dove_replicator(
         samples.append({"time_s": 0.0, "hawk_freq": p, "dove_freq": 1.0 - p})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(p)
-        k2 = _deriv(p + 0.5 * dt * k1)
-        k3 = _deriv(p + 0.5 * dt * k2)
-        k4 = _deriv(p + dt * k3)
-        p += (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        p, = rk4_step(_deriv, (step - 1) * dt, (p,), dt)
         min_p = min(min_p, p)
         max_p = max(max_p, p)
 

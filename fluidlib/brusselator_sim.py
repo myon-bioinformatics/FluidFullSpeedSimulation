@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -33,7 +34,8 @@ def simulate_brusselator(
     min_x = x
     max_x = x
 
-    def _deriv(cx: float, cy: float) -> tuple[float, float]:
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float, float]:
+        cx, cy = state
         x2y = cx * cx * cy
         return a - (b + 1.0) * cx + x2y, b * cx - x2y
 
@@ -43,13 +45,7 @@ def simulate_brusselator(
         samples.append({"time_s": 0.0, "x": x, "y": y})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(x, y)
-        k2 = _deriv(x + 0.5 * dt * k1[0], y + 0.5 * dt * k1[1])
-        k3 = _deriv(x + 0.5 * dt * k2[0], y + 0.5 * dt * k2[1])
-        k4 = _deriv(x + dt * k3[0], y + dt * k3[1])
-
-        x += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        y += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        x, y = rk4_step(_deriv, (step - 1) * dt, (x, y), dt)
         min_x = min(min_x, x)
         max_x = max(max_x, x)
 

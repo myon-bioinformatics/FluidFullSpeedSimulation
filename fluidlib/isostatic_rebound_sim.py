@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -35,17 +36,16 @@ def simulate_isostatic_rebound(
     dt = t_end / n_steps
     max_err = 0.0
 
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float]:
+        return (-state[0] / tau,)
+
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append({"time_s": 0.0, "depression_m": w, "uplift_m": 0.0})
 
     for step in range(1, n_steps + 1):
-        k1 = -w / tau
-        k2 = -(w + 0.5 * dt * k1) / tau
-        k3 = -(w + 0.5 * dt * k2) / tau
-        k4 = -(w + dt * k3) / tau
-        w += (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        w, = rk4_step(_deriv, (step - 1) * dt, (w,), dt)
 
         t_now = step * dt
         exact = w0 * math.exp(-t_now / tau)

@@ -1079,6 +1079,22 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertGreater(float(res["uplift_m"]), 0.0)
         self.assertLess(float(res["max_analytic_error_m"]), 1e-8)
 
+    def test_shared_rk4_models_zero_duration(self) -> None:
+        for simulate in (
+            simulate_brusselator, simulate_geostrophic_adjustment,
+            simulate_langmuir_adsorption, simulate_hawk_dove_replicator,
+            simulate_isostatic_rebound, simulate_ultracentrifuge_trajectory,
+            simulate_joule_radiative,
+        ):
+            with self.subTest(model=simulate.__name__):
+                samples = simulate(duration_s=0.0, steps=2, sample_count=3)["samples"]
+                self.assertEqual(len(samples), 3)
+                self.assertEqual(samples, [samples[0]] * 3)
+
+    def test_shared_rk4_rejects_nonfinite_stage(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_brusselator(x0=1e100, y0=1e100, duration_s=1.0, steps=1)
+
     def test_batch15_negative_inputs_raise_value_error(self) -> None:
         with self.assertRaises(ValueError):
             simulate_ultracentrifuge_trajectory(r0_m=0.0)

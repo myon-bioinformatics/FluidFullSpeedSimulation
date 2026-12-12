@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -48,7 +49,8 @@ def simulate_joule_radiative(
     q_rad = 0.0
     max_err_j = 0.0
 
-    def _deriv(st: float) -> tuple[float, float]:
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float, float]:
+        st, _heat = state
         p_rad = rad_coeff * (st**4 - t_env4)
         return (power_in - p_rad) / c_th, p_rad
 
@@ -58,14 +60,8 @@ def simulate_joule_radiative(
         samples.append({"time_s": 0.0, "temperature_k": temp, "heat_radiated_j": q_rad})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(temp)
-        k2 = _deriv(temp + 0.5 * dt * k1[0])
-        k3 = _deriv(temp + 0.5 * dt * k2[0])
-        k4 = _deriv(temp + dt * k3[0])
-
-        temp += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
+        temp, q_rad = rk4_step(_deriv, (step - 1) * dt, (temp, q_rad), dt)
         q_in += power_in * dt
-        q_rad += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
 
         max_err_j = max(max_err_j, abs((c_th * temp - e0) - (q_in - q_rad)))
         if step in sample_idx:

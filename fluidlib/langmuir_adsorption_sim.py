@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -38,8 +39,9 @@ def simulate_langmuir_adsorption(
     th_init = th
     max_analytic_err = 0.0
 
-    def _deriv(val: float) -> float:
-        return ka * p * (1.0 - val) - kd * val
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float]:
+        val, = state
+        return (ka * p * (1.0 - val) - kd * val,)
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
@@ -47,11 +49,7 @@ def simulate_langmuir_adsorption(
         samples.append({"time_s": 0.0, "theta": th, "empty_fraction": 1.0 - th})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(th)
-        k2 = _deriv(th + 0.5 * dt * k1)
-        k3 = _deriv(th + 0.5 * dt * k2)
-        k4 = _deriv(th + dt * k3)
-        th += (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        th, = rk4_step(_deriv, (step - 1) * dt, (th,), dt)
 
         t_now = step * dt
         exact = theta_eq + (th_init - theta_eq) * math.exp(-rate * t_now)

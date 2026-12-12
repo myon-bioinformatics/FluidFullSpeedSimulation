@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -41,7 +42,8 @@ def simulate_geostrophic_adjustment(
     inv0 = (u - ug) ** 2 + v * v
     max_inv_err = 0.0
 
-    def _deriv(cu: float, cv: float) -> tuple[float, float]:
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float, float]:
+        cu, cv = state
         return f * cv, -f * (cu - ug)
 
     sample_idx = sample_indices(n_steps, n_samples)
@@ -50,13 +52,7 @@ def simulate_geostrophic_adjustment(
         samples.append({"time_s": 0.0, "u_mps": u, "v_mps": v})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(u, v)
-        k2 = _deriv(u + 0.5 * dt * k1[0], v + 0.5 * dt * k1[1])
-        k3 = _deriv(u + 0.5 * dt * k2[0], v + 0.5 * dt * k2[1])
-        k4 = _deriv(u + dt * k3[0], v + dt * k3[1])
-
-        u += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        v += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        u, v = rk4_step(_deriv, (step - 1) * dt, (u, v), dt)
         inv_now = (u - ug) ** 2 + v * v
         max_inv_err = max(max_inv_err, abs(inv_now - inv0))
 
