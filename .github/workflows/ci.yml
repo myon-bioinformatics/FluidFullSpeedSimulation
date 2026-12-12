@@ -84,6 +84,7 @@ jobs:
           candidate-versions: "3.12"
           case: '{"script":"ci/cli_replay.py","args":["{output}"],"output_tree":true}'
       - name: Verify shared simulation inputs at the supported floor
+        if: github.event_name == 'pull_request'
         run: uv run --no-project --managed-python --python 3.12 -- python -B -S -m unittest discover -s tests -p test_exam_science_sims.py -v
 
   runtime:

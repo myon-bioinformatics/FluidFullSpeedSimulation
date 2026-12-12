@@ -3,12 +3,10 @@
 import math
 from typing import Any
 
+from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
+
 R_GAS = 8.314462618
 FARADAY = 96485.33212
-
-from .simulation_inputs import (
-    validate_finite, validate_positive_int, validate_nonnegative_int, sample_indices,
-)
 
 
 def simulate_nernst_cell_discharge(

@@ -66,9 +66,9 @@ def simulate_spin_precession(
     max_norm_error = 0.0
 
     def _deriv(sx: float, sy: float, sz: float) -> tuple[float, float, float]:
-        dmx = omega_l * (-sy + alpha * sx * sz)
-        dmy = omega_l * (sx + alpha * sy * sz)
-        dmz = omega_l * (-alpha * (sx * sx + sy * sy))
+        dmx = omega_l * (-sy - alpha * sx * sz)
+        dmy = omega_l * (sx - alpha * sy * sz)
+        dmz = omega_l * (alpha * (sx * sx + sy * sy))
         return dmx, dmy, dmz
 
     sample_idx = _sample_indices(n_steps, n_samples)

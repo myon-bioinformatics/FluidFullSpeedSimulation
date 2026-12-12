@@ -1,12 +1,10 @@
 """Unit tests for University of Tokyo / Kyoto University science discrete simulations."""
 
-import math
-import unittest
+import math, unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from fluidlib.simulation_inputs import (
-    validate_finite, validate_positive_int, validate_nonnegative_int, sample_indices,
-)
+from fluidlib import load_cli_args
 from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
 from fluidlib.allele_selection_sim import simulate_allele_selection
 from fluidlib.atmospheric_profile_sim import simulate_atmospheric_profile
@@ -55,6 +53,7 @@ from fluidlib.rocket_ascent_sim import simulate_rocket_ascent
 from fluidlib.rolling_incline_sim import simulate_rolling_incline
 from fluidlib.rutherford_scattering_sim import simulate_rutherford_scattering
 from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
+from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
 from fluidlib.spin_precession_sim import simulate_spin_precession
 from fluidlib.stokes_settling_sim import simulate_stokes_settling
@@ -70,7 +69,7 @@ from fluidlib.weak_acid_equilibrium_sim import simulate_weak_acid_relaxation
 
 class TestExamScienceSims(unittest.TestCase):
     def test_shared_sample_indices_preserve_grid_and_bound_oversampling(self) -> None:
-        for steps in range(1, 65):
+        for steps in range(65):
             for count in range(2 * steps + 3):
                 if count == 0:
                     expected = set()
@@ -117,6 +116,64 @@ class TestExamScienceSims(unittest.TestCase):
                 baseline = simulate(sample_count=5, **options)
                 self.assertEqual(len(baseline["samples"]), 5)
                 self.assertEqual(simulate(sample_count=1000, **options), baseline)
+
+        single_shell = simulate_poiseuille_radial_profile(num_shells=1, sample_count=1)
+        self.assertEqual(len(single_shell["samples"]), 1)
+        for count in (2, 5, 1000):
+            with self.subTest(sample_count=count):
+                self.assertEqual(
+                    simulate_poiseuille_radial_profile(num_shells=1, sample_count=count),
+                    single_shell,
+                )
+
+    def test_ssis_fourier_reconstruction_of_simulated_oscillation(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        signal = load_cli_args().load_vendored(
+            "fluidfullspeedsimulation_signal", root / "vendor/ssislib/signal.py",
+        )
+        frames, frequency_hz, phase = 1024, 4.0, math.pi / 6
+        omega = 2 * math.pi * frequency_hz
+        result = simulate_damped_driven_oscillator(
+            duration_s=1.0, steps=frames, mass_kg=1.0, spring_k=omega**2,
+            damping_c=0.0, drive_force_n=0.0,
+            x0_m=math.cos(phase), v0_mps=-omega * math.sin(phase),
+            sample_count=frames + 1,
+        )
+        observed = result["samples"]
+        self.assertEqual(len(observed), frames + 1)
+        self.assertEqual(
+            [row["time_s"] for row in observed],
+            [index / frames for index in range(frames + 1)],
+        )
+        self.assertAlmostEqual(observed[-1]["x_m"], observed[0]["x_m"], delta=1e-6)
+        # Use the half-open interval [0, 1): the periodic endpoint is not a new frame.
+        values = [row["x_m"] for row in observed[:-1]]
+        expected = [math.cos(omega * index / frames + phase) for index in range(frames)]
+        self.assertLess(max(abs(actual - exact) for actual, exact in zip(values, expected)), 1e-6)
+
+        # One numerical observation and one FFT supply the independent spectral checks.
+        bins = signal.fft(values)
+        self.assertEqual(len(bins), frames)
+        peak = max(range(frames // 2 + 1), key=lambda index: math.hypot(*bins[index]))
+        self.assertEqual(peak, 4)  # rate=1024 Hz and N=1024 give 1 Hz per bin.
+        real, imaginary = bins[peak]
+        self.assertAlmostEqual(2 * math.hypot(real, imaginary) / frames, 1.0, delta=1e-6)
+        self.assertAlmostEqual(math.atan2(imaginary, real), phase, delta=1e-6)
+
+        # Transform round-trip error is distinct from the simulation's discretization error.
+        recovered = signal.ifft(bins)
+        self.assertEqual(len(recovered), frames)
+        self.assertLess(max(abs(pair[0] - value) for pair, value in zip(recovered, values)), 1e-12)
+        self.assertLess(max(abs(pair[1]) for pair in recovered), 1e-12)
+
+        # A small non-Hermitian edit must remain visible before selecting a real waveform.
+        imaginary_offset = 1e-9
+        edited_bins = [pair[:] for pair in bins]
+        edited_bins[0][1] += frames * imaginary_offset
+        edited = signal.ifft(edited_bins)
+        self.assertEqual(len(edited), frames)
+        self.assertLess(max(abs(pair[0] - value) for pair, value in zip(edited, values)), 1e-12)
+        self.assertLess(max(abs(pair[1] - imaginary_offset) for pair in edited), 1e-12)
 
     def test_two_body_spring_conservation_and_samples(self) -> None:
         res = simulate_two_body_spring(duration_s=1.0, steps=2000, sample_count=5)

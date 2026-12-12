@@ -3,38 +3,7 @@
 import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
 def simulate_bragg_pattern(
@@ -48,21 +17,21 @@ def simulate_bragg_pattern(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Compute multi-plane coherent interference intensity I(theta) across angles."""
-    n_ang = _validate_positive_int(num_angles, "num_angles")
+    n_ang = validate_positive_int(num_angles, "num_angles")
     if n_ang < 2:
         raise ValueError("num_angles must be >= 2")
-    n_planes = _validate_positive_int(num_planes, "num_planes")
-    d = _validate_finite(lattice_d_nm, "lattice_d_nm", positive=True)
-    wl = _validate_finite(wavelength_nm, "wavelength_nm", positive=True)
-    th_min = _validate_finite(theta_min_deg, "theta_min_deg", positive=True)
-    th_max = _validate_finite(theta_max_deg, "theta_max_deg", positive=True)
+    n_planes = validate_positive_int(num_planes, "num_planes")
+    d = validate_finite(lattice_d_nm, "lattice_d_nm", positive=True)
+    wl = validate_finite(wavelength_nm, "wavelength_nm", positive=True)
+    th_min = validate_finite(theta_min_deg, "theta_min_deg", positive=True)
+    th_max = validate_finite(theta_max_deg, "theta_max_deg", positive=True)
     if th_max <= th_min or th_max >= 90.0:
         raise ValueError("theta_min_deg < theta_max_deg < 90 required")
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     peak_theta = th_min
     peak_intensity = -1.0
-    sample_idx = _sample_indices(n_ang - 1, n_samples)
+    sample_idx = sample_indices(n_ang - 1, n_samples)
     samples: list[dict[str, float]] = []
 
     for i in range(n_ang):

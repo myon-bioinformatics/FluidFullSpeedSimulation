@@ -3,9 +3,7 @@
 import math
 from typing import Any
 
-from .simulation_inputs import (
-    validate_finite, validate_positive_int, validate_nonnegative_int, sample_indices,
-)
+from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
 def simulate_stokes_settling(
