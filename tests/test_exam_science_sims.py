@@ -90,6 +90,12 @@ from fluidlib.isostatic_rebound_sim import simulate_isostatic_rebound
 from fluidlib.joule_radiative_sim import simulate_joule_radiative
 from fluidlib.replicator_hawk_dove_sim import simulate_hawk_dove_replicator
 from fluidlib.ultracentrifuge_sim import simulate_ultracentrifuge_trajectory
+from fluidlib.cytokine_receptor_sim import simulate_cytokine_receptor_kinetics
+from fluidlib.hemoglobin_bohr_sim import simulate_capillary_oxygen_unload
+from fluidlib.immune_feedback_sim import simulate_immune_cytokine_feedback
+from fluidlib.nephron_urea_sim import simulate_nephron_urea_recycling
+from fluidlib.organ_system_network import perfusion_exchange_rates, simulate_organ_network
+from fluidlib.pharmacokinetics_sim import simulate_two_compartment_pk
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -1106,6 +1112,103 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_hawk_dove_replicator(p0=1.2)
         with self.assertRaises(ValueError):
             simulate_isostatic_rebound(relaxation_tau_s=0.0)
+
+    def test_nephron_urea_recycling_sim(self) -> None:
+        res = simulate_nephron_urea_recycling(duration_min=300.0, steps=1500, sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_mass_balance_error"]), 1e-8)
+        self.assertGreater(float(res["excreted_urea_mmol"]), 0.0)
+
+    def test_cytokine_receptor_kinetics_sim(self) -> None:
+        tight = simulate_cytokine_receptor_kinetics(k_off=0.2, sample_count=5)
+        loose = simulate_cytokine_receptor_kinetics(k_off=1.0, sample_count=5)
+        self.assertEqual(len(tight["samples"]), 5)
+        self.assertLess(float(tight["max_receptor_bound_error"]), 1e-9)
+        self.assertGreater(float(loose["free_cytokine"]), float(tight["free_cytokine"]))
+        self.assertGreater(float(loose["cumulative_binding_events"]), 0.0)
+
+    def test_two_compartment_pk_sim(self) -> None:
+        res = simulate_two_compartment_pk(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_mass_balance_error"]), 1e-9)
+        self.assertGreater(float(res["auc_mg_h"]), 0.0)
+
+    def test_immune_cytokine_feedback_sim(self) -> None:
+        res = simulate_immune_cytokine_feedback(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["cytokine"]), 0.0)
+        self.assertGreaterEqual(float(res["peak_cytokine"]), float(res["cytokine"]))
+
+    def test_capillary_oxygen_unload_sim(self) -> None:
+        res = simulate_capillary_oxygen_unload(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_o2_balance_error"]), 1e-10)
+        self.assertLess(float(res["venous_po2_mmhg"]), 95.0)
+
+    def test_organ_system_network_sim(self) -> None:
+        res = simulate_organ_network(duration_min=240.0, steps=1200, sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_mass_balance_error"]), 1e-8)
+        self.assertIn("kidney", res["organ_amounts"])
+        self.assertIn("liver", res["organ_amounts"])
+        self.assertIn("skin", res["organ_amounts"])
+        self.assertIn("lung", res["organ_amounts"])
+
+    def test_organ_network_perfusion_matches_closed_two_compartment_exchange(self) -> None:
+        for flow, organ_volume, effective_volume in (
+            (0.0, 2.0, 4.0),
+            (0.6, 2.0, 4.0),
+            (1.2, 2.0, 4.0),
+            (0.6, 4.0, 8.0),
+        ):
+            with self.subTest(flow_l_per_min=flow, organ_volume_l=organ_volume):
+                rates = perfusion_exchange_rates(
+                    flow_l_per_min=flow, plasma_volume_l=3.0,
+                    organ_volume_l=organ_volume, organ_to_plasma_partition=2.0,
+                )
+                result = simulate_organ_network(
+                    duration_min=5.0, steps=500, plasma_initial_amount=6.0,
+                    organs={"tissue": rates}, sample_count=6,
+                )
+                self.assertLess(result["max_mass_balance_error"], 1e-12)
+                self.assertEqual(result["cleared_amount"], 0.0)
+                equilibrium_tissue_amount = 6.0 * effective_volume / (3.0 + effective_volume)
+                exchange_rate = flow * (1.0 / 3.0 + 1.0 / effective_volume)
+                for row in result["samples"]:
+                    expected_tissue_amount = -equilibrium_tissue_amount * math.expm1(
+                        -exchange_rate * row["time_min"],
+                    )
+                    self.assertAlmostEqual(row["tissue_amount"], expected_tissue_amount, places=9)
+                    self.assertAlmostEqual(row["plasma_amount"], 6.0 - expected_tissue_amount, places=9)
+
+    def test_perfusion_exchange_rates_reject_invalid_parameters(self) -> None:
+        baseline = {
+            "flow_l_per_min": 1.0, "plasma_volume_l": 3.0,
+            "organ_volume_l": 2.0, "organ_to_plasma_partition": 2.0,
+        }
+        for name, value in (
+            ("flow_l_per_min", -1.0),
+            ("plasma_volume_l", 0.0),
+            ("organ_volume_l", float("inf")),
+            ("organ_to_plasma_partition", 0.0),
+            ("organ_to_plasma_partition", 1e308),
+        ):
+            with self.subTest(name=name, value=value), self.assertRaises(ValueError):
+                perfusion_exchange_rates(**(baseline | {name: value}))
+
+    def test_batch16_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_nephron_urea_recycling(reabsorption_fraction=1.0)
+        with self.assertRaises(ValueError):
+            simulate_cytokine_receptor_kinetics(cr0=12.0, r_total=10.0)
+        with self.assertRaises(ValueError):
+            simulate_two_compartment_pk(ke_per_h=0.0)
+        with self.assertRaises(ValueError):
+            simulate_immune_cytokine_feedback(k_half=0.0)
+        with self.assertRaises(ValueError):
+            simulate_capillary_oxygen_unload(unload_rate_ml_per_dl_s=100.0)
+        with self.assertRaises(ValueError):
+            simulate_organ_network(organs={})
 
 
 if __name__ == "__main__":

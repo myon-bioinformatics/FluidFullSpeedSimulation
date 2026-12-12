@@ -68,6 +68,15 @@ class Commands(CliCase):
         self.usage_error("run", "E99")
         self.usage_error()
 
+    def test_kruk_data_is_explicit_and_requires_the_published_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "KRUK.dmr.zip"
+            path.write_bytes(b"unrelated")
+            wrong_run = self.usage_error("run", "E30", "--kruk-data", str(path))
+            self.assertIn("E35", wrong_run)
+            wrong_archive = self.usage_error("run", "organ-transit", "--kruk-data", str(path))
+            self.assertIn("SHA-256 mismatch", wrong_archive)
+
     def test_failed_check_exits_1(self):
         original = ffs.EXPERIMENTS["E01"]
         ffs.EXPERIMENTS["E01"] = original[:3] + (lambda: {"checks": [ffs.check("x", "❌", False)], "runs": {}},)
