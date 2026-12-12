@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -15,7 +16,11 @@ def simulate_rl_transient(
     i0_a: float = 0.0,
     sample_count: int = 0,
 ) -> dict[str, Any]:
-    """Integrate RL series transient current, Joule heat, and EMF work via RK4."""
+    """Integrate RL current, Joule heat, and EMF work with shared RK4 steps.
+
+    Require (R / L) * dt <= 1 as a conservative relaxation-step bound, not
+    an accuracy guarantee. Current and source work may have either sign.
+    """
     t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
     n_steps = validate_positive_int(steps, "steps")
     r = validate_finite(resistance_ohm, "resistance_ohm", positive=True)
@@ -27,10 +32,18 @@ def simulate_rl_transient(
     dt = t_end / n_steps
     heat = 0.0
     emf_work = 0.0
-    e0 = 0.5 * l * curr * curr
+    e0 = validate_finite(0.5 * l * curr * curr, "initial energy", nonnegative=True)
+    ind_e = e0
     max_energy_error = 0.0
+    if t_end > 0.0:
+        dt = validate_finite(dt, "time step", positive=True)
+        rate = validate_finite(r / l, "RL relaxation rate")
+        relaxation_step = validate_finite(rate * dt, "RK4 relaxation step")
+        if relaxation_step > 1.0:
+            raise ValueError("RK4 exceeds the conservative relaxation-step limit ((R / L) * dt <= 1); increase steps")
 
-    def _deriv(ci: float) -> tuple[float, float, float]:
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float, float, float]:
+        ci = state[0]
         di = (emf - r * ci) / l
         return di, r * ci * ci, emf * ci
 
@@ -48,17 +61,11 @@ def simulate_rl_transient(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(curr)
-        k2 = _deriv(curr + 0.5 * dt * k1[0])
-        k3 = _deriv(curr + 0.5 * dt * k2[0])
-        k4 = _deriv(curr + dt * k3[0])
+        curr, heat, emf_work = rk4_step(_deriv, (step - 1) * dt, (curr, heat, emf_work), dt)
 
-        curr += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        heat += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        emf_work += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
-
-        ind_e = 0.5 * l * curr * curr
-        max_energy_error = max(max_energy_error, abs((ind_e + heat - emf_work) - e0))
+        ind_e = validate_finite(0.5 * l * curr * curr, "inductor energy", nonnegative=True)
+        defect = validate_finite((ind_e + heat - emf_work) - e0, "energy balance error")
+        max_energy_error = max(max_energy_error, abs(defect))
 
         if step in sample_idx:
             samples.append(
@@ -75,7 +82,7 @@ def simulate_rl_transient(
         "duration_s": t_end,
         "steps": n_steps,
         "current_a": curr,
-        "inductor_energy_j": 0.5 * l * curr * curr,
+        "inductor_energy_j": ind_e,
         "joule_heat_j": heat,
         "emf_work_j": emf_work,
         "initial_energy_j": e0,

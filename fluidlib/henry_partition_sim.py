@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -47,9 +48,8 @@ def simulate_henry_partition(
         if relaxation_step > 1.0:
             raise ValueError("RK4 exceeds the conservative physical-stage limit (lambda * dt <= 1); increase steps")
 
-    def _deriv(scg: float, scl: float) -> tuple[float, float]:
-        if t_end == 0.0:
-            return 0.0, 0.0
+    def _deriv(_time: float, state: tuple[float, ...]) -> tuple[float, float]:
+        scg, scl = state
         scg = validate_finite(scg, "RK4 gas concentration", nonnegative=True)
         scl = validate_finite(scl, "RK4 liquid concentration", nonnegative=True)
         flux = validate_finite(k * (scg / h - scl), "RK4 transfer flux")
@@ -61,13 +61,7 @@ def simulate_henry_partition(
         samples.append({"time_s": 0.0, "c_gas": cg, "c_liq": cl})
 
     for step in range(1, n_steps + 1):
-        d1 = _deriv(cg, cl)
-        d2 = _deriv(cg + 0.5 * dt * d1[0], cl + 0.5 * dt * d1[1])
-        d3 = _deriv(cg + 0.5 * dt * d2[0], cl + 0.5 * dt * d2[1])
-        d4 = _deriv(cg + dt * d3[0], cl + dt * d3[1])
-
-        cg += (dt / 6.0) * (d1[0] + 2.0 * d2[0] + 2.0 * d3[0] + d4[0])
-        cl += (dt / 6.0) * (d1[1] + 2.0 * d2[1] + 2.0 * d3[1] + d4[1])
+        cg, cl = rk4_step(_deriv, (step - 1) * dt, (cg, cl), dt)
         cg = validate_finite(cg, "RK4 gas concentration", nonnegative=True)
         cl = validate_finite(cl, "RK4 liquid concentration", nonnegative=True)
 

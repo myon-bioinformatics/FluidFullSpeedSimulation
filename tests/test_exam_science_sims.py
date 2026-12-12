@@ -15,6 +15,7 @@ from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
 from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
 from fluidlib.chemostat_sim import simulate_chemostat
 from fluidlib.competitive_inhibition_sim import simulate_competitive_inhibition
+from fluidlib.competitive_lotka_volterra_sim import simulate_competitive_lotka_volterra
 from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
 from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
 from fluidlib.coriolis_deflection_sim import simulate_coriolis_inertial
@@ -23,12 +24,15 @@ from fluidlib.damped_driven_oscillator_sim import simulate_damped_driven_oscilla
 from fluidlib.dielectric_capacitor_sim import simulate_dielectric_slab_motion
 from fluidlib.doppler_shift_sim import simulate_doppler_wavefronts
 from fluidlib.double_pendulum_sim import simulate_double_pendulum
+from fluidlib.double_slit_sim import simulate_double_slit_profile
 from fluidlib.eddy_brake_sim import simulate_eddy_brake
 from fluidlib.elastic_wall_collisions_sim import simulate_elastic_wall_collisions
 from fluidlib.facilitated_transport_sim import simulate_facilitated_transport
 from fluidlib.fermat_refraction_sim import simulate_fermat_ray_descent
+from fluidlib.foucault_pendulum_sim import simulate_foucault_pendulum
 from fluidlib.gene_expression_sim import simulate_gene_expression
 from fluidlib.genetic_toggle_sim import simulate_genetic_toggle
+from fluidlib.hall_effect_sim import simulate_hall_charge_buildup
 from fluidlib.heat_diffusion_1d_sim import simulate_heat_diffusion_1d
 from fluidlib.henry_partition_sim import simulate_henry_partition
 from fluidlib.hill_kinetics_sim import simulate_hill_kinetics
@@ -57,6 +61,7 @@ from fluidlib.simulation_inputs import sample_indices, validate_finite, validate
 from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
 from fluidlib.spin_precession_sim import simulate_spin_precession
 from fluidlib.stokes_settling_sim import simulate_stokes_settling
+from fluidlib.substrate_inhibition_sim import simulate_substrate_inhibition
 from fluidlib.torsion_pendulum_sim import simulate_torsion_pendulum
 from fluidlib.two_body_spring_sim import simulate_two_body_spring
 from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
@@ -65,6 +70,11 @@ from fluidlib.van_der_pol_sim import simulate_van_der_pol
 from fluidlib.vibrating_string_sim import simulate_vibrating_string
 from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
 from fluidlib.weak_acid_equilibrium_sim import simulate_weak_acid_relaxation
+from fluidlib.acoustic_pipe_sim import simulate_acoustic_pipe_modes
+from fluidlib.fitzhugh_nagumo_sim import simulate_fitzhugh_nagumo
+from fluidlib.lorenz_convection_sim import simulate_lorenz_convection
+from fluidlib.rabi_oscillation_sim import simulate_rabi_bloch_vector
+from fluidlib.thermal_runaway_sim import simulate_thermal_runaway
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -579,6 +589,61 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertLess(res["max_energy_error_j"], 1e-9)
         self.assertEqual(len(res["samples"]), 5)
 
+    def test_electrical_relaxation_step_bounds(self) -> None:
+        for simulate, options in (
+            (simulate_rl_transient, {"resistance_ohm": 1.0, "inductance_h": 1.0}),
+            (simulate_two_stage_rc, {"r1_ohm": 1.0, "r2_ohm": 1.0, "c1_f": 3.0, "c2_f": 3.0}),
+        ):
+            for count in (0, 5):
+                with self.subTest(simulator=simulate.__name__, sample_count=count):
+                    result = simulate(duration_s=1.0, steps=1, sample_count=count, **options)
+                    self.assertTrue(all(math.isfinite(value) for key, value in result.items() if key != "samples"))
+                    with self.assertRaisesRegex(ValueError, "conservative relaxation-step limit"):
+                        simulate(duration_s=math.nextafter(1.0, math.inf), steps=1, sample_count=count, **options)
+            with self.subTest(simulator=simulate.__name__), self.assertRaisesRegex(ValueError, "increase steps"):
+                simulate(steps=1)
+
+    def test_electrical_signed_states_and_work_remain_valid(self) -> None:
+        # These circuits can return energy to the source; work must not be clipped.
+        rl = simulate_rl_transient(duration_s=0.001, steps=4, emf_v=12.0, i0_a=-1.0, sample_count=5)
+        self.assertLess(rl["current_a"], 0.0)
+        self.assertLess(rl["emf_work_j"], 0.0)
+        self.assertGreater(rl["joule_heat_j"], 0.0)
+        rc = simulate_two_stage_rc(duration_s=0.00001, steps=4, v_in=1.0, v1_0=2.0, v2_0=-1.0, sample_count=5)
+        self.assertLess(rc["v2_v"], 0.0)
+        self.assertLess(rc["input_work_j"], 0.0)
+        self.assertGreater(rc["joule_heat_j"], 0.0)
+        for result in (rl, rc):
+            self.assertLess(result["max_energy_error_j"], 1e-8)
+            self.assertEqual(len(result["samples"]), 5)
+
+    def test_electrical_nonfinite_derived_values_are_rejected(self) -> None:
+        for simulate, cases in (
+            (simulate_rl_transient, ({"i0_a": 1e308}, {"inductance_h": 5e-324}, {"emf_v": 1e308})),
+            (simulate_two_stage_rc, ({"v1_0": 1e308}, {"r1_ohm": 5e-324}, {"c1_f": 5e-324}, {"v_in": 1e308})),
+        ):
+            for options in cases:
+                with self.subTest(simulator=simulate.__name__, options=options), self.assertRaises(ValueError):
+                    simulate(**options)
+            with self.subTest(simulator=simulate.__name__, duration_s=5e-324), self.assertRaisesRegex(ValueError, "time step"):
+                simulate(duration_s=5e-324, steps=2)
+
+    def test_electrical_zero_duration_skips_rhs_and_keeps_observations(self) -> None:
+        for simulate, options, state in (
+            (simulate_rl_transient, {"inductance_h": 5e-324, "i0_a": -1.0}, {"current_a": -1.0}),
+            (simulate_two_stage_rc, {"r1_ohm": 5e-324, "v1_0": -1.0, "v2_0": 2.0}, {"v1_v": -1.0, "v2_v": 2.0}),
+        ):
+            with self.subTest(simulator=simulate.__name__):
+                result = simulate(duration_s=0.0, steps=4, sample_count=5, **options)
+                self.assertEqual(result["max_energy_error_j"], 0.0)
+                self.assertEqual(result["joule_heat_j"], 0.0)
+                self.assertEqual(len(result["samples"]), 5)
+                for row in result["samples"]:
+                    self.assertEqual(row["time_s"], 0.0)
+                    for name, expected in state.items():
+                        self.assertEqual(row[name], expected)
+                        self.assertEqual(result[name], expected)
+
     def test_fermat_ray_descent_and_samples(self) -> None:
         res = simulate_fermat_ray_descent(iterations=200, sample_count=5)
         self.assertLess(res["snell_residual"], 1e-9)
@@ -762,6 +827,100 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_poiseuille_radial_profile(radius_m=0.0)
         with self.assertRaises(ValueError):
             simulate_genetic_toggle(alpha=0.0)
+
+    def test_foucault_pendulum_conservation_and_samples(self) -> None:
+        res = simulate_foucault_pendulum(duration_s=300.0, steps=6000, sample_count=5)
+        self.assertLess(res["max_energy_error_j_per_kg"], 1e-6)
+        self.assertGreater(abs(res["y_m"]), 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_hall_charge_buildup_and_samples(self) -> None:
+        res = simulate_hall_charge_buildup(duration_s=8.0e-12, steps=2000, sample_count=5)
+        self.assertAlmostEqual(res["hall_voltage_v"], res["equilibrium_voltage_v"], places=6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_double_slit_profile_and_samples(self) -> None:
+        res = simulate_double_slit_profile(num_points=201, sample_count=5)
+        self.assertAlmostEqual(res["max_intensity"], 1.0, places=12)
+        self.assertGreater(res["bright_fringe_count"], 1)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_substrate_inhibition_conservation_and_samples(self) -> None:
+        res = simulate_substrate_inhibition(duration_s=10.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertGreater(res["peak_rate"], 0.5)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_competitive_lotka_volterra_and_samples(self) -> None:
+        res = simulate_competitive_lotka_volterra(duration_s=30.0, steps=1500, sample_count=5)
+        self.assertGreater(res["n1"], 70.0)
+        self.assertGreater(res["n2"], 35.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch11_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_foucault_pendulum(latitude_deg=0.0)
+        with self.assertRaises(ValueError):
+            simulate_hall_charge_buildup(carrier_charge_c=0.0)
+        with self.assertRaises(ValueError):
+            simulate_double_slit_profile(slit_width_m=1.0e-3, slit_sep_m=2.0e-4)
+        with self.assertRaises(ValueError):
+            simulate_substrate_inhibition(k_si=0.0)
+        with self.assertRaises(ValueError):
+            simulate_competitive_lotka_volterra(k1=0.0)
+
+    def test_lorenz_convection_sim(self) -> None:
+        res = simulate_lorenz_convection(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["max_z"]), 10.0)
+        self.assertTrue(math.isfinite(float(res["x"])))
+        self.assertTrue(math.isfinite(float(res["y"])))
+        self.assertTrue(math.isfinite(float(res["z"])))
+
+    def test_acoustic_pipe_modes_sim(self) -> None:
+        res = simulate_acoustic_pipe_modes(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLessEqual(float(res["courant"]), 1.0)
+        self.assertGreater(float(res["initial_energy"]), 0.0)
+        self.assertLess(
+            float(res["max_energy_error"]) / float(res["initial_energy"]),
+            0.05,
+        )
+
+    def test_rabi_bloch_vector_sim(self) -> None:
+        res = simulate_rabi_bloch_vector(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["max_norm_error"]), 1e-6)
+        self.assertGreaterEqual(float(res["p_excited"]), 0.0)
+        self.assertLessEqual(float(res["p_excited"]), 1.0)
+
+    def test_thermal_runaway_sim(self) -> None:
+        res = simulate_thermal_runaway(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreaterEqual(float(res["max_temperature_k"]), 355.0)
+        self.assertLess(
+            float(res["max_energy_error_j"]) / max(1.0, float(res["heat_generated_j"])),
+            1e-10,
+        )
+
+    def test_fitzhugh_nagumo_sim(self) -> None:
+        res = simulate_fitzhugh_nagumo(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreaterEqual(int(res["spike_count"]), 1)
+        self.assertTrue(math.isfinite(float(res["v"])))
+        self.assertTrue(math.isfinite(float(res["w"])))
+
+    def test_batch12_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_lorenz_convection(sigma=0.0)
+        with self.assertRaises(ValueError):
+            simulate_acoustic_pipe_modes(open_ends=3)
+        with self.assertRaises(ValueError):
+            simulate_rabi_bloch_vector(rabi_omega_rad_s=-1.0)
+        with self.assertRaises(ValueError):
+            simulate_thermal_runaway(c_v_j_per_k=0.0)
+        with self.assertRaises(ValueError):
+            simulate_fitzhugh_nagumo(eps=0.0)
 
 
 if __name__ == "__main__":
