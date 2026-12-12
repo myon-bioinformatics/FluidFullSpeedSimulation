@@ -10,6 +10,30 @@ from fluidlib.simulation_inputs import (
 )
 
 
+def perfusion_exchange_rates(
+    *,
+    flow_l_per_min: float,
+    plasma_volume_l: float,
+    organ_volume_l: float,
+    organ_to_plasma_partition: float = 1.0,
+) -> dict[str, float]:
+    """Convert a well-mixed perfusion path to organ exchange rates in min⁻¹.
+
+    Solute enters at flow times plasma concentration and returns at flow
+    times organ concentration divided by the organ-to-plasma partition.
+    Merge the returned coefficients into an organ's specification.
+    """
+    flow = validate_finite(flow_l_per_min, "flow_l_per_min", nonnegative=True)
+    plasma_volume = validate_finite(plasma_volume_l, "plasma_volume_l", positive=True)
+    organ_volume = validate_finite(organ_volume_l, "organ_volume_l", positive=True)
+    partition = validate_finite(organ_to_plasma_partition, "organ_to_plasma_partition", positive=True)
+    effective_volume = validate_finite(organ_volume * partition, "effective organ volume", positive=True)
+    return {
+        "from_plasma_rate": validate_finite(flow / plasma_volume, "from_plasma_rate"),
+        "to_plasma_rate": validate_finite(flow / effective_volume, "to_plasma_rate"),
+    }
+
+
 def default_human_organ_network() -> dict[str, dict[str, float]]:
     """Return baseline multi-organ nodes (kidney, liver, skin, lung) connected via plasma."""
     return {

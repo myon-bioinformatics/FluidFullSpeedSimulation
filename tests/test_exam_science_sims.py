@@ -94,7 +94,7 @@ from fluidlib.cytokine_receptor_sim import simulate_cytokine_receptor_kinetics
 from fluidlib.hemoglobin_bohr_sim import simulate_capillary_oxygen_unload
 from fluidlib.immune_feedback_sim import simulate_immune_cytokine_feedback
 from fluidlib.nephron_urea_sim import simulate_nephron_urea_recycling
-from fluidlib.organ_system_network import simulate_organ_network
+from fluidlib.organ_system_network import perfusion_exchange_rates, simulate_organ_network
 from fluidlib.pharmacokinetics_sim import simulate_two_compartment_pk
 
 
@@ -1153,6 +1153,48 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertIn("liver", res["organ_amounts"])
         self.assertIn("skin", res["organ_amounts"])
         self.assertIn("lung", res["organ_amounts"])
+
+    def test_organ_network_perfusion_matches_closed_two_compartment_exchange(self) -> None:
+        for flow, organ_volume, effective_volume in (
+            (0.0, 2.0, 4.0),
+            (0.6, 2.0, 4.0),
+            (1.2, 2.0, 4.0),
+            (0.6, 4.0, 8.0),
+        ):
+            with self.subTest(flow_l_per_min=flow, organ_volume_l=organ_volume):
+                rates = perfusion_exchange_rates(
+                    flow_l_per_min=flow, plasma_volume_l=3.0,
+                    organ_volume_l=organ_volume, organ_to_plasma_partition=2.0,
+                )
+                result = simulate_organ_network(
+                    duration_min=5.0, steps=500, plasma_initial_amount=6.0,
+                    organs={"tissue": rates}, sample_count=6,
+                )
+                self.assertLess(result["max_mass_balance_error"], 1e-12)
+                self.assertEqual(result["cleared_amount"], 0.0)
+                equilibrium_tissue_amount = 6.0 * effective_volume / (3.0 + effective_volume)
+                exchange_rate = flow * (1.0 / 3.0 + 1.0 / effective_volume)
+                for row in result["samples"]:
+                    expected_tissue_amount = -equilibrium_tissue_amount * math.expm1(
+                        -exchange_rate * row["time_min"],
+                    )
+                    self.assertAlmostEqual(row["tissue_amount"], expected_tissue_amount, places=9)
+                    self.assertAlmostEqual(row["plasma_amount"], 6.0 - expected_tissue_amount, places=9)
+
+    def test_perfusion_exchange_rates_reject_invalid_parameters(self) -> None:
+        baseline = {
+            "flow_l_per_min": 1.0, "plasma_volume_l": 3.0,
+            "organ_volume_l": 2.0, "organ_to_plasma_partition": 2.0,
+        }
+        for name, value in (
+            ("flow_l_per_min", -1.0),
+            ("plasma_volume_l", 0.0),
+            ("organ_volume_l", float("inf")),
+            ("organ_to_plasma_partition", 0.0),
+            ("organ_to_plasma_partition", 1e308),
+        ):
+            with self.subTest(name=name, value=value), self.assertRaises(ValueError):
+                perfusion_exchange_rates(**(baseline | {name: value}))
 
     def test_batch16_negative_inputs_raise_value_error(self) -> None:
         with self.assertRaises(ValueError):
