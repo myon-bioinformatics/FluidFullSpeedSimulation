@@ -3,6 +3,7 @@
 import unittest
 
 from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
+from fluidlib.allele_selection_sim import simulate_allele_selection
 from fluidlib.atmospheric_profile_sim import simulate_atmospheric_profile
 from fluidlib.autocatalytic_reaction_sim import simulate_autocatalytic_reaction
 from fluidlib.bouncing_ball_sim import simulate_bouncing_ball
@@ -12,10 +13,13 @@ from fluidlib.chemostat_sim import simulate_chemostat
 from fluidlib.competitive_inhibition_sim import simulate_competitive_inhibition
 from fluidlib.conductor_rail_sim import simulate_conductor_rail_capacitor
 from fluidlib.consecutive_reaction_sim import simulate_consecutive_reaction
+from fluidlib.coriolis_deflection_sim import simulate_coriolis_inertial
 from fluidlib.coupled_modes_sim import simulate_coupled_modes
 from fluidlib.damped_driven_oscillator_sim import simulate_damped_driven_oscillator
 from fluidlib.dielectric_capacitor_sim import simulate_dielectric_slab_motion
+from fluidlib.doppler_shift_sim import simulate_doppler_wavefronts
 from fluidlib.double_pendulum_sim import simulate_double_pendulum
+from fluidlib.eddy_brake_sim import simulate_eddy_brake
 from fluidlib.elastic_wall_collisions_sim import simulate_elastic_wall_collisions
 from fluidlib.gene_expression_sim import simulate_gene_expression
 from fluidlib.heat_diffusion_1d_sim import simulate_heat_diffusion_1d
@@ -41,6 +45,7 @@ from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
 from fluidlib.van_der_pol_sim import simulate_van_der_pol
 from fluidlib.vibrating_string_sim import simulate_vibrating_string
 from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
+from fluidlib.weak_acid_equilibrium_sim import simulate_weak_acid_relaxation
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -377,6 +382,47 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_competitive_inhibition(k_i=0.0)
         with self.assertRaises(ValueError):
             simulate_rocket_ascent(dry_mass_kg=1200.0, initial_mass_kg=1000.0)
+
+    def test_coriolis_inertial_speed_and_samples(self) -> None:
+        res = simulate_coriolis_inertial(duration_s=86400.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_speed_error_mps"], 1e-9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_doppler_wavefronts_and_samples(self) -> None:
+        res = simulate_doppler_wavefronts(num_pulses=20, sample_count=5)
+        self.assertAlmostEqual(res["observed_freq_hz"], 440.0 * (350.0 / 320.0), places=9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_eddy_brake_conservation_and_samples(self) -> None:
+        res = simulate_eddy_brake(duration_s=2.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertGreater(res["joule_heat_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_weak_acid_relaxation_and_samples(self) -> None:
+        res = simulate_weak_acid_relaxation(duration_s=1.0e-4, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error_m"], 1e-12)
+        self.assertGreater(res["ph"], 2.5)
+        self.assertLess(res["ph"], 3.5)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_allele_selection_fisher_monotonic_and_samples(self) -> None:
+        res = simulate_allele_selection(generations=50, sample_count=5)
+        self.assertGreater(res["p"], 0.1)
+        self.assertGreater(res["mean_fitness"], res["initial_mean_fitness"])
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch7_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_coriolis_inertial(latitude_deg=0.0)
+        with self.assertRaises(ValueError):
+            simulate_doppler_wavefronts(v_source_mps=350.0)
+        with self.assertRaises(ValueError):
+            simulate_eddy_brake(resistance_ohm=0.0)
+        with self.assertRaises(ValueError):
+            simulate_weak_acid_relaxation(concentration_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_allele_selection(p0=1.2)
 
 
 if __name__ == "__main__":
