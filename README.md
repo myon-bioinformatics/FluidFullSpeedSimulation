@@ -884,6 +884,30 @@ FFSS は `vendor.lock.json` に記録した同一のソースを読み込み、�
 - [Kanani, Head Injury I – Physiology（Cambridge: 140〜150 mL、0.35 mL/min ≈ 500 mL/日）](https://www.cambridge.org/core/product/identifier/CBO9780511584251A039/type/BOOK_PART)、[Cambridge の章の抜粋（頭蓋内 1600〜1700 mL、Monro–Kellie、1 日に量の 3〜4 倍作る）](https://assets.cambridge.org/97811070/31777/excerpt/9781107031777_excerpt.pdf)
 - [ふるなび: そうめんとひやむぎの違い（食品表示基準の太さ区分）](https://furunavi.jp/discovery/knowledge_food/202504-somen_hiyamugi/)
 
+## 計算波形のフーリエ解析と復元
+
+時間積分と保存則は FFSS が担当し、周波数領域の解析・逆変換は
+[SSIS の `ssislib.signal`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/signal.py)
+の `fft` / `ifft` を利用する。固定した提供元・Git blob・SHA-256 は
+`vendor.lock.json` に記録し、正規 `load_cli_args().load_vendored()` で読み込む。
+
+`tests/test_exam_science_sims.py` は位相 π/6 の 4 Hz 振動子を一度だけ計算し、
+全時刻、解析解との差、周波数・振幅・位相、FFT/IFFT の復元誤差を同じ観測から検査する。
+1024 ステップの両端を含む 1025 点から、周期末尾の重複する端点を明示して除き、
+半開区間 `[0, 1)` の 1024 点を解析する。物理積分の離散化誤差と変換の丸め誤差は
+別の閾値で評価し、複素出力の虚部も確認する。
+
+`sample_count` による間引きは丸めたステップ番号を選ぶため、任意の設定で
+等間隔になるとは限らない。FFT に渡す利用側は時刻列・単位・等間隔性を確認する。
+SSIS の `ifft` は全周波数の `[real, imag]` ペアを受け取り、位相を保持した複素波形を返す。
+振幅のみのスペクトルや量子化で失われた情報を復元できたとは判定しない。
+
+時間積分の成立条件は変換とは別に確認する。例えば Henry 分配モデルは
+`lambda = k * (1 + Vl / (Vg * H))` に対して `lambda * dt <= 1` を要求する。
+これは RK4 の各段階を物理範囲に保つ保守的な条件で、絶対安定限界や精度保証ではない。
+粗すぎる刻み、非有限値、負の濃度は `ValueError` とし、濃度を丸めて保存誤差を隠さない。
+保存則だけで成功とせず、全観測の物理範囲と、刻み半減による解析解への収束を別に検証する。
+
 ## 確率的イベント進行（標準ライブラリ）
 
 `fluidlib.stochastic_events.jump_events(state, rates, transition, seed=..., max_events=...)`

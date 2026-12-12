@@ -90,6 +90,24 @@
       "destination": "AGENTS.md",
       "blob_sha": "9a91db76f96b9d92a3e7ce7b7038d25e6b5d29fc",
       "sha256": "47d12d2346807d131c18db9546470f25754b774dea7d399769e3ddb0c891ef51"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "2543e115ed2e44bb9d7caa36179d9a759d5e6be4",
+      "commit": "2543e115ed2e44bb9d7caa36179d9a759d5e6be4",
+      "source": "ssislib/signal.py",
+      "destination": "vendor/ssislib/signal.py",
+      "blob_sha": "25cc6de8c5ad9fd5641f334ca607281aea7ec950",
+      "sha256": "8cddacc7fc706c87202692e57b4c40a1cfadad8bf93ae10aa87a0bb79592ac55"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "2543e115ed2e44bb9d7caa36179d9a759d5e6be4",
+      "commit": "2543e115ed2e44bb9d7caa36179d9a759d5e6be4",
+      "source": "ssislib/LICENSE.signal-MIT",
+      "destination": "vendor/ssislib/LICENSE.signal-MIT",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }

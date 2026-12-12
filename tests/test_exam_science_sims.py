@@ -1,12 +1,16 @@
 """Unit tests for University of Tokyo / Kyoto University science discrete simulations."""
 
-import unittest
+import math, unittest
+from pathlib import Path
+from unittest.mock import patch
 
+from fluidlib import load_cli_args
 from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
 from fluidlib.allele_selection_sim import simulate_allele_selection
 from fluidlib.atmospheric_profile_sim import simulate_atmospheric_profile
 from fluidlib.autocatalytic_reaction_sim import simulate_autocatalytic_reaction
 from fluidlib.bouncing_ball_sim import simulate_bouncing_ball
+from fluidlib.bragg_diffraction_sim import simulate_bragg_pattern
 from fluidlib.cart_pendulum_sim import simulate_cart_pendulum
 from fluidlib.charged_particle_em_sim import simulate_charged_particle_em
 from fluidlib.chemostat_sim import simulate_chemostat
@@ -21,27 +25,42 @@ from fluidlib.doppler_shift_sim import simulate_doppler_wavefronts
 from fluidlib.double_pendulum_sim import simulate_double_pendulum
 from fluidlib.eddy_brake_sim import simulate_eddy_brake
 from fluidlib.elastic_wall_collisions_sim import simulate_elastic_wall_collisions
+from fluidlib.facilitated_transport_sim import simulate_facilitated_transport
+from fluidlib.fermat_refraction_sim import simulate_fermat_ray_descent
 from fluidlib.gene_expression_sim import simulate_gene_expression
+from fluidlib.genetic_toggle_sim import simulate_genetic_toggle
 from fluidlib.heat_diffusion_1d_sim import simulate_heat_diffusion_1d
+from fluidlib.henry_partition_sim import simulate_henry_partition
 from fluidlib.hill_kinetics_sim import simulate_hill_kinetics
 from fluidlib.kepler_orbit_sim import simulate_kepler_orbit
 from fluidlib.leaky_integrate_fire_sim import simulate_lif_neuron
 from fluidlib.logistic_growth_sim import simulate_logistic_growth
+from fluidlib.logistic_harvesting_sim import simulate_logistic_harvesting
+from fluidlib.magnetic_mirror_sim import simulate_magnetic_mirror
 from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
 from fluidlib.mutual_inductance_sim import simulate_mutual_inductance_lc
+from fluidlib.nernst_cell_sim import simulate_nernst_cell_discharge
+from fluidlib.osmotic_pressure_sim import simulate_osmotic_rise
 from fluidlib.photoelectric_effect_sim import simulate_photoelectric_retarding_flight
 from fluidlib.planetary_energy_balance_sim import simulate_planetary_energy_balance
+from fluidlib.poiseuille_flow_sim import simulate_poiseuille_radial_profile
 from fluidlib.predator_prey_sim import simulate_predator_prey
 from fluidlib.radiative_cooling_sim import simulate_radiative_cooling
 from fluidlib.reversible_reaction_sim import simulate_reversible_reaction
+from fluidlib.rl_transient_sim import simulate_rl_transient
 from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
 from fluidlib.rocket_ascent_sim import simulate_rocket_ascent
+from fluidlib.rolling_incline_sim import simulate_rolling_incline
 from fluidlib.rutherford_scattering_sim import simulate_rutherford_scattering
 from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
+from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 from fluidlib.sir_epidemic_sim import simulate_sir_epidemic
 from fluidlib.spin_precession_sim import simulate_spin_precession
+from fluidlib.stokes_settling_sim import simulate_stokes_settling
+from fluidlib.torsion_pendulum_sim import simulate_torsion_pendulum
 from fluidlib.two_body_spring_sim import simulate_two_body_spring
 from fluidlib.two_body_thermal_sim import simulate_two_body_thermal
+from fluidlib.two_stage_rc_sim import simulate_two_stage_rc
 from fluidlib.van_der_pol_sim import simulate_van_der_pol
 from fluidlib.vibrating_string_sim import simulate_vibrating_string
 from fluidlib.viscous_projectile_sim import simulate_viscous_projectile
@@ -49,6 +68,113 @@ from fluidlib.weak_acid_equilibrium_sim import simulate_weak_acid_relaxation
 
 
 class TestExamScienceSims(unittest.TestCase):
+    def test_shared_sample_indices_preserve_grid_and_bound_oversampling(self) -> None:
+        for steps in range(65):
+            for count in range(2 * steps + 3):
+                if count == 0:
+                    expected = set()
+                elif count == 1:
+                    expected = {steps}
+                else:
+                    expected = {round(i * steps / (count - 1)) for i in range(count)}
+                with self.subTest(steps=steps, count=count):
+                    self.assertEqual(sample_indices(steps, count), expected)
+
+        def bounded_range(stop):
+            self.assertLessEqual(stop, 5, "sampling must not iterate over the requested excess count")
+            return range(stop)
+
+        with patch("fluidlib.simulation_inputs.range", side_effect=bounded_range, create=True):
+            self.assertEqual(sample_indices(4, 10**12), {0, 1, 2, 3, 4})
+
+    def test_shared_input_validation_preserves_contract(self) -> None:
+        for bad in (True, "1", float("nan"), float("inf"), -float("inf")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate_finite(bad, "value")
+        for bad in (True, 1.0, -1):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    validate_positive_int(bad, "steps")
+                with self.assertRaises(ValueError):
+                    validate_nonnegative_int(bad, "sample_count")
+        self.assertEqual(validate_finite(1, "value", positive=True), 1.0)
+        self.assertEqual(validate_nonnegative_int(0, "sample_count"), 0)
+        with self.assertRaises(ValueError):
+            validate_finite(0, "value", positive=True)
+        with self.assertRaises(ValueError):
+            validate_finite(-1, "value", nonnegative=True)
+        with self.assertRaises(ValueError):
+            validate_positive_int(0, "steps")
+
+    def test_shared_grid_in_real_simulations(self) -> None:
+        for simulate, options in (
+            (simulate_rolling_incline, {"duration_s": 0.4, "steps": 4}),
+            (simulate_fermat_ray_descent, {"iterations": 4}),
+            (simulate_two_stage_rc, {"duration_s": 0.0001, "steps": 4}),
+        ):
+            with self.subTest(simulator=simulate.__name__):
+                baseline = simulate(sample_count=5, **options)
+                self.assertEqual(len(baseline["samples"]), 5)
+                self.assertEqual(simulate(sample_count=1000, **options), baseline)
+
+        single_shell = simulate_poiseuille_radial_profile(num_shells=1, sample_count=1)
+        self.assertEqual(len(single_shell["samples"]), 1)
+        for count in (2, 5, 1000):
+            with self.subTest(sample_count=count):
+                self.assertEqual(
+                    simulate_poiseuille_radial_profile(num_shells=1, sample_count=count),
+                    single_shell,
+                )
+
+    def test_ssis_fourier_reconstruction_of_simulated_oscillation(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        signal = load_cli_args().load_vendored(
+            "fluidfullspeedsimulation_signal", root / "vendor/ssislib/signal.py",
+        )
+        frames, frequency_hz, phase = 1024, 4.0, math.pi / 6
+        omega = 2 * math.pi * frequency_hz
+        result = simulate_damped_driven_oscillator(
+            duration_s=1.0, steps=frames, mass_kg=1.0, spring_k=omega**2,
+            damping_c=0.0, drive_force_n=0.0,
+            x0_m=math.cos(phase), v0_mps=-omega * math.sin(phase),
+            sample_count=frames + 1,
+        )
+        observed = result["samples"]
+        self.assertEqual(len(observed), frames + 1)
+        self.assertEqual(
+            [row["time_s"] for row in observed],
+            [index / frames for index in range(frames + 1)],
+        )
+        self.assertAlmostEqual(observed[-1]["x_m"], observed[0]["x_m"], delta=1e-6)
+        # Use the half-open interval [0, 1): the periodic endpoint is not a new frame.
+        values = [row["x_m"] for row in observed[:-1]]
+        expected = [math.cos(omega * index / frames + phase) for index in range(frames)]
+        self.assertLess(max(abs(actual - exact) for actual, exact in zip(values, expected)), 1e-6)
+
+        # One numerical observation and one FFT supply the independent spectral checks.
+        bins = signal.fft(values)
+        self.assertEqual(len(bins), frames)
+        peak = max(range(frames // 2 + 1), key=lambda index: math.hypot(*bins[index]))
+        self.assertEqual(peak, 4)  # rate=1024 Hz and N=1024 give 1 Hz per bin.
+        real, imaginary = bins[peak]
+        self.assertAlmostEqual(2 * math.hypot(real, imaginary) / frames, 1.0, delta=1e-6)
+        self.assertAlmostEqual(math.atan2(imaginary, real), phase, delta=1e-6)
+
+        # Transform round-trip error is distinct from the simulation's discretization error.
+        recovered = signal.ifft(bins)
+        self.assertEqual(len(recovered), frames)
+        self.assertLess(max(abs(pair[0] - value) for pair, value in zip(recovered, values)), 1e-12)
+        self.assertLess(max(abs(pair[1]) for pair in recovered), 1e-12)
+
+        # A small non-Hermitian edit must remain visible before selecting a real waveform.
+        imaginary_offset = 1e-9
+        edited_bins = [pair[:] for pair in bins]
+        edited_bins[0][1] += frames * imaginary_offset
+        edited = signal.ifft(edited_bins)
+        self.assertEqual(len(edited), frames)
+        self.assertLess(max(abs(pair[0] - value) for pair, value in zip(edited, values)), 1e-12)
+        self.assertLess(max(abs(pair[1] - imaginary_offset) for pair in edited), 1e-12)
+
     def test_two_body_spring_conservation_and_samples(self) -> None:
         res = simulate_two_body_spring(duration_s=1.0, steps=2000, sample_count=5)
         self.assertLess(res["max_energy_error_j"], 1e-4)
@@ -442,6 +568,200 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_weak_acid_relaxation(concentration_m=0.0)
         with self.assertRaises(ValueError):
             simulate_allele_selection(p0=1.2)
+
+    def test_rolling_incline_conservation_and_samples(self) -> None:
+        res = simulate_rolling_incline(duration_s=0.9, steps=1000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-6)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_rl_transient_conservation_and_samples(self) -> None:
+        res = simulate_rl_transient(duration_s=0.2, steps=1000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_fermat_ray_descent_and_samples(self) -> None:
+        res = simulate_fermat_ray_descent(iterations=200, sample_count=5)
+        self.assertLess(res["snell_residual"], 1e-9)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_henry_partition_conservation_and_samples(self) -> None:
+        res = simulate_henry_partition(duration_s=10.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertAlmostEqual(res["c_gas"], 0.5 + 0.5 * math.exp(-8.0), delta=1e-10)
+        self.assertAlmostEqual(res["c_liq"], 1.0 - math.exp(-8.0), delta=1e-10)
+
+    def test_henry_partition_rejects_unphysical_coarse_steps(self) -> None:
+        # Mass conservation alone missed cg=55.67, cl=-109.33 at steps=1.
+        for steps in (1, 7):
+            for count in (0, 5):
+                with self.subTest(steps=steps, sample_count=count), self.assertRaisesRegex(
+                    ValueError, "conservative physical-stage limit",
+                ):
+                    simulate_henry_partition(duration_s=10.0, steps=steps, sample_count=count)
+
+    def test_henry_partition_physical_step_boundary_and_observations(self) -> None:
+        options = {"vol_gas_l": 1.0, "vol_liq_l": 1.0, "henry_h": 1.0, "k_transfer_per_s": 0.5}
+        # lambda=1/s and dt=1s exercise the accepted boundary in both directions.
+        for cg0, cl0 in ((1.0, 0.0), (0.0, 1.0), (0.25, 0.25), (0.0, 0.0)):
+            with self.subTest(c_gas_0=cg0, c_liq_0=cl0):
+                res = simulate_henry_partition(
+                    duration_s=8.0, steps=8, c_gas_0=cg0, c_liq_0=cl0, sample_count=9, **options,
+                )
+                equilibrium = (cg0 + cl0) / 2.0
+                rows = res["samples"]
+                self.assertEqual([row["time_s"] for row in rows], list(range(9)))
+                for row in rows:
+                    for name, initial in (("c_gas", cg0), ("c_liq", cl0)):
+                        self.assertTrue(math.isfinite(row[name]))
+                        self.assertGreaterEqual(row[name], min(initial, equilibrium))
+                        self.assertLessEqual(row[name], max(initial, equilibrium))
+                    self.assertAlmostEqual(row["c_gas"] + row["c_liq"], cg0 + cl0, delta=1e-12)
+                self.assertEqual(res["c_gas"], rows[-1]["c_gas"])
+                self.assertEqual(res["c_liq"], rows[-1]["c_liq"])
+        with self.assertRaisesRegex(ValueError, "conservative physical-stage limit"):
+            simulate_henry_partition(duration_s=math.nextafter(1.0, math.inf), steps=1, **options)
+
+    def test_henry_partition_rejects_nonfinite_derived_values(self) -> None:
+        # All inputs below are finite; overflow in a derived value must fail explicitly.
+        cases = (
+            ({"c_gas_0": 1e308}, "total_moles"),
+            ({"vol_gas_l": 5e-324}, "volume ratio"),
+            ({"henry_h": 5e-324}, "relaxation rate"),
+            ({"k_transfer_per_s": 1e308}, "relaxation rate"),
+            ({"vol_gas_l": 1.0, "henry_h": 1e-308, "k_transfer_per_s": 1e-308,
+              "c_gas_0": 1e308}, "transfer flux"),
+            ({"vol_gas_l": 1e-308, "henry_h": 1e308,
+              "c_gas_0": 1e308, "c_liq_0": 1e308}, "gas derivative"),
+        )
+        for options, message in cases:
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, message):
+                simulate_henry_partition(duration_s=0.1, steps=1, **options)
+
+    def test_henry_partition_zero_duration_preserves_initial_observations(self) -> None:
+        res = simulate_henry_partition(
+            duration_s=0.0, steps=4, vol_gas_l=5e-324, henry_h=5e-324,
+            c_gas_0=1.0, c_liq_0=2.0, sample_count=5,
+        )
+        self.assertEqual(res["c_gas"], 1.0)
+        self.assertEqual(res["c_liq"], 2.0)
+        self.assertEqual(res["total_moles"], 2.0)
+        self.assertEqual(res["max_mass_error"], 0.0)
+        self.assertEqual(res["samples"], [{"time_s": 0.0, "c_gas": 1.0, "c_liq": 2.0}] * 5)
+        with self.assertRaises(ValueError):
+            simulate_henry_partition(k_transfer_per_s=0.0)
+
+    def test_henry_partition_fourth_order_step_halving_convergence(self) -> None:
+        # Independently solve the default exchange: cg=.5+.5*exp(-.8t), cl=1-exp(-.8t).
+        expected = {"c_gas": 0.5 + 0.5 * math.exp(-1.6), "c_liq": 1.0 - math.exp(-1.6)}
+        errors = []
+        for steps in (4, 8, 16):
+            res = simulate_henry_partition(duration_s=2.0, steps=steps)
+            errors.append(max(abs(res[name] - value) for name, value in expected.items()))
+        self.assertLess(errors[-1], 3e-7)
+        for coarse, fine in zip(errors, errors[1:]):
+            self.assertGreater(fine, 0.0)
+            self.assertGreater(coarse / fine, 14.0)
+            self.assertLess(coarse / fine, 20.0)
+
+    def test_logistic_harvesting_and_samples(self) -> None:
+        res = simulate_logistic_harvesting(duration_s=20.0, steps=2000, sample_count=5)
+        self.assertGreater(res["cumulative_yield"], 0.0)
+        self.assertGreater(res["population"], 500.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch8_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_rolling_incline(incline_deg=90.0)
+        with self.assertRaises(ValueError):
+            simulate_rl_transient(inductance_h=0.0)
+        with self.assertRaises(ValueError):
+            simulate_fermat_ray_descent(n1=0.0)
+        with self.assertRaises(ValueError):
+            simulate_henry_partition(henry_h=0.0)
+        with self.assertRaises(ValueError):
+            simulate_logistic_harvesting(carrying_capacity=0.0)
+
+    def test_torsion_pendulum_conservation_and_samples(self) -> None:
+        res = simulate_torsion_pendulum(duration_s=5.0, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-8)
+        self.assertGreater(res["dissipated_energy_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_two_stage_rc_conservation_and_samples(self) -> None:
+        res = simulate_two_stage_rc(duration_s=0.01, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-8)
+        self.assertGreater(res["v2_v"], 4.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_stokes_settling_conservation_and_samples(self) -> None:
+        res = simulate_stokes_settling(duration_s=0.1, steps=1000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-9)
+        self.assertGreater(res["drag_work_j"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_nernst_cell_discharge_conservation_and_samples(self) -> None:
+        res = simulate_nernst_cell_discharge(duration_s=100.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error_m"], 1e-12)
+        self.assertGreater(res["c_anode_m"], 0.01)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_facilitated_transport_conservation_and_samples(self) -> None:
+        res = simulate_facilitated_transport(duration_s=10.0, steps=1000, sample_count=5)
+        self.assertLess(res["max_mass_error"], 1e-12)
+        self.assertGreater(res["c_in"], 0.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch9_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_torsion_pendulum(inertia_kg_m2=0.0)
+        with self.assertRaises(ValueError):
+            simulate_two_stage_rc(r1_ohm=0.0)
+        with self.assertRaises(ValueError):
+            simulate_stokes_settling(viscosity_pa_s=0.0)
+        with self.assertRaises(ValueError):
+            simulate_nernst_cell_discharge(valence_z=0)
+        with self.assertRaises(ValueError):
+            simulate_facilitated_transport(k_t=0.0)
+
+    def test_bragg_pattern_and_samples(self) -> None:
+        res = simulate_bragg_pattern(num_angles=180, sample_count=5)
+        self.assertGreater(res["peak_intensity"], 100.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_magnetic_mirror_conservation_and_samples(self) -> None:
+        res = simulate_magnetic_mirror(duration_s=3.0e-5, steps=2000, sample_count=5)
+        self.assertLess(res["max_energy_error_j"], 1e-19)
+        self.assertAlmostEqual(res["max_z_m"], math.sqrt(0.75), places=3)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_osmotic_rise_and_samples(self) -> None:
+        res = simulate_osmotic_rise(duration_s=50.0, steps=1000, sample_count=5)
+        self.assertGreater(res["height_m"], 10.0)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_poiseuille_radial_profile_and_samples(self) -> None:
+        res = simulate_poiseuille_radial_profile(num_shells=80, sample_count=5)
+        self.assertLess(res["flow_error_m3_s"] / res["exact_flow_rate_m3_s"], 1e-3)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_genetic_toggle_bistable_and_samples(self) -> None:
+        res = simulate_genetic_toggle(duration_s=15.0, steps=1500, sample_count=5)
+        self.assertGreater(res["u"], 3.0)
+        self.assertLess(res["v"], 0.5)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_batch10_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_bragg_pattern(num_angles=1)
+        with self.assertRaises(ValueError):
+            simulate_magnetic_mirror(pitch_angle_deg=90.0)
+        with self.assertRaises(ValueError):
+            simulate_osmotic_rise(hydraulic_k=0.0)
+        with self.assertRaises(ValueError):
+            simulate_poiseuille_radial_profile(radius_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_genetic_toggle(alpha=0.0)
 
 
 if __name__ == "__main__":
