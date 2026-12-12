@@ -6,38 +6,9 @@ from typing import Any
 R_GAS = 8.314462618
 FARADAY = 96485.33212
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    validate_finite, validate_positive_int, validate_nonnegative_int, sample_indices,
+)
 
 
 def simulate_nernst_cell_discharge(
@@ -53,15 +24,15 @@ def simulate_nernst_cell_discharge(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate concentration cell discharge across a resistive load via RK4."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    ca = _validate_finite(c_anode_m, "c_anode_m", positive=True)
-    cc = _validate_finite(c_cathode_m, "c_cathode_m", positive=True)
-    z = _validate_positive_int(valence_z, "valence_z")
-    temp = _validate_finite(temp_k, "temp_k", positive=True)
-    vol = _validate_finite(vol_l, "vol_l", positive=True)
-    r_load = _validate_finite(load_ohm, "load_ohm", positive=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    ca = validate_finite(c_anode_m, "c_anode_m", positive=True)
+    cc = validate_finite(c_cathode_m, "c_cathode_m", positive=True)
+    z = validate_positive_int(valence_z, "valence_z")
+    temp = validate_finite(temp_k, "temp_k", positive=True)
+    vol = validate_finite(vol_l, "vol_l", positive=True)
+    r_load = validate_finite(load_ohm, "load_ohm", positive=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     total_c = ca + cc
     dt = t_end / n_steps
@@ -75,7 +46,7 @@ def simulate_nernst_cell_discharge(
         dc = current / (z * FARADAY * vol)
         return dc, -dc
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append(

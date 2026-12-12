@@ -3,38 +3,9 @@
 import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    validate_finite, validate_positive_int, validate_nonnegative_int, sample_indices,
+)
 
 
 def simulate_rolling_incline(
@@ -50,17 +21,17 @@ def simulate_rolling_incline(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate rolling-without-slipping down an incline via Velocity Verlet."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    m = _validate_finite(mass_kg, "mass_kg", positive=True)
-    r = _validate_finite(radius_m, "radius_m", positive=True)
-    c_shape = _validate_finite(shape_factor, "shape_factor", nonnegative=True)
-    angle = _validate_finite(incline_deg, "incline_deg", positive=True)
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    m = validate_finite(mass_kg, "mass_kg", positive=True)
+    r = validate_finite(radius_m, "radius_m", positive=True)
+    c_shape = validate_finite(shape_factor, "shape_factor", nonnegative=True)
+    angle = validate_finite(incline_deg, "incline_deg", positive=True)
     if angle >= 90.0:
         raise ValueError("incline_deg must be in (0, 90)")
-    length = _validate_finite(length_m, "length_m", positive=True)
-    g = _validate_finite(g_mps2, "g_mps2", positive=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    length = validate_finite(length_m, "length_m", positive=True)
+    g = validate_finite(g_mps2, "g_mps2", positive=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     sin_th = math.sin(math.radians(angle))
     accel = (g * sin_th) / (1.0 + c_shape)
@@ -77,7 +48,7 @@ def simulate_rolling_incline(
     _, _, _, e0 = _energy(s, v)
     max_energy_error = 0.0
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append(

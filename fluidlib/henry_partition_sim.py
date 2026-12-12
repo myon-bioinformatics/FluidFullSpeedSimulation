@@ -1,40 +1,10 @@
 """Discrete-time RK4 simulation for two-phase Henry's law gas-liquid mass transfer."""
 
-import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    validate_finite, validate_positive_int, validate_nonnegative_int, sample_indices,
+)
 
 
 def simulate_henry_partition(
@@ -50,15 +20,15 @@ def simulate_henry_partition(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate two-phase gas-liquid mass transfer via RK4."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    vg = _validate_finite(vol_gas_l, "vol_gas_l", positive=True)
-    vl = _validate_finite(vol_liq_l, "vol_liq_l", positive=True)
-    h = _validate_finite(henry_h, "henry_h", positive=True)
-    k = _validate_finite(k_transfer_per_s, "k_transfer_per_s", positive=True)
-    cg = _validate_finite(c_gas_0, "c_gas_0", nonnegative=True)
-    cl = _validate_finite(c_liq_0, "c_liq_0", nonnegative=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    vg = validate_finite(vol_gas_l, "vol_gas_l", positive=True)
+    vl = validate_finite(vol_liq_l, "vol_liq_l", positive=True)
+    h = validate_finite(henry_h, "henry_h", positive=True)
+    k = validate_finite(k_transfer_per_s, "k_transfer_per_s", positive=True)
+    cg = validate_finite(c_gas_0, "c_gas_0", nonnegative=True)
+    cl = validate_finite(c_liq_0, "c_liq_0", nonnegative=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     m_tot = vg * cg + vl * cl
     dt = t_end / n_steps
@@ -68,7 +38,7 @@ def simulate_henry_partition(
         flux = k * (scg / h - scl)
         return -(vl / vg) * flux, flux
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append({"time_s": 0.0, "c_gas": cg, "c_liq": cl})

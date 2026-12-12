@@ -3,38 +3,9 @@
 import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    validate_finite, validate_positive_int, validate_nonnegative_int, sample_indices,
+)
 
 
 def simulate_fermat_ray_descent(
@@ -50,17 +21,17 @@ def simulate_fermat_ray_descent(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Minimize Fermat optical path length via projected gradient descent."""
-    n_iter = _validate_positive_int(iterations, "iterations")
-    idx1 = _validate_finite(n1, "n1", positive=True)
-    idx2 = _validate_finite(n2, "n2", positive=True)
-    y1 = _validate_finite(y1_m, "y1_m", positive=True)
-    y2 = _validate_finite(y2_m, "y2_m", positive=True)
-    dx = _validate_finite(dx_m, "dx_m", positive=True)
-    x = _validate_finite(x_init_m, "x_init_m", nonnegative=True)
+    n_iter = validate_positive_int(iterations, "iterations")
+    idx1 = validate_finite(n1, "n1", positive=True)
+    idx2 = validate_finite(n2, "n2", positive=True)
+    y1 = validate_finite(y1_m, "y1_m", positive=True)
+    y2 = validate_finite(y2_m, "y2_m", positive=True)
+    dx = validate_finite(dx_m, "dx_m", positive=True)
+    x = validate_finite(x_init_m, "x_init_m", nonnegative=True)
     if x > dx:
         raise ValueError("x_init_m must be <= dx_m")
-    alpha = _validate_finite(step_size, "step_size", positive=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    alpha = validate_finite(step_size, "step_size", positive=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     def _metrics(px: float) -> tuple[float, float]:
         l1 = math.hypot(px, y1)
@@ -69,7 +40,7 @@ def simulate_fermat_ray_descent(
         grad = idx1 * (px / l1) - idx2 * ((dx - px) / l2)
         return opl, grad
 
-    sample_idx = _sample_indices(n_iter, n_samples)
+    sample_idx = sample_indices(n_iter, n_samples)
     samples: list[dict[str, float]] = []
     opl0, grad0 = _metrics(x)
     if 0 in sample_idx:

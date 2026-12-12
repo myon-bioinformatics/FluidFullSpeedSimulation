@@ -3,38 +3,9 @@
 import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    validate_finite, validate_positive_int, validate_nonnegative_int, sample_indices,
+)
 
 
 def simulate_stokes_settling(
@@ -50,15 +21,15 @@ def simulate_stokes_settling(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate sphere settling under gravity, buoyancy, and Stokes drag via RK4."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    a = _validate_finite(radius_m, "radius_m", positive=True)
-    rho_p = _validate_finite(rho_particle_kg_m3, "rho_particle_kg_m3", positive=True)
-    rho_f = _validate_finite(rho_fluid_kg_m3, "rho_fluid_kg_m3", positive=True)
-    eta = _validate_finite(viscosity_pa_s, "viscosity_pa_s", positive=True)
-    g = _validate_finite(g_mps2, "g_mps2", positive=True)
-    v = _validate_finite(v0_mps, "v0_mps")
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    a = validate_finite(radius_m, "radius_m", positive=True)
+    rho_p = validate_finite(rho_particle_kg_m3, "rho_particle_kg_m3", positive=True)
+    rho_f = validate_finite(rho_fluid_kg_m3, "rho_fluid_kg_m3", positive=True)
+    eta = validate_finite(viscosity_pa_s, "viscosity_pa_s", positive=True)
+    g = validate_finite(g_mps2, "g_mps2", positive=True)
+    v = validate_finite(v0_mps, "v0_mps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     vol = (4.0 / 3.0) * math.pi * (a**3)
     m_p = vol * rho_p
@@ -75,7 +46,7 @@ def simulate_stokes_settling(
         acc = (f_net_grav - b_stokes * sv) / m_p
         return sv, acc, b_stokes * sv * sv
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append({"time_s": 0.0, "distance_m": z, "velocity_mps": v, "drag_work_j": w_drag})

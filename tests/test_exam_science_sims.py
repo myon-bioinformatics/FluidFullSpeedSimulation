@@ -1,7 +1,11 @@
 """Unit tests for University of Tokyo / Kyoto University science discrete simulations."""
 
 import unittest
+from unittest.mock import patch
 
+from fluidlib.simulation_inputs import (
+    validate_finite, validate_positive_int, validate_nonnegative_int, sample_indices,
+)
 from fluidlib.adiabatic_piston_sim import simulate_adiabatic_piston
 from fluidlib.allele_selection_sim import simulate_allele_selection
 from fluidlib.atmospheric_profile_sim import simulate_atmospheric_profile
@@ -59,6 +63,55 @@ from fluidlib.weak_acid_equilibrium_sim import simulate_weak_acid_relaxation
 
 
 class TestExamScienceSims(unittest.TestCase):
+    def test_shared_sample_indices_preserve_grid_and_bound_oversampling(self) -> None:
+        for steps in range(1, 65):
+            for count in range(2 * steps + 3):
+                if count == 0:
+                    expected = set()
+                elif count == 1:
+                    expected = {steps}
+                else:
+                    expected = {round(i * steps / (count - 1)) for i in range(count)}
+                with self.subTest(steps=steps, count=count):
+                    self.assertEqual(sample_indices(steps, count), expected)
+
+        def bounded_range(stop):
+            self.assertLessEqual(stop, 5, "sampling must not iterate over the requested excess count")
+            return range(stop)
+
+        with patch("fluidlib.simulation_inputs.range", side_effect=bounded_range, create=True):
+            self.assertEqual(sample_indices(4, 10**12), {0, 1, 2, 3, 4})
+
+    def test_shared_input_validation_preserves_contract(self) -> None:
+        for bad in (True, "1", float("nan"), float("inf"), -float("inf")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate_finite(bad, "value")
+        for bad in (True, 1.0, -1):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    validate_positive_int(bad, "steps")
+                with self.assertRaises(ValueError):
+                    validate_nonnegative_int(bad, "sample_count")
+        self.assertEqual(validate_finite(1, "value", positive=True), 1.0)
+        self.assertEqual(validate_nonnegative_int(0, "sample_count"), 0)
+        with self.assertRaises(ValueError):
+            validate_finite(0, "value", positive=True)
+        with self.assertRaises(ValueError):
+            validate_finite(-1, "value", nonnegative=True)
+        with self.assertRaises(ValueError):
+            validate_positive_int(0, "steps")
+
+    def test_shared_grid_in_real_simulations(self) -> None:
+        for simulate, options in (
+            (simulate_rolling_incline, {"duration_s": 0.4, "steps": 4}),
+            (simulate_fermat_ray_descent, {"iterations": 4}),
+            (simulate_two_stage_rc, {"duration_s": 0.0001, "steps": 4}),
+        ):
+            with self.subTest(simulator=simulate.__name__):
+                baseline = simulate(sample_count=5, **options)
+                self.assertEqual(len(baseline["samples"]), 5)
+                self.assertEqual(simulate(sample_count=1000, **options), baseline)
+
     def test_two_body_spring_conservation_and_samples(self) -> None:
         res = simulate_two_body_spring(duration_s=1.0, steps=2000, sample_count=5)
         self.assertLess(res["max_energy_error_j"], 1e-4)
