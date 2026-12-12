@@ -85,6 +85,11 @@ from fluidlib.geostrophic_adjustment_sim import simulate_geostrophic_adjustment
 from fluidlib.langmuir_adsorption_sim import simulate_langmuir_adsorption
 from fluidlib.nonlinear_pendulum_sim import simulate_nonlinear_pendulum
 from fluidlib.plasma_oscillation_sim import simulate_plasma_oscillation
+from fluidlib.acid_base_titration_sim import simulate_acid_base_titration
+from fluidlib.isostatic_rebound_sim import simulate_isostatic_rebound
+from fluidlib.joule_radiative_sim import simulate_joule_radiative
+from fluidlib.replicator_hawk_dove_sim import simulate_hawk_dove_replicator
+from fluidlib.ultracentrifuge_sim import simulate_ultracentrifuge_trajectory
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -1042,6 +1047,49 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_brusselator(x0=0.0)
         with self.assertRaises(ValueError):
             simulate_geostrophic_adjustment(latitude_deg=0.0)
+
+    def test_ultracentrifuge_sim(self) -> None:
+        res = simulate_ultracentrifuge_trajectory(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["radius_m"]), 0.05)
+        self.assertLess(float(res["max_analytic_error_m"]), 1e-10)
+
+    def test_joule_radiative_sim(self) -> None:
+        res = simulate_joule_radiative(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["temperature_k"]), 300.0)
+        self.assertLess(float(res["max_energy_error_j"]), 1e-4)
+
+    def test_acid_base_titration_sim(self) -> None:
+        res = simulate_acid_base_titration(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertAlmostEqual(float(res["steepest_v_base_ml"]), 25.0, delta=0.5)
+        self.assertLess(float(res["max_charge_residual"]), 1e-12)
+
+    def test_hawk_dove_replicator_sim(self) -> None:
+        res = simulate_hawk_dove_replicator(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertAlmostEqual(float(res["hawk_freq"]), 2.0 / 3.0, places=4)
+        self.assertGreaterEqual(float(res["min_hawk_freq"]), 0.0)
+        self.assertLessEqual(float(res["max_hawk_freq"]), 1.0)
+
+    def test_isostatic_rebound_sim(self) -> None:
+        res = simulate_isostatic_rebound(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertGreater(float(res["uplift_m"]), 0.0)
+        self.assertLess(float(res["max_analytic_error_m"]), 1e-8)
+
+    def test_batch15_negative_inputs_raise_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_ultracentrifuge_trajectory(r0_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_joule_radiative(emissivity=1.5)
+        with self.assertRaises(ValueError):
+            simulate_acid_base_titration(ka=0.0)
+        with self.assertRaises(ValueError):
+            simulate_hawk_dove_replicator(p0=1.2)
+        with self.assertRaises(ValueError):
+            simulate_isostatic_rebound(relaxation_tau_s=0.0)
 
 
 if __name__ == "__main__":
