@@ -96,6 +96,7 @@ from fluidlib.immune_feedback_sim import simulate_immune_cytokine_feedback
 from fluidlib.nephron_urea_sim import simulate_nephron_urea_recycling
 from fluidlib.organ_system_network import perfusion_exchange_rates, simulate_organ_network
 from fluidlib.pharmacokinetics_sim import simulate_two_compartment_pk
+from fluidlib.generalized_exam_suite import EXAM_SIM_CATALOG, simulate_exam_system
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -1209,6 +1210,31 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_capillary_oxygen_unload(unload_rate_ml_per_dl_s=100.0)
         with self.assertRaises(ValueError):
             simulate_organ_network(organs={})
+
+    def test_generalized_exam_sim_catalog(self) -> None:
+        self.assertEqual(len(EXAM_SIM_CATALOG), 8)
+        for sys_id in EXAM_SIM_CATALOG:
+            with self.subTest(system_id=sys_id):
+                res = simulate_exam_system(sys_id, sample_count=4)
+                self.assertEqual(len(res["samples"]), 4)
+                err = float(res.get("max_energy_error", res.get("max_invariant_error", 0.0)))
+                self.assertTrue(math.isfinite(err))
+
+        atwood = simulate_exam_system("atwood_incline_motion", sample_count=4)
+        self.assertLess(float(atwood["max_energy_error"]), 1e-10)
+        chain = simulate_exam_system("coupled_three_mass_chain", sample_count=4)
+        self.assertLess(float(chain["max_energy_error"]), 5e-3)
+        adiab = simulate_exam_system("carnot_adiabatic_expansion", sample_count=4)
+        self.assertLess(float(adiab["max_invariant_error"]), 1e-7)
+        ray = simulate_exam_system("seismic_ray_layered_medium", sample_count=4)
+        self.assertLess(float(ray["max_invariant_error"]), 1e-10)
+        selector = simulate_exam_system("charged_particle_selector", sample_count=4)
+        self.assertAlmostEqual(float(selector["y_m"]), 0.0, places=9)
+
+        with self.assertRaises(ValueError):
+            simulate_exam_system("unknown_system")
+        with self.assertRaises(ValueError):
+            simulate_exam_system("seismic_ray_layered_medium", takeoff_angle_deg=95.0)
 
 
 if __name__ == "__main__":
