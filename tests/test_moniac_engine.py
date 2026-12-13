@@ -673,5 +673,24 @@ class SimulateCasesTests(unittest.TestCase):
                 simulate_cases(block)
 
 
+    def test_terminal_steps_every_tank_and_link(self):
+        from fluidlib.moniac_engine import case_terminal, simulate_cases
+        screens = case_terminal(self.BLOCK, frames=4)
+        self.assertEqual([screen["title"] for screen in screens], ["RC = 2（chargeの動き）", "RC = 8（chargeの動き）"])
+        first = screens[0]["frames"]
+        self.assertEqual([frame["label"] for frame in first], ["⏱️ 0", "⏱️ 3", "⏱️ 7", "⏱️ 10"])
+        self.assertEqual(first[0]["lines"][0], "🟦" * 10 + "    100.00  capacitor")
+        self.assertEqual(first[0]["lines"][1], "⬜" * 10 + "      0.00  ground")
+        self.assertEqual(first[0]["lines"][2], "capacitor → ground  0.00 charge/時間")
+        observed = simulate_cases(self.BLOCK)["cases"][0]["y"]
+        self.assertIn(f"{observed[-1]:9.2f}  capacitor", first[-1]["lines"][0])
+        self.assertTrue(all(len(frame["lines"]) == 3 for screen in screens for frame in screen["frames"]))
+        self.assertEqual(len(case_terminal(self.BLOCK)[0]["frames"]), 11)
+        for frames in (1, 65, 2.0, True):
+            with self.assertRaises(ValueError, msg=frames):
+                case_terminal(self.BLOCK, frames=frames)
+        with self.assertRaises(ValueError):
+            case_terminal({**self.BLOCK, "observe": "sea"})
+
 if __name__ == "__main__":
     unittest.main()
