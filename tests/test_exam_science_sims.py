@@ -1216,7 +1216,7 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_organ_network(organs={})
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 15)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 21)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1260,6 +1260,20 @@ class TestExamScienceSims(unittest.TestCase):
         )
         self.assertLess(float(otto["cycle_energy_balance_error_j"]), 0.1)
 
+        cyc = simulate_exam_system("helical_cyclotron_3d", sample_count=4)
+        self.assertLess(
+            float(cyc["max_invariant_error"]) / (0.5 * (1.0e5**2 + 5.0e4**2)),
+            1e-9,
+        )
+        faraday = simulate_exam_system("faraday_electrolysis_pulse", sample_count=4)
+        self.assertLess(float(faraday["max_invariant_error"]), 1e-10)
+        clausius = simulate_exam_system("clausius_clapeyron_heating", sample_count=4)
+        self.assertLess(float(clausius["max_invariant_error"]), 1e-10)
+        dna = simulate_exam_system("dna_thermal_denaturation", sample_count=4)
+        self.assertLess(float(dna["ds_fraction"]), 0.5)
+        foehn = simulate_exam_system("moist_adiabatic_foehn", sample_count=4)
+        self.assertGreater(float(foehn["foehn_warming_c"]), 0.0)
+
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
             "x_m",
@@ -1274,6 +1288,8 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("seismic_ray_layered_medium", takeoff_angle_deg=95.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("two_body_collision_1d", x1_0_m=3.0, x2_0_m=1.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("dna_thermal_denaturation", delta_h_j_per_mol=100.0)
 
 
 if __name__ == "__main__":
