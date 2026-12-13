@@ -96,7 +96,11 @@ from fluidlib.immune_feedback_sim import simulate_immune_cytokine_feedback
 from fluidlib.nephron_urea_sim import simulate_nephron_urea_recycling
 from fluidlib.organ_system_network import perfusion_exchange_rates, simulate_organ_network
 from fluidlib.pharmacokinetics_sim import simulate_two_compartment_pk
-from fluidlib.generalized_exam_suite import EXAM_SIM_CATALOG, simulate_exam_system
+from fluidlib.generalized_exam_suite import (
+    EXAM_SIM_CATALOG,
+    simulate_exam_system,
+    verify_step_halving_convergence,
+)
 
 
 class TestExamScienceSims(unittest.TestCase):
@@ -1212,12 +1216,17 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_organ_network(organs={})
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 8)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 15)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
                 self.assertEqual(len(res["samples"]), 4)
-                err = float(res.get("max_energy_error", res.get("max_invariant_error", 0.0)))
+                err = float(
+                    res.get(
+                        "max_energy_error",
+                        res.get("max_invariant_error", res.get("max_momentum_error", 0.0)),
+                    )
+                )
                 self.assertTrue(math.isfinite(err))
 
         atwood = simulate_exam_system("atwood_incline_motion", sample_count=4)
@@ -1231,10 +1240,40 @@ class TestExamScienceSims(unittest.TestCase):
         selector = simulate_exam_system("charged_particle_selector", sample_count=4)
         self.assertAlmostEqual(float(selector["y_m"]), 0.0, places=9)
 
+        coll = simulate_exam_system("two_body_collision_1d", restitution=1.0, sample_count=4)
+        self.assertTrue(coll["collided"])
+        self.assertLess(float(coll["max_momentum_error"]), 1e-12)
+        self.assertLess(abs(float(coll["ke_loss_j"])), 1e-10)
+
+        wheat = simulate_exam_system("wheatstone_bridge_transient", sample_count=4)
+        self.assertAlmostEqual(float(wheat["bridge_current_a"]), 0.0, places=12)
+
+        bohr = simulate_exam_system("bohr_radiative_cascade", sample_count=4)
+        self.assertLess(float(bohr["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(bohr["p_n1"]), 0.9)
+
+        otto = simulate_exam_system("ideal_gas_otto_cycle", sample_count=4)
+        self.assertAlmostEqual(
+            float(otto["thermal_efficiency"]),
+            1.0 - 8.0 ** (-0.4),
+            places=3,
+        )
+        self.assertLess(float(otto["cycle_energy_balance_error_j"]), 0.1)
+
+        conv = verify_step_halving_convergence(
+            "banked_curve_motion",
+            "x_m",
+            base_steps=100,
+            duration_s=5.0,
+        )
+        self.assertGreater(float(conv["error_ratio"]), 3.5)
+
         with self.assertRaises(ValueError):
             simulate_exam_system("unknown_system")
         with self.assertRaises(ValueError):
             simulate_exam_system("seismic_ray_layered_medium", takeoff_angle_deg=95.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("two_body_collision_1d", x1_0_m=3.0, x2_0_m=1.0)
 
 
 if __name__ == "__main__":
