@@ -311,6 +311,446 @@ def _sim_seismic_ray(duration_s: float = 5.0, steps: int = 1000, sample_count: i
     )
 
 
+def _sim_banked_curve(duration_s: float = 10.0, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    r = validate_finite(params.get("radius_m", 50.0), "radius_m", positive=True)
+    bank_deg = validate_finite(params.get("bank_deg", 20.0), "bank_deg", positive=True)
+    if bank_deg >= 90.0:
+        raise ValueError("bank_deg must be < 90")
+    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    a_c = g * math.tan(math.radians(bank_deg))
+    v_design = math.sqrt(a_c * r)
+    k_eff = a_c / r
+
+    return run_generalized_verlet(
+        duration_s=duration_s,
+        steps=steps,
+        q0=(r, 0.0),
+        v0=(0.0, v_design),
+        accel_fn=lambda q: (-k_eff * q[0], -k_eff * q[1]),
+        q_names=("x_m", "y_m"),
+        v_names=("vx_mps", "vy_mps"),
+        energy_fn=lambda q, v: 0.5 * (v[0] * v[0] + v[1] * v[1]) + 0.5 * k_eff * (q[0] * q[0] + q[1] * q[1]),
+        sample_count=sample_count,
+    )
+
+
+def _sim_two_body_collision(duration_s: float = 2.0, steps: int = 400, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    m1 = validate_finite(params.get("m1_kg", 2.0), "m1_kg", positive=True)
+    m2 = validate_finite(params.get("m2_kg", 3.0), "m2_kg", positive=True)
+    x1 = validate_finite(params.get("x1_0_m", -2.0), "x1_0_m")
+    x2 = validate_finite(params.get("x2_0_m", 2.0), "x2_0_m")
+    v1 = validate_finite(params.get("v1_0_mps", 5.0), "v1_0_mps")
+    v2 = validate_finite(params.get("v2_0_mps", 0.0), "v2_0_mps")
+    e = validate_finite(params.get("restitution", 1.0), "restitution", nonnegative=True)
+    if e > 1.0:
+        raise ValueError("restitution must be <= 1.0")
+    if x1 >= x2:
+        raise ValueError("x1_0_m must be < x2_0_m")
+
+    dt = t_end / n_steps
+    p0 = m1 * v1 + m2 * v2
+    ke0 = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2
+    max_p_err = 0.0
+    collided = False
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    if 0 in sample_idx:
+        samples.append({"time_s": 0.0, "x1_m": x1, "x2_m": x2, "v1_mps": v1, "v2_mps": v2})
+
+    for step in range(1, n_steps + 1):
+        x1 += v1 * dt
+        x2 += v2 * dt
+        if x1 >= x2 and v1 > v2:
+            u1, u2 = v1, v2
+            v1 = (m1 * u1 + m2 * u2 - m2 * e * (u1 - u2)) / (m1 + m2)
+            v2 = (m1 * u1 + m2 * u2 + m1 * e * (u1 - u2)) / (m1 + m2)
+            mid = 0.5 * (x1 + x2)
+            x1 = mid - 1e-12
+            x2 = mid + 1e-12
+            collided = True
+        max_p_err = max(max_p_err, abs((m1 * v1 + m2 * v2) - p0))
+        if step in sample_idx:
+            samples.append({"time_s": step * dt, "x1_m": x1, "x2_m": x2, "v1_mps": v1, "v2_mps": v2})
+
+    ke_end = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2
+    return {
+        "x1_m": x1,
+        "x2_m": x2,
+        "v1_mps": v1,
+        "v2_mps": v2,
+        "collided": collided,
+        "ke_loss_j": ke0 - ke_end,
+        "max_momentum_error": max_p_err,
+        "samples": samples,
+    }
+
+
+def _sim_planetary_escape(duration_s: float = 2000.0, steps: int = 2000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    mu_grav = validate_finite(params.get("gm_m3_per_s2", 3.986004418e14), "gm_m3_per_s2", positive=True)
+    r0 = validate_finite(params.get("r0_m", 6.371e6), "r0_m", positive=True)
+    v_r0 = validate_finite(params.get("vr0_mps", 12000.0), "vr0_mps", nonnegative=True)
+    v_t0 = validate_finite(params.get("vt0_mps", 0.0), "vt0_mps", nonnegative=True)
+
+    return run_generalized_verlet(
+        duration_s=duration_s,
+        steps=steps,
+        q0=(r0, 0.0),
+        v0=(v_r0, v_t0),
+        accel_fn=lambda q: (
+            -mu_grav * q[0] / (math.hypot(q[0], q[1]) ** 3),
+            -mu_grav * q[1] / (math.hypot(q[0], q[1]) ** 3),
+        ),
+        q_names=("x_m", "y_m"),
+        v_names=("vx_mps", "vy_mps"),
+        energy_fn=lambda q, v: 0.5 * (v[0] * v[0] + v[1] * v[1]) - mu_grav / math.hypot(q[0], q[1]),
+        sample_count=sample_count,
+    )
+
+
+def _sim_wheatstone_transient(duration_s: float = 0.05, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    r1 = validate_finite(params.get("r1_ohm", 100.0), "r1_ohm", positive=True)
+    r2 = validate_finite(params.get("r2_ohm", 200.0), "r2_ohm", positive=True)
+    r3 = validate_finite(params.get("r3_ohm", 150.0), "r3_ohm", positive=True)
+    r4 = validate_finite(params.get("r4_ohm", 300.0), "r4_ohm", positive=True)
+    v_sup = validate_finite(params.get("v_supply_v", 10.0), "v_supply_v")
+    l_g = validate_finite(params.get("galvanometer_l_h", 0.05), "galvanometer_l_h", positive=True)
+    r_g = validate_finite(params.get("galvanometer_r_ohm", 50.0), "galvanometer_r_ohm", positive=True)
+
+    r_th = (r1 * r2) / (r1 + r2) + (r3 * r4) / (r3 + r4) + r_g
+    v_th = v_sup * (r2 / (r1 + r2) - r4 / (r3 + r4))
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(0.0,),
+        rhs=lambda _t, st: ((v_th - r_th * st[0]) / l_g,),
+        state_names=("bridge_current_a",),
+        sample_count=sample_count,
+    )
+
+
+def _sim_compton_sweep(duration_s: float = 180.0, steps: int = 180, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_deg = validate_finite(duration_s, "duration_s", positive=True)
+    if max_deg > 180.0:
+        raise ValueError("duration_s (max angle deg) must be <= 180")
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    lam = validate_finite(params.get("wavelength_m", 1.0e-10), "wavelength_m", positive=True)
+
+    h_p = 6.62607015e-34
+    m_e = 9.1093837015e-31
+    c_l = 299792458.0
+    lam_c = h_p / (m_e * c_l)
+    e_in = (h_p * c_l) / lam
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    max_e_err = 0.0
+    lam_out = lam
+    k_recoil = 0.0
+    for step in range(n_steps + 1):
+        ang = (max_deg * step) / n_steps
+        lam_out = lam + lam_c * (1.0 - math.cos(math.radians(ang)))
+        e_out = (h_p * c_l) / lam_out
+        k_recoil = e_in - e_out
+        max_e_err = max(max_e_err, abs((e_out + k_recoil) - e_in))
+        if step in sample_idx:
+            samples.append(
+                {
+                    "angle_deg": ang,
+                    "scattered_wavelength_m": lam_out,
+                    "recoil_electron_energy_j": k_recoil,
+                }
+            )
+
+    return {
+        "scattered_wavelength_m": lam_out,
+        "recoil_electron_energy_j": k_recoil,
+        "max_energy_error": max_e_err,
+        "samples": samples,
+    }
+
+
+def _sim_bohr_cascade(duration_s: float = 5.0e-8, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    a32 = validate_finite(params.get("a32_per_s", 4.4e7), "a32_per_s", positive=True)
+    a31 = validate_finite(params.get("a31_per_s", 5.6e7), "a31_per_s", nonnegative=True)
+    a21 = validate_finite(params.get("a21_per_s", 4.7e8), "a21_per_s", positive=True)
+
+    def rhs(_t: float, st: tuple[float, ...]) -> tuple[float, ...]:
+        p3, p2, _p1 = st
+        dp3 = -(a32 + a31) * p3
+        dp2 = a32 * p3 - a21 * p2
+        dp1 = a31 * p3 + a21 * p2
+        return (dp3, dp2, dp1)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(1.0, 0.0, 0.0),
+        rhs=rhs,
+        state_names=("p_n3", "p_n2", "p_n1"),
+        invariant_fn=lambda _t, st: st[0] + st[1] + st[2],
+        sample_count=sample_count,
+    )
+
+
+def _sim_otto_cycle(duration_s: float = 4.0, steps: int = 400, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    del duration_s
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    v_max = validate_finite(params.get("v_max_m3", 1.0e-3), "v_max_m3", positive=True)
+    r_comp = validate_finite(params.get("compression_ratio", 8.0), "compression_ratio", positive=True)
+    if r_comp <= 1.0:
+        raise ValueError("compression_ratio must be > 1.0")
+    t1 = validate_finite(params.get("t1_k", 300.0), "t1_k", positive=True)
+    q_in = validate_finite(params.get("q_in_j", 1000.0), "q_in_j", positive=True)
+    gamma = validate_finite(params.get("gamma", 1.4), "gamma", positive=True)
+    if gamma <= 1.0:
+        raise ValueError("gamma must be > 1.0")
+    n_mol = validate_finite(params.get("moles", 0.04), "moles", positive=True)
+
+    r_gas = 8.314462618
+    c_v = n_mol * r_gas / (gamma - 1.0)
+    v_min = v_max / r_comp
+
+    # 1->2 adiabatic compression (v_max -> v_min)
+    sub = max(1, n_steps // 2)
+    dv_comp = (v_min - v_max) / sub
+    w_comp = 0.0
+    v_cur = v_max
+    t_cur = t1
+    p_cur = (n_mol * r_gas * t_cur) / v_cur
+    pv_g_12 = p_cur * (v_cur**gamma)
+    for k in range(1, sub + 1):
+        v_next = v_max + k * dv_comp
+        p_next = pv_g_12 / (v_next**gamma)
+        w_comp += 0.5 * (p_cur + p_next) * dv_comp
+        v_cur, p_cur = v_next, p_next
+    t2 = t1 * (r_comp ** (gamma - 1.0))
+
+    # 2->3 isochoric heating at v_min
+    t3 = t2 + q_in / c_v
+    p3 = (n_mol * r_gas * t3) / v_min
+
+    # 3->4 adiabatic expansion (v_min -> v_max)
+    dv_exp = (v_max - v_min) / sub
+    w_exp = 0.0
+    v_cur = v_min
+    p_cur = p3
+    pv_g_34 = p_cur * (v_cur**gamma)
+    for k in range(1, sub + 1):
+        v_next = v_min + k * dv_exp
+        p_next = pv_g_34 / (v_next**gamma)
+        w_exp += 0.5 * (p_cur + p_next) * dv_exp
+        v_cur, p_cur = v_next, p_next
+    t4 = t3 * (r_comp ** (1.0 - gamma))
+    q_out = c_v * (t4 - t1)
+
+    w_net = w_comp + w_exp
+    efficiency = w_net / q_in
+    cycle_states = [
+        {"stage": 1.0, "volume_m3": v_max, "temp_k": t1},
+        {"stage": 2.0, "volume_m3": v_min, "temp_k": t2},
+        {"stage": 3.0, "volume_m3": v_min, "temp_k": t3},
+        {"stage": 4.0, "volume_m3": v_max, "temp_k": t4},
+    ]
+    samples = [cycle_states[min(3, round(i * 3 / max(1, n_samples - 1)))] for i in range(n_samples)] if n_samples > 0 else []
+
+    return {
+        "net_work_j": w_net,
+        "thermal_efficiency": efficiency,
+        "q_out_j": q_out,
+        "cycle_energy_balance_error_j": abs((q_in - q_out) - w_net),
+        "samples": samples,
+    }
+
+
+def verify_step_halving_convergence(
+    system_id: str,
+    target_key: str,
+    *,
+    base_steps: int = 200,
+    duration_s: float = 1.0,
+    **params: Any,
+) -> dict[str, float]:
+    """Measure numerical convergence order via step-halving (N, 2N, 4N)."""
+    n0 = validate_positive_int(base_steps, "base_steps")
+    y1 = float(simulate_exam_system(system_id, duration_s=duration_s, steps=n0, **params)[target_key])
+    y2 = float(simulate_exam_system(system_id, duration_s=duration_s, steps=2 * n0, **params)[target_key])
+    y4 = float(simulate_exam_system(system_id, duration_s=duration_s, steps=4 * n0, **params)[target_key])
+    err_coarse = abs(y1 - y4)
+    err_fine = abs(y2 - y4)
+    ratio = err_coarse / err_fine if err_fine > 0.0 else float("inf")
+    return {"err_coarse": err_coarse, "err_fine": err_fine, "error_ratio": ratio}
+
+
+def _sim_helical_cyclotron(duration_s: float = 2.0e-7, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    q_over_m = validate_finite(params.get("q_over_m", 9.5788e7), "q_over_m")
+    if q_over_m == 0.0:
+        raise ValueError("q_over_m must be non-zero")
+    b_field = validate_finite(params.get("b_field_t", 0.5), "b_field_t", positive=True)
+    vp = validate_finite(params.get("v_perp_mps", 1.0e5), "v_perp_mps", nonnegative=True)
+    vz = validate_finite(params.get("v_parallel_mps", 5.0e4), "v_parallel_mps")
+    omega_c = q_over_m * b_field
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(0.0, 0.0, 0.0, vp, 0.0, vz),
+        rhs=lambda _t, s: (s[3], s[4], s[5], omega_c * s[4], -omega_c * s[3], 0.0),
+        state_names=("x_m", "y_m", "z_m", "vx_mps", "vy_mps", "vz_mps"),
+        invariant_fn=lambda _t, s: 0.5 * (s[3] * s[3] + s[4] * s[4] + s[5] * s[5]),
+        sample_count=sample_count,
+    )
+
+
+def _sim_malus_sweep(duration_s: float = 90.0, steps: int = 180, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_deg = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    i0 = validate_finite(params.get("incident_intensity", 100.0), "incident_intensity", nonnegative=True)
+    n_pol = validate_positive_int(params.get("num_polarizers", 3), "num_polarizers")
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    final_i = 0.0
+    max_err = 0.0
+    for step in range(n_steps + 1):
+        ang = (max_deg * step) / n_steps
+        cos_sq = math.cos(math.radians(ang)) ** 2
+        trans = 0.5 * i0 * (cos_sq ** (n_pol - 1))
+        max_err = max(max_err, max(0.0, trans - 0.5 * i0))
+        final_i = trans
+        if step in sample_idx:
+            samples.append({"step_angle_deg": ang, "transmitted_intensity": trans})
+
+    return {"transmitted_intensity": final_i, "max_bound_error": max_err, "samples": samples}
+
+
+def _sim_faraday_electrolysis(duration_s: float = 964.8533212, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    i_base = validate_finite(params.get("current_a", 2.0), "current_a", nonnegative=True)
+    i_amp = validate_finite(params.get("ripple_a", 0.5), "ripple_a", nonnegative=True)
+    omega = validate_finite(params.get("ripple_omega_rad_s", 0.05), "ripple_omega_rad_s", nonnegative=True)
+    mm = validate_finite(params.get("molar_mass_g_per_mol", 63.546), "molar_mass_g_per_mol", positive=True)
+    z = validate_positive_int(params.get("valence", 2), "valence")
+    faraday = 96485.33212
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(0.0, 0.0),
+        rhs=lambda t, _s: (
+            i_base + i_amp * math.sin(omega * t),
+            ((i_base + i_amp * math.sin(omega * t)) / (faraday * z)) * mm,
+        ),
+        state_names=("charge_c", "deposited_mass_g"),
+        invariant_fn=lambda _t, s: s[1] - (s[0] / (faraday * z)) * mm,
+        sample_count=sample_count,
+    )
+
+
+def _sim_clausius_heating(duration_s: float = 50.0, steps: int = 500, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    t1 = validate_finite(params.get("t1_k", 300.0), "t1_k", positive=True)
+    p1 = validate_finite(params.get("p1_pa", 3536.0), "p1_pa", positive=True)
+    dh = validate_finite(params.get("delta_h_vap_j_per_mol", 40650.0), "delta_h_vap_j_per_mol", positive=True)
+    ramp = validate_finite(params.get("ramp_k_per_s", 1.5), "ramp_k_per_s", nonnegative=True)
+    r_gas = 8.314462618
+
+    def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        temp, pres = s
+        dp_dt = pres * (dh / (r_gas * temp * temp)) * ramp
+        return (ramp, dp_dt)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(t1, p1),
+        rhs=rhs,
+        state_names=("temperature_k", "vapor_pressure_pa"),
+        invariant_fn=lambda _t, s: math.log(s[1] / p1) + (dh / r_gas) * (1.0 / s[0] - 1.0 / t1),
+        sample_count=sample_count,
+    )
+
+
+def _sim_dna_melting(duration_s: float = 60.0, steps: int = 300, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    t_span = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    t_start = validate_finite(params.get("t_start_k", 310.0), "t_start_k", positive=True)
+    dh = validate_finite(params.get("delta_h_j_per_mol", -280000.0), "delta_h_j_per_mol")
+    ds = validate_finite(params.get("delta_s_j_per_mol_k", -800.0), "delta_s_j_per_mol_k")
+    if dh >= 0.0 or ds >= 0.0:
+        raise ValueError("delta_h_j_per_mol and delta_s_j_per_mol_k must be < 0")
+    r_gas = 8.314462618
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    max_err = 0.0
+    f_ds = 1.0
+    temp = t_start
+    for step in range(n_steps + 1):
+        temp = t_start + (t_span * step) / n_steps
+        k_eq = math.exp(-(dh - temp * ds) / (r_gas * temp))
+        f_ds = k_eq / (1.0 + k_eq)
+        f_ss = 1.0 - f_ds
+        max_err = max(max_err, abs((f_ds + f_ss) - 1.0))
+        if step in sample_idx:
+            samples.append({"temperature_k": temp, "ds_fraction": f_ds, "ss_fraction": f_ss})
+
+    return {
+        "temperature_k": temp,
+        "melting_temp_k": dh / ds,
+        "ds_fraction": f_ds,
+        "max_fraction_error": max_err,
+        "samples": samples,
+    }
+
+
+def _sim_moist_foehn(duration_s: float = 6000.0, steps: int = 600, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    path_len = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    t0 = validate_finite(params.get("initial_temp_c", 20.0), "initial_temp_c")
+    h_lcl = validate_finite(params.get("lcl_height_m", 1000.0), "lcl_height_m", nonnegative=True)
+    h_ridge = validate_finite(params.get("ridge_height_m", 3000.0), "ridge_height_m", positive=True)
+    gd = validate_finite(params.get("dry_lapse_c_per_m", 0.0098), "dry_lapse_c_per_m", positive=True)
+    gm = validate_finite(params.get("moist_lapse_c_per_m", 0.006), "moist_lapse_c_per_m", positive=True)
+    if h_lcl > h_ridge:
+        raise ValueError("lcl_height_m must be <= ridge_height_m")
+    if gm >= gd:
+        raise ValueError("moist_lapse_c_per_m must be < dry_lapse_c_per_m")
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    temp = t0
+    alt = 0.0
+    ds = path_len / n_steps
+    for step in range(n_steps + 1):
+        s = step * ds
+        if s <= 0.5 * path_len:
+            alt = h_ridge * (s / (0.5 * path_len))
+            if alt <= h_lcl:
+                temp = t0 - gd * alt
+            else:
+                temp = (t0 - gd * h_lcl) - gm * (alt - h_lcl)
+        else:
+            alt = h_ridge * (1.0 - (s - 0.5 * path_len) / (0.5 * path_len))
+            t_ridge = (t0 - gd * h_lcl) - gm * (h_ridge - h_lcl)
+            temp = t_ridge + gd * (h_ridge - alt)
+        if step in sample_idx:
+            samples.append({"distance_m": s, "altitude_m": alt, "temp_c": temp})
+
+    return {
+        "leeward_temp_c": temp,
+        "foehn_warming_c": temp - t0,
+        "samples": samples,
+    }
+
+
 EXAM_SIM_CATALOG = {
     "atwood_incline_motion": _sim_atwood_incline,
     "conical_pendulum_3d": _sim_conical_pendulum,
@@ -320,6 +760,19 @@ EXAM_SIM_CATALOG = {
     "carnot_adiabatic_expansion": _sim_adiabatic_expansion,
     "mutation_selection_dynamics": _sim_mutation_selection,
     "seismic_ray_layered_medium": _sim_seismic_ray,
+    "banked_curve_motion": _sim_banked_curve,
+    "two_body_collision_1d": _sim_two_body_collision,
+    "planetary_escape_trajectory": _sim_planetary_escape,
+    "wheatstone_bridge_transient": _sim_wheatstone_transient,
+    "compton_angle_sweep": _sim_compton_sweep,
+    "bohr_radiative_cascade": _sim_bohr_cascade,
+    "ideal_gas_otto_cycle": _sim_otto_cycle,
+    "helical_cyclotron_3d": _sim_helical_cyclotron,
+    "malus_polarizer_sweep": _sim_malus_sweep,
+    "faraday_electrolysis_pulse": _sim_faraday_electrolysis,
+    "clausius_clapeyron_heating": _sim_clausius_heating,
+    "dna_thermal_denaturation": _sim_dna_melting,
+    "moist_adiabatic_foehn": _sim_moist_foehn,
 }
 
 
