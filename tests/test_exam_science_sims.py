@@ -1216,7 +1216,7 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_organ_network(organs={})
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 21)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 27)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1274,6 +1274,17 @@ class TestExamScienceSims(unittest.TestCase):
         foehn = simulate_exam_system("moist_adiabatic_foehn", sample_count=4)
         self.assertGreater(float(foehn["foehn_warming_c"]), 0.0)
 
+        rlc = simulate_exam_system("ac_rlc_resonance", sample_count=4)
+        self.assertLess(float(rlc["max_invariant_error"]), 1e-4)
+        rel = simulate_exam_system("relativistic_constant_force", sample_count=4)
+        self.assertLess(abs(float(rel["max_invariant_error"])), 1e-8)
+        ostwald = simulate_exam_system("ostwald_dilution_sweep", sample_count=4)
+        self.assertLess(float(ostwald["max_solute_moles_error"]), 1e-12)
+        ghk = simulate_exam_system("ghk_membrane_relaxation", sample_count=4)
+        self.assertLess(float(ghk["max_invariant_error"]), 1e-10)
+        cosmos = simulate_exam_system("friedmann_flat_cosmos", sample_count=4)
+        self.assertGreater(float(cosmos["scale_factor"]), 0.5)
+
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
             "x_m",
@@ -1290,6 +1301,8 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("two_body_collision_1d", x1_0_m=3.0, x2_0_m=1.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("dna_thermal_denaturation", delta_h_j_per_mol=100.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("friedmann_flat_cosmos", omega_m=1.2)
 
 
 if __name__ == "__main__":

@@ -751,6 +751,165 @@ def _sim_moist_foehn(duration_s: float = 6000.0, steps: int = 600, sample_count:
     }
 
 
+def _sim_ac_rlc_resonance(duration_s: float = 0.1, steps: int = 2000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    r = validate_finite(params.get("resistance_ohm", 10.0), "resistance_ohm", positive=True)
+    l_val = validate_finite(params.get("inductance_h", 0.05), "inductance_h", positive=True)
+    c_val = validate_finite(params.get("capacitance_f", 2.0e-5), "capacitance_f", positive=True)
+    omega = validate_finite(params.get("drive_omega_rad_s", 1000.0), "drive_omega_rad_s", positive=True)
+    v_peak = validate_finite(params.get("v_peak_v", 100.0), "v_peak_v", nonnegative=True)
+
+    def rhs(t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        q, curr, e_in, e_diss = s
+        v_src = v_peak * math.sin(omega * t)
+        di = (v_src - r * curr - q / c_val) / l_val
+        return (curr, di, v_src * curr, r * curr * curr)
+
+    def energy_bal(_t: float, s: tuple[float, ...]) -> float:
+        q, curr, e_in, e_diss = s
+        e_stored = 0.5 * l_val * curr * curr + 0.5 * (q * q) / c_val
+        return e_stored + e_diss - e_in
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(0.0, 0.0, 0.0, 0.0),
+        rhs=rhs,
+        state_names=("charge_c", "current_a", "energy_input_j", "energy_dissipated_j"),
+        invariant_fn=energy_bal,
+        sample_count=sample_count,
+    )
+
+
+def _sim_relativistic_force(duration_s: float = 1.0e7, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    f = validate_finite(params.get("force_n", 1.0e-22), "force_n")
+    m = validate_finite(params.get("mass_kg", 1.6726e-27), "mass_kg", positive=True)
+    c_l = 299792458.0
+    mc = m * c_l
+    rest_e_sq = (mc * c_l) ** 2
+
+    def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        _x, p = s
+        vel = p / (m * math.hypot(1.0, p / mc))
+        return (vel, f)
+
+    def inv(_t: float, s: tuple[float, ...]) -> float:
+        _x, p = s
+        e_tot = math.hypot(mc * c_l, p * c_l)
+        return (e_tot * e_tot - (p * c_l) ** 2) / rest_e_sq
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(0.0, 0.0),
+        rhs=rhs,
+        state_names=("x_m", "momentum_kg_mps"),
+        invariant_fn=inv,
+        sample_count=sample_count,
+    )
+
+
+def _sim_ostwald_dilution(duration_s: float = 10.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    v_add = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    c0 = validate_finite(params.get("c0_mol_l", 0.1), "c0_mol_l", positive=True)
+    v0 = validate_finite(params.get("v0_l", 1.0), "v0_l", positive=True)
+    ka = validate_finite(params.get("ka", 1.8e-5), "ka", positive=True)
+
+    moles0 = c0 * v0
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    max_err = 0.0
+    alpha = 0.0
+    c_cur = c0
+    for step in range(n_steps + 1):
+        vol = v0 + (v_add * step) / n_steps
+        c_cur = moles0 / vol
+        alpha = (-ka + math.sqrt(ka * ka + 4.0 * ka * c_cur)) / (2.0 * c_cur)
+        max_err = max(max_err, abs(c_cur * vol - moles0))
+        if step in sample_idx:
+            samples.append({"volume_l": vol, "concentration_mol_l": c_cur, "ionization_degree": alpha})
+
+    return {
+        "final_concentration_mol_l": c_cur,
+        "ionization_degree": alpha,
+        "max_solute_moles_error": max_err,
+        "samples": samples,
+    }
+
+
+def _sim_repressilator(duration_s: float = 40.0, steps: int = 2000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    alpha = validate_finite(params.get("alpha_transcription", 20.0), "alpha_transcription", positive=True)
+    alpha0 = validate_finite(params.get("alpha0_leak", 0.01), "alpha0_leak", nonnegative=True)
+    beta = validate_finite(params.get("beta_translation", 5.0), "beta_translation", positive=True)
+    hill_n = validate_finite(params.get("hill_n", 2.5), "hill_n", positive=True)
+
+    def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        m1, m2, m3, p1, p2, p3 = s
+        dm1 = -m1 + alpha / (1.0 + max(0.0, p3) ** hill_n) + alpha0
+        dm2 = -m2 + alpha / (1.0 + max(0.0, p1) ** hill_n) + alpha0
+        dm3 = -m3 + alpha / (1.0 + max(0.0, p2) ** hill_n) + alpha0
+        dp1 = -beta * (p1 - m1)
+        dp2 = -beta * (p2 - m2)
+        dp3 = -beta * (p3 - m3)
+        return (dm1, dm2, dm3, dp1, dp2, dp3)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(1.0, 0.2, 0.5, 2.0, 0.5, 0.8),
+        rhs=rhs,
+        state_names=("m1", "m2", "m3", "p1", "p2", "p3"),
+        sample_count=sample_count,
+    )
+
+
+def _sim_ghk_relaxation(duration_s: float = 0.02, steps: int = 500, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    v0 = validate_finite(params.get("v0_v", -0.02), "v0_v")
+    tau = validate_finite(params.get("tau_s", 0.002), "tau_s", positive=True)
+    temp = validate_finite(params.get("temperature_k", 310.15), "temperature_k", positive=True)
+    p_k = validate_finite(params.get("p_k", 1.0), "p_k", nonnegative=True)
+    p_na = validate_finite(params.get("p_na", 0.04), "p_na", nonnegative=True)
+    p_cl = validate_finite(params.get("p_cl", 0.45), "p_cl", nonnegative=True)
+
+    num = p_k * 5.0 + p_na * 145.0 + p_cl * 10.0
+    den = p_k * 140.0 + p_na * 15.0 + p_cl * 110.0
+    v_ghk = (8.314462618 * temp / 96485.33212) * math.log(num / den)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(v0,),
+        rhs=lambda _t, s: ((v_ghk - s[0]) / tau,),
+        state_names=("membrane_potential_v",),
+        invariant_fn=lambda t, s: s[0] - (v_ghk + (v0 - v_ghk) * math.exp(-t / tau)),
+        sample_count=sample_count,
+    )
+
+
+def _sim_friedmann_cosmos(duration_s: float = 1.0, steps: int = 500, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    h0 = validate_finite(params.get("h0_per_gyr", 0.0715), "h0_per_gyr", positive=True)
+    om = validate_finite(params.get("omega_m", 0.3), "omega_m", nonnegative=True)
+    if om > 1.0:
+        raise ValueError("omega_m must be <= 1.0")
+    ol = 1.0 - om
+    a0 = validate_finite(params.get("a0", 0.5), "a0", positive=True)
+
+    def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        a = s[0]
+        da = h0 * a * math.sqrt(om / (a * a * a) + ol)
+        return (da,)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(a0,),
+        rhs=rhs,
+        state_names=("scale_factor",),
+        sample_count=sample_count,
+    )
+
+
 EXAM_SIM_CATALOG = {
     "atwood_incline_motion": _sim_atwood_incline,
     "conical_pendulum_3d": _sim_conical_pendulum,
@@ -773,6 +932,12 @@ EXAM_SIM_CATALOG = {
     "clausius_clapeyron_heating": _sim_clausius_heating,
     "dna_thermal_denaturation": _sim_dna_melting,
     "moist_adiabatic_foehn": _sim_moist_foehn,
+    "ac_rlc_resonance": _sim_ac_rlc_resonance,
+    "relativistic_constant_force": _sim_relativistic_force,
+    "ostwald_dilution_sweep": _sim_ostwald_dilution,
+    "repressilator_network": _sim_repressilator,
+    "ghk_membrane_relaxation": _sim_ghk_relaxation,
+    "friedmann_flat_cosmos": _sim_friedmann_cosmos,
 }
 
 
