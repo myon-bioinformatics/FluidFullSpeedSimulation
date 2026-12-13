@@ -634,5 +634,44 @@ class SingleValveReview(unittest.TestCase):
         self.assertTrue(all(v >= 0 for v in r['volumes_q'].values()))
 
 
+class SimulateCasesTests(unittest.TestCase):
+    """🪄 simulate_cases: the documents' case block (one circuit, its openings per case) as observed levels."""
+
+    BLOCK = {"unit": "charge", "observe": "capacitor", "node_labels": {"capacitor": "capacitor", "ground": "ground"},
+             "circuit": {"dt": 1, "t_end": 10, "tanks": [{"name": "capacitor", "area": 1, "volume": 100},
+                                                         {"name": "ground", "area": 1, "volume": 0}],
+                         "links": [{"law": "valve", "src": "capacitor", "dst": "ground", "tau": 2, "delay": 0}]},
+             "cases": [{"label": "RC = 2", "openings": [1]}, {"label": "RC = 8", "openings": [0.25]}]}
+
+    def test_cases_decay_and_conserve(self):
+        from fluidlib.moniac_engine import simulate_cases
+        out = simulate_cases(self.BLOCK)
+        self.assertEqual((out["unit"], out["observe"], out["label"]), ("charge", "capacitor", "capacitor"))
+        fast, slow = out["cases"]
+        self.assertEqual((fast["label"], fast["t"][0], fast["y"][0]), ("RC = 2", 0, 100))
+        self.assertEqual(len(fast["t"]), len(fast["y"]))
+        self.assertLess(fast["y"][-1], slow["y"][-1])
+        self.assertTrue(all(a >= b for a, b in zip(fast["y"], fast["y"][1:])))
+        self.assertEqual({case["conservation_error_q"] for case in out["cases"]}, {0})
+
+    def test_refusals(self):
+        from fluidlib.moniac_engine import simulate_cases
+        broken = (
+            {**self.BLOCK, "extra": 1},
+            {**self.BLOCK, "observe": "sea"},
+            {**self.BLOCK, "node_labels": {"sea": "sea"}},
+            {**self.BLOCK, "circuit": {**self.BLOCK["circuit"], "rains": []}},
+            {**self.BLOCK, "cases": []},
+            {**self.BLOCK, "cases": [{"label": "a", "openings": [1]}, {"label": "a", "openings": [1]}]},
+            {**self.BLOCK, "cases": [{"label": "a", "openings": [1, 1]}]},
+            {**self.BLOCK, "cases": [{"label": "a", "openings": [1.5]}]},
+            {**self.BLOCK, "cases": [{"label": "a", "openings": [True]}]},
+            [],
+        )
+        for block in broken:
+            with self.assertRaises(ValueError, msg=block):
+                simulate_cases(block)
+
+
 if __name__ == "__main__":
     unittest.main()
