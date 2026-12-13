@@ -172,6 +172,16 @@ ex:A f:volume 3 .                            # 初めの量（ほかは 0）
 <urn:example:すぐ流す> f:tau <urn:onto:variable:epsilon> ; f:direction "forward" .
 ```
 
+🪄 文書の原稿（Markdown＋TOON の `ffss:` 図）は `simulate_cases(block)` で計算する。1 つの回路（`circuit`）と条件（`cases`: 各管の開き `openings`）を渡すと、観測する槽（`observe`）の水位の推移と総量の誤差（整数単位）を条件ごとに返す。図を描くのは呼び出し側（DRAgoWing など）。
+
+```python
+from fluidlib.moniac_engine import simulate_cases
+simulate_cases({"unit": "電荷", "observe": "c", "node_labels": {"c": "コンデンサ"},
+                "circuit": {"dt": 1, "t_end": 10, "tanks": [{"name": "c", "area": 1, "volume": 100}, {"name": "g", "area": 1, "volume": 0}],
+                            "links": [{"law": "valve", "src": "c", "dst": "g", "tau": 2, "delay": 0}]},
+                "cases": [{"label": "RC = 2", "openings": [1]}, {"label": "RC = 8", "openings": [0.25]}]})
+```
+
 📦 係数を変えて流し続けるときは `build(新しい spec).carry(今の回路)`（槽と遅れの管の中身を引き継ぐ。`add={槽: 量}` で ⚡ 刺激）。
 
 🌐 ブラウザでは [🪄 4次元ポケットシミュレーション](https://myon-bioinformatics.github.io/tools/#simulation)（github.io）が、公開時のこの `fluidlib/moniac_engine.py` を Pyodide でそのまま動かす。TTL を貼る・🎛 係数を流しながら変える・2D / 3D で見る。💴🪙⛏️ は `ttl money|gold|rare-metal` の TTL のまま並ぶ。
