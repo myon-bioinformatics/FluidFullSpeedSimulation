@@ -182,6 +182,8 @@ simulate_cases({"unit": "電荷", "observe": "c", "node_labels": {"c": "コン�
                 "cases": [{"label": "RC = 2", "openings": [1]}, {"label": "RC = 8", "openings": [0.25]}]})
 ```
 
+🖥️ 同じ原稿を `case_terminal(block, frames=11)` に渡すと、条件ごとに ⏱️ 時刻のコマを返す。各コマはすべての槽の水位（🟦/⬜ の棒と数値）とすべての管の流量を並べ、リッチマークダウンの `terminal` の値（`{"title", "frames": [{"label", "lines"}]}`）としてそのまま PSWB に渡せる。
+
 📦 係数を変えて流し続けるときは `build(新しい spec).carry(今の回路)`（槽と遅れの管の中身を引き継ぐ。`add={槽: 量}` で ⚡ 刺激）。
 
 🌐 ブラウザでは [🪄 4次元ポケットシミュレーション](https://myon-bioinformatics.github.io/tools/#simulation)（github.io）が、公開時のこの `fluidlib/moniac_engine.py` を Pyodide でそのまま動かす。TTL を貼る・🎛 係数を流しながら変える・2D / 3D で見る。💴🪙⛏️ は `ttl money|gold|rare-metal` の TTL のまま並ぶ。
