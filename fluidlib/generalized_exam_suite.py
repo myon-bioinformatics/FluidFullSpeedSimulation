@@ -2019,6 +2019,172 @@ def _sim_hydrostatic_atmosphere(duration_s: float = 5000.0, steps: int = 250, sa
     }
 
 
+def _sim_fresnel_incidence_sweep(duration_s: float = 1.5, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_rad = validate_finite(duration_s, "duration_s", positive=True)
+    if max_rad >= math.pi * 0.5:
+        raise ValueError("duration_s (max incidence rad) must be < pi/2")
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    n1 = validate_finite(params.get("n1", 1.0), "n1", positive=True)
+    n2 = validate_finite(params.get("n2", 1.5), "n2", positive=True)
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    min_rp = 1.0
+    last_rs = 0.0
+    for step in range(n_steps + 1):
+        theta_i = (max_rad * step) / n_steps
+        sin_t = (n1 / n2) * math.sin(theta_i)
+        if sin_t >= 1.0:
+            rs = 1.0
+            rp = 1.0
+        else:
+            theta_t = math.asin(sin_t)
+            cos_i = math.cos(theta_i)
+            cos_t = math.cos(theta_t)
+            rs = ((n1 * cos_i - n2 * cos_t) / (n1 * cos_i + n2 * cos_t)) ** 2
+            rp = ((n1 * cos_t - n2 * cos_i) / (n1 * cos_t + n2 * cos_i)) ** 2
+        min_rp = min(min_rp, rp)
+        last_rs = rs
+        if step in sample_idx:
+            samples.append({"incidence_rad": theta_i, "reflectance_s": rs, "reflectance_p": rp})
+
+    return {
+        "min_reflectance_p": min_rp,
+        "final_reflectance_s": last_rs,
+        "samples": samples,
+    }
+
+
+def _sim_venturi_pressure_profile(duration_s: float = 1.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    length_m = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    d1 = validate_finite(params.get("diameter1_m", 0.1), "diameter1_m", positive=True)
+    d2 = validate_finite(params.get("diameter2_m", 0.05), "diameter2_m", positive=True)
+    v1 = validate_finite(params.get("velocity1_mps", 1.5), "velocity1_mps", nonnegative=True)
+    rho = validate_finite(params.get("fluid_density_kg_m3", 1000.0), "fluid_density_kg_m3", positive=True)
+    p1 = validate_finite(params.get("inlet_pressure_pa", 101325.0), "inlet_pressure_pa", positive=True)
+
+    total_head = p1 + 0.5 * rho * v1 * v1
+    a1 = math.pi * (0.5 * d1) ** 2
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    min_p = total_head
+    max_err = 0.0
+    for step in range(n_steps + 1):
+        x = (length_m * step) / n_steps
+        throat_weight = math.sin(math.pi * x / length_m) ** 2
+        d_x = d1 - (d1 - d2) * throat_weight
+        a_x = math.pi * (0.5 * d_x) ** 2
+        v_x = v1 * (a1 / a_x)
+        p_x = total_head - 0.5 * rho * v_x * v_x
+        min_p = min(min_p, p_x)
+        max_err = max(max_err, abs((p_x + 0.5 * rho * v_x * v_x) - total_head))
+        if step in sample_idx:
+            samples.append({"x_m": x, "velocity_mps": v_x, "pressure_pa": p_x})
+
+    return {
+        "min_pressure_pa": min_p,
+        "max_conservation_error": max_err,
+        "samples": samples,
+    }
+
+
+def _sim_relativistic_muon_flux(duration_s: float = 10000.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    beta = validate_finite(params.get("beta", 0.995), "beta", positive=True)
+    if beta >= 1.0:
+        raise ValueError("beta must be < 1.0")
+    tau0 = validate_finite(params.get("proper_lifetime_s", 2.19698e-6), "proper_lifetime_s", positive=True)
+    n0 = validate_finite(params.get("initial_flux", 1000.0), "initial_flux", nonnegative=True)
+    c_light = 299792458.0
+    gamma = 1.0 / math.sqrt(1.0 - beta * beta)
+    decay_per_m = 1.0 / (beta * c_light * gamma * tau0)
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(n0, 0.0),
+        rhs=lambda _z, y: (-decay_per_m * y[0], decay_per_m * y[0]),
+        state_names=("surviving_flux", "decayed_flux"),
+        invariant_fn=lambda _z, y: y[0] + y[1],
+        sample_count=sample_count,
+    )
+
+
+def _sim_butler_volmer_sweep(duration_s: float = 0.25, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_eta = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    j0 = validate_finite(params.get("exchange_current_a_m2", 1.0), "exchange_current_a_m2", positive=True)
+    alpha = validate_finite(params.get("alpha_transfer", 0.5), "alpha_transfer", positive=True)
+    if alpha >= 1.0:
+        raise ValueError("alpha_transfer must be < 1.0")
+    n_e = validate_positive_int(params.get("n_electrons", 1), "n_electrons")
+    temp = validate_finite(params.get("temperature_k", 298.15), "temperature_k", positive=True)
+    f_rt = (n_e * 96485.33212) / (8.314462618 * temp)
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    last_j = 0.0
+    for step in range(n_steps + 1):
+        eta = -max_eta + (2.0 * max_eta * step) / n_steps
+        j_net = j0 * (math.exp(alpha * f_rt * eta) - math.exp(-(1.0 - alpha) * f_rt * eta))
+        last_j = j_net
+        if step in sample_idx:
+            samples.append({"overpotential_v": eta, "net_current_a_m2": j_net})
+
+    return {
+        "final_net_current_a_m2": last_j,
+        "samples": samples,
+    }
+
+
+def _sim_central_dogma_expression(duration_s: float = 3600.0, steps: int = 360, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    km = validate_finite(params.get("transcription_rate_per_s", 0.05), "transcription_rate_per_s", nonnegative=True)
+    gm = validate_finite(params.get("mrna_decay_per_s", 0.002), "mrna_decay_per_s", positive=True)
+    kp = validate_finite(params.get("translation_rate_per_s", 0.1), "translation_rate_per_s", nonnegative=True)
+    gp = validate_finite(params.get("protein_decay_per_s", 0.0005), "protein_decay_per_s", positive=True)
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(0.0, 0.0, 0.0),
+        rhs=lambda _t, y: (
+            km - gm * y[0],
+            kp * y[0] - gp * y[1],
+            gm * y[0],
+        ),
+        state_names=("mrna_count", "protein_count", "decayed_mrna"),
+        invariant_fn=lambda t, y: y[0] + y[2] - km * t,
+        sample_count=sample_count,
+    )
+
+
+def _sim_seismic_ps_travel_sweep(duration_s: float = 120000.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_dist = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    vp = validate_finite(params.get("vp_mps", 6500.0), "vp_mps", positive=True)
+    vs = validate_finite(params.get("vs_mps", 3700.0), "vs_mps", positive=True)
+    if vp <= vs:
+        raise ValueError("vp_mps must be > vs_mps")
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    last_lag = 0.0
+    for step in range(n_steps + 1):
+        dist = (max_dist * step) / n_steps
+        tp = dist / vp
+        ts = dist / vs
+        last_lag = ts - tp
+        if step in sample_idx:
+            samples.append({"distance_m": dist, "p_travel_time_s": tp, "s_travel_time_s": ts, "ps_lag_s": last_lag})
+
+    return {
+        "final_ps_lag_s": last_lag,
+        "samples": samples,
+    }
+
+
 EXAM_SIM_CATALOG = {
     "atwood_incline_motion": _sim_atwood_incline,
     "conical_pendulum_3d": _sim_conical_pendulum,
@@ -2083,6 +2249,12 @@ EXAM_SIM_CATALOG = {
     "chemostat_monod_sim": _sim_chemostat_monod,
     "pcr_amplification_sim": _sim_pcr_amplification,
     "hydrostatic_atmosphere_profile": _sim_hydrostatic_atmosphere,
+    "fresnel_incidence_sweep": _sim_fresnel_incidence_sweep,
+    "venturi_pressure_profile": _sim_venturi_pressure_profile,
+    "relativistic_muon_flux_sim": _sim_relativistic_muon_flux,
+    "butler_volmer_overpotential_sweep": _sim_butler_volmer_sweep,
+    "central_dogma_expression_sim": _sim_central_dogma_expression,
+    "seismic_ps_travel_sweep": _sim_seismic_ps_travel_sweep,
 }
 
 
