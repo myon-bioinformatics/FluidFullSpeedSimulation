@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 45)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 51)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1360,6 +1360,23 @@ class TestExamScienceSims(unittest.TestCase):
         geo = simulate_exam_system("crustal_geotherm_1d", sample_count=4)
         self.assertLessEqual(float(geo["cfl_factor"]), 1.0)
         self.assertGreater(float(geo["mid_temp_k"]), 288.0)
+        couette = simulate_exam_system("couette_viscous_1d", sample_count=4)
+        self.assertLessEqual(float(couette["cfl_factor"]), 1.0)
+        self.assertGreater(float(couette["mid_speed_mps"]), 0.0)
+        self.assertLess(float(couette["mid_speed_mps"]), 1.0)
+        grating = simulate_exam_system("diffraction_grating_sweep", sample_count=4)
+        self.assertAlmostEqual(float(grating["peak_intensity"]), 1.0, places=9)
+        vib = simulate_exam_system("diatomic_bond_verlet", sample_count=4)
+        self.assertLess(float(vib["max_energy_error"]), 1e-3)
+        pk = simulate_exam_system("repeated_dosing_pk_sim", sample_count=4)
+        self.assertLess(float(pk["max_mass_balance_error"]), 1e-8)
+        self.assertGreater(float(pk["total_dosed_mg"]), 100.0)
+        wf = simulate_exam_system("wright_fisher_drift_sim", sample_count=4)
+        self.assertLess(float(wf["max_conservation_error"]), 1e-12)
+        self.assertLess(float(wf["expected_heterozygosity"]), 0.5)
+        tidal = simulate_exam_system("tidal_potential_gradient_sweep", sample_count=4)
+        self.assertGreater(float(tidal["rigid_roche_limit_m"]), 0.0)
+        self.assertGreater(float(tidal["final_tidal_ratio"]), 0.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1385,6 +1402,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("ekman_depth_spiral", latitude_deg=0.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("torricelli_tank_drain", orifice_area_m2=2.0, tank_area_m2=1.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("couette_viscous_1d", duration_s=1.0, steps=10)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("wright_fisher_drift_sim", h0=1.2)
 
 
 if __name__ == "__main__":
