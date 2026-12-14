@@ -32,7 +32,7 @@ def run_generalized_rk4(
 
     state = tuple(validate_finite(val, name) for val, name in zip(initial_state, state_names))
     dt = t_end / n_steps
-    inv0 = invariant_fn(0.0, state) if invariant_fn is not None else 0.0
+    inv0 = validate_finite(invariant_fn(0.0, state), "initial_invariant") if invariant_fn is not None else None
     max_inv_err = 0.0
 
     sample_idx = sample_indices(n_steps, n_samples)
@@ -46,16 +46,16 @@ def run_generalized_rk4(
         t_cur = (step - 1) * dt
         state = rk4_step(rhs, t_cur, state, dt)
         t_next = step * dt
-        if invariant_fn is not None:
-            inv_now = invariant_fn(t_next, state)
-            max_inv_err = max(max_inv_err, abs(inv_now - inv0))
+        if invariant_fn is not None and inv0 is not None:
+            inv_now = validate_finite(invariant_fn(t_next, state), "invariant")
+            max_inv_err = max(max_inv_err, validate_finite(abs(inv_now - inv0), "invariant_error"))
         if step in sample_idx:
             row = {"time_s": t_next}
             row.update({name: val for name, val in zip(state_names, state)})
             samples.append(row)
 
     result: dict[str, Any] = {name: val for name, val in zip(state_names, state)}
-    result["max_invariant_error"] = max_inv_err
+    result["max_invariant_error"] = max_inv_err if inv0 is not None else None
     result["samples"] = samples
     return result
 
@@ -82,7 +82,7 @@ def run_generalized_verlet(
     q = tuple(validate_finite(val, name) for val, name in zip(q0, q_names))
     v = tuple(validate_finite(val, name) for val, name in zip(v0, v_names))
     dt = t_end / n_steps
-    e0 = energy_fn(q, v)
+    e0 = validate_finite(energy_fn(q, v), "initial_energy")
     max_err = 0.0
 
     sample_idx = sample_indices(n_steps, n_samples)
@@ -101,8 +101,8 @@ def run_generalized_verlet(
         v = tuple(vhi + 0.5 * dt * ani for vhi, ani in zip(v_half, acc_next))
         acc = acc_next
 
-        e_now = energy_fn(q, v)
-        max_err = max(max_err, abs(e_now - e0))
+        e_now = validate_finite(energy_fn(q, v), "energy")
+        max_err = max(max_err, validate_finite(abs(e_now - e0), "energy_error"))
         if step in sample_idx:
             row = {"time_s": step * dt}
             row.update({name: val for name, val in zip(q_names, q)})

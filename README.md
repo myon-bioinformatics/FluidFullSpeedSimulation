@@ -172,17 +172,17 @@ ex:A f:volume 3 .                            # 初めの量（ほかは 0）
 <urn:example:すぐ流す> f:tau <urn:onto:variable:epsilon> ; f:direction "forward" .
 ```
 
-🪄 文書の原稿（Markdown＋TOON の `ffss:` 図）は `simulate_cases(block)` で計算する。1 つの回路（`circuit`）と条件（`cases`: 各管の開き `openings`）を渡すと、観測する槽（`observe`）の水位の推移と総量の誤差（整数単位）を条件ごとに返す。図を描くのは呼び出し側（DRAgoWing など）。
+🪄 文書の原稿（Markdown＋TOON の `ffss:` 図）は `simulate_cases(block)` で計算する。1 つの回路（`circuit`）と条件（`cases`: 各管の開き `openings`）を渡すと、観測する槽（`observe`）の指定量（`quantity: volume` は体積、`quantity: head` は水位、`unit` はその表示単位）の推移と総量の誤差（整数単位）を条件ごとに返す。図を描くのは呼び出し側（DRAgoWing など）。
 
 ```python
 from fluidlib.moniac_engine import simulate_cases
-simulate_cases({"unit": "電荷", "observe": "c", "node_labels": {"c": "コンデンサ"},
-                "circuit": {"dt": 1, "t_end": 10, "tanks": [{"name": "c", "area": 1, "volume": 100}, {"name": "g", "area": 1, "volume": 0}],
+simulate_cases({"unit": "電荷", "observe": "c", "quantity": "volume", "node_labels": {"c": "コンデンサ"},
+                "circuit": {"dt": 1, "t_end": 10, "tanks": [{"name": "c", "area": 2, "volume": 100}, {"name": "g", "area": 1, "volume": 0}],
                             "links": [{"law": "valve", "src": "c", "dst": "g", "tau": 2, "delay": 0}]},
                 "cases": [{"label": "RC = 2", "openings": [1]}, {"label": "RC = 8", "openings": [0.25]}]})
 ```
 
-🖥️ 同じ原稿を `case_terminal(block, frames=11)` に渡すと、条件ごとに ⏱️ 時刻のコマを返す。各コマはすべての槽の水位（🟦/⬜ の棒と数値）とすべての管の流量を並べ、リッチマークダウンの `terminal` の値（`{"title", "frames": [{"label", "lines"}]}`）としてそのまま PSWB に渡せる。
+🖥️ 同じ原稿を `case_terminal(block, frames=11)` に渡すと、条件ごとに ⏱️ 時刻のコマを返す。各コマはすべての槽の水位（🟦/⬜ の棒と数値）・内部量を区別し、すべての管の流量を並べ、リッチマークダウンの `terminal` の値（`{"title", "frames": [{"label", "lines"}]}`）としてそのまま PSWB に渡せる。
 
 📦 係数を変えて流し続けるときは `build(新しい spec).carry(今の回路)`（槽と遅れの管の中身を引き継ぐ。`add={槽: 量}` で ⚡ 刺激）。
 
