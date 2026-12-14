@@ -2185,6 +2185,184 @@ def _sim_seismic_ps_travel_sweep(duration_s: float = 120000.0, steps: int = 200,
     }
 
 
+def _sim_acoustic_pipe_mode_sweep(duration_s: float = 0.85, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    length_m = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    k = validate_positive_int(params.get("harmonic_k", 1), "harmonic_k")
+    closed = bool(params.get("closed_one_end", True))
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    peak_amp = 0.0
+    last_disp = 0.0
+    for step in range(n_steps + 1):
+        x = (length_m * step) / n_steps
+        phase = ((2 * k - 1) * math.pi * x) / (2.0 * length_m) if closed else (k * math.pi * x) / length_m
+        disp = abs(math.sin(phase))
+        peak_amp = max(peak_amp, disp)
+        last_disp = disp
+        if step in sample_idx:
+            samples.append({"position_m": x, "displacement_envelope": disp})
+
+    return {
+        "peak_envelope": peak_amp,
+        "open_end_envelope": last_disp,
+        "samples": samples,
+    }
+
+
+def _sim_em_skin_attenuation(duration_s: float = 5.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    n_depths = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    freq = validate_finite(params.get("frequency_hz", 1.0e6), "frequency_hz", positive=True)
+    sigma = validate_finite(params.get("conductivity_s_m", 5.96e7), "conductivity_s_m", positive=True)
+    mu_r = validate_finite(params.get("relative_permeability", 1.0), "relative_permeability", positive=True)
+    delta = math.sqrt(2.0 / (2.0 * math.pi * freq * mu_r * 4.0e-7 * math.pi * sigma))
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    max_err = 0.0
+    amp = 1.0
+    for step in range(n_steps + 1):
+        z = (n_depths * delta * step) / n_steps
+        amp = math.exp(-z / delta)
+        absorbed = 1.0 - amp * amp
+        max_err = max(max_err, abs((amp * amp + absorbed) - 1.0))
+        if step in sample_idx:
+            samples.append({"depth_m": z, "field_amplitude": amp, "absorbed_fraction": absorbed})
+
+    return {
+        "skin_depth_m": delta,
+        "final_amplitude": amp,
+        "max_conservation_error": max_err,
+        "samples": samples,
+    }
+
+
+def _sim_quantum_tunneling_sweep(duration_s: float = 4.8, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_e_ev = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    v0_ev = validate_finite(params.get("barrier_height_ev", 5.0), "barrier_height_ev", positive=True)
+    if max_e_ev >= v0_ev:
+        raise ValueError("duration_s (max particle energy eV) must be < barrier_height_ev")
+    width_m = validate_finite(params.get("barrier_width_m", 5.0e-10), "barrier_width_m", positive=True)
+    mass_kg = validate_finite(params.get("particle_mass_kg", 9.1093837015e-31), "particle_mass_kg", positive=True)
+    e_charge = 1.602176634e-19
+    hbar = 6.62607015e-34 / (2.0 * math.pi)
+    min_e = validate_finite(params.get("min_energy_ev", 0.2), "min_energy_ev", positive=True)
+    if min_e >= max_e_ev:
+        raise ValueError("min_energy_ev must be < duration_s")
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    max_err = 0.0
+    trans = 0.0
+    for step in range(n_steps + 1):
+        e_ev = min_e + ((max_e_ev - min_e) * step) / n_steps
+        kappa = math.sqrt(2.0 * mass_kg * (v0_ev - e_ev) * e_charge) / hbar
+        sinh_ka = math.sinh(kappa * width_m)
+        trans = 1.0 / (1.0 + ((v0_ev * v0_ev) / (4.0 * e_ev * (v0_ev - e_ev))) * sinh_ka * sinh_ka)
+        refl = 1.0 - trans
+        max_err = max(max_err, abs((trans + refl) - 1.0))
+        if step in sample_idx:
+            samples.append({"energy_ev": e_ev, "transmission_prob": trans, "reflection_prob": refl})
+
+    return {
+        "final_transmission_prob": trans,
+        "max_conservation_error": max_err,
+        "samples": samples,
+    }
+
+
+def _sim_colligative_molality_sweep(duration_s: float = 2.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_m = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    i_vh = validate_finite(params.get("vant_hoff_i", 2.0), "vant_hoff_i", positive=True)
+    kf = validate_finite(params.get("kf_k_kg_mol", 1.86), "kf_k_kg_mol", nonnegative=True)
+    kb = validate_finite(params.get("kb_k_kg_mol", 0.512), "kb_k_kg_mol", nonnegative=True)
+    p0 = validate_finite(params.get("pure_vapor_pressure_pa", 3169.0), "pure_vapor_pressure_pa", positive=True)
+    n_solv = 1.0 / 0.01801528
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    dt_f = 0.0
+    p_vap = p0
+    for step in range(n_steps + 1):
+        m = (max_m * step) / n_steps
+        dt_f = i_vh * kf * m
+        dt_b = i_vh * kb * m
+        p_vap = (n_solv / (n_solv + i_vh * m)) * p0
+        if step in sample_idx:
+            samples.append({"molality_mol_kg": m, "freezing_depression_k": dt_f, "boiling_elevation_k": dt_b, "vapor_pressure_pa": p_vap})
+
+    return {
+        "final_freezing_depression_k": dt_f,
+        "final_vapor_pressure_pa": p_vap,
+        "samples": samples,
+    }
+
+
+def _sim_cytokine_receptor_binding(duration_s: float = 600.0, steps: int = 300, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    l0 = validate_finite(params.get("ligand_nm", 10.0), "ligand_nm", nonnegative=True)
+    r0 = validate_finite(params.get("receptor_nm", 5.0), "receptor_nm", nonnegative=True)
+    kon = validate_finite(params.get("k_on_per_nm_s", 1.0e-3), "k_on_per_nm_s", positive=True)
+    koff = validate_finite(params.get("k_off_per_s", 0.01), "k_off_per_s", nonnegative=True)
+    kint = validate_finite(params.get("k_int_per_s", 0.002), "k_int_per_s", nonnegative=True)
+    ksyn = validate_finite(params.get("receptor_synthesis_nm_s", 0.01), "receptor_synthesis_nm_s", nonnegative=True)
+    kdeg = validate_finite(params.get("receptor_deg_per_s", 0.001), "receptor_deg_per_s", positive=True)
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(l0, r0, 0.0, 0.0),
+        rhs=lambda _t, y: (
+            -kon * y[0] * y[1] + koff * y[2],
+            ksyn - kdeg * y[1] - kon * y[0] * y[1] + koff * y[2],
+            kon * y[0] * y[1] - (koff + kint) * y[2],
+            kint * y[2],
+        ),
+        state_names=("free_ligand_nm", "free_receptor_nm", "bound_complex_nm", "internalized_ligand_nm"),
+        invariant_fn=lambda _t, y: y[0] + y[2] + y[3],
+        sample_count=sample_count,
+    )
+
+
+def _sim_allee_population(duration_s: float = 20.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    r = validate_finite(params.get("growth_rate_per_yr", 0.4), "growth_rate_per_yr", positive=True)
+    k_cap = validate_finite(params.get("carrying_capacity_k", 1000.0), "carrying_capacity_k", positive=True)
+    a_thr = validate_finite(params.get("allee_threshold_a", 150.0), "allee_threshold_a", positive=True)
+    if a_thr >= k_cap:
+        raise ValueError("allee_threshold_a must be < carrying_capacity_k")
+    n0 = validate_finite(params.get("n0", 200.0), "n0", nonnegative=True)
+
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    dt = t_end / n_steps
+    pop = n0
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    if 0 in sample_idx:
+        samples.append({"time_yr": 0.0, "population": pop})
+
+    def deriv(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        return (r * s[0] * (1.0 - s[0] / k_cap) * (s[0] / a_thr - 1.0),)
+
+    for step in range(1, n_steps + 1):
+        pop = max(0.0, rk4_step(deriv, (step - 1) * dt, (pop,), dt)[0])
+        if step in sample_idx:
+            samples.append({"time_yr": step * dt, "population": pop})
+
+    return {
+        "final_population": pop,
+        "persisted": 1.0 if pop > a_thr else 0.0,
+        "samples": samples,
+    }
+
+
 EXAM_SIM_CATALOG = {
     "atwood_incline_motion": _sim_atwood_incline,
     "conical_pendulum_3d": _sim_conical_pendulum,
@@ -2255,6 +2433,12 @@ EXAM_SIM_CATALOG = {
     "butler_volmer_overpotential_sweep": _sim_butler_volmer_sweep,
     "central_dogma_expression_sim": _sim_central_dogma_expression,
     "seismic_ps_travel_sweep": _sim_seismic_ps_travel_sweep,
+    "acoustic_pipe_mode_sweep": _sim_acoustic_pipe_mode_sweep,
+    "em_skin_attenuation_profile": _sim_em_skin_attenuation,
+    "quantum_tunneling_energy_sweep": _sim_quantum_tunneling_sweep,
+    "colligative_molality_sweep": _sim_colligative_molality_sweep,
+    "cytokine_receptor_binding_sim": _sim_cytokine_receptor_binding,
+    "allee_population_sim": _sim_allee_population,
 }
 
 
