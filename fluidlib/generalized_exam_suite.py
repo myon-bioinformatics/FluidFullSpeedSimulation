@@ -970,12 +970,16 @@ def _sim_solubility_kinetics(duration_s: float = 50.0, steps: int = 1000, sample
     c_comm = validate_finite(params.get("common_ion_mol_l", 0.01), "common_ion_mol_l", nonnegative=True)
     s0 = validate_finite(params.get("s0_mol_l", 1.0e-4), "s0_mol_l", positive=True)
 
+    message = "RK4 produced a negative dissolved concentration; increase steps"
+
     def rhs(_t: float, st: tuple[float, ...]) -> tuple[float, ...]:
         s_cur = st[0]
+        if s_cur < 0.0:
+            raise ValueError(message)
         ion_prod = s_cur * (s_cur + c_comm)
         return (-k_precip * (ion_prod - ksp),)
 
-    return run_generalized_rk4(
+    result = run_generalized_rk4(
         duration_s=duration_s,
         steps=steps,
         initial_state=(s0,),
@@ -983,6 +987,11 @@ def _sim_solubility_kinetics(duration_s: float = 50.0, steps: int = 1000, sample
         state_names=("dissolved_mol_l",),
         sample_count=sample_count,
     )
+    # The accepted final state is not passed back into rhs when the run ends.
+    if result["dissolved_mol_l"] < 0.0:
+        raise ValueError(message)
+    return result
+
 
 
 def _sim_mwc_titration(duration_s: float = 10.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:

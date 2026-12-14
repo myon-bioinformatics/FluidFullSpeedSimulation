@@ -1237,6 +1237,16 @@ class TestExamScienceSims(unittest.TestCase):
                                        accel_fn=lambda q: (0.0,), q_names=("q",), v_names=("v",),
                                        energy_fn=lambda q, v: invalid if q[0] > 0 else 0.5)
 
+    def test_solubility_rejects_a_step_that_makes_concentration_negative(self) -> None:
+        model = "solubility_precipitation_kinetics"
+        settings = {"duration_s": 1.0, "k_precip": 10_000.0, "s0_mol_l": 0.001}
+        with self.assertRaisesRegex(ValueError, "negative dissolved concentration"):
+            simulate_exam_system(model, steps=1, **settings)
+        stable = simulate_exam_system(model, steps=1000, sample_count=8, **settings)
+        self.assertGreater(stable["dissolved_mol_l"], 0.0)
+        self.assertLess(stable["dissolved_mol_l"], settings["s0_mol_l"])
+        self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
+
     def test_generalized_exam_sim_catalog(self) -> None:
         self.assertEqual(len(EXAM_SIM_CATALOG), 39)
         for sys_id in EXAM_SIM_CATALOG:
