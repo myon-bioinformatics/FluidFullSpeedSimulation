@@ -1216,7 +1216,7 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_organ_network(organs={})
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 27)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 33)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1285,6 +1285,17 @@ class TestExamScienceSims(unittest.TestCase):
         cosmos = simulate_exam_system("friedmann_flat_cosmos", sample_count=4)
         self.assertGreater(float(cosmos["scale_factor"]), 0.5)
 
+        roll = simulate_exam_system("rigid_body_rolling_energy", sample_count=4)
+        self.assertLess(float(roll["max_energy_error"]), 1e-10)
+        film = simulate_exam_system("thin_film_wavelength_sweep", sample_count=4)
+        self.assertLess(float(film["max_conservation_error"]), 1e-12)
+        mwc = simulate_exam_system("mwc_allosteric_titration", sample_count=4)
+        self.assertLess(float(mwc["max_state_conservation_error"]), 1e-12)
+        ross = simulate_exam_system("ross_macdonald_sim", sample_count=4)
+        self.assertGreater(float(ross["host_infected"]), 0.05)
+        gh_sim = simulate_exam_system("two_layer_greenhouse_relaxation", sample_count=4)
+        self.assertGreater(float(gh_sim["surface_temp_k"]), float(gh_sim["upper_atm_temp_k"]))
+
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
             "x_m",
@@ -1303,6 +1314,8 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("dna_thermal_denaturation", delta_h_j_per_mol=100.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("friedmann_flat_cosmos", omega_m=1.2)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("two_layer_greenhouse_relaxation", emissivity=1.5)
 
 
 if __name__ == "__main__":
