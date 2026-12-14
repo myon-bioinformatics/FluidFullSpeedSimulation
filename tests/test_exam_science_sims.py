@@ -97,6 +97,7 @@ from fluidlib.nephron_urea_sim import simulate_nephron_urea_recycling
 from fluidlib.organ_system_network import perfusion_exchange_rates, simulate_organ_network
 from fluidlib.pharmacokinetics_sim import simulate_two_compartment_pk
 from fluidlib.generalized_exam_suite import (
+    BASE_EXAM_SIM_CATALOG,
     EXAM_SIM_CATALOG,
     simulate_exam_system,
     verify_step_halving_convergence,
@@ -1248,7 +1249,12 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 81)
+        # Exact total is base (81) + each wave module's EXAM_SIMS, asserted in
+        # the wave tests; asserting the total here made every wave edit this
+        # line and conflict with parallel waves.
+        self.assertEqual(len(BASE_EXAM_SIM_CATALOG), 81)
+        self.assertGreaterEqual(len(EXAM_SIM_CATALOG), len(BASE_EXAM_SIM_CATALOG))
+        self.assertTrue(set(BASE_EXAM_SIM_CATALOG) <= set(EXAM_SIM_CATALOG))
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
