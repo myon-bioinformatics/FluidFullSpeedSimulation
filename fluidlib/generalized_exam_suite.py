@@ -1837,6 +1837,188 @@ def _sim_magnetic_rail_braking(duration_s: float = 2.0, steps: int = 400, sample
     )
 
 
+def _sim_damped_harmonic_oscillator(duration_s: float = 2.0, steps: int = 400, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    m = validate_finite(params.get("mass_kg", 1.0), "mass_kg", positive=True)
+    k = validate_finite(params.get("spring_k_n_per_m", 16.0), "spring_k_n_per_m", positive=True)
+    c = validate_finite(params.get("damping_c_n_s_m", 0.8), "damping_c_n_s_m", nonnegative=True)
+    x0 = validate_finite(params.get("x0_m", 0.1), "x0_m")
+    v0 = validate_finite(params.get("v0_mps", 0.0), "v0_mps")
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(x0, v0, 0.0),
+        rhs=lambda _t, y: (
+            y[1],
+            -(k / m) * y[0] - (c / m) * y[1],
+            c * y[1] * y[1],
+        ),
+        state_names=("position_m", "velocity_mps", "dissipated_energy_j"),
+        invariant_fn=lambda _t, y: 0.5 * m * y[1] * y[1] + 0.5 * k * y[0] * y[0] + y[2],
+        sample_count=sample_count,
+    )
+
+
+def _sim_stefan_boltzmann_cooling(duration_s: float = 200.0, steps: int = 400, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    t0 = validate_finite(params.get("temp_initial_k", 1000.0), "temp_initial_k", positive=True)
+    t_env = validate_finite(params.get("temp_env_k", 300.0), "temp_env_k", nonnegative=True)
+    c_th = validate_finite(params.get("heat_capacity_j_k", 100.0), "heat_capacity_j_k", positive=True)
+    area = validate_finite(params.get("area_m2", 0.05), "area_m2", positive=True)
+    eps = validate_finite(params.get("emissivity", 1.0), "emissivity", positive=True)
+    if eps > 1.0:
+        raise ValueError("emissivity must be <= 1.0")
+    k_rad = eps * 5.670374419e-8 * area
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(t0, 0.0),
+        rhs=lambda _t, y: (
+            -(k_rad / c_th) * (y[0] ** 4 - t_env ** 4),
+            k_rad * (y[0] ** 4 - t_env ** 4),
+        ),
+        state_names=("temp_k", "radiated_energy_j"),
+        invariant_fn=lambda _t, y: c_th * y[0] + y[1],
+        sample_count=sample_count,
+    )
+
+
+def _sim_doppler_wavefront_sweep(duration_s: float = 0.8, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_mach = validate_finite(duration_s, "duration_s", positive=True)
+    if max_mach >= 1.0:
+        raise ValueError("duration_s (max source Mach) must be < 1.0")
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    f0 = validate_finite(params.get("source_freq_hz", 440.0), "source_freq_hz", positive=True)
+    vo_mach = validate_finite(params.get("observer_mach", 0.05), "observer_mach")
+    if vo_mach <= -1.0:
+        raise ValueError("observer_mach must be > -1.0")
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    f_obs = f0
+    lam_ratio = 1.0
+    for step in range(n_steps + 1):
+        mach_s = (max_mach * step) / n_steps
+        f_obs = f0 * ((1.0 + vo_mach) / (1.0 - mach_s))
+        lam_ratio = 1.0 - mach_s
+        if step in sample_idx:
+            samples.append({"source_mach": mach_s, "observed_freq_hz": f_obs, "wavelength_ratio": lam_ratio})
+
+    return {
+        "final_observed_freq_hz": f_obs,
+        "final_wavelength_ratio": lam_ratio,
+        "samples": samples,
+    }
+
+
+def _sim_chemostat_monod(duration_s: float = 20.0, steps: int = 400, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    d_rate = validate_finite(params.get("dilution_rate_per_h", 0.2), "dilution_rate_per_h", nonnegative=True)
+    mu_max = validate_finite(params.get("mu_max_per_h", 0.5), "mu_max_per_h", positive=True)
+    ks = validate_finite(params.get("ks_g_l", 0.1), "ks_g_l", positive=True)
+    s_in = validate_finite(params.get("s_in_g_l", 2.0), "s_in_g_l", positive=True)
+    y_xs = validate_finite(params.get("yield_x_s", 0.4), "yield_x_s", positive=True)
+    x0 = validate_finite(params.get("x0_g_l", 0.1), "x0_g_l", positive=True)
+    s0 = validate_finite(params.get("s0_g_l", 1.5), "s0_g_l", nonnegative=True)
+
+    def mu_fn(s_val: float) -> float:
+        return (mu_max * s_val) / (ks + s_val) if s_val > 0.0 else 0.0
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(x0, s0, 0.0, 0.0),
+        rhs=lambda _t, y: (
+            (mu_fn(y[1]) - d_rate) * y[0],
+            d_rate * (s_in - y[1]) - (mu_fn(y[1]) / y_xs) * y[0],
+            d_rate * y[0],
+            d_rate * y[1],
+        ),
+        state_names=("biomass_g_l", "substrate_g_l", "outflow_biomass_g_l", "outflow_substrate_g_l"),
+        invariant_fn=lambda t, y: y[0] + y_xs * y[1] + y[2] + y_xs * y[3] - y_xs * d_rate * s_in * t,
+        sample_count=sample_count,
+    )
+
+
+def _sim_pcr_amplification(duration_s: float = 30.0, steps: int = 30, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    validate_finite(duration_s, "duration_s", positive=True)
+    n_cycles = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    n0 = validate_finite(params.get("n0_copies", 100.0), "n0_copies", positive=True)
+    eff = validate_finite(params.get("efficiency", 0.95), "efficiency", positive=True)
+    if eff > 1.0:
+        raise ValueError("efficiency must be <= 1.0")
+    k_cap = validate_finite(params.get("primer_capacity_copies", 1.0e11), "primer_capacity_copies", positive=True)
+    if k_cap <= n0:
+        raise ValueError("primer_capacity_copies must be > n0_copies")
+
+    copies = n0
+    primers = k_cap - n0
+    max_err = 0.0
+    sample_idx = sample_indices(n_cycles, n_samples)
+    samples: list[dict[str, float]] = []
+    if 0 in sample_idx:
+        samples.append({"cycle": 0.0, "copies": copies, "primer_remaining": primers})
+
+    for cyc in range(1, n_cycles + 1):
+        delta = copies * eff * (primers / k_cap)
+        copies += delta
+        primers -= delta
+        max_err = max(max_err, abs((copies + primers) - k_cap))
+        if cyc in sample_idx:
+            samples.append({"cycle": float(cyc), "copies": copies, "primer_remaining": primers})
+
+    return {
+        "final_copies": copies,
+        "primer_remaining": primers,
+        "max_conservation_error": max_err,
+        "samples": samples,
+    }
+
+
+def _sim_hydrostatic_atmosphere(duration_s: float = 5000.0, steps: int = 250, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    z_max = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    p0 = validate_finite(params.get("surface_pressure_pa", 101325.0), "surface_pressure_pa", positive=True)
+    t0 = validate_finite(params.get("surface_temp_k", 288.15), "surface_temp_k", positive=True)
+    gamma = validate_finite(params.get("lapse_rate_k_per_m", 0.0065), "lapse_rate_k_per_m", nonnegative=True)
+    m_air = validate_finite(params.get("molar_mass_kg_mol", 0.0289644), "molar_mass_kg_mol", positive=True)
+    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    if t0 - gamma * z_max <= 0.0:
+        raise ValueError("altitude exceeds polytropic atmosphere top (T <= 0 K)")
+
+    r_gas = 8.314462618
+    dz = z_max / n_steps if n_steps > 0 else 0.0
+    p_cur = p0
+    max_err = 0.0
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    if 0 in sample_idx:
+        samples.append({"altitude_m": 0.0, "pressure_pa": p_cur, "temperature_k": t0})
+
+    def dp_dz(z_val: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        t_val = t0 - gamma * z_val
+        return (-(s[0] * m_air * g) / (r_gas * t_val),)
+
+    for step in range(1, n_steps + 1):
+        z_prev = (step - 1) * dz
+        p_cur = rk4_step(dp_dz, z_prev, (p_cur,), dz)[0]
+        z_next = step * dz
+        t_next = t0 - gamma * z_next
+        if gamma == 0.0:
+            p_exact = p0 * math.exp(-(m_air * g * z_next) / (r_gas * t0))
+        else:
+            p_exact = p0 * ((t_next / t0) ** ((m_air * g) / (r_gas * gamma)))
+        max_err = max(max_err, abs(p_cur - p_exact) / p0)
+        if step in sample_idx:
+            samples.append({"altitude_m": z_next, "pressure_pa": p_cur, "temperature_k": t_next})
+
+    return {
+        "pressure_pa": p_cur,
+        "max_relative_profile_error": max_err,
+        "samples": samples,
+    }
+
+
 EXAM_SIM_CATALOG = {
     "atwood_incline_motion": _sim_atwood_incline,
     "conical_pendulum_3d": _sim_conical_pendulum,
@@ -1895,6 +2077,12 @@ EXAM_SIM_CATALOG = {
     "lotka_volterra_competition_sim": _sim_lotka_volterra_competition,
     "jukes_cantor_substitution_sim": _sim_jukes_cantor_substitution,
     "magnetic_rail_braking_sim": _sim_magnetic_rail_braking,
+    "damped_harmonic_oscillator_sim": _sim_damped_harmonic_oscillator,
+    "stefan_boltzmann_cooling_sim": _sim_stefan_boltzmann_cooling,
+    "doppler_wavefront_sweep": _sim_doppler_wavefront_sweep,
+    "chemostat_monod_sim": _sim_chemostat_monod,
+    "pcr_amplification_sim": _sim_pcr_amplification,
+    "hydrostatic_atmosphere_profile": _sim_hydrostatic_atmosphere,
 }
 
 

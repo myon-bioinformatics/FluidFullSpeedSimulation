@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 57)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 63)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1394,6 +1394,23 @@ class TestExamScienceSims(unittest.TestCase):
         rail = simulate_exam_system("magnetic_rail_braking_sim", sample_count=4)
         self.assertLess(float(rail["max_invariant_error"]), 1e-9)
         self.assertGreater(float(rail["joule_heat_j"]), 0.0)
+        damped = simulate_exam_system("damped_harmonic_oscillator_sim", sample_count=4)
+        self.assertLess(float(damped["max_invariant_error"]), 1e-9)
+        self.assertGreater(float(damped["dissipated_energy_j"]), 0.0)
+        sb = simulate_exam_system("stefan_boltzmann_cooling_sim", sample_count=4)
+        self.assertLess(float(sb["max_invariant_error"]), 1e-9)
+        self.assertLess(float(sb["temp_k"]), 1000.0)
+        dop = simulate_exam_system("doppler_wavefront_sweep", sample_count=4)
+        self.assertGreater(float(dop["final_observed_freq_hz"]), 440.0)
+        chemo = simulate_exam_system("chemostat_monod_sim", sample_count=4)
+        self.assertLess(float(chemo["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(chemo["biomass_g_l"]), 0.1)
+        pcr = simulate_exam_system("pcr_amplification_sim", sample_count=4)
+        self.assertLess(float(pcr["max_conservation_error"]) / 1.0e11, 1e-12)
+        self.assertGreater(float(pcr["final_copies"]), 1.0e8)
+        atm = simulate_exam_system("hydrostatic_atmosphere_profile", sample_count=4)
+        self.assertLess(float(atm["max_relative_profile_error"]), 1e-10)
+        self.assertLess(float(atm["pressure_pa"]), 101325.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1427,6 +1444,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("bragg_reflection_sweep", duration_s=2.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("magnetic_rail_braking_sim", incline_deg=95.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("doppler_wavefront_sweep", duration_s=1.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("hydrostatic_atmosphere_profile", duration_s=50000.0)
 
 
 class TorricelliDrainTests(unittest.TestCase):
