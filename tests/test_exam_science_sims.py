@@ -1216,7 +1216,7 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_organ_network(organs={})
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 33)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 39)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1296,6 +1296,20 @@ class TestExamScienceSims(unittest.TestCase):
         gh_sim = simulate_exam_system("two_layer_greenhouse_relaxation", sample_count=4)
         self.assertGreater(float(gh_sim["surface_temp_k"]), float(gh_sim["upper_atm_temp_k"]))
 
+        well = simulate_exam_system("infinite_well_probability_sweep", sample_count=4)
+        self.assertLess(float(well["max_norm_error"]), 1e-6)
+        rc_lp = simulate_exam_system("rc_lowpass_transient", sample_count=4)
+        self.assertLess(float(rc_lp["max_invariant_error"]), 1e-7)
+        buf = simulate_exam_system("buffer_perturbation_sweep", sample_count=4)
+        self.assertLess(float(buf["max_charge_residual"]), 1e-12)
+        cable = simulate_exam_system("neural_cable_1d_diffusion", sample_count=4)
+        self.assertLessEqual(float(cable["cfl_factor"]), 1.0)
+        self.assertGreater(float(cable["mid_voltage_mv"]), 0.0)
+        sat_pk = simulate_exam_system("saturable_pk_sim", sample_count=4)
+        self.assertLess(float(sat_pk["max_invariant_error"]), 1e-8)
+        ekman = simulate_exam_system("ekman_depth_spiral", sample_count=4)
+        self.assertGreater(float(ekman["mass_transport_x_kg_m_s"]), 0.0)
+
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
             "x_m",
@@ -1316,6 +1330,8 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("friedmann_flat_cosmos", omega_m=1.2)
         with self.assertRaises(ValueError):
             simulate_exam_system("two_layer_greenhouse_relaxation", emissivity=1.5)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("ekman_depth_spiral", latitude_deg=0.0)
 
 
 if __name__ == "__main__":

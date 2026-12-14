@@ -1078,6 +1078,210 @@ def _sim_two_layer_greenhouse(duration_s: float = 200.0, steps: int = 1000, samp
     )
 
 
+def _sim_infinite_well_sweep(duration_s: float = 1.0e-9, steps: int = 400, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    length = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    n_q = validate_positive_int(params.get("quantum_n", 2), "quantum_n")
+
+    dx = length / n_steps
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    integral_prob = 0.0
+    prev_p = 0.0
+    for step in range(n_steps + 1):
+        x = step * dx
+        psi = math.sqrt(2.0 / length) * math.sin((n_q * math.pi * x) / length)
+        prob = psi * psi
+        if step > 0:
+            integral_prob += 0.5 * (prev_p + prob) * dx
+        prev_p = prob
+        if step in sample_idx:
+            samples.append({"x_m": x, "prob_density_per_m": prob, "cumulative_prob": integral_prob})
+
+    return {
+        "total_probability": integral_prob,
+        "max_norm_error": abs(integral_prob - 1.0),
+        "samples": samples,
+    }
+
+
+def _sim_rc_lowpass_transient(duration_s: float = 0.02, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    r = validate_finite(params.get("resistance_ohm", 1000.0), "resistance_ohm", positive=True)
+    c = validate_finite(params.get("capacitance_f", 1.0e-6), "capacitance_f", positive=True)
+    omega = validate_finite(params.get("omega_rad_s", 1000.0), "omega_rad_s", nonnegative=True)
+    v_peak = validate_finite(params.get("v_peak_v", 5.0), "v_peak_v", nonnegative=True)
+    tau = r * c
+
+    def rhs(t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        vc, e_in, e_diss = s
+        vin = v_peak * math.sin(omega * t)
+        curr = (vin - vc) / r
+        return (curr / c, vin * curr, r * curr * curr)
+
+    def energy_bal(_t: float, s: tuple[float, ...]) -> float:
+        vc, e_in, e_diss = s
+        return 0.5 * c * vc * vc + e_diss - e_in
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(0.0, 0.0, 0.0),
+        rhs=rhs,
+        state_names=("v_cap_v", "energy_input_j", "energy_dissipated_j"),
+        invariant_fn=energy_bal,
+        sample_count=sample_count,
+    )
+
+
+def _sim_buffer_perturbation(duration_s: float = 0.02, steps: int = 100, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_oh = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    c_tot = validate_finite(params.get("total_acid_mol_l", 0.1), "total_acid_mol_l", positive=True)
+    c_base0 = validate_finite(params.get("initial_base_mol_l", 0.05), "initial_base_mol_l", nonnegative=True)
+    ka = validate_finite(params.get("ka", 1.8e-5), "ka", positive=True)
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    max_res = 0.0
+    ph_cur = 7.0
+    for step in range(n_steps + 1):
+        cb = c_base0 + (max_oh * step) / n_steps
+
+        def _res(ph_val: float) -> float:
+            h = 10.0 ** (-ph_val)
+            return (h + cb) - (1.0e-14 / h + c_tot * ka / (h + ka))
+
+        lo, hi = 0.0, 14.0
+        for _ in range(70):
+            mid = 0.5 * (lo + hi)
+            if _res(mid) > 0.0:
+                lo = mid
+            else:
+                hi = mid
+        ph_cur = 0.5 * (lo + hi)
+        max_res = max(max_res, abs(_res(ph_cur)))
+        if step in sample_idx:
+            samples.append({"added_base_mol_l": cb - c_base0, "ph": ph_cur})
+
+    return {
+        "final_ph": ph_cur,
+        "max_charge_residual": max_res,
+        "samples": samples,
+    }
+
+
+def _sim_neural_cable_diffusion(duration_s: float = 0.01, steps: int = 500, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    n_nodes = validate_positive_int(params.get("num_nodes", 41), "num_nodes")
+    if n_nodes < 5:
+        raise ValueError("num_nodes must be >= 5")
+    length_cm = validate_finite(params.get("length_cm", 0.5), "length_cm", positive=True)
+    lam_cm = validate_finite(params.get("space_constant_cm", 0.158113883), "space_constant_cm", positive=True)
+    tau_s = validate_finite(params.get("time_constant_s", 0.01), "time_constant_s", positive=True)
+    v0_mv = validate_finite(params.get("v0_mv", 20.0), "v0_mv")
+
+    dx = length_cm / (n_nodes - 1)
+    dt = t_end / n_steps
+    alpha = (lam_cm * lam_cm * dt) / (tau_s * dx * dx)
+    decay = dt / tau_s
+    if 2.0 * alpha + decay > 1.0:
+        raise ValueError("explicit cable diffusion CFL violated")
+
+    v = [0.0] * n_nodes
+    v[0] = v0_mv
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    if 0 in sample_idx:
+        samples.append({"time_s": 0.0, "mid_voltage_mv": v[n_nodes // 2], "end_voltage_mv": v[-1]})
+
+    for step in range(1, n_steps + 1):
+        v_next = list(v)
+        v_next[0] = v0_mv
+        for i in range(1, n_nodes - 1):
+            v_next[i] = v[i] + alpha * (v[i + 1] - 2.0 * v[i] + v[i - 1]) - decay * v[i]
+        # Sealed end Neumann boundary at i = n_nodes - 1
+        v_next[-1] = v[-1] + alpha * (2.0 * v[-2] - 2.0 * v[-1]) - decay * v[-1]
+        v = v_next
+        if step in sample_idx:
+            samples.append({"time_s": step * dt, "mid_voltage_mv": v[n_nodes // 2], "end_voltage_mv": v[-1]})
+
+    return {
+        "mid_voltage_mv": v[n_nodes // 2],
+        "end_voltage_mv": v[-1],
+        "cfl_factor": 2.0 * alpha + decay,
+        "samples": samples,
+    }
+
+
+def _sim_saturable_pk(duration_s: float = 4.0, steps: int = 800, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    c0 = validate_finite(params.get("c0_mg_l", 20.0), "c0_mg_l", positive=True)
+    vmax = validate_finite(params.get("v_max_mg_l_h", 4.0), "v_max_mg_l_h", positive=True)
+    km = validate_finite(params.get("km_mg_l", 5.0), "km_mg_l", positive=True)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(c0,),
+        rhs=lambda _t, s: (-(vmax * max(0.0, s[0])) / (km + max(0.0, s[0])),),
+        state_names=("conc_mg_l",),
+        invariant_fn=lambda t, s: s[0] - c0 + km * math.log(max(s[0], 1e-30) / c0) + vmax * t,
+        sample_count=sample_count,
+    )
+
+
+def _sim_ekman_spiral(duration_s: float = 120.0, steps: int = 600, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    z_max = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    tau0 = validate_finite(params.get("wind_stress_pa", 0.1), "wind_stress_pa", nonnegative=True)
+    az = validate_finite(params.get("eddy_viscosity_m2_s", 0.02), "eddy_viscosity_m2_s", positive=True)
+    lat = validate_finite(params.get("latitude_deg", 35.0), "latitude_deg")
+    if abs(lat) > 90.0 or lat == 0.0:
+        raise ValueError("latitude_deg must be non-zero in [-90, 90]")
+    rho = validate_finite(params.get("water_density_kg_m3", 1025.0), "water_density_kg_m3", positive=True)
+
+    f = 2.0 * 7.2921159e-5 * math.sin(math.radians(lat))
+    d_e = math.pi * math.sqrt((2.0 * az) / abs(f))
+    a_scale = math.pi / d_e
+    v0 = tau0 / (rho * math.sqrt(az * abs(f)))
+    sign_f = 1.0 if f > 0.0 else -1.0
+
+    dz = z_max / n_steps
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    u_trans = 0.0
+    v_trans = 0.0
+    prev_u = 0.0
+    prev_v = 0.0
+    for step in range(n_steps + 1):
+        z = step * dz
+        decay = math.exp(-a_scale * z)
+        ang = 0.25 * math.pi - a_scale * z
+        # Wind along +y => surface current 45 deg to the right (+x, +y) in N. hemisphere
+        u = sign_f * v0 * decay * math.cos(ang)
+        v = v0 * decay * math.sin(ang)
+        if step > 0:
+            u_trans += 0.5 * (prev_u + u) * dz
+            v_trans += 0.5 * (prev_v + v) * dz
+        prev_u, prev_v = u, v
+        if step in sample_idx:
+            samples.append({"depth_m": z, "u_mps": u, "v_mps": v})
+
+    mass_trans_x = rho * u_trans
+    mass_trans_y = rho * v_trans
+    return {
+        "ekman_depth_m": d_e,
+        "mass_transport_x_kg_m_s": mass_trans_x,
+        "mass_transport_y_kg_m_s": mass_trans_y,
+        "theoretical_mass_transport_kg_m_s": tau0 / f,
+        "samples": samples,
+    }
+
+
 EXAM_SIM_CATALOG = {
     "atwood_incline_motion": _sim_atwood_incline,
     "conical_pendulum_3d": _sim_conical_pendulum,
@@ -1112,6 +1316,12 @@ EXAM_SIM_CATALOG = {
     "mwc_allosteric_titration": _sim_mwc_titration,
     "ross_macdonald_sim": _sim_ross_macdonald,
     "two_layer_greenhouse_relaxation": _sim_two_layer_greenhouse,
+    "infinite_well_probability_sweep": _sim_infinite_well_sweep,
+    "rc_lowpass_transient": _sim_rc_lowpass_transient,
+    "buffer_perturbation_sweep": _sim_buffer_perturbation,
+    "neural_cable_1d_diffusion": _sim_neural_cable_diffusion,
+    "saturable_pk_sim": _sim_saturable_pk,
+    "ekman_depth_spiral": _sim_ekman_spiral,
 }
 
 
