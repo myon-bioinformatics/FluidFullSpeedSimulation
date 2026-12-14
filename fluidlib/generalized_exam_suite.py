@@ -1291,6 +1291,200 @@ def _sim_ekman_spiral(duration_s: float = 120.0, steps: int = 600, sample_count:
     }
 
 
+def _sim_planck_spectrum(duration_s: float = 9.9e-6, steps: int = 500, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    span = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    temp = validate_finite(params.get("temperature_k", 5778.0), "temperature_k", positive=True)
+    lam_min = validate_finite(params.get("wavelength_min_m", 1.0e-7), "wavelength_min_m", positive=True)
+
+    h_p = 6.62607015e-34
+    c_l = 299792458.0
+    k_b = 1.380649e-23
+    sigma = 5.670374419e-8
+
+    dlam = span / n_steps
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    integrated_exitance = 0.0
+    prev_m = 0.0
+    for step in range(n_steps + 1):
+        lam = lam_min + step * dlam
+        expo = (h_p * c_l) / (lam * k_b * temp)
+        m_lam = 0.0 if expo > 700.0 else (2.0 * math.pi * h_p * c_l * c_l) / ((lam**5) * math.expm1(expo))
+        if step > 0:
+            integrated_exitance += 0.5 * (prev_m + m_lam) * dlam
+        prev_m = m_lam
+        if step in sample_idx:
+            samples.append({"wavelength_m": lam, "spectral_exitance_w_m3": m_lam})
+
+    sb_total = sigma * (temp**4)
+    return {
+        "integrated_exitance_w_m2": integrated_exitance,
+        "stefan_boltzmann_w_m2": sb_total,
+        "relative_band_fraction": integrated_exitance / sb_total,
+        "samples": samples,
+    }
+
+
+def _sim_torricelli_drain(duration_s: float = 30.0, steps: int = 600, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    a_tank = validate_finite(params.get("tank_area_m2", 1.0), "tank_area_m2", positive=True)
+    a_orif = validate_finite(params.get("orifice_area_m2", 0.01), "orifice_area_m2", positive=True)
+    if a_orif > a_tank:
+        raise ValueError("orifice_area_m2 must be <= tank_area_m2")
+    h0 = validate_finite(params.get("initial_height_m", 2.0), "initial_height_m", nonnegative=True)
+    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    coeff = a_orif / a_tank
+
+    def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        h = max(0.0, s[0])
+        outflow = coeff * math.sqrt(2.0 * g * h)
+        return (-outflow, a_tank * outflow)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(h0, 0.0),
+        rhs=rhs,
+        state_names=("height_m", "drained_volume_m3"),
+        invariant_fn=lambda _t, s: a_tank * s[0] + s[1] - a_tank * h0,
+        sample_count=sample_count,
+    )
+
+
+def _sim_gas_dissociation(duration_s: float = 10.0, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    c0 = validate_finite(params.get("c0_mol_l", 0.1), "c0_mol_l", positive=True)
+    kf = validate_finite(params.get("k_forward", 0.5), "k_forward", positive=True)
+    kr = validate_finite(params.get("k_reverse", 2.0), "k_reverse", positive=True)
+
+    def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        a2, a1 = s
+        rate = kf * a2 - kr * a1 * a1
+        return (-rate, 2.0 * rate)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(c0, 0.0),
+        rhs=rhs,
+        state_names=("reactant_a2_mol_l", "product_a_mol_l"),
+        invariant_fn=lambda _t, s: 2.0 * s[0] + s[1] - 2.0 * c0,
+        sample_count=sample_count,
+    )
+
+
+def _sim_generalized_enzyme_inhibition(duration_s: float = 5.0, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    s0 = validate_finite(params.get("substrate0_mm", 5.0), "substrate0_mm", nonnegative=True)
+    inh = validate_finite(params.get("inhibitor_mm", 2.0), "inhibitor_mm", nonnegative=True)
+    vmax = validate_finite(params.get("vmax_mm_s", 10.0), "vmax_mm_s", positive=True)
+    km = validate_finite(params.get("km_mm", 2.0), "km_mm", positive=True)
+    ki = validate_finite(params.get("ki_competitive_mm", 2.0), "ki_competitive_mm", positive=True)
+    kip = validate_finite(params.get("ki_uncompetitive_mm", 4.0), "ki_uncompetitive_mm", positive=True)
+    alpha = 1.0 + inh / ki
+    alpha_p = 1.0 + inh / kip
+
+    def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        sub = max(0.0, s[0])
+        rate = (vmax * sub) / (alpha * km + alpha_p * sub)
+        return (-rate, rate)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(s0, 0.0),
+        rhs=rhs,
+        state_names=("substrate_mm", "product_mm"),
+        invariant_fn=lambda _t, s: s[0] + s[1] - s0,
+        sample_count=sample_count,
+    )
+
+
+def _sim_morphogen_gradient(duration_s: float = 100.0, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    n_nodes = validate_positive_int(params.get("num_nodes", 41), "num_nodes")
+    if n_nodes < 5:
+        raise ValueError("num_nodes must be >= 5")
+    length_um = validate_finite(params.get("length_um", 200.0), "length_um", positive=True)
+    c0 = validate_finite(params.get("c0_nm", 100.0), "c0_nm", positive=True)
+    diff = validate_finite(params.get("diffusion_um2_s", 25.0), "diffusion_um2_s", positive=True)
+    k_dec = validate_finite(params.get("decay_rate_per_s", 0.01), "decay_rate_per_s", positive=True)
+
+    dx = length_um / (n_nodes - 1)
+    dt = t_end / n_steps
+    alpha = (diff * dt) / (dx * dx)
+    decay = k_dec * dt
+    if 2.0 * alpha + decay > 1.0:
+        raise ValueError("explicit morphogen reaction-diffusion CFL violated")
+
+    c = [0.0] * n_nodes
+    c[0] = c0
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    if 0 in sample_idx:
+        samples.append({"time_s": 0.0, "mid_conc_nm": c[n_nodes // 2], "end_conc_nm": c[-1]})
+
+    for step in range(1, n_steps + 1):
+        c_next = list(c)
+        c_next[0] = c0
+        for i in range(1, n_nodes - 1):
+            c_next[i] = c[i] + alpha * (c[i + 1] - 2.0 * c[i] + c[i - 1]) - decay * c[i]
+        c_next[-1] = c[-1] + alpha * (2.0 * c[-2] - 2.0 * c[-1]) - decay * c[-1]
+        c = c_next
+        if step in sample_idx:
+            samples.append({"time_s": step * dt, "mid_conc_nm": c[n_nodes // 2], "end_conc_nm": c[-1]})
+
+    return {
+        "mid_conc_nm": c[n_nodes // 2],
+        "end_conc_nm": c[-1],
+        "cfl_factor": 2.0 * alpha + decay,
+        "samples": samples,
+    }
+
+
+def _sim_crustal_geotherm(duration_s: float = 1.0e13, steps: int = 500, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    n_nodes = validate_positive_int(params.get("num_nodes", 21), "num_nodes")
+    if n_nodes < 5:
+        raise ValueError("num_nodes must be >= 5")
+    depth_m = validate_finite(params.get("depth_m", 30000.0), "depth_m", positive=True)
+    t_surf = validate_finite(params.get("surface_temp_k", 288.0), "surface_temp_k", positive=True)
+    t_base = validate_finite(params.get("base_temp_k", 800.0), "base_temp_k", positive=True)
+    alpha_th = validate_finite(params.get("thermal_diffusivity_m2_s", 1.0e-6), "thermal_diffusivity_m2_s", positive=True)
+    source_k_per_s = validate_finite(params.get("radiogenic_k_per_s", 5.0e-13), "radiogenic_k_per_s", nonnegative=True)
+
+    dz = depth_m / (n_nodes - 1)
+    dt = t_end / n_steps
+    cfl = (alpha_th * dt) / (dz * dz)
+    if 2.0 * cfl > 1.0:
+        raise ValueError("explicit crustal geotherm CFL violated")
+
+    temp = [t_surf + (t_base - t_surf) * (i / (n_nodes - 1)) for i in range(n_nodes)]
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    if 0 in sample_idx:
+        samples.append({"time_s": 0.0, "mid_temp_k": temp[n_nodes // 2]})
+
+    for step in range(1, n_steps + 1):
+        t_next = list(temp)
+        t_next[0] = t_surf
+        t_next[-1] = t_base
+        for i in range(1, n_nodes - 1):
+            t_next[i] = temp[i] + cfl * (temp[i + 1] - 2.0 * temp[i] + temp[i - 1]) + source_k_per_s * dt
+        temp = t_next
+        if step in sample_idx:
+            samples.append({"time_s": step * dt, "mid_temp_k": temp[n_nodes // 2]})
+
+    return {
+        "mid_temp_k": temp[n_nodes // 2],
+        "cfl_factor": 2.0 * cfl,
+        "samples": samples,
+    }
+
+
 EXAM_SIM_CATALOG = {
     "atwood_incline_motion": _sim_atwood_incline,
     "conical_pendulum_3d": _sim_conical_pendulum,
@@ -1331,6 +1525,12 @@ EXAM_SIM_CATALOG = {
     "neural_cable_1d_diffusion": _sim_neural_cable_diffusion,
     "saturable_pk_sim": _sim_saturable_pk,
     "ekman_depth_spiral": _sim_ekman_spiral,
+    "planck_spectrum_sweep": _sim_planck_spectrum,
+    "torricelli_tank_drain": _sim_torricelli_drain,
+    "gas_dissociation_kinetics": _sim_gas_dissociation,
+    "generalized_enzyme_inhibition_sim": _sim_generalized_enzyme_inhibition,
+    "morphogen_gradient_1d": _sim_morphogen_gradient,
+    "crustal_geotherm_1d": _sim_crustal_geotherm,
 }
 
 

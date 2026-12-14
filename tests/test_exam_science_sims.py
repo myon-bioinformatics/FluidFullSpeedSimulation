@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 39)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 45)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1346,6 +1346,21 @@ class TestExamScienceSims(unittest.TestCase):
         ekman = simulate_exam_system("ekman_depth_spiral", sample_count=4)
         self.assertGreater(float(ekman["mass_transport_x_kg_m_s"]), 0.0)
 
+        planck = simulate_exam_system("planck_spectrum_sweep", sample_count=4)
+        self.assertGreater(float(planck["relative_band_fraction"]), 0.99)
+        torr = simulate_exam_system("torricelli_tank_drain", sample_count=4)
+        self.assertLess(float(torr["max_invariant_error"]), 1e-8)
+        gas_d = simulate_exam_system("gas_dissociation_kinetics", sample_count=4)
+        self.assertLess(float(gas_d["max_invariant_error"]), 1e-12)
+        enz = simulate_exam_system("generalized_enzyme_inhibition_sim", sample_count=4)
+        self.assertLess(float(enz["max_invariant_error"]), 1e-10)
+        morph = simulate_exam_system("morphogen_gradient_1d", sample_count=4)
+        self.assertLessEqual(float(morph["cfl_factor"]), 1.0)
+        self.assertGreater(float(morph["mid_conc_nm"]), 0.0)
+        geo = simulate_exam_system("crustal_geotherm_1d", sample_count=4)
+        self.assertLessEqual(float(geo["cfl_factor"]), 1.0)
+        self.assertGreater(float(geo["mid_temp_k"]), 288.0)
+
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
             "x_m",
@@ -1368,6 +1383,8 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("two_layer_greenhouse_relaxation", emissivity=1.5)
         with self.assertRaises(ValueError):
             simulate_exam_system("ekman_depth_spiral", latitude_deg=0.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("torricelli_tank_drain", orifice_area_m2=2.0, tank_area_m2=1.0)
 
 
 if __name__ == "__main__":
