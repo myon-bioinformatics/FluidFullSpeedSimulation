@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 81)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 87)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1460,6 +1460,23 @@ class TestExamScienceSims(unittest.TestCase):
         hohm = simulate_exam_system("hohmann_transfer_verlet", sample_count=4)
         self.assertLess(float(hohm["max_energy_error"]) / 1.0e7, 1e-4)
         self.assertLess(float(hohm["x_m"]), 0.0)
+        helm = simulate_exam_system("helmholtz_axial_field_profile", sample_count=4)
+        self.assertGreater(float(helm["center_field_t"]), 1.0e-3)
+        self.assertLess(float(helm["max_relative_deviation"]), 0.5)
+        cori = simulate_exam_system("coriolis_deflection_sim", sample_count=4)
+        self.assertLess(float(cori["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(cori["east_x_m"]), 0.0)
+        auto = simulate_exam_system("autocatalytic_reaction_sim", sample_count=4)
+        self.assertLess(float(auto["max_invariant_error"]), 1e-12)
+        self.assertGreater(float(auto["conc_b_m"]), 0.5)
+        luria = simulate_exam_system("luria_delbruck_growth_sim", sample_count=4)
+        self.assertLess(float(luria["max_invariant_error"]) / 1000.0, 1e-6)
+        self.assertGreater(float(luria["mutant_cells"]), 0.0)
+        wind = simulate_exam_system("windkessel_cardiac_cycle_sim", sample_count=4)
+        self.assertLess(float(wind["max_invariant_error"]), 1e-8)
+        self.assertGreater(float(wind["pressure_mmhg"]), 50.0)
+        wave = simulate_exam_system("water_wave_packet_sweep", sample_count=4)
+        self.assertGreater(float(wave["final_group_velocity_mps"]), float(wave["final_phase_velocity_mps"]))
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1509,6 +1526,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("fabry_perot_phase_sweep", reflectivity=1.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("hohmann_transfer_verlet", r1_m=7.0e6, r2_m=7.0e6)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("coriolis_deflection_sim", latitude_deg=95.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("luria_delbruck_growth_sim", mutation_rate_per_div=1.0)
 
 
 class TorricelliDrainTests(unittest.TestCase):
