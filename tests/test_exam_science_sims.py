@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 87)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 93)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1477,6 +1477,23 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertGreater(float(wind["pressure_mmhg"]), 50.0)
         wave = simulate_exam_system("water_wave_packet_sweep", sample_count=4)
         self.assertGreater(float(wave["final_group_velocity_mps"]), float(wave["final_phase_velocity_mps"]))
+        visc = simulate_exam_system("viscoelastic_maxwell_sim", sample_count=4)
+        self.assertLess(float(visc["max_invariant_error"]), 1e-9)
+        self.assertGreater(float(visc["dissipated_energy_j_m3"]), 0.0)
+        diel = simulate_exam_system("dielectric_capacitor_sweep", sample_count=4)
+        self.assertLess(float(diel["max_conservation_error"]), 1e-12)
+        self.assertGreater(float(diel["pull_force_n"]), 0.0)
+        beer = simulate_exam_system("beer_lambert_depth_profile", sample_count=4)
+        self.assertLess(float(beer["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(beer["absorbed_flux_w_m2"]), 90.0)
+        berg = simulate_exam_system("bergman_glucose_insulin_sim", sample_count=4)
+        self.assertLess(float(berg["max_invariant_error"]), 1e-8)
+        self.assertLess(float(berg["glucose_mg_dl"]), 220.0)
+        seir = simulate_exam_system("seir_epidemic_sim", sample_count=4)
+        self.assertLess(float(seir["max_invariant_error"]), 1e-9)
+        self.assertGreater(float(seir["recovered"]), 1.0)
+        edd = simulate_exam_system("eddington_radiation_sweep", sample_count=4)
+        self.assertGreater(float(edd["final_net_outward_accel_mps2"]), 0.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1530,6 +1547,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("coriolis_deflection_sim", latitude_deg=95.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("luria_delbruck_growth_sim", mutation_rate_per_div=1.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("dielectric_capacitor_sweep", dielectric_kappa=0.5)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("seir_epidemic_sim", i0=1500.0, population=1000.0)
 
 
 class TorricelliDrainTests(unittest.TestCase):
