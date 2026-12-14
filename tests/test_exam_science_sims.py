@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 75)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 81)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1443,6 +1443,23 @@ class TestExamScienceSims(unittest.TestCase):
         allee = simulate_exam_system("allee_population_sim", sample_count=4)
         self.assertEqual(float(allee["persisted"]), 1.0)
         self.assertGreater(float(allee["final_population"]), 200.0)
+        motor = simulate_exam_system("dc_motor_spinup_sim", sample_count=4)
+        self.assertLess(float(motor["max_invariant_error"]), 1e-8)
+        self.assertGreater(float(motor["angular_speed_rad_s"]), 0.0)
+        fp = simulate_exam_system("fabry_perot_phase_sweep", sample_count=4)
+        self.assertLess(float(fp["max_conservation_error"]), 1e-12)
+        self.assertGreater(float(fp["peak_transmission"]), 0.99)
+        vh = simulate_exam_system("vant_hoff_temperature_sweep", sample_count=4)
+        self.assertGreater(float(vh["final_k_eq"]), 0.0)
+        gmap = simulate_exam_system("genetic_map_distance_sweep", sample_count=4)
+        self.assertLess(float(gmap["max_profile_error"]), 1e-9)
+        self.assertLess(float(gmap["final_recomb_fraction"]), 0.5)
+        alv = simulate_exam_system("alveolar_capillary_o2_sim", sample_count=4)
+        self.assertLess(float(alv["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(alv["capillary_po2_mmhg"]), 90.0)
+        hohm = simulate_exam_system("hohmann_transfer_verlet", sample_count=4)
+        self.assertLess(float(hohm["max_energy_error"]) / 1.0e7, 1e-4)
+        self.assertLess(float(hohm["x_m"]), 0.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1488,6 +1505,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("quantum_tunneling_energy_sweep", duration_s=5.5)
         with self.assertRaises(ValueError):
             simulate_exam_system("allee_population_sim", allee_threshold_a=1200.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("fabry_perot_phase_sweep", reflectivity=1.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("hohmann_transfer_verlet", r1_m=7.0e6, r2_m=7.0e6)
 
 
 class TorricelliDrainTests(unittest.TestCase):

@@ -2363,6 +2363,167 @@ def _sim_allee_population(duration_s: float = 20.0, steps: int = 200, sample_cou
     }
 
 
+def _sim_dc_motor_spinup(duration_s: float = 0.5, steps: int = 300, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    v_app = validate_finite(params.get("applied_voltage_v", 12.0), "applied_voltage_v", nonnegative=True)
+    r_ohm = validate_finite(params.get("resistance_ohm", 1.2), "resistance_ohm", positive=True)
+    k_em = validate_finite(params.get("motor_constant_n_m_a", 0.2), "motor_constant_n_m_a", positive=True)
+    j_rot = validate_finite(params.get("rotor_inertia_kg_m2", 0.004), "rotor_inertia_kg_m2", positive=True)
+    b_load = validate_finite(params.get("viscous_load_n_m_s", 0.01), "viscous_load_n_m_s", nonnegative=True)
+
+    def current_fn(omega: float) -> float:
+        return (v_app - k_em * omega) / r_ohm
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(0.0, 0.0, 0.0, 0.0),
+        rhs=lambda _t, y: (
+            (k_em * current_fn(y[0]) - b_load * y[0]) / j_rot,
+            v_app * current_fn(y[0]),
+            (current_fn(y[0]) ** 2) * r_ohm,
+            b_load * y[0] * y[0],
+        ),
+        state_names=("angular_speed_rad_s", "electrical_input_j", "joule_heat_j", "load_work_j"),
+        invariant_fn=lambda _t, y: 0.5 * j_rot * y[0] * y[0] + y[2] + y[3] - y[1],
+        sample_count=sample_count,
+    )
+
+
+def _sim_fabry_perot_sweep(duration_s: float = 7.5e-7, steps: int = 300, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    d_span = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    refl = validate_finite(params.get("reflectivity", 0.9), "reflectivity", positive=True)
+    if refl >= 1.0:
+        raise ValueError("reflectivity must be < 1.0")
+    n_idx = validate_finite(params.get("refractive_index", 1.0), "refractive_index", positive=True)
+    lam = validate_finite(params.get("wavelength_m", 5.0e-7), "wavelength_m", positive=True)
+    d0 = validate_finite(params.get("d0_m", 1.0e-3), "d0_m", positive=True)
+    f_coef = (4.0 * refl) / ((1.0 - refl) ** 2)
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    peak_t = 0.0
+    min_t = 1.0
+    max_err = 0.0
+    for step in range(n_steps + 1):
+        d = d0 + (d_span * step) / n_steps
+        delta = (4.0 * math.pi * n_idx * d) / lam
+        trans = 1.0 / (1.0 + f_coef * (math.sin(0.5 * delta) ** 2))
+        refl_eff = 1.0 - trans
+        peak_t = max(peak_t, trans)
+        min_t = min(min_t, trans)
+        max_err = max(max_err, abs((trans + refl_eff) - 1.0))
+        if step in sample_idx:
+            samples.append({"cavity_spacing_m": d, "transmission": trans, "reflectance": refl_eff})
+
+    return {
+        "peak_transmission": peak_t,
+        "min_transmission": min_t,
+        "max_conservation_error": max_err,
+        "samples": samples,
+    }
+
+
+def _sim_vant_hoff_temp_sweep(duration_s: float = 200.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    t_span = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    t_min = validate_finite(params.get("t_min_k", 250.0), "t_min_k", positive=True)
+    dh = validate_finite(params.get("delta_h_j_mol", -45000.0), "delta_h_j_mol")
+    ds = validate_finite(params.get("delta_s_j_mol_k", -120.0), "delta_s_j_mol_k")
+    r_gas = 8.314462618
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    k_eq = 1.0
+    dg0 = 0.0
+    for step in range(n_steps + 1):
+        temp = t_min + (t_span * step) / n_steps
+        dg0 = dh - temp * ds
+        k_eq = math.exp(-dg0 / (r_gas * temp))
+        if step in sample_idx:
+            samples.append({"temperature_k": temp, "delta_g0_j_mol": dg0, "k_eq": k_eq})
+
+    return {
+        "final_k_eq": k_eq,
+        "final_delta_g0_j_mol": dg0,
+        "samples": samples,
+    }
+
+
+def _sim_genetic_map_distance_sweep(duration_s: float = 1.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    d_max = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    dd = d_max / n_steps
+    r_cur = 0.0
+    max_err = 0.0
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    if 0 in sample_idx:
+        samples.append({"map_distance_morgans": 0.0, "recomb_fraction": 0.0})
+
+    for step in range(1, n_steps + 1):
+        d_prev = (step - 1) * dd
+        r_cur = rk4_step(lambda _d, s: (1.0 - 2.0 * s[0],), d_prev, (r_cur,), dd)[0]
+        d_next = step * dd
+        r_exact = 0.5 * (1.0 - math.exp(-2.0 * d_next))
+        max_err = max(max_err, abs(r_cur - r_exact))
+        if step in sample_idx:
+            samples.append({"map_distance_morgans": d_next, "recomb_fraction": r_cur})
+
+    return {
+        "final_recomb_fraction": r_cur,
+        "max_profile_error": max_err,
+        "samples": samples,
+    }
+
+
+def _sim_alveolar_capillary_o2(duration_s: float = 0.75, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    p_alv = validate_finite(params.get("alveolar_po2_mmhg", 100.0), "alveolar_po2_mmhg", positive=True)
+    p_ven = validate_finite(params.get("venous_po2_mmhg", 40.0), "venous_po2_mmhg", nonnegative=True)
+    if p_ven > p_alv:
+        raise ValueError("venous_po2_mmhg must be <= alveolar_po2_mmhg")
+    k_diff = validate_finite(params.get("equilibration_rate_per_s", 4.0), "equilibration_rate_per_s", positive=True)
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(p_ven, 0.0),
+        rhs=lambda _t, y: (k_diff * (p_alv - y[0]), k_diff * (p_alv - y[0])),
+        state_names=("capillary_po2_mmhg", "o2_transferred_mmhg"),
+        invariant_fn=lambda _t, y: y[0] - y[1],
+        sample_count=sample_count,
+    )
+
+
+def _sim_hohmann_transfer_verlet(duration_s: float | None = None, steps: int = 2000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    mass = validate_finite(params.get("central_mass_kg", 5.9722e24), "central_mass_kg", positive=True)
+    r1 = validate_finite(params.get("r1_m", 6.771e6), "r1_m", positive=True)
+    r2 = validate_finite(params.get("r2_m", 4.2164e7), "r2_m", positive=True)
+    if r1 == r2:
+        raise ValueError("r1_m and r2_m must differ for orbital transfer")
+    mu = 6.67430e-11 * mass
+    a_trans = 0.5 * (r1 + r2)
+    t_half = math.pi * math.sqrt((a_trans ** 3) / mu) if duration_s is None else duration_s
+    v_peri = math.sqrt(mu * (2.0 / r1 - 1.0 / a_trans))
+
+    return run_generalized_verlet(
+        duration_s=t_half,
+        steps=steps,
+        q0=(r1, 0.0),
+        v0=(0.0, v_peri),
+        accel_fn=lambda q: (
+            -mu * q[0] / ((q[0] * q[0] + q[1] * q[1]) ** 1.5),
+            -mu * q[1] / ((q[0] * q[0] + q[1] * q[1]) ** 1.5),
+        ),
+        q_names=("x_m", "y_m"),
+        v_names=("vx_mps", "vy_mps"),
+        energy_fn=lambda q, v: 0.5 * (v[0] * v[0] + v[1] * v[1]) - mu / math.sqrt(q[0] * q[0] + q[1] * q[1]),
+        sample_count=sample_count,
+    )
+
+
 EXAM_SIM_CATALOG = {
     "atwood_incline_motion": _sim_atwood_incline,
     "conical_pendulum_3d": _sim_conical_pendulum,
@@ -2439,6 +2600,12 @@ EXAM_SIM_CATALOG = {
     "colligative_molality_sweep": _sim_colligative_molality_sweep,
     "cytokine_receptor_binding_sim": _sim_cytokine_receptor_binding,
     "allee_population_sim": _sim_allee_population,
+    "dc_motor_spinup_sim": _sim_dc_motor_spinup,
+    "fabry_perot_phase_sweep": _sim_fabry_perot_sweep,
+    "vant_hoff_temperature_sweep": _sim_vant_hoff_temp_sweep,
+    "genetic_map_distance_sweep": _sim_genetic_map_distance_sweep,
+    "alveolar_capillary_o2_sim": _sim_alveolar_capillary_o2,
+    "hohmann_transfer_verlet": _sim_hohmann_transfer_verlet,
 }
 
 
