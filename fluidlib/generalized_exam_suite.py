@@ -2390,15 +2390,23 @@ def _sim_dc_motor_spinup(duration_s: float = 0.5, steps: int = 300, sample_count
 
 
 def _sim_fabry_perot_sweep(duration_s: float = 7.5e-7, steps: int = 300, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    """Sweep mirror spacing in metres; duration_s is the existing dispatcher span argument.
+
+    incidence_deg is the angle inside the cavity (not the external angle).
+    """
     d_span = validate_finite(duration_s, "duration_s", positive=True)
     n_steps = validate_positive_int(steps, "steps")
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
-    refl = validate_finite(params.get("reflectivity", 0.9), "reflectivity", positive=True)
+    refl = validate_finite(params.get("reflectivity", 0.9), "reflectivity", nonnegative=True)
     if refl >= 1.0:
         raise ValueError("reflectivity must be < 1.0")
     n_idx = validate_finite(params.get("refractive_index", 1.0), "refractive_index", positive=True)
     lam = validate_finite(params.get("wavelength_m", 5.0e-7), "wavelength_m", positive=True)
     d0 = validate_finite(params.get("d0_m", 1.0e-3), "d0_m", positive=True)
+    ang = validate_finite(params.get("incidence_deg", 0.0), "incidence_deg", nonnegative=True)
+    if ang >= 90.0:
+        raise ValueError("incidence_deg must be < 90.0")
+    cos_th = math.cos(math.radians(ang))
     f_coef = (4.0 * refl) / ((1.0 - refl) ** 2)
 
     sample_idx = sample_indices(n_steps, n_samples)
@@ -2408,7 +2416,7 @@ def _sim_fabry_perot_sweep(duration_s: float = 7.5e-7, steps: int = 300, sample_
     max_err = 0.0
     for step in range(n_steps + 1):
         d = d0 + (d_span * step) / n_steps
-        delta = (4.0 * math.pi * n_idx * d) / lam
+        delta = (4.0 * math.pi * n_idx * d * cos_th) / lam
         trans = 1.0 / (1.0 + f_coef * (math.sin(0.5 * delta) ** 2))
         refl_eff = 1.0 - trans
         peak_t = max(peak_t, trans)
