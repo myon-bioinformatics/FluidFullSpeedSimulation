@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 99)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 105)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1509,6 +1509,22 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertLess(float(renal["plasma_conc_mg_ml"]), 0.1)
         mantle = simulate_exam_system("mantle_rayleigh_sweep", sample_count=4)
         self.assertGreater(float(mantle["final_nusselt_number"]), 10.0)
+        eb = simulate_exam_system("crossed_eb_cycloid_sim", sample_count=4)
+        self.assertLess(float(eb["max_invariant_error"]) / 1e-16, 1e-3)
+        self.assertGreater(float(eb["x_m"]), 0.0)
+        rdop = simulate_exam_system("relativistic_doppler_angle_sweep", sample_count=4)
+        self.assertLess(float(rdop["final_observed_freq_hz"]), 5.0e14)
+        self.assertGreater(float(rdop["final_redshift_z"]), 0.0)
+        dh = simulate_exam_system("debye_huckel_ionic_sweep", sample_count=4)
+        self.assertLess(float(dh["final_mean_activity_coeff"]), 1.0)
+        chan = simulate_exam_system("ion_channel_voltage_sweep", sample_count=4)
+        self.assertGreater(float(chan["final_open_probability"]), 0.99)
+        self.assertAlmostEqual(float(chan["final_channel_current_pa"]), 0.0, delta=0.1)
+        dav = simulate_exam_system("davenport_co2_titration_sweep", sample_count=4)
+        self.assertLess(float(dav["final_ph"]), 7.4)
+        self.assertGreater(float(dav["final_hco3_meq_l"]), 24.0)
+        lith = simulate_exam_system("lithosphere_age_cooling_sweep", sample_count=4)
+        self.assertGreater(float(lith["final_seafloor_depth_m"]), 5000.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1570,6 +1586,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("gauss_sphere_radial_profile", sphere_radius_m=0.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("renal_clearance_washout_sim", distribution_volume_ml=0.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("relativistic_doppler_angle_sweep", beta=1.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("davenport_co2_titration_sweep", buffer_slope_meq_l_ph=5.0)
 
 
 class TorricelliDrainTests(unittest.TestCase):
