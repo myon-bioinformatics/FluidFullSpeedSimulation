@@ -1536,5 +1536,43 @@ class TorricelliDrainTests(unittest.TestCase):
         self.assertEqual(result["drained_volume_m3"], 0.0)
 
 
+
+class FabryPerotSweepTests(unittest.TestCase):
+    def test_oblique_period_and_conservation(self):
+        for angle in (0.0, 30.0, 60.0):
+            for reflectivity in (0.0, 0.1, 0.2, 0.9):
+                with self.subTest(angle=angle, reflectivity=reflectivity):
+                    wavelength, index = 5e-7, 1.5
+                    period = wavelength / (2 * index * math.cos(math.radians(angle)))
+                    result = simulate_exam_system(
+                        "fabry_perot_phase_sweep", duration_s=2 * period,
+                        steps=16, sample_count=17, d0_m=4 * period,
+                        refractive_index=index, wavelength_m=wavelength,
+                        reflectivity=reflectivity, incidence_deg=angle,
+                    )
+                    rows = result["samples"]
+                    self.assertEqual(len(rows), 17)
+                    for i, row in enumerate(rows):
+                        self.assertAlmostEqual(row["cavity_spacing_m"] / period, 4 + i / 8, places=12)
+                        self.assertAlmostEqual(row["transmission"] + row["reflectance"], 1.0, places=12)
+                        self.assertGreaterEqual(row["transmission"], 0.0)
+                        self.assertLessEqual(row["transmission"], 1.0)
+                    for i in (0, 8, 16):
+                        self.assertAlmostEqual(rows[i]["transmission"], 1.0, places=12)
+                    for i in (4, 12):
+                        self.assertAlmostEqual(rows[i]["transmission"], ((1 - reflectivity) / (1 + reflectivity)) ** 2, places=12)
+                    self.assertLessEqual(result["max_conservation_error"], 1e-12)
+
+    def test_invalid_reflectivity_and_internal_angle(self):
+        for options in (
+            {"reflectivity": -0.1}, {"reflectivity": 1.0},
+            {"reflectivity": float("nan")}, {"reflectivity": True},
+            {"incidence_deg": -1.0}, {"incidence_deg": 90.0},
+            {"incidence_deg": float("inf")}, {"incidence_deg": True},
+        ):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                simulate_exam_system("fabry_perot_phase_sweep", **options)
+
+
 if __name__ == "__main__":
     unittest.main()
