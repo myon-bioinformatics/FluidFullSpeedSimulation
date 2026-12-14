@@ -1336,12 +1336,16 @@ def _sim_torricelli_drain(duration_s: float = 30.0, steps: int = 600, sample_cou
     g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
     coeff = a_orif / a_tank
 
+    message = "RK4 produced a negative water height; use more steps or end before the tank empties"
+
     def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
-        h = max(0.0, s[0])
+        h = s[0]
+        if h < 0.0:
+            raise ValueError(message)
         outflow = coeff * math.sqrt(2.0 * g * h)
         return (-outflow, a_tank * outflow)
 
-    return run_generalized_rk4(
+    result = run_generalized_rk4(
         duration_s=duration_s,
         steps=steps,
         initial_state=(h0, 0.0),
@@ -1350,6 +1354,10 @@ def _sim_torricelli_drain(duration_s: float = 30.0, steps: int = 600, sample_cou
         invariant_fn=lambda _t, s: a_tank * s[0] + s[1] - a_tank * h0,
         sample_count=sample_count,
     )
+    # Conservation alone does not detect a final state that has crossed zero.
+    if result["height_m"] < 0.0:
+        raise ValueError(message)
+    return result
 
 
 def _sim_gas_dissociation(duration_s: float = 10.0, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:

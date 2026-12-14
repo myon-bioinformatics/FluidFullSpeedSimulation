@@ -1408,5 +1408,30 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("wright_fisher_drift_sim", h0=1.2)
 
 
+class TorricelliDrainTests(unittest.TestCase):
+    def test_drain_rejects_negative_height_even_with_exact_volume_balance(self):
+        with self.assertRaisesRegex(ValueError, "negative water height"):
+            simulate_exam_system("torricelli_tank_drain", duration_s=60.0, steps=1)
+
+    def test_drain_resolved_samples_match_the_analytic_height_and_volume(self):
+        area, orifice, initial, gravity = 2.0, 0.01, 2.0, 9.80665
+        result = simulate_exam_system(
+            "torricelli_tank_drain", duration_s=60.0, steps=1200, sample_count=9,
+            tank_area_m2=area, orifice_area_m2=orifice, initial_height_m=initial, gravity_mps2=gravity,
+        )
+        self.assertEqual(len(result["samples"]), 9)
+        dry_time = area / orifice * math.sqrt(2.0 * initial / gravity)
+        for row in result["samples"]:
+            expected_height = initial * (1.0 - row["time_s"] / dry_time) ** 2
+            self.assertAlmostEqual(row["height_m"], expected_height, places=8)
+            self.assertAlmostEqual(row["drained_volume_m3"], area * (initial - expected_height), places=8)
+        self.assertLess(result["max_invariant_error"], 1e-10)
+
+    def test_empty_tank_remains_empty(self):
+        result = simulate_exam_system("torricelli_tank_drain", duration_s=60.0, steps=1, initial_height_m=0.0)
+        self.assertEqual(result["height_m"], 0.0)
+        self.assertEqual(result["drained_volume_m3"], 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
