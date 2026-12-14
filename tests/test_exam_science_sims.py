@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 63)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 69)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1411,6 +1411,21 @@ class TestExamScienceSims(unittest.TestCase):
         atm = simulate_exam_system("hydrostatic_atmosphere_profile", sample_count=4)
         self.assertLess(float(atm["max_relative_profile_error"]), 1e-10)
         self.assertLess(float(atm["pressure_pa"]), 101325.0)
+        fresnel = simulate_exam_system("fresnel_incidence_sweep", sample_count=4)
+        self.assertLess(float(fresnel["min_reflectance_p"]), 1e-3)
+        venturi = simulate_exam_system("venturi_pressure_profile", sample_count=4)
+        self.assertLess(float(venturi["max_conservation_error"]), 1e-10)
+        self.assertLess(float(venturi["min_pressure_pa"]), 101325.0)
+        muon = simulate_exam_system("relativistic_muon_flux_sim", sample_count=4)
+        self.assertLess(float(muon["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(muon["surviving_flux"]), 100.0)
+        bv = simulate_exam_system("butler_volmer_overpotential_sweep", sample_count=4)
+        self.assertGreater(float(bv["final_net_current_a_m2"]), 0.0)
+        dogma = simulate_exam_system("central_dogma_expression_sim", sample_count=4)
+        self.assertLess(float(dogma["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(dogma["protein_count"]), 1000.0)
+        omori = simulate_exam_system("seismic_ps_travel_sweep", sample_count=4)
+        self.assertGreater(float(omori["final_ps_lag_s"]), 10.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1448,6 +1463,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("doppler_wavefront_sweep", duration_s=1.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("hydrostatic_atmosphere_profile", duration_s=50000.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("relativistic_muon_flux_sim", beta=1.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("seismic_ps_travel_sweep", vp_mps=3000.0, vs_mps=3700.0)
 
 
 class TorricelliDrainTests(unittest.TestCase):
