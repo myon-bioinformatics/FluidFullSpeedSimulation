@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 63)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 75)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1411,6 +1411,38 @@ class TestExamScienceSims(unittest.TestCase):
         atm = simulate_exam_system("hydrostatic_atmosphere_profile", sample_count=4)
         self.assertLess(float(atm["max_relative_profile_error"]), 1e-10)
         self.assertLess(float(atm["pressure_pa"]), 101325.0)
+        fresnel = simulate_exam_system("fresnel_incidence_sweep", sample_count=4)
+        self.assertLess(float(fresnel["min_reflectance_p"]), 1e-3)
+        venturi = simulate_exam_system("venturi_pressure_profile", sample_count=4)
+        self.assertLess(float(venturi["max_conservation_error"]), 1e-10)
+        self.assertLess(float(venturi["min_pressure_pa"]), 101325.0)
+        muon = simulate_exam_system("relativistic_muon_flux_sim", sample_count=4)
+        self.assertLess(float(muon["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(muon["surviving_flux"]), 100.0)
+        bv = simulate_exam_system("butler_volmer_overpotential_sweep", sample_count=4)
+        self.assertGreater(float(bv["final_net_current_a_m2"]), 0.0)
+        dogma = simulate_exam_system("central_dogma_expression_sim", sample_count=4)
+        self.assertLess(float(dogma["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(dogma["protein_count"]), 1000.0)
+        omori = simulate_exam_system("seismic_ps_travel_sweep", sample_count=4)
+        self.assertGreater(float(omori["final_ps_lag_s"]), 10.0)
+        pipe = simulate_exam_system("acoustic_pipe_mode_sweep", sample_count=4)
+        self.assertAlmostEqual(float(pipe["peak_envelope"]), 1.0, places=6)
+        skin = simulate_exam_system("em_skin_attenuation_profile", sample_count=4)
+        self.assertLess(float(skin["max_conservation_error"]), 1e-12)
+        self.assertLess(float(skin["final_amplitude"]), 0.01)
+        qbt = simulate_exam_system("quantum_tunneling_energy_sweep", sample_count=4)
+        self.assertLess(float(qbt["max_conservation_error"]), 1e-12)
+        self.assertGreater(float(qbt["final_transmission_prob"]), 0.05)
+        collig = simulate_exam_system("colligative_molality_sweep", sample_count=4)
+        self.assertGreater(float(collig["final_freezing_depression_k"]), 5.0)
+        self.assertLess(float(collig["final_vapor_pressure_pa"]), 3169.0)
+        cyto = simulate_exam_system("cytokine_receptor_binding_sim", sample_count=4)
+        self.assertLess(float(cyto["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(cyto["internalized_ligand_nm"]), 0.0)
+        allee = simulate_exam_system("allee_population_sim", sample_count=4)
+        self.assertEqual(float(allee["persisted"]), 1.0)
+        self.assertGreater(float(allee["final_population"]), 200.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1448,6 +1480,14 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("doppler_wavefront_sweep", duration_s=1.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("hydrostatic_atmosphere_profile", duration_s=50000.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("relativistic_muon_flux_sim", beta=1.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("seismic_ps_travel_sweep", vp_mps=3000.0, vs_mps=3700.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("quantum_tunneling_energy_sweep", duration_s=5.5)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("allee_population_sim", allee_threshold_a=1200.0)
 
 
 class TorricelliDrainTests(unittest.TestCase):
