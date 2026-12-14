@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 39)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 63)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1346,6 +1346,72 @@ class TestExamScienceSims(unittest.TestCase):
         ekman = simulate_exam_system("ekman_depth_spiral", sample_count=4)
         self.assertGreater(float(ekman["mass_transport_x_kg_m_s"]), 0.0)
 
+        planck = simulate_exam_system("planck_spectrum_sweep", sample_count=4)
+        self.assertGreater(float(planck["relative_band_fraction"]), 0.99)
+        torr = simulate_exam_system("torricelli_tank_drain", sample_count=4)
+        self.assertLess(float(torr["max_invariant_error"]), 1e-8)
+        gas_d = simulate_exam_system("gas_dissociation_kinetics", sample_count=4)
+        self.assertLess(float(gas_d["max_invariant_error"]), 1e-12)
+        enz = simulate_exam_system("generalized_enzyme_inhibition_sim", sample_count=4)
+        self.assertLess(float(enz["max_invariant_error"]), 1e-10)
+        morph = simulate_exam_system("morphogen_gradient_1d", sample_count=4)
+        self.assertLessEqual(float(morph["cfl_factor"]), 1.0)
+        self.assertGreater(float(morph["mid_conc_nm"]), 0.0)
+        geo = simulate_exam_system("crustal_geotherm_1d", sample_count=4)
+        self.assertLessEqual(float(geo["cfl_factor"]), 1.0)
+        self.assertGreater(float(geo["mid_temp_k"]), 288.0)
+        couette = simulate_exam_system("couette_viscous_1d", sample_count=4)
+        self.assertLessEqual(float(couette["cfl_factor"]), 1.0)
+        self.assertGreater(float(couette["mid_speed_mps"]), 0.0)
+        self.assertLess(float(couette["mid_speed_mps"]), 1.0)
+        grating = simulate_exam_system("diffraction_grating_sweep", sample_count=4)
+        self.assertAlmostEqual(float(grating["peak_intensity"]), 1.0, places=9)
+        vib = simulate_exam_system("diatomic_bond_verlet", sample_count=4)
+        self.assertLess(float(vib["max_energy_error"]), 1e-3)
+        pk = simulate_exam_system("repeated_dosing_pk_sim", sample_count=4)
+        self.assertLess(float(pk["max_mass_balance_error"]), 1e-8)
+        self.assertGreater(float(pk["total_dosed_mg"]), 100.0)
+        wf = simulate_exam_system("wright_fisher_drift_sim", sample_count=4)
+        self.assertLess(float(wf["max_conservation_error"]), 1e-12)
+        self.assertLess(float(wf["expected_heterozygosity"]), 0.5)
+        tidal = simulate_exam_system("tidal_potential_gradient_sweep", sample_count=4)
+        self.assertGreater(float(tidal["rigid_roche_limit_m"]), 0.0)
+        self.assertGreater(float(tidal["final_tidal_ratio"]), 0.0)
+        decay = simulate_exam_system("radioactive_decay_chain_sim", sample_count=4)
+        self.assertLess(float(decay["max_invariant_error"]), 1e-9)
+        self.assertGreater(float(decay["stable_n"]), 0.0)
+        bragg = simulate_exam_system("bragg_reflection_sweep", sample_count=4)
+        self.assertGreater(float(bragg["peak_intensity"]), 0.5)
+        donnan = simulate_exam_system("donnan_equilibration_sim", sample_count=4)
+        self.assertLess(float(donnan["max_invariant_error"]), 1e-12)
+        self.assertGreater(float(donnan["na_side1_m"]), float(donnan["cl_side1_m"]))
+        lv = simulate_exam_system("lotka_volterra_competition_sim", sample_count=4)
+        self.assertGreater(float(lv["n1"]), 10.0)
+        self.assertGreater(float(lv["n2"]), 15.0)
+        jc = simulate_exam_system("jukes_cantor_substitution_sim", sample_count=4)
+        self.assertLess(float(jc["max_invariant_error"]), 1e-12)
+        self.assertGreater(float(jc["p_diff"]), 0.0)
+        rail = simulate_exam_system("magnetic_rail_braking_sim", sample_count=4)
+        self.assertLess(float(rail["max_invariant_error"]), 1e-9)
+        self.assertGreater(float(rail["joule_heat_j"]), 0.0)
+        damped = simulate_exam_system("damped_harmonic_oscillator_sim", sample_count=4)
+        self.assertLess(float(damped["max_invariant_error"]), 1e-9)
+        self.assertGreater(float(damped["dissipated_energy_j"]), 0.0)
+        sb = simulate_exam_system("stefan_boltzmann_cooling_sim", sample_count=4)
+        self.assertLess(float(sb["max_invariant_error"]), 1e-9)
+        self.assertLess(float(sb["temp_k"]), 1000.0)
+        dop = simulate_exam_system("doppler_wavefront_sweep", sample_count=4)
+        self.assertGreater(float(dop["final_observed_freq_hz"]), 440.0)
+        chemo = simulate_exam_system("chemostat_monod_sim", sample_count=4)
+        self.assertLess(float(chemo["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(chemo["biomass_g_l"]), 0.1)
+        pcr = simulate_exam_system("pcr_amplification_sim", sample_count=4)
+        self.assertLess(float(pcr["max_conservation_error"]) / 1.0e11, 1e-12)
+        self.assertGreater(float(pcr["final_copies"]), 1.0e8)
+        atm = simulate_exam_system("hydrostatic_atmosphere_profile", sample_count=4)
+        self.assertLess(float(atm["max_relative_profile_error"]), 1e-10)
+        self.assertLess(float(atm["pressure_pa"]), 101325.0)
+
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
             "x_m",
@@ -1368,6 +1434,45 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("two_layer_greenhouse_relaxation", emissivity=1.5)
         with self.assertRaises(ValueError):
             simulate_exam_system("ekman_depth_spiral", latitude_deg=0.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("torricelli_tank_drain", orifice_area_m2=2.0, tank_area_m2=1.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("couette_viscous_1d", duration_s=1.0, steps=10)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("wright_fisher_drift_sim", h0=1.2)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("bragg_reflection_sweep", duration_s=2.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("magnetic_rail_braking_sim", incline_deg=95.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("doppler_wavefront_sweep", duration_s=1.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("hydrostatic_atmosphere_profile", duration_s=50000.0)
+
+
+class TorricelliDrainTests(unittest.TestCase):
+    def test_drain_rejects_negative_height_even_with_exact_volume_balance(self):
+        with self.assertRaisesRegex(ValueError, "negative water height"):
+            simulate_exam_system("torricelli_tank_drain", duration_s=60.0, steps=1)
+
+    def test_drain_resolved_samples_match_the_analytic_height_and_volume(self):
+        area, orifice, initial, gravity = 2.0, 0.01, 2.0, 9.80665
+        result = simulate_exam_system(
+            "torricelli_tank_drain", duration_s=60.0, steps=1200, sample_count=9,
+            tank_area_m2=area, orifice_area_m2=orifice, initial_height_m=initial, gravity_mps2=gravity,
+        )
+        self.assertEqual(len(result["samples"]), 9)
+        dry_time = area / orifice * math.sqrt(2.0 * initial / gravity)
+        for row in result["samples"]:
+            expected_height = initial * (1.0 - row["time_s"] / dry_time) ** 2
+            self.assertAlmostEqual(row["height_m"], expected_height, places=8)
+            self.assertAlmostEqual(row["drained_volume_m3"], area * (initial - expected_height), places=8)
+        self.assertLess(result["max_invariant_error"], 1e-10)
+
+    def test_empty_tank_remains_empty(self):
+        result = simulate_exam_system("torricelli_tank_drain", duration_s=60.0, steps=1, initial_height_m=0.0)
+        self.assertEqual(result["height_m"], 0.0)
+        self.assertEqual(result["drained_volume_m3"], 0.0)
 
 
 if __name__ == "__main__":
