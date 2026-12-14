@@ -1528,9 +1528,13 @@ def simulate_cases(block: dict) -> dict:
     case の ``openings`` は links の順に各管の開き（0..1）。キーの過不足・知らない槽・名前の重なり・開きの数違いは ValueError。
     返り値は {"unit", "observe", "quantity", "label", "cases": [{"label", "t", "y", "conservation_error_q"}]}（y は quantity の値、
     t=0 の初期値を含む）。描くのは呼び出し側（図の提供元）。Node から JSON のまま呼べる。"""
-    observe = block.get("observe") if isinstance(block, dict) else None
+    return _case_series(block, _run_cases(block))
+
+
+def _case_series(block, runs):
+    observe = block["observe"]
     out = []
-    for label, _, result in _run_cases(block):
+    for label, _, result in runs:
         key = ("v:" if block["quantity"] == "volume" else "h:") + observe
         rows = result["series"]
         out.append({"label": label, "t": [row["t"] for row in rows], "y": [row[key] for row in rows],
@@ -1545,10 +1549,25 @@ def case_terminal(block: dict, frames: int = 11) -> list[dict]:
     各コマは ⏱️ 時刻ごとに、すべての槽の水位を 🟦/⬜ 10 マスの棒と数値で、内部量を別の数値で、すべての管の流量（単位時間あたり）を数値で並べる。
     棒の長さは条件ごとの最高水位を 10 マスとする。コマは t=0 から t_end まで等間隔に ``frames`` 枚（2..64）。
     返り値は [{"title", "frames": [{"label", "lines"}]}]（条件の順）。並べて見せるのは呼び出し側（PSWB）。"""
+    _validate_case_frames(frames)
+    return _case_screens(block, _run_cases(block), frames)
+
+
+def case_views(block: dict, frames: int = 11) -> dict:
+    """Run each case once; return its simulation series and terminal screens from the same observations."""
+    _validate_case_frames(frames)
+    runs = _run_cases(block)
+    return {"simulation": _case_series(block, runs), "terminal": _case_screens(block, runs, frames)}
+
+
+def _validate_case_frames(frames):
     if not isinstance(frames, int) or isinstance(frames, bool) or not 2 <= frames <= 64:
         raise ValueError(f"frames is a whole number in 2..64: {frames!r}")
+
+
+def _case_screens(block, runs, frames):
     screens = []
-    for label, circuit, result in _run_cases(block):
+    for label, circuit, result in runs:
         labels, unit = block["node_labels"], block["unit"]
         names = [tank["name"] for tank in circuit["tanks"]]
         rows = result["series"]
