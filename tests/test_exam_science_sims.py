@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 93)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 99)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1494,6 +1494,21 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertGreater(float(seir["recovered"]), 1.0)
         edd = simulate_exam_system("eddington_radiation_sweep", sample_count=4)
         self.assertGreater(float(edd["final_net_outward_accel_mps2"]), 0.0)
+        gauss = simulate_exam_system("gauss_sphere_radial_profile", sample_count=4)
+        self.assertLess(float(gauss["max_relative_profile_error"]), 1e-6)
+        self.assertGreater(float(gauss["potential_v"]), 0.0)
+        beats = simulate_exam_system("coupled_pendulum_verlet", sample_count=4)
+        self.assertLess(float(beats["max_energy_error"]), 1e-4)
+        marc = simulate_exam_system("marcus_driving_force_sweep", sample_count=4)
+        self.assertGreater(float(marc["peak_rate_constant_per_s"]), float(marc["final_rate_constant_per_s"]))
+        fold = simulate_exam_system("protein_folding_chevron_sweep", sample_count=4)
+        self.assertLess(float(fold["final_folded_fraction"]), 0.1)
+        self.assertGreater(float(fold["min_observed_rate_per_s"]), 0.0)
+        renal = simulate_exam_system("renal_clearance_washout_sim", sample_count=4)
+        self.assertLess(float(renal["max_invariant_error"]), 1e-9)
+        self.assertLess(float(renal["plasma_conc_mg_ml"]), 0.1)
+        mantle = simulate_exam_system("mantle_rayleigh_sweep", sample_count=4)
+        self.assertGreater(float(mantle["final_nusselt_number"]), 10.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1551,6 +1566,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("dielectric_capacitor_sweep", dielectric_kappa=0.5)
         with self.assertRaises(ValueError):
             simulate_exam_system("seir_epidemic_sim", i0=1500.0, population=1000.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("gauss_sphere_radial_profile", sphere_radius_m=0.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("renal_clearance_washout_sim", distribution_volume_ml=0.0)
 
 
 class TorricelliDrainTests(unittest.TestCase):
