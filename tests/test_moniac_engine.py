@@ -635,10 +635,10 @@ class SingleValveReview(unittest.TestCase):
 
 
 class SimulateCasesTests(unittest.TestCase):
-    """🪄 simulate_cases: the documents' case block (one circuit, its openings per case) as observed levels."""
+    """🪄 simulate_cases: the documents' case block (one circuit, its openings per case) as explicitly selected observables."""
 
-    BLOCK = {"unit": "charge", "observe": "capacitor", "node_labels": {"capacitor": "capacitor", "ground": "ground"},
-             "circuit": {"dt": 1, "t_end": 10, "tanks": [{"name": "capacitor", "area": 1, "volume": 100},
+    BLOCK = {"unit": "charge", "observe": "capacitor", "quantity": "volume", "node_labels": {"capacitor": "capacitor", "ground": "ground"},
+             "circuit": {"dt": 1, "t_end": 10, "tanks": [{"name": "capacitor", "area": 2, "volume": 100},
                                                          {"name": "ground", "area": 1, "volume": 0}],
                          "links": [{"law": "valve", "src": "capacitor", "dst": "ground", "tau": 2, "delay": 0}]},
              "cases": [{"label": "RC = 2", "openings": [1]}, {"label": "RC = 8", "openings": [0.25]}]}
@@ -647,6 +647,7 @@ class SimulateCasesTests(unittest.TestCase):
         from fluidlib.moniac_engine import simulate_cases
         out = simulate_cases(self.BLOCK)
         self.assertEqual((out["unit"], out["observe"], out["label"]), ("charge", "capacitor", "capacitor"))
+        self.assertEqual(out["quantity"], "volume")
         fast, slow = out["cases"]
         self.assertEqual((fast["label"], fast["t"][0], fast["y"][0]), ("RC = 2", 0, 100))
         self.assertEqual(len(fast["t"]), len(fast["y"]))
@@ -658,6 +659,10 @@ class SimulateCasesTests(unittest.TestCase):
         from fluidlib.moniac_engine import simulate_cases
         broken = (
             {**self.BLOCK, "extra": 1},
+            {k: v for k, v in self.BLOCK.items() if k != "quantity"},
+            {**self.BLOCK, "quantity": "pressure"},
+            {**self.BLOCK, "quantity": True},
+            {**self.BLOCK, "unit": ""},
             {**self.BLOCK, "observe": "sea"},
             {**self.BLOCK, "node_labels": {"sea": "sea"}},
             {**self.BLOCK, "circuit": {**self.BLOCK["circuit"], "rains": []}},
@@ -679,11 +684,11 @@ class SimulateCasesTests(unittest.TestCase):
         self.assertEqual([screen["title"] for screen in screens], ["RC = 2（chargeの動き）", "RC = 8（chargeの動き）"])
         first = screens[0]["frames"]
         self.assertEqual([frame["label"] for frame in first], ["⏱️ 0", "⏱️ 3", "⏱️ 7", "⏱️ 10"])
-        self.assertEqual(first[0]["lines"][0], "🟦" * 10 + "    100.00  capacitor")
-        self.assertEqual(first[0]["lines"][1], "⬜" * 10 + "      0.00  ground")
+        self.assertEqual(first[0]["lines"][0], "🟦" * 5 + "⬜" * 5 + " 水位 50.00 モデル水位 / 量 100.00 charge  capacitor")
+        self.assertEqual(first[0]["lines"][1], "⬜" * 10 + " 水位 0.00 モデル水位 / 量 0.00 charge  ground")
         self.assertEqual(first[0]["lines"][2], "capacitor → ground  0.00 charge/時間")
         observed = simulate_cases(self.BLOCK)["cases"][0]["y"]
-        self.assertIn(f"{observed[-1]:9.2f}  capacitor", first[-1]["lines"][0])
+        self.assertIn(f"量 {observed[-1]:.2f} charge  capacitor", first[-1]["lines"][0])
         self.assertTrue(all(len(frame["lines"]) == 3 for screen in screens for frame in screen["frames"]))
         self.assertEqual(len(case_terminal(self.BLOCK)[0]["frames"]), 11)
         for frames in (1, 65, 2.0, True):
@@ -691,6 +696,77 @@ class SimulateCasesTests(unittest.TestCase):
                 case_terminal(self.BLOCK, frames=frames)
         with self.assertRaises(ValueError):
             case_terminal({**self.BLOCK, "observe": "sea"})
+
+
+    def test_head_and_amount_are_independent_observables(self):
+        import math
+        from fluidlib.moniac_engine import case_terminal, simulate_cases
+        volume = simulate_cases(self.BLOCK)
+        head_block = {**self.BLOCK, "quantity": "head", "unit": "height"}
+        head = simulate_cases(head_block)
+        self.assertEqual((volume["cases"][0]["y"][0], head["cases"][0]["y"][0]), (100, 50))
+        for vc, hc, opening in zip(volume["cases"], head["cases"], (1, .25)):
+            self.assertEqual(vc["t"], hc["t"])
+            self.assertEqual(vc["conservation_error_q"], 0)
+            self.assertEqual(hc["conservation_error_q"], 0)
+            for t, v, h in zip(vc["t"], vc["y"], hc["y"]):
+                self.assertAlmostEqual(v, 100 * math.exp(-t * opening / 2), places=8)
+                self.assertAlmostEqual(v, 2 * h, places=8)
+        first = case_terminal(head_block)[0]["frames"][0]["lines"]
+        self.assertIn("水位 50.00 height / 量 100.00 モデル量", first[0])
+        self.assertIn("モデル量/時間", first[2])
+        self.assertNotIn("height/時間", first[2])
+
+    def test_two_mixing_tanks_delay_and_continuous_limit(self):
+        import math
+        from fluidlib.moniac_engine import build, simulate_cases
+        from fluidlib.fixedq import from_q
+        errors = {}
+        for dt in (1, .125):
+            curves = {}
+            for delay in (0, 3):
+                spec = {"dt": dt, "t_end": 10,
+                        "tanks": [{"name": "a", "area": 2, "volume": 100},
+                                  {"name": "b", "area": 4, "volume": 0},
+                                  {"name": "out", "area": 5, "volume": 0}],
+                        "links": [{"law": "valve", "src": "a", "dst": "b", "tau": 2, "delay": 0},
+                                  {"law": "valve", "src": "b", "dst": "out", "tau": 2, "delay": delay}]}
+                block = {"unit": "amount", "observe": "out", "quantity": "volume", "node_labels": {},
+                         "circuit": spec, "cases": [{"label": "open", "openings": [1, 1]}]}
+                vc = simulate_cases(block)["cases"][0]
+                hc = simulate_cases({**block, "quantity": "head", "unit": "height"})["cases"][0]
+                self.assertEqual(vc["t"], hc["t"])
+                self.assertEqual(vc["conservation_error_q"], 0)
+                self.assertEqual(hc["conservation_error_q"], 0)
+                curves[delay] = dict(zip(vc["t"], vc["y"]))
+                self.assertEqual(len(vc["t"]), round(10 / dt) + 1)
+                x = dt / 2
+                p = math.exp(-x)
+                residual = []
+                for t, v, h in zip(vc["t"], vc["y"], hc["y"]):
+                    n = max(0, round((t - delay) / dt))
+                    remaining = 100 * p**n
+                    mixed = 100 * n * p**(n - 1) * (-math.expm1(-x))**2 / x if n else 0
+                    self.assertAlmostEqual(v, 100 - remaining - mixed, places=7)
+                    self.assertAlmostEqual(v, 5 * h, places=7)
+                    u = max(0, t - delay) / 2
+                    residual.append(abs(v - 100 * (1 - (1 + u) * math.exp(-u))))
+                errors[dt, delay] = max(residual)
+                net = build(spec)
+                total = net.total_q()
+                transit_seen = False
+                for n in range(round(10 / dt)):
+                    net.step(n)
+                    self.assertEqual(net.total_q(), total)
+                    inside = sum(node["v"] for node in net.nodes.values())
+                    transit_seen |= inside < total
+                    self.assertGreaterEqual(total - inside, 0)
+                    self.assertAlmostEqual(from_q(net.nodes["out"]["v"]), curves[delay][round((n+1)*dt, 9)], places=7)
+                self.assertEqual(transit_seen, bool(delay))
+            for t, v in curves[3].items():
+                self.assertAlmostEqual(v, curves[0][max(0, round(t - 3, 9))], places=7)
+        for delay in (0, 3):
+            self.assertLess(errors[.125, delay], errors[1, delay])
 
 if __name__ == "__main__":
     unittest.main()

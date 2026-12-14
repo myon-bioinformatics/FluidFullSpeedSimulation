@@ -1215,19 +1215,55 @@ class TestExamScienceSims(unittest.TestCase):
         with self.assertRaises(ValueError):
             simulate_organ_network(organs={})
 
+    def test_generalized_invariant_missing_zero_drift_and_invalid_are_distinct(self):
+        from fluidlib.generalized_exam_suite import run_generalized_rk4, run_generalized_verlet
+
+        common = dict(duration_s=1.0, steps=4, initial_state=(2.0,),
+                      rhs=lambda _t, _s: (0.0,), state_names=("value",))
+        for count in (0, 2):
+            self.assertIsNone(run_generalized_rk4(**common, sample_count=count)["max_invariant_error"])
+            self.assertEqual(run_generalized_rk4(**common, sample_count=count,
+                                                 invariant_fn=lambda _t, s: s[0])["max_invariant_error"], 0.0)
+        drift = run_generalized_rk4(**(common | {"rhs": lambda _t, _s: (1.0,)}),
+                                    invariant_fn=lambda _t, s: s[0])
+        self.assertAlmostEqual(drift["max_invariant_error"], 1.0)
+        for invalid in (float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                run_generalized_rk4(**common, invariant_fn=lambda _t, _s: invalid)
+            with self.assertRaises(ValueError):
+                run_generalized_rk4(**common, invariant_fn=lambda t, s: invalid if t > 0 else s[0])
+            with self.assertRaises(ValueError):
+                run_generalized_verlet(duration_s=1, steps=4, q0=(0.0,), v0=(1.0,),
+                                       accel_fn=lambda q: (0.0,), q_names=("q",), v_names=("v",),
+                                       energy_fn=lambda q, v: invalid if q[0] > 0 else 0.5)
+
+    def test_solubility_rejects_a_step_that_makes_concentration_negative(self) -> None:
+        model = "solubility_precipitation_kinetics"
+        settings = {"duration_s": 1.0, "k_precip": 10_000.0, "s0_mol_l": 0.001}
+        with self.assertRaisesRegex(ValueError, "negative dissolved concentration"):
+            simulate_exam_system(model, steps=1, **settings)
+        stable = simulate_exam_system(model, steps=1000, sample_count=8, **settings)
+        self.assertGreater(stable["dissolved_mol_l"], 0.0)
+        self.assertLess(stable["dissolved_mol_l"], settings["s0_mol_l"])
+        self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
+
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 27)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 39)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
                 self.assertEqual(len(res["samples"]), 4)
-                err = float(
-                    res.get(
-                        "max_energy_error",
-                        res.get("max_invariant_error", res.get("max_momentum_error", 0.0)),
-                    )
-                )
-                self.assertTrue(math.isfinite(err))
+                no_invariant = {"mutation_selection_dynamics", "wheatstone_bridge_transient",
+                                "repressilator_network", "friedmann_flat_cosmos",
+                                "solubility_precipitation_kinetics", "ross_macdonald_sim",
+                                "two_layer_greenhouse_relaxation"}
+                if sys_id in no_invariant:
+                    self.assertIsNone(res["max_invariant_error"])
+                elif "max_invariant_error" in res:
+                    self.assertIsNotNone(res["max_invariant_error"])
+                for key, err in res.items():
+                    if key.startswith("max_") and "error" in key and err is not None:
+                        self.assertTrue(math.isfinite(err), key)
 
         atwood = simulate_exam_system("atwood_incline_motion", sample_count=4)
         self.assertLess(float(atwood["max_energy_error"]), 1e-10)
@@ -1285,6 +1321,31 @@ class TestExamScienceSims(unittest.TestCase):
         cosmos = simulate_exam_system("friedmann_flat_cosmos", sample_count=4)
         self.assertGreater(float(cosmos["scale_factor"]), 0.5)
 
+        roll = simulate_exam_system("rigid_body_rolling_energy", sample_count=4)
+        self.assertLess(float(roll["max_energy_error"]), 1e-10)
+        film = simulate_exam_system("thin_film_wavelength_sweep", sample_count=4)
+        self.assertLess(float(film["max_conservation_error"]), 1e-12)
+        mwc = simulate_exam_system("mwc_allosteric_titration", sample_count=4)
+        self.assertLess(float(mwc["max_state_conservation_error"]), 1e-12)
+        ross = simulate_exam_system("ross_macdonald_sim", sample_count=4)
+        self.assertGreater(float(ross["host_infected"]), 0.05)
+        gh_sim = simulate_exam_system("two_layer_greenhouse_relaxation", sample_count=4)
+        self.assertGreater(float(gh_sim["surface_temp_k"]), float(gh_sim["upper_atm_temp_k"]))
+
+        well = simulate_exam_system("infinite_well_probability_sweep", sample_count=4)
+        self.assertLess(float(well["max_norm_error"]), 1e-6)
+        rc_lp = simulate_exam_system("rc_lowpass_transient", sample_count=4)
+        self.assertLess(float(rc_lp["max_invariant_error"]), 1e-7)
+        buf = simulate_exam_system("buffer_perturbation_sweep", sample_count=4)
+        self.assertLess(float(buf["max_charge_residual"]), 1e-12)
+        cable = simulate_exam_system("neural_cable_1d_diffusion", sample_count=4)
+        self.assertLessEqual(float(cable["cfl_factor"]), 1.0)
+        self.assertGreater(float(cable["mid_voltage_mv"]), 0.0)
+        sat_pk = simulate_exam_system("saturable_pk_sim", sample_count=4)
+        self.assertLess(float(sat_pk["max_invariant_error"]), 1e-8)
+        ekman = simulate_exam_system("ekman_depth_spiral", sample_count=4)
+        self.assertGreater(float(ekman["mass_transport_x_kg_m_s"]), 0.0)
+
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
             "x_m",
@@ -1303,6 +1364,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("dna_thermal_denaturation", delta_h_j_per_mol=100.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("friedmann_flat_cosmos", omega_m=1.2)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("two_layer_greenhouse_relaxation", emissivity=1.5)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("ekman_depth_spiral", latitude_deg=0.0)
 
 
 if __name__ == "__main__":

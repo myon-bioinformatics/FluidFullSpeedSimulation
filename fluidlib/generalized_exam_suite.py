@@ -32,7 +32,7 @@ def run_generalized_rk4(
 
     state = tuple(validate_finite(val, name) for val, name in zip(initial_state, state_names))
     dt = t_end / n_steps
-    inv0 = invariant_fn(0.0, state) if invariant_fn is not None else 0.0
+    inv0 = validate_finite(invariant_fn(0.0, state), "initial_invariant") if invariant_fn is not None else None
     max_inv_err = 0.0
 
     sample_idx = sample_indices(n_steps, n_samples)
@@ -46,16 +46,16 @@ def run_generalized_rk4(
         t_cur = (step - 1) * dt
         state = rk4_step(rhs, t_cur, state, dt)
         t_next = step * dt
-        if invariant_fn is not None:
-            inv_now = invariant_fn(t_next, state)
-            max_inv_err = max(max_inv_err, abs(inv_now - inv0))
+        if invariant_fn is not None and inv0 is not None:
+            inv_now = validate_finite(invariant_fn(t_next, state), "invariant")
+            max_inv_err = max(max_inv_err, validate_finite(abs(inv_now - inv0), "invariant_error"))
         if step in sample_idx:
             row = {"time_s": t_next}
             row.update({name: val for name, val in zip(state_names, state)})
             samples.append(row)
 
     result: dict[str, Any] = {name: val for name, val in zip(state_names, state)}
-    result["max_invariant_error"] = max_inv_err
+    result["max_invariant_error"] = max_inv_err if inv0 is not None else None
     result["samples"] = samples
     return result
 
@@ -82,7 +82,7 @@ def run_generalized_verlet(
     q = tuple(validate_finite(val, name) for val, name in zip(q0, q_names))
     v = tuple(validate_finite(val, name) for val, name in zip(v0, v_names))
     dt = t_end / n_steps
-    e0 = energy_fn(q, v)
+    e0 = validate_finite(energy_fn(q, v), "initial_energy")
     max_err = 0.0
 
     sample_idx = sample_indices(n_steps, n_samples)
@@ -101,8 +101,8 @@ def run_generalized_verlet(
         v = tuple(vhi + 0.5 * dt * ani for vhi, ani in zip(v_half, acc_next))
         acc = acc_next
 
-        e_now = energy_fn(q, v)
-        max_err = max(max_err, abs(e_now - e0))
+        e_now = validate_finite(energy_fn(q, v), "energy")
+        max_err = max(max_err, validate_finite(abs(e_now - e0), "energy_error"))
         if step in sample_idx:
             row = {"time_s": step * dt}
             row.update({name: val for name, val in zip(q_names, q)})
@@ -910,6 +910,387 @@ def _sim_friedmann_cosmos(duration_s: float = 1.0, steps: int = 500, sample_coun
     )
 
 
+def _sim_rigid_rolling(duration_s: float = 1.5, steps: int = 500, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    ang = validate_finite(params.get("incline_deg", 30.0), "incline_deg", positive=True)
+    if ang >= 90.0:
+        raise ValueError("incline_deg must be < 90")
+    beta = validate_finite(params.get("inertia_beta", 0.5), "inertia_beta", nonnegative=True)
+    mass = validate_finite(params.get("mass_kg", 1.0), "mass_kg", positive=True)
+    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    sin_th = math.sin(math.radians(ang))
+    acc = (g * sin_th) / (1.0 + beta)
+
+    return run_generalized_verlet(
+        duration_s=duration_s,
+        steps=steps,
+        q0=(0.0,),
+        v0=(0.0,),
+        accel_fn=lambda _q: (acc,),
+        q_names=("distance_m",),
+        v_names=("speed_mps",),
+        energy_fn=lambda q, v: 0.5 * mass * (1.0 + beta) * v[0] * v[0] - mass * g * sin_th * q[0],
+        sample_count=sample_count,
+    )
+
+
+def _sim_thin_film_sweep(duration_s: float = 4.0e-7, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    span = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    lam_min = validate_finite(params.get("wavelength_min_m", 3.8e-7), "wavelength_min_m", positive=True)
+    n_idx = validate_finite(params.get("refractive_index", 1.38), "refractive_index", positive=True)
+    thick = validate_finite(params.get("thickness_m", 1.0e-7), "thickness_m", positive=True)
+
+    opd = 2.0 * n_idx * thick
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    max_err = 0.0
+    refl = 0.0
+    lam = lam_min
+    for step in range(n_steps + 1):
+        lam = lam_min + (span * step) / n_steps
+        phase = (2.0 * math.pi * opd) / lam
+        refl = math.sin(0.5 * phase) ** 2
+        trans = 1.0 - refl
+        max_err = max(max_err, abs((refl + trans) - 1.0))
+        if step in sample_idx:
+            samples.append({"wavelength_m": lam, "reflectance": refl, "transmittance": trans})
+
+    return {
+        "final_wavelength_m": lam,
+        "reflectance": refl,
+        "max_conservation_error": max_err,
+        "samples": samples,
+    }
+
+
+def _sim_solubility_kinetics(duration_s: float = 50.0, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    k_precip = validate_finite(params.get("k_precip", 10.0), "k_precip", positive=True)
+    ksp = validate_finite(params.get("ksp", 1.8e-10), "ksp", positive=True)
+    c_comm = validate_finite(params.get("common_ion_mol_l", 0.01), "common_ion_mol_l", nonnegative=True)
+    s0 = validate_finite(params.get("s0_mol_l", 1.0e-4), "s0_mol_l", positive=True)
+
+    message = "RK4 produced a negative dissolved concentration; increase steps"
+
+    def rhs(_t: float, st: tuple[float, ...]) -> tuple[float, ...]:
+        s_cur = st[0]
+        if s_cur < 0.0:
+            raise ValueError(message)
+        ion_prod = s_cur * (s_cur + c_comm)
+        return (-k_precip * (ion_prod - ksp),)
+
+    result = run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(s0,),
+        rhs=rhs,
+        state_names=("dissolved_mol_l",),
+        sample_count=sample_count,
+    )
+    # The accepted final state is not passed back into rhs when the run ends.
+    if result["dissolved_mol_l"] < 0.0:
+        raise ValueError(message)
+    return result
+
+
+
+def _sim_mwc_titration(duration_s: float = 10.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_alpha = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    l_const = validate_finite(params.get("allosteric_l", 100.0), "allosteric_l", positive=True)
+    c = validate_finite(params.get("affinity_ratio_c", 0.01), "affinity_ratio_c", nonnegative=True)
+    if c > 1.0:
+        raise ValueError("affinity_ratio_c must be <= 1.0")
+    n = validate_positive_int(params.get("subunits_n", 4), "subunits_n")
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    max_err = 0.0
+    y_sat = 0.0
+    r_frac = 0.0
+    for step in range(n_steps + 1):
+        alpha = (max_alpha * step) / n_steps
+        r_term = (1.0 + alpha) ** n
+        t_term = l_const * ((1.0 + c * alpha) ** n)
+        den = r_term + t_term
+        r_frac = r_term / den
+        t_frac = t_term / den
+        num = l_const * c * alpha * ((1.0 + c * alpha) ** (n - 1)) + alpha * ((1.0 + alpha) ** (n - 1))
+        y_sat = num / den
+        max_err = max(max_err, abs((r_frac + t_frac) - 1.0))
+        if step in sample_idx:
+            samples.append({"ligand_alpha": alpha, "saturation_y": y_sat, "r_state_fraction": r_frac})
+
+    return {
+        "saturation_y": y_sat,
+        "r_state_fraction": r_frac,
+        "max_state_conservation_error": max_err,
+        "samples": samples,
+    }
+
+
+def _sim_ross_macdonald(duration_s: float = 200.0, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    m = validate_finite(params.get("vector_host_ratio_m", 2.0), "vector_host_ratio_m", positive=True)
+    a = validate_finite(params.get("biting_rate_a", 0.3), "biting_rate_a", positive=True)
+    b = validate_finite(params.get("b_v_to_h", 0.4), "b_v_to_h", positive=True)
+    c = validate_finite(params.get("c_h_to_v", 0.4), "c_h_to_v", positive=True)
+    r = validate_finite(params.get("recovery_r", 0.05), "recovery_r", positive=True)
+    mu = validate_finite(params.get("vector_mortality_mu", 0.1), "vector_mortality_mu", positive=True)
+    ih0 = validate_finite(params.get("ih0", 0.05), "ih0", nonnegative=True)
+    iv0 = validate_finite(params.get("iv0", 0.01), "iv0", nonnegative=True)
+    if ih0 > 1.0 or iv0 > 1.0:
+        raise ValueError("initial infected fractions must be <= 1.0")
+
+    def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        ih, iv = s
+        dih = m * a * b * iv * (1.0 - ih) - r * ih
+        div = a * c * ih * (1.0 - iv) - mu * iv
+        return (dih, div)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(ih0, iv0),
+        rhs=rhs,
+        state_names=("host_infected", "vector_infected"),
+        sample_count=sample_count,
+    )
+
+
+def _sim_two_layer_greenhouse(duration_s: float = 200.0, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    f_sol = validate_finite(params.get("absorbed_solar_w_m2", 240.0), "absorbed_solar_w_m2", positive=True)
+    eps = validate_finite(params.get("emissivity", 0.85), "emissivity", positive=True)
+    if eps > 1.0:
+        raise ValueError("emissivity must be <= 1.0")
+    cs = validate_finite(params.get("c_surface", 10.0), "c_surface", positive=True)
+    ca = validate_finite(params.get("c_atm", 2.0), "c_atm", positive=True)
+    sigma = 5.670374419e-8
+
+    def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        ts, t1, t2 = s
+        fs = sigma * (ts**4)
+        f1 = sigma * (t1**4)
+        f2 = sigma * (t2**4)
+        dts = (f_sol + eps * f1 + eps * (1.0 - eps) * f2 - fs) / cs
+        dt1 = (eps * fs + eps * eps * f2 - 2.0 * eps * f1) / ca
+        dt2 = (eps * (1.0 - eps) * fs + eps * eps * f1 - 2.0 * eps * f2) / ca
+        return (dts, dt1, dt2)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(280.0, 250.0, 220.0),
+        rhs=rhs,
+        state_names=("surface_temp_k", "lower_atm_temp_k", "upper_atm_temp_k"),
+        sample_count=sample_count,
+    )
+
+
+def _sim_infinite_well_sweep(duration_s: float = 1.0e-9, steps: int = 400, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    length = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    n_q = validate_positive_int(params.get("quantum_n", 2), "quantum_n")
+
+    dx = length / n_steps
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    integral_prob = 0.0
+    prev_p = 0.0
+    for step in range(n_steps + 1):
+        x = step * dx
+        psi = math.sqrt(2.0 / length) * math.sin((n_q * math.pi * x) / length)
+        prob = psi * psi
+        if step > 0:
+            integral_prob += 0.5 * (prev_p + prob) * dx
+        prev_p = prob
+        if step in sample_idx:
+            samples.append({"x_m": x, "prob_density_per_m": prob, "cumulative_prob": integral_prob})
+
+    return {
+        "total_probability": integral_prob,
+        "max_norm_error": abs(integral_prob - 1.0),
+        "samples": samples,
+    }
+
+
+def _sim_rc_lowpass_transient(duration_s: float = 0.02, steps: int = 1000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    r = validate_finite(params.get("resistance_ohm", 1000.0), "resistance_ohm", positive=True)
+    c = validate_finite(params.get("capacitance_f", 1.0e-6), "capacitance_f", positive=True)
+    omega = validate_finite(params.get("omega_rad_s", 1000.0), "omega_rad_s", nonnegative=True)
+    v_peak = validate_finite(params.get("v_peak_v", 5.0), "v_peak_v", nonnegative=True)
+    tau = r * c
+
+    def rhs(t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        vc, e_in, e_diss = s
+        vin = v_peak * math.sin(omega * t)
+        curr = (vin - vc) / r
+        return (curr / c, vin * curr, r * curr * curr)
+
+    def energy_bal(_t: float, s: tuple[float, ...]) -> float:
+        vc, e_in, e_diss = s
+        return 0.5 * c * vc * vc + e_diss - e_in
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(0.0, 0.0, 0.0),
+        rhs=rhs,
+        state_names=("v_cap_v", "energy_input_j", "energy_dissipated_j"),
+        invariant_fn=energy_bal,
+        sample_count=sample_count,
+    )
+
+
+def _sim_buffer_perturbation(duration_s: float = 0.02, steps: int = 100, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_oh = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    c_tot = validate_finite(params.get("total_acid_mol_l", 0.1), "total_acid_mol_l", positive=True)
+    c_base0 = validate_finite(params.get("initial_base_mol_l", 0.05), "initial_base_mol_l", nonnegative=True)
+    ka = validate_finite(params.get("ka", 1.8e-5), "ka", positive=True)
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    max_res = 0.0
+    ph_cur = 7.0
+    for step in range(n_steps + 1):
+        cb = c_base0 + (max_oh * step) / n_steps
+
+        def _res(ph_val: float) -> float:
+            h = 10.0 ** (-ph_val)
+            return (h + cb) - (1.0e-14 / h + c_tot * ka / (h + ka))
+
+        lo, hi = 0.0, 14.0
+        for _ in range(70):
+            mid = 0.5 * (lo + hi)
+            if _res(mid) > 0.0:
+                lo = mid
+            else:
+                hi = mid
+        ph_cur = 0.5 * (lo + hi)
+        max_res = max(max_res, abs(_res(ph_cur)))
+        if step in sample_idx:
+            samples.append({"added_base_mol_l": cb - c_base0, "ph": ph_cur})
+
+    return {
+        "final_ph": ph_cur,
+        "max_charge_residual": max_res,
+        "samples": samples,
+    }
+
+
+def _sim_neural_cable_diffusion(duration_s: float = 0.01, steps: int = 500, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    n_nodes = validate_positive_int(params.get("num_nodes", 41), "num_nodes")
+    if n_nodes < 5:
+        raise ValueError("num_nodes must be >= 5")
+    length_cm = validate_finite(params.get("length_cm", 0.5), "length_cm", positive=True)
+    lam_cm = validate_finite(params.get("space_constant_cm", 0.158113883), "space_constant_cm", positive=True)
+    tau_s = validate_finite(params.get("time_constant_s", 0.01), "time_constant_s", positive=True)
+    v0_mv = validate_finite(params.get("v0_mv", 20.0), "v0_mv")
+
+    dx = length_cm / (n_nodes - 1)
+    dt = t_end / n_steps
+    alpha = (lam_cm * lam_cm * dt) / (tau_s * dx * dx)
+    decay = dt / tau_s
+    if 2.0 * alpha + decay > 1.0:
+        raise ValueError("explicit cable diffusion CFL violated")
+
+    v = [0.0] * n_nodes
+    v[0] = v0_mv
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    if 0 in sample_idx:
+        samples.append({"time_s": 0.0, "mid_voltage_mv": v[n_nodes // 2], "end_voltage_mv": v[-1]})
+
+    for step in range(1, n_steps + 1):
+        v_next = list(v)
+        v_next[0] = v0_mv
+        for i in range(1, n_nodes - 1):
+            v_next[i] = v[i] + alpha * (v[i + 1] - 2.0 * v[i] + v[i - 1]) - decay * v[i]
+        # Sealed end Neumann boundary at i = n_nodes - 1
+        v_next[-1] = v[-1] + alpha * (2.0 * v[-2] - 2.0 * v[-1]) - decay * v[-1]
+        v = v_next
+        if step in sample_idx:
+            samples.append({"time_s": step * dt, "mid_voltage_mv": v[n_nodes // 2], "end_voltage_mv": v[-1]})
+
+    return {
+        "mid_voltage_mv": v[n_nodes // 2],
+        "end_voltage_mv": v[-1],
+        "cfl_factor": 2.0 * alpha + decay,
+        "samples": samples,
+    }
+
+
+def _sim_saturable_pk(duration_s: float = 4.0, steps: int = 800, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    c0 = validate_finite(params.get("c0_mg_l", 20.0), "c0_mg_l", positive=True)
+    vmax = validate_finite(params.get("v_max_mg_l_h", 4.0), "v_max_mg_l_h", positive=True)
+    km = validate_finite(params.get("km_mg_l", 5.0), "km_mg_l", positive=True)
+
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(c0,),
+        rhs=lambda _t, s: (-(vmax * max(0.0, s[0])) / (km + max(0.0, s[0])),),
+        state_names=("conc_mg_l",),
+        invariant_fn=lambda t, s: s[0] - c0 + km * math.log(max(s[0], 1e-30) / c0) + vmax * t,
+        sample_count=sample_count,
+    )
+
+
+def _sim_ekman_spiral(duration_s: float = 120.0, steps: int = 600, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    z_max = validate_finite(duration_s, "duration_s", positive=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    tau0 = validate_finite(params.get("wind_stress_pa", 0.1), "wind_stress_pa", nonnegative=True)
+    az = validate_finite(params.get("eddy_viscosity_m2_s", 0.02), "eddy_viscosity_m2_s", positive=True)
+    lat = validate_finite(params.get("latitude_deg", 35.0), "latitude_deg")
+    if abs(lat) > 90.0 or lat == 0.0:
+        raise ValueError("latitude_deg must be non-zero in [-90, 90]")
+    rho = validate_finite(params.get("water_density_kg_m3", 1025.0), "water_density_kg_m3", positive=True)
+
+    f = 2.0 * 7.2921159e-5 * math.sin(math.radians(lat))
+    d_e = math.pi * math.sqrt((2.0 * az) / abs(f))
+    a_scale = math.pi / d_e
+    v0 = tau0 / (rho * math.sqrt(az * abs(f)))
+    sign_f = 1.0 if f > 0.0 else -1.0
+
+    dz = z_max / n_steps
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    u_trans = 0.0
+    v_trans = 0.0
+    prev_u = 0.0
+    prev_v = 0.0
+    for step in range(n_steps + 1):
+        z = step * dz
+        decay = math.exp(-a_scale * z)
+        ang = 0.25 * math.pi - a_scale * z
+        # Wind along +y => surface current 45 deg to the right (+x, +y) in N. hemisphere
+        u = sign_f * v0 * decay * math.cos(ang)
+        v = v0 * decay * math.sin(ang)
+        if step > 0:
+            u_trans += 0.5 * (prev_u + u) * dz
+            v_trans += 0.5 * (prev_v + v) * dz
+        prev_u, prev_v = u, v
+        if step in sample_idx:
+            samples.append({"depth_m": z, "u_mps": u, "v_mps": v})
+
+    mass_trans_x = rho * u_trans
+    mass_trans_y = rho * v_trans
+    return {
+        "ekman_depth_m": d_e,
+        "mass_transport_x_kg_m_s": mass_trans_x,
+        "mass_transport_y_kg_m_s": mass_trans_y,
+        "theoretical_mass_transport_kg_m_s": tau0 / f,
+        "samples": samples,
+    }
+
+
 EXAM_SIM_CATALOG = {
     "atwood_incline_motion": _sim_atwood_incline,
     "conical_pendulum_3d": _sim_conical_pendulum,
@@ -938,6 +1319,18 @@ EXAM_SIM_CATALOG = {
     "repressilator_network": _sim_repressilator,
     "ghk_membrane_relaxation": _sim_ghk_relaxation,
     "friedmann_flat_cosmos": _sim_friedmann_cosmos,
+    "rigid_body_rolling_energy": _sim_rigid_rolling,
+    "thin_film_wavelength_sweep": _sim_thin_film_sweep,
+    "solubility_precipitation_kinetics": _sim_solubility_kinetics,
+    "mwc_allosteric_titration": _sim_mwc_titration,
+    "ross_macdonald_sim": _sim_ross_macdonald,
+    "two_layer_greenhouse_relaxation": _sim_two_layer_greenhouse,
+    "infinite_well_probability_sweep": _sim_infinite_well_sweep,
+    "rc_lowpass_transient": _sim_rc_lowpass_transient,
+    "buffer_perturbation_sweep": _sim_buffer_perturbation,
+    "neural_cable_1d_diffusion": _sim_neural_cable_diffusion,
+    "saturable_pk_sim": _sim_saturable_pk,
+    "ekman_depth_spiral": _sim_ekman_spiral,
 }
 
 
