@@ -1688,6 +1688,155 @@ def _sim_tidal_gradient(duration_s: float = 2.0e8, steps: int = 200, sample_coun
     }
 
 
+def _sim_radioactive_decay_chain(duration_s: float = 100.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    n0 = validate_finite(params.get("parent_n0", 1000.0), "parent_n0", nonnegative=True)
+    l1 = validate_finite(params.get("lambda1_per_s", 0.02), "lambda1_per_s", positive=True)
+    l2 = validate_finite(params.get("lambda2_per_s", 0.01), "lambda2_per_s", positive=True)
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(n0, 0.0, 0.0),
+        rhs=lambda _t, y: (-l1 * y[0], l1 * y[0] - l2 * y[1], l2 * y[1]),
+        state_names=("parent_n", "daughter_n", "stable_n"),
+        invariant_fn=lambda _t, y: y[0] + y[1] + y[2],
+        sample_count=sample_count,
+    )
+
+
+def _sim_bragg_reflection(duration_s: float = 1.5, steps: int = 300, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    max_rad = validate_finite(duration_s, "duration_s", positive=True)
+    if max_rad > math.pi * 0.5:
+        raise ValueError("duration_s (max grazing angle rad) must be <= pi/2")
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    d = validate_finite(params.get("plane_spacing_m", 2.82e-10), "plane_spacing_m", positive=True)
+    lam = validate_finite(params.get("wavelength_m", 1.54e-10), "wavelength_m", positive=True)
+    n_planes = validate_positive_int(params.get("num_planes", 12), "num_planes")
+
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    peak = 0.0
+    last_i = 0.0
+    for step in range(n_steps + 1):
+        theta = (max_rad * step) / n_steps
+        half_phi = (2.0 * math.pi * d * math.sin(theta)) / lam
+        denom = math.sin(half_phi)
+        if abs(denom) < 1e-12:
+            val = 1.0
+        else:
+            val = (math.sin(n_planes * half_phi) / (n_planes * denom)) ** 2
+        peak = max(peak, val)
+        last_i = val
+        if step in sample_idx:
+            samples.append({"grazing_angle_rad": theta, "intensity": val})
+
+    return {
+        "peak_intensity": peak,
+        "final_intensity": last_i,
+        "samples": samples,
+    }
+
+
+def _sim_donnan_equilibration(duration_s: float = 10.0, steps: int = 400, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    z = validate_finite(params.get("macromolecule_charge_z", -10.0), "macromolecule_charge_z")
+    p = validate_finite(params.get("macromolecule_conc_m", 0.005), "macromolecule_conc_m", nonnegative=True)
+    c2 = validate_finite(params.get("salt_conc_side2_m", 0.1), "salt_conc_side2_m", positive=True)
+    k_perm = validate_finite(params.get("permeability_rate_per_s", 5.0), "permeability_rate_per_s", positive=True)
+    zp = z * p
+    na1_0 = max(c2, -zp + 1e-6)
+    cl1_0 = na1_0 + zp
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(na1_0, cl1_0),
+        rhs=lambda _t, y: (
+            k_perm * (c2 * c2 - y[0] * y[1]),
+            k_perm * (c2 * c2 - y[0] * y[1]),
+        ),
+        state_names=("na_side1_m", "cl_side1_m"),
+        invariant_fn=lambda _t, y: y[1] - y[0] - zp,
+        sample_count=sample_count,
+    )
+
+
+def _sim_lotka_volterra_competition(duration_s: float = 30.0, steps: int = 300, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    r1 = validate_finite(params.get("r1", 0.5), "r1", positive=True)
+    k1 = validate_finite(params.get("k1", 100.0), "k1", positive=True)
+    a12 = validate_finite(params.get("alpha12", 0.6), "alpha12", positive=True)
+    r2 = validate_finite(params.get("r2", 0.4), "r2", positive=True)
+    k2 = validate_finite(params.get("k2", 120.0), "k2", positive=True)
+    a21 = validate_finite(params.get("alpha21", 0.5), "alpha21", positive=True)
+    n1_0 = validate_finite(params.get("n1_0", 10.0), "n1_0", positive=True)
+    n2_0 = validate_finite(params.get("n2_0", 15.0), "n2_0", positive=True)
+
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
+    dt = t_end / n_steps
+    y = (n1_0, n2_0)
+    sample_idx = sample_indices(n_steps, n_samples)
+    samples: list[dict[str, float]] = []
+    if 0 in sample_idx:
+        samples.append({"time_s": 0.0, "n1": y[0], "n2": y[1]})
+
+    def deriv(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
+        return (
+            r1 * s[0] * (1.0 - (s[0] + a12 * s[1]) / k1),
+            r2 * s[1] * (1.0 - (s[1] + a21 * s[0]) / k2),
+        )
+
+    for step in range(1, n_steps + 1):
+        y = rk4_step(deriv, (step - 1) * dt, y, dt)
+        if y[0] < 0.0 or y[1] < 0.0:
+            raise ValueError("population became negative")
+        if step in sample_idx:
+            samples.append({"time_s": step * dt, "n1": y[0], "n2": y[1]})
+
+    return {"n1": y[0], "n2": y[1], "samples": samples}
+
+
+def _sim_jukes_cantor_substitution(duration_s: float = 20.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    mu = validate_finite(params.get("rate_per_myr", 0.01), "rate_per_myr", positive=True)
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(1.0, 0.0),
+        rhs=lambda _t, y: (
+            -mu * y[0] + (mu / 3.0) * y[1],
+            mu * y[0] - (mu / 3.0) * y[1],
+        ),
+        state_names=("p_same", "p_diff"),
+        invariant_fn=lambda _t, y: y[0] + y[1],
+        sample_count=sample_count,
+    )
+
+
+def _sim_magnetic_rail_braking(duration_s: float = 2.0, steps: int = 400, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    m = validate_finite(params.get("mass_kg", 0.2), "mass_kg", positive=True)
+    l_m = validate_finite(params.get("length_m", 0.5), "length_m", positive=True)
+    r_ohm = validate_finite(params.get("resistance_ohm", 0.4), "resistance_ohm", positive=True)
+    b = validate_finite(params.get("magnetic_field_t", 0.8), "magnetic_field_t", positive=True)
+    ang = validate_finite(params.get("incline_deg", 30.0), "incline_deg", positive=True)
+    if ang > 90.0:
+        raise ValueError("incline_deg must be <= 90")
+    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    sin_th = math.sin(math.radians(ang))
+    k_damp = (b * b * l_m * l_m) / (m * r_ohm)
+    return run_generalized_rk4(
+        duration_s=duration_s,
+        steps=steps,
+        initial_state=(0.0, 0.0, 0.0),
+        rhs=lambda _t, y: (
+            y[1],
+            g * sin_th - k_damp * y[1],
+            ((b * l_m * y[1]) ** 2) / r_ohm,
+        ),
+        state_names=("distance_m", "speed_mps", "joule_heat_j"),
+        invariant_fn=lambda _t, y: 0.5 * m * y[1] * y[1] + y[2] - m * g * sin_th * y[0],
+        sample_count=sample_count,
+    )
+
+
 EXAM_SIM_CATALOG = {
     "atwood_incline_motion": _sim_atwood_incline,
     "conical_pendulum_3d": _sim_conical_pendulum,
@@ -1740,6 +1889,12 @@ EXAM_SIM_CATALOG = {
     "repeated_dosing_pk_sim": _sim_repeated_dosing_pk,
     "wright_fisher_drift_sim": _sim_wright_fisher_drift,
     "tidal_potential_gradient_sweep": _sim_tidal_gradient,
+    "radioactive_decay_chain_sim": _sim_radioactive_decay_chain,
+    "bragg_reflection_sweep": _sim_bragg_reflection,
+    "donnan_equilibration_sim": _sim_donnan_equilibration,
+    "lotka_volterra_competition_sim": _sim_lotka_volterra_competition,
+    "jukes_cantor_substitution_sim": _sim_jukes_cantor_substitution,
+    "magnetic_rail_braking_sim": _sim_magnetic_rail_braking,
 }
 
 

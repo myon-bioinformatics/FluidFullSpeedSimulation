@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 51)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 57)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1377,6 +1377,23 @@ class TestExamScienceSims(unittest.TestCase):
         tidal = simulate_exam_system("tidal_potential_gradient_sweep", sample_count=4)
         self.assertGreater(float(tidal["rigid_roche_limit_m"]), 0.0)
         self.assertGreater(float(tidal["final_tidal_ratio"]), 0.0)
+        decay = simulate_exam_system("radioactive_decay_chain_sim", sample_count=4)
+        self.assertLess(float(decay["max_invariant_error"]), 1e-9)
+        self.assertGreater(float(decay["stable_n"]), 0.0)
+        bragg = simulate_exam_system("bragg_reflection_sweep", sample_count=4)
+        self.assertGreater(float(bragg["peak_intensity"]), 0.5)
+        donnan = simulate_exam_system("donnan_equilibration_sim", sample_count=4)
+        self.assertLess(float(donnan["max_invariant_error"]), 1e-12)
+        self.assertGreater(float(donnan["na_side1_m"]), float(donnan["cl_side1_m"]))
+        lv = simulate_exam_system("lotka_volterra_competition_sim", sample_count=4)
+        self.assertGreater(float(lv["n1"]), 10.0)
+        self.assertGreater(float(lv["n2"]), 15.0)
+        jc = simulate_exam_system("jukes_cantor_substitution_sim", sample_count=4)
+        self.assertLess(float(jc["max_invariant_error"]), 1e-12)
+        self.assertGreater(float(jc["p_diff"]), 0.0)
+        rail = simulate_exam_system("magnetic_rail_braking_sim", sample_count=4)
+        self.assertLess(float(rail["max_invariant_error"]), 1e-9)
+        self.assertGreater(float(rail["joule_heat_j"]), 0.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1406,6 +1423,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("couette_viscous_1d", duration_s=1.0, steps=10)
         with self.assertRaises(ValueError):
             simulate_exam_system("wright_fisher_drift_sim", h0=1.2)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("bragg_reflection_sweep", duration_s=2.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("magnetic_rail_braking_sim", incline_deg=95.0)
 
 
 class TorricelliDrainTests(unittest.TestCase):
