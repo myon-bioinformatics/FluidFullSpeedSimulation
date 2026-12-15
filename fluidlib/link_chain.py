@@ -24,7 +24,7 @@ def snake_wave_path(
     if not (math.isfinite(dx) and dx > 0 and math.isfinite(amplitude) and amplitude >= 0 and math.isfinite(cycles) and cycles > 0):
         raise ValueError("dx, amplitude, and cycles must be finite and valid")
     return [
-        (round(i * dx, 4), round(amplitude * math.sin(2.0 * math.pi * cycles * i / (steps - 1)), 4))
+        (i * dx, amplitude * math.sin(2.0 * math.pi * cycles * i / (steps - 1)))
         for i in range(steps)
     ]
 
@@ -95,9 +95,10 @@ def simulate_link_chain(
                 diff = abs((seg_angles[-1] - seg_angles[-2] + math.pi) % (2.0 * math.pi) - math.pi)
                 max_observed_bend_deg = max(max_observed_bend_deg, math.degrees(diff))
 
+        # Consumers need the same coordinates used to measure link error.
         frames.append({
             "step": step,
-            "nodes": [[round(nx, 4), round(ny, 4)] for nx, ny in nodes],
+            "nodes": [[nx, ny] for nx, ny in nodes],
         })
 
     return {
