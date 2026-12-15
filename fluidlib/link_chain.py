@@ -73,6 +73,11 @@ def simulate_link_chain(
     max_length_error = 0.0
 
     for step, (hx, hy) in enumerate(parsed_head):
+        # A held input is still an observation. Re-projecting an already
+        # constrained pose can move it by a few ulps on every idle tick.
+        if step and (hx, hy) == nodes[0]:
+            frames.append({"step": step, "nodes": [list(point) for point in nodes]})
+            continue
         nodes[0] = (hx, hy)
         seg_angles: list[float] = []
         for k in range(1, n_links):
@@ -80,7 +85,7 @@ def simulate_link_chain(
             cx, cy = nodes[k]
             vx, vy = cx - px, cy - py
             dist = math.hypot(vx, vy)
-            if dist < 1e-12:
+            if dist == 0.0:
                 angle = seg_angles[-1] if seg_angles else math.pi
             else:
                 angle = math.atan2(vy, vx)

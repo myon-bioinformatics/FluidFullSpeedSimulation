@@ -46,6 +46,23 @@ class LinkChainTests(unittest.TestCase):
         self.assertAlmostEqual(path[1][0], 1e-5, places=18)
         self.assertAlmostEqual(path[1][1], 1e-6, places=18)
 
+    def test_hold_preserves_the_pose_then_retraces_the_head_only(self):
+        path = snake_wave_path(steps=20)[:15]
+        path += [path[-1]] * 2 + path[-2::-1]
+        frames = simulate_link_chain(path, link_length=0.8, max_bend_deg=35)["frames"]
+        self.assertEqual([f["step"] for f in frames], list(range(len(path))))
+        self.assertEqual([f["nodes"][0] for f in frames], list(map(list, path)))
+        for index in (15, 16):
+            self.assertEqual(frames[index]["nodes"], frames[14]["nodes"])
+            self.assertIsNot(frames[index]["nodes"][1], frames[14]["nodes"][1])
+
+    def test_small_nonzero_vector_keeps_its_direction(self):
+        for scale in (1.0, 1e-14):
+            nodes = simulate_link_chain([(0, 0), (-scale, scale)], n_links=2,
+                                        link_length=scale)["frames"][-1]["nodes"]
+            self.assertAlmostEqual(nodes[1][0] / scale, -1.0)
+            self.assertAlmostEqual(nodes[1][1] / scale, 0.0)
+
     def test_rejects_invalid_inputs(self) -> None:
         with self.assertRaises(ValueError):
             simulate_link_chain([(0, 0)], n_links=4)
