@@ -97,6 +97,7 @@ from fluidlib.nephron_urea_sim import simulate_nephron_urea_recycling
 from fluidlib.organ_system_network import perfusion_exchange_rates, simulate_organ_network
 from fluidlib.pharmacokinetics_sim import simulate_two_compartment_pk
 from fluidlib.generalized_exam_suite import (
+    BASE_EXAM_SIM_CATALOG,
     EXAM_SIM_CATALOG,
     simulate_exam_system,
     verify_step_halving_convergence,
@@ -1248,7 +1249,12 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 111)
+        # Exact total is base (81) + each wave module's EXAM_SIMS, asserted in
+        # the wave tests; asserting the total here made every wave edit this
+        # line and conflict with parallel waves.
+        self.assertEqual(len(BASE_EXAM_SIM_CATALOG), 81)
+        self.assertGreaterEqual(len(EXAM_SIM_CATALOG), len(BASE_EXAM_SIM_CATALOG))
+        self.assertTrue(set(BASE_EXAM_SIM_CATALOG) <= set(EXAM_SIM_CATALOG))
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1460,86 +1466,6 @@ class TestExamScienceSims(unittest.TestCase):
         hohm = simulate_exam_system("hohmann_transfer_verlet", sample_count=4)
         self.assertLess(float(hohm["max_energy_error"]) / 1.0e7, 1e-4)
         self.assertLess(float(hohm["x_m"]), 0.0)
-        helm = simulate_exam_system("helmholtz_axial_field_profile", sample_count=4)
-        self.assertGreater(float(helm["center_field_t"]), 1.0e-3)
-        self.assertLess(float(helm["max_relative_deviation"]), 0.5)
-        cori = simulate_exam_system("coriolis_deflection_sim", sample_count=4)
-        self.assertLess(float(cori["max_invariant_error"]), 1e-10)
-        self.assertGreater(float(cori["east_x_m"]), 0.0)
-        auto = simulate_exam_system("autocatalytic_reaction_sim", sample_count=4)
-        self.assertLess(float(auto["max_invariant_error"]), 1e-12)
-        self.assertGreater(float(auto["conc_b_m"]), 0.5)
-        luria = simulate_exam_system("luria_delbruck_growth_sim", sample_count=4)
-        self.assertLess(float(luria["max_invariant_error"]) / 1000.0, 1e-6)
-        self.assertGreater(float(luria["mutant_cells"]), 0.0)
-        wind = simulate_exam_system("windkessel_cardiac_cycle_sim", sample_count=4)
-        self.assertLess(float(wind["max_invariant_error"]), 1e-8)
-        self.assertGreater(float(wind["pressure_mmhg"]), 50.0)
-        wave = simulate_exam_system("water_wave_packet_sweep", sample_count=4)
-        self.assertGreater(float(wave["final_group_velocity_mps"]), float(wave["final_phase_velocity_mps"]))
-        visc = simulate_exam_system("viscoelastic_maxwell_sim", sample_count=4)
-        self.assertLess(float(visc["max_invariant_error"]), 1e-9)
-        self.assertGreater(float(visc["dissipated_energy_j_m3"]), 0.0)
-        diel = simulate_exam_system("dielectric_capacitor_sweep", sample_count=4)
-        self.assertLess(float(diel["max_conservation_error"]), 1e-12)
-        self.assertGreater(float(diel["pull_force_n"]), 0.0)
-        beer = simulate_exam_system("beer_lambert_depth_profile", sample_count=4)
-        self.assertLess(float(beer["max_invariant_error"]), 1e-10)
-        self.assertGreater(float(beer["absorbed_flux_w_m2"]), 90.0)
-        berg = simulate_exam_system("bergman_glucose_insulin_sim", sample_count=4)
-        self.assertLess(float(berg["max_invariant_error"]), 1e-8)
-        self.assertLess(float(berg["glucose_mg_dl"]), 220.0)
-        seir = simulate_exam_system("seir_epidemic_sim", sample_count=4)
-        self.assertLess(float(seir["max_invariant_error"]), 1e-9)
-        self.assertGreater(float(seir["recovered"]), 1.0)
-        edd = simulate_exam_system("eddington_radiation_sweep", sample_count=4)
-        self.assertGreater(float(edd["final_net_outward_accel_mps2"]), 0.0)
-        gauss = simulate_exam_system("gauss_sphere_radial_profile", sample_count=4)
-        self.assertLess(float(gauss["max_relative_profile_error"]), 1e-6)
-        self.assertGreater(float(gauss["potential_v"]), 0.0)
-        beats = simulate_exam_system("coupled_pendulum_verlet", sample_count=4)
-        self.assertLess(float(beats["max_energy_error"]), 1e-4)
-        marc = simulate_exam_system("marcus_driving_force_sweep", sample_count=4)
-        self.assertGreater(float(marc["peak_rate_constant_per_s"]), float(marc["final_rate_constant_per_s"]))
-        fold = simulate_exam_system("protein_folding_chevron_sweep", sample_count=4)
-        self.assertLess(float(fold["final_folded_fraction"]), 0.1)
-        self.assertGreater(float(fold["min_observed_rate_per_s"]), 0.0)
-        renal = simulate_exam_system("renal_clearance_washout_sim", sample_count=4)
-        self.assertLess(float(renal["max_invariant_error"]), 1e-9)
-        self.assertLess(float(renal["plasma_conc_mg_ml"]), 0.1)
-        mantle = simulate_exam_system("mantle_rayleigh_sweep", sample_count=4)
-        self.assertGreater(float(mantle["final_nusselt_number"]), 10.0)
-        eb = simulate_exam_system("crossed_eb_cycloid_sim", sample_count=4)
-        self.assertLess(float(eb["max_invariant_error"]) / 1e-16, 1e-3)
-        self.assertGreater(float(eb["x_m"]), 0.0)
-        rdop = simulate_exam_system("relativistic_doppler_angle_sweep", sample_count=4)
-        self.assertLess(float(rdop["final_observed_freq_hz"]), 5.0e14)
-        self.assertGreater(float(rdop["final_redshift_z"]), 0.0)
-        dh = simulate_exam_system("debye_huckel_ionic_sweep", sample_count=4)
-        self.assertLess(float(dh["final_mean_activity_coeff"]), 1.0)
-        chan = simulate_exam_system("ion_channel_voltage_sweep", sample_count=4)
-        self.assertGreater(float(chan["final_open_probability"]), 0.99)
-        self.assertAlmostEqual(float(chan["final_channel_current_pa"]), 0.0, delta=0.1)
-        dav = simulate_exam_system("davenport_co2_titration_sweep", sample_count=4)
-        self.assertLess(float(dav["final_ph"]), 7.4)
-        self.assertGreater(float(dav["final_hco3_meq_l"]), 24.0)
-        lith = simulate_exam_system("lithosphere_age_cooling_sweep", sample_count=4)
-        self.assertGreater(float(lith["final_seafloor_depth_m"]), 5000.0)
-        loop = simulate_exam_system("induced_loop_entry_sim", sample_count=4)
-        self.assertLess(float(loop["max_invariant_error"]), 1e-10)
-        self.assertGreater(float(loop["joule_heat_j"]), 0.0)
-        gwp = simulate_exam_system("gaussian_wavepacket_sweep", sample_count=4)
-        self.assertGreater(float(gwp["final_position_width_m"]), 1.0e-9)
-        diff = simulate_exam_system("brownian_msd_diffusion_sim", sample_count=4)
-        self.assertLess(float(diff["max_invariant_error"]), 1e-18)
-        self.assertGreater(float(diff["msd_m2"]), 0.0)
-        ic50 = simulate_exam_system("competitive_ic50_titration_sweep", sample_count=4)
-        self.assertAlmostEqual(float(ic50["ic50_nm"]), 30.0, places=9)
-        self.assertLess(float(ic50["final_relative_activity"]), 0.3)
-        guy = simulate_exam_system("guyton_venous_return_sweep", sample_count=4)
-        self.assertLess(float(guy["min_curve_gap_l_min"]), 0.2)
-        jeans = simulate_exam_system("jeans_escape_temp_sweep", sample_count=4)
-        self.assertGreater(float(jeans["final_rms_speed_mps"]), 4000.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1589,26 +1515,6 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("fabry_perot_phase_sweep", reflectivity=1.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("hohmann_transfer_verlet", r1_m=7.0e6, r2_m=7.0e6)
-        with self.assertRaises(ValueError):
-            simulate_exam_system("coriolis_deflection_sim", latitude_deg=95.0)
-        with self.assertRaises(ValueError):
-            simulate_exam_system("luria_delbruck_growth_sim", mutation_rate_per_div=1.0)
-        with self.assertRaises(ValueError):
-            simulate_exam_system("dielectric_capacitor_sweep", dielectric_kappa=0.5)
-        with self.assertRaises(ValueError):
-            simulate_exam_system("seir_epidemic_sim", i0=1500.0, population=1000.0)
-        with self.assertRaises(ValueError):
-            simulate_exam_system("gauss_sphere_radial_profile", sphere_radius_m=0.0)
-        with self.assertRaises(ValueError):
-            simulate_exam_system("renal_clearance_washout_sim", distribution_volume_ml=0.0)
-        with self.assertRaises(ValueError):
-            simulate_exam_system("relativistic_doppler_angle_sweep", beta=1.0)
-        with self.assertRaises(ValueError):
-            simulate_exam_system("davenport_co2_titration_sweep", buffer_slope_meq_l_ph=5.0)
-        with self.assertRaises(ValueError):
-            simulate_exam_system("induced_loop_entry_sim", resistance_ohm=0.0)
-        with self.assertRaises(ValueError):
-            simulate_exam_system("jeans_escape_temp_sweep", duration_s=100.0)
 
 
 class TorricelliDrainTests(unittest.TestCase):
@@ -1634,6 +1540,44 @@ class TorricelliDrainTests(unittest.TestCase):
         result = simulate_exam_system("torricelli_tank_drain", duration_s=60.0, steps=1, initial_height_m=0.0)
         self.assertEqual(result["height_m"], 0.0)
         self.assertEqual(result["drained_volume_m3"], 0.0)
+
+
+
+class FabryPerotSweepTests(unittest.TestCase):
+    def test_oblique_period_and_conservation(self):
+        for angle in (0.0, 30.0, 60.0):
+            for reflectivity in (0.0, 0.1, 0.2, 0.9):
+                with self.subTest(angle=angle, reflectivity=reflectivity):
+                    wavelength, index = 5e-7, 1.5
+                    period = wavelength / (2 * index * math.cos(math.radians(angle)))
+                    result = simulate_exam_system(
+                        "fabry_perot_phase_sweep", duration_s=2 * period,
+                        steps=16, sample_count=17, d0_m=4 * period,
+                        refractive_index=index, wavelength_m=wavelength,
+                        reflectivity=reflectivity, incidence_deg=angle,
+                    )
+                    rows = result["samples"]
+                    self.assertEqual(len(rows), 17)
+                    for i, row in enumerate(rows):
+                        self.assertAlmostEqual(row["cavity_spacing_m"] / period, 4 + i / 8, places=12)
+                        self.assertAlmostEqual(row["transmission"] + row["reflectance"], 1.0, places=12)
+                        self.assertGreaterEqual(row["transmission"], 0.0)
+                        self.assertLessEqual(row["transmission"], 1.0)
+                    for i in (0, 8, 16):
+                        self.assertAlmostEqual(rows[i]["transmission"], 1.0, places=12)
+                    for i in (4, 12):
+                        self.assertAlmostEqual(rows[i]["transmission"], ((1 - reflectivity) / (1 + reflectivity)) ** 2, places=12)
+                    self.assertLessEqual(result["max_conservation_error"], 1e-12)
+
+    def test_invalid_reflectivity_and_internal_angle(self):
+        for options in (
+            {"reflectivity": -0.1}, {"reflectivity": 1.0},
+            {"reflectivity": float("nan")}, {"reflectivity": True},
+            {"incidence_deg": -1.0}, {"incidence_deg": 90.0},
+            {"incidence_deg": float("inf")}, {"incidence_deg": True},
+        ):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                simulate_exam_system("fabry_perot_phase_sweep", **options)
 
 
 if __name__ == "__main__":
