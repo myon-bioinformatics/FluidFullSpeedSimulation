@@ -16,14 +16,22 @@ def _sim_lapicque_membrane_excitation(duration_s: float = 0.002, steps: int = 20
     c_m = validate_finite(params.get("capacitance_f", 1.0e-10), "capacitance_f", positive=True)
     g_l = c_m / tau
     v_th = i_rh / g_l
-    i_stim = validate_finite(
-        params.get("stim_current_a", i_rh / (1.0 - math.exp(-d_pulse / tau))),
-        "stim_current_a",
-        nonnegative=True,
-    )
+    if "stim_current_a" in params:
+        stim_current = params["stim_current_a"]
+    else:
+        factor = -math.expm1(-d_pulse / tau)
+        if factor == 0.0:
+            raise ValueError("pulse duration is too small relative to the membrane time constant")
+        stim_current = i_rh / factor
+    i_stim = validate_finite(stim_current, "stim_current_a", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    # Keep this passive RC update in the monotone, bounded part of classical RK4.
+    # Charge conservation alone also holds for an unstable, negative voltage.
+    if (d_pulse / n_steps) / tau > 2.0:
+        raise ValueError("pulse step exceeds twice the membrane time constant; increase steps")
     res = run_generalized_rk4(
         duration_s=d_pulse,
-        steps=steps,
+        steps=n_steps,
         initial_state=(0.0, 0.0),
         rhs=lambda _t, y: (
             (i_stim - g_l * y[0]) / c_m,
