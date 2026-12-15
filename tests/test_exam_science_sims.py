@@ -81,6 +81,7 @@ from fluidlib.shallow_water_sim import simulate_shallow_water_1d
 from fluidlib.single_slit_sim import simulate_single_slit_profile
 from fluidlib.van_der_waals_sim import simulate_van_der_waals_compression
 from fluidlib.brusselator_sim import simulate_brusselator
+from fluidlib.vicsek_flocking_sim import simulate_vicsek_flocking
 from fluidlib.geostrophic_adjustment_sim import simulate_geostrophic_adjustment
 from fluidlib.langmuir_adsorption_sim import simulate_langmuir_adsorption
 from fluidlib.nonlinear_pendulum_sim import simulate_nonlinear_pendulum
@@ -1090,6 +1091,68 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertEqual(len(res["samples"]), 5)
         self.assertGreater(float(res["uplift_m"]), 0.0)
         self.assertLess(float(res["max_analytic_error_m"]), 1e-8)
+
+    def test_vicsek_flocking_sim(self) -> None:
+        res = simulate_vicsek_flocking(sample_count=5)
+        self.assertEqual(len(res["samples"]), 5)
+        self.assertLess(float(res["initial_order_parameter"]), 0.3)
+        self.assertGreater(float(res["late_mean_order_parameter"]), 0.9)
+        self.assertLess(float(res["max_stride_error_m"]), 1e-12)
+        self.assertAlmostEqual(float(res["number_density_m2"]), 7.5)
+        for coordinate in (*res["x_m"], *res["y_m"]):
+            self.assertTrue(0.0 <= coordinate < 4.0)
+        self.assertEqual(res, simulate_vicsek_flocking(sample_count=5))
+        self.assertNotEqual(res["heading_rad"], simulate_vicsek_flocking(seed=1)["heading_rad"])
+
+    def test_vicsek_flocking_limits(self) -> None:
+        # 全員が互いに見える・ノイズなし: 1 歩で完全に揃い、向きは初期の速度の和の向きのまま
+        aligned = simulate_vicsek_flocking(
+            duration_s=5.0, steps=5, interaction_radius_m=4.0, noise_width_rad=0.0, sample_count=3)
+        self.assertAlmostEqual(float(aligned["order_parameter"]), 1.0, places=12)
+        self.assertAlmostEqual(
+            float(aligned["mean_heading_rad"]), float(aligned["initial_mean_heading_rad"]), places=9)
+        # 誰も見えない・ノイズなし: 向きは変わらない
+        frozen = simulate_vicsek_flocking(
+            duration_s=10.0, steps=10, box_length_m=40.0, interaction_radius_m=1e-6, noise_width_rad=0.0)
+        self.assertAlmostEqual(
+            float(frozen["order_parameter"]), float(frozen["initial_order_parameter"]), places=12)
+        # 誰も見えない・ノイズ最大: 無秩序。N 個の独立な単位ベクトルの平均の長さは sqrt(pi) / (2 sqrt(N))
+        for count in (100, 400):
+            with self.subTest(particle_count=count):
+                disordered = simulate_vicsek_flocking(
+                    duration_s=40.0, steps=40, particle_count=count, box_length_m=40.0,
+                    interaction_radius_m=1e-6, noise_width_rad=2.0 * math.pi)
+                expected = math.sqrt(math.pi) / (2.0 * math.sqrt(count))
+                self.assertLess(abs(float(disordered["late_mean_order_parameter"]) - expected), 0.5 * expected)
+        # 全員が互いに見える・ノイズあり: 各自の向きは共通の向き + 一様ノイズなので、
+        # 揃い具合は 2 sin(eta/2) / eta（有限 N の rms は sqrt(s^2 + (1 - s^2) / N)）。SciSeqInfSuites の
+        # vicsek_order_limits が同じ式を独立に持つ。
+        for noise in (1.0, 3.0, 5.0):
+            with self.subTest(noise_width_rad=noise):
+                mixed = simulate_vicsek_flocking(
+                    duration_s=60.0, steps=60, interaction_radius_m=4.0, noise_width_rad=noise)
+                sinc = 2.0 * math.sin(0.5 * noise) / noise
+                expected = math.sqrt(sinc * sinc + (1.0 - sinc * sinc) / 120.0)
+                self.assertLess(abs(float(mixed["late_mean_order_parameter"]) - expected), 0.02)
+        # ノイズを上げるほど揃いにくい
+        ordered = [
+            float(simulate_vicsek_flocking(noise_width_rad=noise, seed=1)["late_mean_order_parameter"])
+            for noise in (0.0, 2.0, 4.0, 2.0 * math.pi)
+        ]
+        self.assertEqual(ordered, sorted(ordered, reverse=True))
+        self.assertAlmostEqual(ordered[0], 1.0, places=6)
+        # 時間が進まなければ何も変わらない
+        still = simulate_vicsek_flocking(duration_s=0.0, steps=2, sample_count=3)["samples"]
+        self.assertEqual(still, [still[0]] * 3)
+
+    def test_vicsek_flocking_negative_inputs_raise_value_error(self) -> None:
+        for kwargs in (
+            {"particle_count": 0}, {"box_length_m": 0.0}, {"interaction_radius_m": 0.0}, {"speed_m_s": -1.0},
+            {"noise_width_rad": -0.1}, {"noise_width_rad": 7.0}, {"seed": -1}, {"speed_m_s": 3.0},
+            {"duration_s": float("nan")}, {"steps": 0},
+        ):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                simulate_vicsek_flocking(**kwargs)
 
     def test_shared_rk4_models_zero_duration(self) -> None:
         for simulate in (
