@@ -712,6 +712,11 @@ class SimulateCasesTests(unittest.TestCase):
                     original = deepcopy(block)
                     expected = {"simulation": engine.simulate_cases(block),
                                 "terminal": engine.case_terminal(block, frames=4)}
+                    sim = expected["simulation"]
+                    expected["chart"] = {"title": "capacitorの" + ("量" if quantity == "volume" else "水位"),
+                                         "axes": sim["axes"],
+                                         "series": [{"name": c["label"], "x": c["t"], "y": c["y"]}
+                                                    for c in sim["cases"]]}
                     with patch.object(engine.Network, "run", autospec=True,
                                       side_effect=engine.Network.run) as run:
                         actual = engine.case_views(block, frames=4)
@@ -722,6 +727,112 @@ class SimulateCasesTests(unittest.TestCase):
                                      100 if quantity == "volume" else 50)
                     self.assertEqual({case["conservation_error_q"] for case in
                                       actual["simulation"]["cases"]}, {0})
+
+    def test_axis_scales_keep_the_model_and_preserve_small_values(self):
+        from fluidlib.moniac_engine import case_views
+
+        block = {**self.BLOCK, "label": "残額", "unit": "百万円", "scale": 1e-6,
+                 "x": {"quantity": "time", "label": "経過", "unit": "分", "scale": 60}}
+        views = case_views(block)
+        chart = views["chart"]
+        self.assertEqual(chart["axes"], {"x": {"label": "経過", "unit": "分", "type": "continuous"},
+                                         "y": {"label": "残額", "unit": "百万円", "type": "continuous"}})
+        for series, case, opening in zip(chart["series"], views["simulation"]["cases"], (1, .25), strict=True):
+            self.assertEqual(case["t"], list(range(11)))
+            self.assertEqual(series["x"], [60 * t for t in case["t"]])
+            self.assertEqual(case["conservation_error_q"], 0)
+            for t, y in zip(case["t"], series["y"], strict=True):
+                self.assertAlmostEqual(y, 1e-4 * math.exp(-opening * t / 2), delta=1e-15)
+        frames = views["terminal"][0]["frames"]
+        self.assertEqual(frames[-1]["label"], "⏱️ 600 分")
+        self.assertIn("残額 0.0001 百万円", frames[0]["lines"])
+        self.assertNotIn("100.00 百万円", str(frames))
+
+    def test_phase_curve_keeps_sample_order_and_repeated_coordinates(self):
+        from fluidlib.moniac_engine import simulate_cases
+
+        block = {**self.BLOCK, "observe": "ground", "unit": "µC",
+                 "x": {"quantity": "head", "observe": "capacitor", "unit": "V"},
+                 "cases": [{"label": "放電", "openings": [1]}, {"label": "停止", "openings": [0]}]}
+        moving, held = simulate_cases(block)["cases"]
+        self.assertEqual((moving["x"][0], moving["y"][0]), (50, 0))
+        self.assertGreater(moving["x"][0], moving["x"][-1])
+        for x, y in zip(moving["x"], moving["y"], strict=True):
+            self.assertAlmostEqual(2 * x + y, 100)
+        self.assertEqual(held["x"], [50] * 11)
+        self.assertEqual(held["y"], [0] * 11)
+
+    def test_flow_is_the_dispatched_rate_even_when_delayed_or_empty(self):
+        from fluidlib.moniac_engine import case_views
+
+        circuit = {"dt": .5, "t_end": 2,
+                   "tanks": [{"name": "a", "area": 2, "volume": 3}, {"name": "b", "area": 1}],
+                   "links": [{"law": "pump", "src": "a", "dst": "b", "rate": 4, "delay": .5},
+                             {"law": "valve", "src": "b", "dst": "a", "tau": 1}]}
+        block = {"circuit": circuit, "node_labels": {}, "cases": [{"label": "運搬", "openings": [0]}],
+                 "x": {"quantity": "volume", "observe": "b", "unit": "箱"},
+                 "quantity": "flow", "observe": 0, "unit": "箱/日"}
+        views = case_views(block)
+        case, = views["simulation"]["cases"]
+        self.assertEqual(case["t"], [.5, 1, 1.5, 2])
+        self.assertEqual(case["y"], [4, 2, 0, 0])
+        self.assertEqual(case["x"], [0, 2, 3, 3])
+        self.assertEqual(case["conservation_error_q"], 0)
+        self.assertIn("未観測", str(views["terminal"][0]["frames"][0]))
+        swapped = case_views({**block, **block["x"], "x": {"quantity": "flow", "observe": 0, "unit": "箱/日"}})
+        self.assertEqual(swapped["chart"]["series"][0]["x"], case["y"])
+        self.assertEqual(swapped["chart"]["series"][0]["y"], case["x"])
+
+    def test_flow_keeps_short_pulses_and_skips_sensor_controlled_openings(self):
+        from fluidlib.moniac_engine import case_views
+
+        circuit = {**self.BLOCK["circuit"], "t_end": 401,
+                   "links": [{"law": "pump", "src": "capacitor", "dst": "ground", "rate": .001, "until": 1},
+                             {"law": "valve", "src": "ground", "dst": "capacitor", "tau": 1,
+                              "sensor": "ground", "cam": [[0, 0], [1, 1]]}]}
+        block = {**self.BLOCK, "circuit": circuit, "cases": [{"label": "pulse", "openings": []}],
+                 "quantity": "flow", "observe": 0, "unit": "L/s"}
+        series, = case_views(block)["chart"]["series"]
+        self.assertEqual(series["x"], list(range(1, 402)))
+        self.assertAlmostEqual(series["y"][0], .001)
+        self.assertEqual(sum(series["y"][1:]), 0)
+        circuit["t_end"] = 1
+        self.assertIn("0.001 L/s", case_views(block)["terminal"][0]["frames"][-1]["lines"][-2])
+
+    def test_rescaled_short_time_steps_remain_distinct(self):
+        from fluidlib.moniac_engine import simulate_cases
+
+        circuit = {**self.BLOCK["circuit"], "dt": 1e-10, "t_end": 2e-10}
+        result = simulate_cases({**self.BLOCK, "circuit": circuit,
+                                 "x": {"quantity": "time", "unit": "ps", "scale": 1e12}})
+        self.assertEqual(result["cases"][0]["x"], [0, 100, 200])
+
+    def test_invalid_axes_are_rejected_before_running(self):
+        from unittest.mock import patch
+        from fluidlib import moniac_engine as engine
+
+        axis = {"quantity": "time", "unit": "ターン"}
+        with patch.object(engine.Network, "run") as run:
+            for invalid in (None, {}, {**axis, "observe": "capacitor"}, {**axis, "extra": 1},
+                            {**axis, "label": " "}, {**axis, "unit": "a\nb"},
+                            {"quantity": "head", "observe": "absent", "unit": "V"},
+                            *({"quantity": "flow", "observe": i, "unit": "A"} for i in (-1, 1, True, "0")),
+                            *({**axis, "scale": s} for s in (False, 0, -1, "10", math.nan, math.inf))):
+                with self.subTest(axis=invalid), self.assertRaises(ValueError):
+                    engine.case_views({**self.BLOCK, "x": invalid})
+            with self.assertRaises(ValueError):
+                engine.simulate_cases({**self.BLOCK, "quantity": "flow", "observe": 0,
+                                       "circuit": {**self.BLOCK["circuit"], "t_end": 0}})
+            circuit = self.BLOCK["circuit"]
+            a, b = circuit["tanks"]
+            for change in ({"dt": 1e-16}, {"tanks": [{**a, "area": 1e-16}, b]},
+                           {"tanks": [{**a, "volume": -1}, b]},
+                           {"links": [{"law": "pump", "src": "capacitor", "dst": "ground", "rate": -1}]}):
+                with self.assertRaises(ValueError):
+                    engine.case_views({**self.BLOCK, "circuit": {**circuit, **change}})
+            run.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "non-finite"):
+            engine.simulate_cases({**self.BLOCK, "scale": 1e308})
 
     def test_combined_case_views_reject_invalid_input_before_running(self):
         from unittest.mock import patch
