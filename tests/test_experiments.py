@@ -12,11 +12,12 @@
 """
 
 import contextlib
-import functools
 import io
 import json
 import math
+import os
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -37,13 +38,30 @@ from fluidlib.transit_response import simulate_transit_response
 # ──── experiments ─────────────────────────────────────────────────
 
 # ⚡ 既定の引数で回した結果は同じなので 1 回だけ回して使い回す（E27 は 1 回 30 秒）
-_ran = functools.cache(ffs.run_experiment)
+_RESULTS: dict[str, dict] = {}
+
+
+def _ran(eid: str) -> dict:
+    if eid not in _RESULTS:
+        _RESULTS[eid] = ffs.run_experiment(eid)
+    return _RESULTS[eid]
+
+
+def _ran_all() -> dict[str, dict]:
+    """⚡ 実験は互いに独立（別プロセスなので状態を共有せず、ファイルも書かない）。まだ回していない分を同時に回す。
+
+    プロセス数は 4 と論理コア数の小さい方まで。結果は直列に回したときと同じ（JSON を越えても変わらない形）。"""
+    missing = [eid for eid in ffs.EXPERIMENTS if eid not in _RESULTS]
+    if missing:
+        with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+            _RESULTS.update(zip(missing, pool.map(ffs.run_experiment, missing)))
+    return {eid: _RESULTS[eid] for eid in ffs.EXPERIMENTS}
 
 
 class Experiments(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.results = {eid: _ran(eid) for eid in ffs.EXPERIMENTS}
+        cls.results = _ran_all()
 
     def test_every_experiment_passes(self):
         for eid, r in self.results.items():
