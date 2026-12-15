@@ -172,19 +172,43 @@ ex:A f:volume 3 .                            # 初めの量（ほかは 0）
 <urn:example:すぐ流す> f:tau <urn:onto:variable:epsilon> ; f:direction "forward" .
 ```
 
-🪄 文書の原稿（Markdown＋TOON の `ffss:` 図）は `simulate_cases(block)` で計算する。1 つの回路（`circuit`）と条件（`cases`: 各管の開き `openings`）を渡すと、観測する槽（`observe`）の指定量（`quantity: volume` は体積、`quantity: head` は水位、`unit` はその表示単位）の推移と総量の誤差（整数単位）を条件ごとに返す。図を描くのは呼び出し側（DRAgoWing など）。
+### MONIAC を量の移動の関数として使う
+
+各槽の量は「前の量 ＋ 到着量 − 送り出した量」で更新する。移動中の量も総量に含む。断面一定の槽では水位は量を断面積で割った値になる。例えば電荷を容量で割ると電圧になる。次の回路で初期電荷は 100 µC、容量は 2 µF、初期電圧は 50 V。1 本の弁だけで放電する場合、開きを a とすると残量は Q(t) = Q₀ exp(−at/τ) に従う。
 
 ```python
-from fluidlib.moniac_engine import simulate_cases
-simulate_cases({"unit": "電荷", "observe": "c", "quantity": "volume", "node_labels": {"c": "コンデンサ"},
-                "circuit": {"dt": 1, "t_end": 10, "tanks": [{"name": "c", "area": 2, "volume": 100}, {"name": "g", "area": 1, "volume": 0}],
-                            "links": [{"law": "valve", "src": "c", "dst": "g", "tau": 2, "delay": 0}]},
-                "cases": [{"label": "RC = 2", "openings": [1]}, {"label": "RC = 8", "openings": [0.25]}]})
+from fluidlib.moniac_engine import case_views
+
+block = {
+    "x": {"quantity": "time", "label": "経過", "unit": "ms", "scale": 1000},
+    "quantity": "head", "observe": "c", "label": "電圧", "unit": "V",
+    "node_labels": {"c": "コンデンサ", "g": "大地"},
+    "circuit": {"dt": 0.5, "t_end": 10,
+                "tanks": [{"name": "c", "area": 2, "volume": 100}, {"name": "g", "area": 1}],
+                "links": [{"law": "valve", "src": "c", "dst": "g", "tau": 2}]},
+    "cases": [{"label": "RC = 2", "openings": [1]}, {"label": "RC = 8", "openings": [0.25]}],
+}
+views = case_views(block)
+fast, slow = views["simulation"]["cases"]
+assert fast["x"][:2] == [0, 500] and fast["y"][0] == 50
+assert fast["conservation_error_q"] == slow["conservation_error_q"] == 0
+# DRAgoWing を使う側で dragowing.multi_series_figure(**views["chart"])
 ```
+
+数値だけなら `simulate_cases(block)` で各条件の元の時刻 `t`、表示座標 `x`・`y`、保存誤差を得る。縦軸は原稿直下に書き、横軸は省略するとモデル時刻になる。両軸の `label` は任意。例えば `x={"quantity": "volume", "observe": "g", "label": "移動した電荷", "unit": "µC"}` で電荷と電圧の関係を観測順に描ける。
+
+| quantity | observe | 観測値 |
+| --- | --- | --- |
+| `time`（横軸） | 省略 | モデル時刻 |
+| `volume` | 槽名 | 槽内の量。円、個、kWh など回路内の共通単位を選ぶ |
+| `head` | 槽名 | 水位。断面一定なら量 ÷ 断面積 |
+| `flow` | 全リンク中の番号（0 始まり） | 直前の 1 ステップに実際に送り出した量 ÷ dt。遅延中も送り出し時に計上 |
+
+`unit` は自由な単位名で、換算は各軸の正の有限倍率 `scale`（既定 1）で明示する。例えば時から分へは 60 倍、個/時から個/分へは 1/60 倍。倍率は観測値だけに掛かり、回路内の単位の整合は入力側が担う。固定流量の `pump` とカム制御の弁は `openings` を消費せず、開きを指定する弁の分だけリンク順に並べる。流量を含む図は初回の移動から毎ステップを記録する。量・水位だけの図は初期値と終点を含む既存の抽出記録を使う。
 
 🖥️ 同じ原稿を `case_terminal(block, frames=11)` に渡すと、条件ごとに ⏱️ 時刻のコマを返す。各コマはすべての槽の水位（🟦/⬜ の棒と数値）・内部量を区別し、すべての管の流量を並べ、リッチマークダウンの `terminal` の値（`{"title", "frames": [{"label", "lines"}]}`）としてそのまま PSWB に渡せる。
 
-図表と端末の両方が必要なときは `case_views(block, frames=11)` を使う。`{"simulation": ..., "terminal": ...}` を同じ計算結果から返し、条件ごとに回路を一度だけ実行する。
+図表と端末の両方が必要なときは `case_views(block, frames=11)` を使う。条件ごとに回路を一度だけ実行し、数値 `simulation`、DRAgoWing の `multi-series` に渡す `chart`、文字画面 `terminal` を返す。
 
 📦 係数を変えて流し続けるときは `build(新しい spec).carry(今の回路)`（槽と遅れの管の中身を引き継ぐ。`add={槽: 量}` で ⚡ 刺激）。
 
