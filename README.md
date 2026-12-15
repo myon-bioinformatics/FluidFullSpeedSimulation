@@ -23,6 +23,34 @@ python -S fluidfullspeedsimulation.py run E34 --jsonl daniell.jsonl
 
 `step` は無次元ステップであり秒ではない。`external_electrons` は累積電子パケット数でありアンペアではない。計算結果を再入力する図・HTML・独自の表示エンジンは追加しない。既存の動的 GIF はそのまま利用する。
 
+### 同じ時点の観測量と仮説の差を追う
+
+`timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。
+
+```python
+from fluidlib.daniell_cell import simulate_daniell_cell
+from fluidlib.organ_system_network import simulate_organ_network
+from fluidlib.timeline import timeline_views
+
+cells = {kind: simulate_daniell_cell(kind, include_initial=True)["history"]
+         for kind in ("none", "impermeable", "porous")}
+ions = timeline_views(cells, y="cu2_cathode", label="銅極側の Cu²⁺", unit="パケット")
+runs = {name: simulate_organ_network(
+    duration_min=5, steps=500, sample_count=21, plasma_initial_amount=10,
+    organs={"tissue": {"from_plasma_rate": 0.2, "clearance_rate": k}},
+    plasma_clearance_rate=k,
+)["samples"] for name, k in (("移動のみ", 0), ("排出あり", 0.1))}
+loss = timeline_views(runs, x="time_min", x_label="時刻", x_unit="min",
+                      y=("plasma_amount", "tissue_amount"), label="体内量",
+                      unit="モデル量", decrease=True, reference="移動のみ")
+```
+
+電池は各区画の個数を記録する。単一粒子の位置は推定しない。`include_initial=True` で反応前を含める。既定の E34 出力は従来通りステップ1から始まる。
+
+`y` は単一の列名または同じ単位の列名の組（合計）。`decrease=True` は各条件の初回観測値から現在値を引く。増加なら負になる。`reference` はその後に基準条件の値を引く。生成があると純減量と累積排出量 `cleared_amount` は異なる。上記の数値は仮想条件である。
+
+任意のモデルから同形式の行を渡せる。例えば MONIAC の `Network.run(..., sample_every=1, sample_amounts=True)["series"]` は `x="t"` と `y="v:槽名"` で扱える。開始時点から比較するには実行前の値を先頭に含める。単位名は表示用で、暗黙の換算は行わない。時点の重複・逆順、指定列の欠落、条件間の時点のずれは拒否する。動きの法則が未定の量は観測データを入力する。
+
 ## 🌡️ 静止温度計
 
 `thermometer_spec(temp_c, *, minimum_c=None, maximum_c=None, fluid=None)` は摂氏温度の値を保持し、液柱の高さの比率 (0..1) を返す。`thermometer_svg(...)` は同じ表示モデルを静止 SVG にする。汎用の目盛り・UI 制御は PSWB の責務であり、FFSS は温度の意味・液柱だけを担当する。

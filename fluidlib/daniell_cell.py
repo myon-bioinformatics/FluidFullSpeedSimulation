@@ -24,8 +24,11 @@ def simulate_daniell_cell(
     initial_cu_metal: int = 20,
     initial_zn_ion: int = 40,
     initial_cu_ion: int = 40,
+    include_initial: bool = False,
 ) -> dict:
     """Run ``steps`` discrete transport/reaction steps for ``partition``."""
+    if type(include_initial) is not bool:
+        raise ValueError("include_initial must be a boolean")
     if partition not in ("none", "impermeable", "porous"):
         raise ValueError(f"unknown partition: {partition!r}")
     if type(steps) is not int or steps < 1:
@@ -54,6 +57,8 @@ def simulate_daniell_cell(
     initial_so4_total = state["so4_anode"] + state["so4_cathode"]
 
     history = []
+    if include_initial:
+        history.append({"step": 0, "step_electrons": 0, "anode_charge": 0, "cathode_charge": 0, **state})
     for step in range(1, steps + 1):
         step_electrons = 0
         if partition == "none":

@@ -1,0 +1,91 @@
+"""Compare actual integer, RK4 and fixed-point observations without a renderer dependency."""
+
+import math
+import unittest
+
+from fluidlib.daniell_cell import simulate_daniell_cell
+from fluidlib.moniac_engine import Network
+from fluidlib.organ_system_network import simulate_organ_network
+from fluidlib.timeline import timeline_chart, timeline_views
+
+
+class TimelineTests(unittest.TestCase):
+    def test_ion_inventory_including_initial_and_stopped_steps(self):
+        histories = {}
+        for kind in ("none", "impermeable", "porous"):
+            rows = simulate_daniell_cell(kind, include_initial=True)["history"]
+            self.assertEqual(rows[1:], simulate_daniell_cell(kind)["history"])
+            histories[kind] = rows
+        opts = dict(y="cu2_cathode", label="Cu²⁺", unit="パケット")
+        chart = timeline_chart(histories, **opts, decrease=True)
+        self.assertEqual(chart["axes"]["x"]["unit"], "")
+        self.assertEqual(chart["axes"]["y"]["unit"], "パケット")
+        for s, rate in zip(chart["series"], (4, 0, 2), strict=True):
+            self.assertEqual(s["x"], list(range(21)))
+            self.assertEqual(s["y"], [min(rate * i, 40) if rate else int(i > 0) for i in range(21)])
+        so4 = timeline_chart(histories, y=("so4_anode", "so4_cathode"), label="SO₄²⁻", unit="packet")
+        for s in so4["series"]:
+            self.assertEqual(s["y"], [80] * 21)
+        self.assertEqual(simulate_daniell_cell("porous", initial_cu_ion=7, include_initial=True)
+                         ["history"][0]["cu2_cathode"], 7)
+        with self.assertRaises(ValueError):
+            simulate_daniell_cell("none", include_initial=1)
+
+    def test_exchange_clearance_and_production_are_distinct(self):
+        cases = {name: simulate_organ_network(
+            duration_min=5, steps=500, sample_count=21, plasma_initial_amount=10,
+            organs={"tissue": {"from_plasma_rate": 0.2, "clearance_rate": k}},
+            plasma_clearance_rate=k, plasma_production_rate=p,
+        )["samples"] for name, k, p in (("transfer", 0, 0), ("loss", .1, 0), ("gain", 0, 1))}
+        opts = dict(x="time_min", x_unit="min", y=("plasma_amount", "tissue_amount"),
+                    label="体内", unit="モデル量", decrease=True)
+        chart = timeline_chart(cases, **opts, reference="transfer")
+        self.assertEqual([s["name"] for s in chart["series"]], ["loss", "gain"])
+        self.assertEqual(chart["axes"]["x"]["unit"], "min")
+        for i, row in enumerate(cases["loss"]):
+            t = i / 4
+            self.assertEqual((row["step"], chart["series"][0]["x"][i]), (25 * i, t))
+            loss = chart["series"][0]["y"][i]
+            self.assertAlmostEqual(loss, -10 * math.expm1(-.1 * t), places=10)
+            self.assertAlmostEqual(loss, row["cleared_amount"], places=10)
+            self.assertAlmostEqual(chart["series"][1]["y"][i], -t, places=10)
+        self.assertLess(cases["transfer"][-1]["plasma_amount"], 4)
+        self.assertEqual(cases["transfer"][-1]["cleared_amount"], 0)
+        for key in ("cleared", "plasma"):
+            with self.assertRaises(ValueError):
+                simulate_organ_network(organs={key: {}})
+
+    def test_unregistered_tank_model_and_mismatched_starting_amounts(self):
+        histories = {}
+        for name, start in (("A", 12), ("B", 6)):
+            net = Network(dt=1)
+            net.tank("source", area=1, volume=start)
+            net.tank("sink", area=1)
+            net.pump("source", "sink", rate=2)
+            result = net.run(6, sample_every=1, sample_amounts=True)
+            self.assertEqual(result["conservation_error_q"], 0)
+            histories[name] = [{"t": 0, "v:source": start}, *result["series"]]
+        chart = timeline_chart(histories, x="t", y="v:source", label="在庫", unit="個",
+                               decrease=True, reference="B")
+        self.assertEqual(chart["series"][0]["y"], [0, 0, 0, 0, 2, 4, 6])
+
+    def test_refuse_invalid_or_unpaired_observations(self):
+        data = [{"step": 0, "n": 4}, {"step": 2, "n": 4}]
+        opts = dict(y="n", label="N", unit="")
+        for rows in ([], data[:1], data[::-1], data * 2, [data[0], {"step": 2}],
+                     [data[0], {"step": 1, "n": 4}], [data[0], {"step": 2, "n": math.nan}],
+                     [data[0], {"step": 2, "n": True}]):
+            with self.assertRaises(ValueError):
+                timeline_chart({"A": data, "B": rows}, **opts)
+        for bad in ({"reference": "missing"}, {"y": ("n", "n")}, {"x": "n"}, {"decrease": 1}):
+            with self.assertRaises(ValueError):
+                timeline_chart({"A": data}, **(opts | bad))
+
+    def test_terminal_preserves_every_observation_across_screen_boundaries(self):
+        rows = [{"step": 3 * i, "n": 100 - i} for i in range(129)]
+        views = timeline_views({"A": rows}, y="n", label="N", unit="個")
+        self.assertEqual([len(s["frames"]) for s in views["terminal"]], [64, 64, 1])
+        frames = [f for s in views["terminal"] for f in s["frames"]]
+        self.assertEqual([f["label"] for f in frames], [f"計算ステップ {3 * i}" for i in range(129)])
+        self.assertEqual([f["lines"] for f in frames],
+                         [[f"A  {n} 個"] for n in views["chart"]["series"][0]["y"]])

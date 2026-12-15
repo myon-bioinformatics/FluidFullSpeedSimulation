@@ -91,6 +91,8 @@ def simulate_organ_network(
         raise ValueError("organs must not be empty")
 
     names = sorted(specs.keys())
+    if {"plasma", "cleared"} & set(names):
+        raise ValueError("organ name would overwrite a plasma or clearance observation")
     params: list[tuple[float, float, float, float]] = []
     organ_vals: list[float] = []
     total_prod_rate = p_prod
@@ -127,7 +129,7 @@ def simulate_organ_network(
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
-        row = {"time_min": 0.0, "plasma_amount": a_p, "cleared_amount": cleared_total}
+        row = {"step": 0, "time_min": 0.0, "plasma_amount": a_p, "cleared_amount": cleared_total}
         for idx, name in enumerate(names):
             row[f"{name}_amount"] = organ_vals[idx]
         samples.append(row)
@@ -160,7 +162,7 @@ def simulate_organ_network(
         max_err = max(max_err, abs(current_total - expected_total))
 
         if step in sample_idx:
-            row = {"time_min": t_now, "plasma_amount": a_p, "cleared_amount": cleared_total}
+            row = {"step": step, "time_min": t_now, "plasma_amount": a_p, "cleared_amount": cleared_total}
             for idx, name in enumerate(names):
                 row[f"{name}_amount"] = organ_vals[idx]
             samples.append(row)
