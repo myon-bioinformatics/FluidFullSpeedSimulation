@@ -684,9 +684,9 @@ class SimulateCasesTests(unittest.TestCase):
         self.assertEqual([screen["title"] for screen in screens], ["RC = 2（chargeの動き）", "RC = 8（chargeの動き）"])
         first = screens[0]["frames"]
         self.assertEqual([frame["label"] for frame in first], ["⏱️ 0", "⏱️ 3", "⏱️ 7", "⏱️ 10"])
-        self.assertEqual(first[0]["lines"][0], "🟦" * 5 + "⬜" * 5 + " 水位 50.00 モデル水位 / 量 100.00 charge  capacitor")
-        self.assertEqual(first[0]["lines"][1], "⬜" * 10 + " 水位 0.00 モデル水位 / 量 0.00 charge  ground")
-        self.assertEqual(first[0]["lines"][2], "capacitor → ground  0.00 charge/時間")
+        self.assertEqual(first[0]["lines"][0], "🟦" * 5 + "⬜" * 5 + " ポテンシャル 50.00 モデルポテンシャル / 蓄積量 100.00 charge  capacitor")
+        self.assertEqual(first[0]["lines"][1], "⬜" * 10 + " ポテンシャル 0.00 モデルポテンシャル / 蓄積量 0.00 charge  ground")
+        self.assertEqual(first[0]["lines"][2], "capacitor → ground  0.00 charge/進行量")
         observed = simulate_cases(self.BLOCK)["cases"][0]["y"]
         self.assertIn(f"量 {observed[-1]:.2f} charge  capacitor", first[-1]["lines"][0])
         self.assertTrue(all(len(frame["lines"]) == 3 for screen in screens for frame in screen["frames"]))
@@ -713,7 +713,7 @@ class SimulateCasesTests(unittest.TestCase):
                     expected = {"simulation": engine.simulate_cases(block),
                                 "terminal": engine.case_terminal(block, frames=4)}
                     sim = expected["simulation"]
-                    expected["chart"] = {"title": "capacitorの" + ("量" if quantity == "volume" else "水位"),
+                    expected["chart"] = {"title": "capacitorの" + ("蓄積量" if quantity == "volume" else "ポテンシャル"),
                                          "axes": sim["axes"],
                                          "series": [{"name": c["label"], "x": c["t"], "y": c["y"]}
                                                     for c in sim["cases"]]}
@@ -807,6 +807,41 @@ class SimulateCasesTests(unittest.TestCase):
                                  "x": {"quantity": "time", "unit": "ps", "scale": 1e12}})
         self.assertEqual(result["cases"][0]["x"], [0, 100, 200])
 
+    def test_step_axis_records_integer_updates_independently_of_model_progress(self):
+        from fluidlib.moniac_engine import case_views, simulate_cases
+
+        circuit = {**self.BLOCK["circuit"], "dt": .5, "t_end": 200.5}
+        base = {**self.BLOCK, "circuit": circuit}
+        expected_steps = [*range(0, 401, 2), 401]
+        original = simulate_cases(base)
+        self.assertEqual(simulate_cases({**base, "x": {"quantity": "time"}}), original)
+        for unit in ("ターン", "", None):
+            axis = {"quantity": "step", "label": "反復回数"}
+            if unit is not None:
+                axis["unit"] = unit
+            views = case_views({**base, "x": axis})
+            sim = views["simulation"]
+            self.assertEqual(sim["axes"]["x"], {"label": "反復回数", "unit": unit or "", "type": "discrete"})
+            for prev, case in zip(original["cases"], sim["cases"]):
+                self.assertEqual(case["step"], expected_steps)
+                self.assertEqual(case["x"], expected_steps)
+                self.assertEqual(case["t"], prev["t"])
+                self.assertEqual(case["y"], prev["y"])
+                self.assertEqual(case["conservation_error_q"], 0)
+            self.assertEqual(views["terminal"][0]["frames"][-1]["label"],
+                             f"🔢 反復回数 401 {unit or ''}".rstrip())
+        block = {**base, "x": {"quantity": "step", "scale": .5, "unit": "ラウンド"},
+                 "quantity": "flow", "observe": 0, "unit": "charge/モデル進行量"}
+        sim = simulate_cases(block)
+        self.assertEqual(sim["axes"]["x"]["type"], "continuous")
+        self.assertEqual(sim["cases"][0]["step"], list(range(1, 402)))
+        self.assertEqual(sim["cases"][0]["x"], [i * .5 for i in range(1, 402)])
+        zero = simulate_cases({**base, "circuit": {**circuit, "t_end": 0}, "x": {"quantity": "step"}})
+        self.assertEqual(zero["cases"][0]["x"], [0])
+        for bad in ({"quantity": "step", "observe": "ground"}, {"quantity": "step", "unit": "\n"}):
+            with self.assertRaises(ValueError):
+                simulate_cases({**base, "x": bad})
+
     def test_invalid_axes_are_rejected_before_running(self):
         from unittest.mock import patch
         from fluidlib import moniac_engine as engine
@@ -864,9 +899,9 @@ class SimulateCasesTests(unittest.TestCase):
                 self.assertAlmostEqual(v, 100 * math.exp(-t * opening / 2), places=8)
                 self.assertAlmostEqual(v, 2 * h, places=8)
         first = case_terminal(head_block)[0]["frames"][0]["lines"]
-        self.assertIn("水位 50.00 height / 量 100.00 モデル量", first[0])
-        self.assertIn("モデル量/時間", first[2])
-        self.assertNotIn("height/時間", first[2])
+        self.assertIn("ポテンシャル 50.00 height / 蓄積量 100.00 モデル量", first[0])
+        self.assertIn("モデル量/進行量", first[2])
+        self.assertNotIn("height/進行量", first[2])
 
     def test_two_mixing_tanks_delay_and_continuous_limit(self):
         import math
