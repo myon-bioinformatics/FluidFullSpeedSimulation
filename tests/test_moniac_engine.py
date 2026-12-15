@@ -698,6 +698,46 @@ class SimulateCasesTests(unittest.TestCase):
             case_terminal({**self.BLOCK, "observe": "sea"})
 
 
+    def test_combined_case_views_run_once_and_preserve_both_projections(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from fluidlib import moniac_engine as engine
+
+        for quantity, unit in (("volume", "charge"), ("head", "height")):
+            for delay in (0, 3):
+                with self.subTest(quantity=quantity, delay=delay):
+                    block = deepcopy(self.BLOCK)
+                    block.update(quantity=quantity, unit=unit)
+                    block["circuit"]["links"][0]["delay"] = delay
+                    original = deepcopy(block)
+                    expected = {"simulation": engine.simulate_cases(block),
+                                "terminal": engine.case_terminal(block, frames=4)}
+                    with patch.object(engine.Network, "run", autospec=True,
+                                      side_effect=engine.Network.run) as run:
+                        actual = engine.case_views(block, frames=4)
+                        self.assertEqual(run.call_count, len(block["cases"]))
+                    self.assertEqual(actual, expected)
+                    self.assertEqual(block, original)
+                    self.assertEqual(actual["simulation"]["cases"][0]["y"][0],
+                                     100 if quantity == "volume" else 50)
+                    self.assertEqual({case["conservation_error_q"] for case in
+                                      actual["simulation"]["cases"]}, {0})
+
+    def test_combined_case_views_reject_invalid_input_before_running(self):
+        from unittest.mock import patch
+        from fluidlib import moniac_engine as engine
+
+        with patch.object(engine.Network, "run", autospec=True) as run:
+            for frames in (1, 65, 2.0, True):
+                with self.assertRaises(ValueError):
+                    engine.case_views(self.BLOCK, frames=frames)
+            for block in ({**self.BLOCK, "observe": "sea"},
+                          {**self.BLOCK, "quantity": "pressure"},
+                          {**self.BLOCK, "unit": ""}):
+                with self.assertRaises(ValueError):
+                    engine.case_views(block)
+            run.assert_not_called()
+
     def test_head_and_amount_are_independent_observables(self):
         import math
         from fluidlib.moniac_engine import case_terminal, simulate_cases
