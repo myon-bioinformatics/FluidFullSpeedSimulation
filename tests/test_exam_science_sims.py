@@ -1581,6 +1581,28 @@ class FabryPerotSweepTests(unittest.TestCase):
 
 
 class LapicqueCyclotronWaveSimTests(unittest.TestCase):
+    def test_lapicque_short_pulse_and_explicit_zero(self):
+        system = "lapicque_membrane_excitation_sim"
+        short = simulate_exam_system(system, duration_s=1e-20, steps=1)
+        self.assertTrue(math.isclose(short["stim_current_a"] * 1e-20, 5e-12, rel_tol=1e-14))
+        self.assertTrue(math.isclose(short["depolarization_v"], 0.05, rel_tol=1e-14))
+        zero = simulate_exam_system(
+            system, duration_s=1e-40, membrane_tau_s=1e300, steps=1, stim_current_a=0.0)
+        self.assertEqual(zero["depolarization_v"], 0.0)
+        self.assertEqual(zero["stim_current_a"], 0.0)
+        with self.assertRaisesRegex(ValueError, "pulse duration is too small"):
+            simulate_exam_system(system, duration_s=1e-40, membrane_tau_s=1e300, steps=1)
+
+    def test_lapicque_rejects_coarse_step_even_if_charge_would_balance(self):
+        system = "lapicque_membrane_excitation_sim"
+        params = {"duration_s": 0.02, "stim_current_a": 1e-9}
+        with self.assertRaisesRegex(ValueError, "increase steps"):
+            simulate_exam_system(system, **params, steps=1)
+        fine = simulate_exam_system(system, **params, steps=200)
+        self.assertTrue(0.0 <= fine["depolarization_v"] <= 0.05)
+        self.assertAlmostEqual(fine["depolarization_v"], 0.05 * (1.0 - math.exp(-4.0)), places=10)
+        self.assertLess(fine["max_invariant_error"], 1e-18)
+
     def test_wave_sims_accuracy_and_samples(self):
         lap = simulate_exam_system("lapicque_membrane_excitation_sim", sample_count=5)
         self.assertEqual(len(lap["samples"]), 5)
