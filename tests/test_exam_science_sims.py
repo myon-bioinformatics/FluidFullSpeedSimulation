@@ -1248,7 +1248,7 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertTrue(all(row["dissolved_mol_l"] >= 0.0 for row in stable["samples"]))
 
     def test_generalized_exam_sim_catalog(self) -> None:
-        self.assertEqual(len(EXAM_SIM_CATALOG), 105)
+        self.assertEqual(len(EXAM_SIM_CATALOG), 111)
         for sys_id in EXAM_SIM_CATALOG:
             with self.subTest(system_id=sys_id):
                 res = simulate_exam_system(sys_id, sample_count=4)
@@ -1525,6 +1525,21 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertGreater(float(dav["final_hco3_meq_l"]), 24.0)
         lith = simulate_exam_system("lithosphere_age_cooling_sweep", sample_count=4)
         self.assertGreater(float(lith["final_seafloor_depth_m"]), 5000.0)
+        loop = simulate_exam_system("induced_loop_entry_sim", sample_count=4)
+        self.assertLess(float(loop["max_invariant_error"]), 1e-10)
+        self.assertGreater(float(loop["joule_heat_j"]), 0.0)
+        gwp = simulate_exam_system("gaussian_wavepacket_sweep", sample_count=4)
+        self.assertGreater(float(gwp["final_position_width_m"]), 1.0e-9)
+        diff = simulate_exam_system("brownian_msd_diffusion_sim", sample_count=4)
+        self.assertLess(float(diff["max_invariant_error"]), 1e-18)
+        self.assertGreater(float(diff["msd_m2"]), 0.0)
+        ic50 = simulate_exam_system("competitive_ic50_titration_sweep", sample_count=4)
+        self.assertAlmostEqual(float(ic50["ic50_nm"]), 30.0, places=9)
+        self.assertLess(float(ic50["final_relative_activity"]), 0.3)
+        guy = simulate_exam_system("guyton_venous_return_sweep", sample_count=4)
+        self.assertLess(float(guy["min_curve_gap_l_min"]), 0.2)
+        jeans = simulate_exam_system("jeans_escape_temp_sweep", sample_count=4)
+        self.assertGreater(float(jeans["final_rms_speed_mps"]), 4000.0)
 
         conv = verify_step_halving_convergence(
             "banked_curve_motion",
@@ -1590,6 +1605,10 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_exam_system("relativistic_doppler_angle_sweep", beta=1.0)
         with self.assertRaises(ValueError):
             simulate_exam_system("davenport_co2_titration_sweep", buffer_slope_meq_l_ph=5.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("induced_loop_entry_sim", resistance_ohm=0.0)
+        with self.assertRaises(ValueError):
+            simulate_exam_system("jeans_escape_temp_sweep", duration_s=100.0)
 
 
 class TorricelliDrainTests(unittest.TestCase):
