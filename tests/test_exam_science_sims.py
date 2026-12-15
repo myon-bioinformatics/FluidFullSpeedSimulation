@@ -1580,5 +1580,45 @@ class FabryPerotSweepTests(unittest.TestCase):
                 simulate_exam_system("fabry_perot_phase_sweep", **options)
 
 
+class LapicqueCyclotronWaveSimTests(unittest.TestCase):
+    def test_wave_sims_accuracy_and_samples(self):
+        lap = simulate_exam_system("lapicque_membrane_excitation_sim", sample_count=5)
+        self.assertEqual(len(lap["samples"]), 5)
+        self.assertEqual(lap["reached_threshold"], 1.0)
+        self.assertLess(lap["max_invariant_error"], 1e-18)
+
+        mos = simulate_exam_system("moseley_atomic_number_sweep", sample_count=4)
+        self.assertEqual(len(mos["samples"]), 4)
+        self.assertLess(mos["max_linearity_error"], 1e-6)
+
+        otto = simulate_exam_system("otto_compression_sweep", sample_count=4)
+        self.assertEqual(len(otto["samples"]), 4)
+        self.assertLess(otto["max_energy_balance_error"], 1e-9)
+
+        msb = simulate_exam_system("mutation_selection_sim", steps=300, sample_count=5)
+        self.assertEqual(len(msb["samples"]), 5)
+        self.assertLess(abs(msb["final_allele_q"] - msb["equilibrium_q"]), 5e-3)
+
+        thiem = simulate_exam_system("thiem_radial_drawdown_sweep", sample_count=4)
+        self.assertEqual(len(thiem["samples"]), 4)
+        self.assertLess(thiem["max_flux_error"], 1e-12)
+
+        cyc = simulate_exam_system("cyclotron_radiation_damping_sim", sample_count=4)
+        self.assertEqual(len(cyc["samples"]), 4)
+        self.assertLess(cyc["max_invariant_error"], 1e-24)
+
+    def test_wave_sims_negative_inputs_raise_value_error(self):
+        for sys_id, kwargs in (
+            ("lapicque_membrane_excitation_sim", {"membrane_tau_s": 0.0}),
+            ("moseley_atomic_number_sweep", {"z_min": 50, "duration_s": 40.0}),
+            ("otto_compression_sweep", {"r_min": 0.5}),
+            ("mutation_selection_sim", {"q0": 1.2}),
+            ("thiem_radial_drawdown_sweep", {"duration_s": 0.1, "well_radius_m": 0.2}),
+            ("cyclotron_radiation_damping_sim", {"speed_mps": 3.0e8}),
+        ):
+            with self.subTest(sys_id=sys_id, kwargs=kwargs), self.assertRaises(ValueError):
+                simulate_exam_system(sys_id, **kwargs)
+
+
 if __name__ == "__main__":
     unittest.main()
