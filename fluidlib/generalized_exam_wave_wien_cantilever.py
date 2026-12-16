@@ -87,8 +87,8 @@ def _sim_fitzhugh_nagumo(duration_s: float = 60.0, steps: int = 600, sample_coun
             y[0] - (y[0] ** 3) / 3.0 - y[1] + i_ext,
             eps * (y[0] + a - b * y[1]),
         ),
+        # This driven, dissipative system has no tracked conserved quantity.
         state_names=("membrane_v", "recovery_w"),
-        invariant_fn=lambda _t, _y: 0.0,
         sample_count=sample_count,
     )
 

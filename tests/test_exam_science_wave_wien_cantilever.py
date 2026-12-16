@@ -17,6 +17,7 @@ class WienCantileverWaveSimTests(unittest.TestCase):
 
         fhn = simulate_exam_system("fitzhugh_nagumo_sim", duration_s=50.0, steps=500, sample_count=10)
         self.assertEqual(len(fhn["samples"]), 10)
+        self.assertIsNone(fhn["max_invariant_error"])
         self.assertTrue(all(math.isfinite(row["membrane_v"]) for row in fhn["samples"]))
 
         chem = simulate_exam_system("chemiosmotic_ph_gradient_sweep", sample_count=5)
