@@ -24,6 +24,7 @@ ACCEPTED = {
     "vendor/ssis_shallow_water_reference.py",
     "vendor/ssis_thermal_reference.py",
     "vendor/ssislib/signal.py",
+    "vendor/ssislib/centroid.py",
     "vendor/ssislib/LICENSE.signal-MIT",
     "formal/lean-toolchain",  # 🔁 the parent's shared Lean CI pins the toolchain
 }  # 🔁 locked destinations; they follow main
