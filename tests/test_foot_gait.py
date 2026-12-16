@@ -38,6 +38,18 @@ class FootGaitTests(unittest.TestCase):
                     self.assertAlmostEqual(frame["center_from_stance"][i],
                                            moment / 4.6 - nodes["stance_foot"][i])
 
+    def test_full_stride_keeps_both_requested_feet_at_midphase(self):
+        pose = simulate_foot_gait_pose(axes={"hip_height": 1, "stride": 1.5}, phase=0.5)
+        nodes = pose["nodes"]
+        self.assertEqual(nodes["stance_foot"], [0, 0])
+        self.assertEqual(nodes["swing_foot"], [3, 0.12])
+        self.assertLess(nodes["hip"][1], 2)
+        self.assertEqual(pose["axes"]["hip_height"], nodes["hip"][1])
+        for side in ("stance", "swing"):
+            knee = nodes[side + "_knee"]
+            self.assertAlmostEqual(math.dist(knee, nodes["hip"]), 1, places=12)
+            self.assertAlmostEqual(math.dist(knee, nodes[side + "_foot"]), 1, places=12)
+
     def test_shared_hip_reach_across_cycles(self) -> None:
         for options in [
             *({"style": name} for name in list_gait_styles()),

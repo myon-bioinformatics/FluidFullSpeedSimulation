@@ -48,10 +48,12 @@ python -m scripts.gait_center
 python -m unittest discover -s tests -p 'test_gait_center_report.py'
 ```
 
-GIFも作り直す場合のみ、Pillow と日本語フォントを使う。掲載版は Pillow 13.0.0 と Noto Sans CJK で生成した。環境に合わせてフォントのパスを指定する。
+GIFの描画は [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing/blob/3cb3d5a75262f1dd59c90361c901c418a837dbb9/draglib/gait.py) が担当する。GIFも作り直す場合のみ、隣に同リポジトリを置き、Pillow と日本語フォントを使う。掲載版は Pillow 13.0.0 と Noto Sans CJK で生成した。環境に合わせてフォントのパスを指定する。
 
 ```sh
-python -m scripts.gait_center --font /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+PYTHONPATH=../DRAgoWing python -m scripts.gait_center --font /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
 ```
 
 [生成スクリプト](../scripts/gait_center.py) は各姿勢の同じ位相を並べる。1コマ90ミリ秒は表示間隔であり、歩行に要する実時間は設定していない。
+
+[停止や折り返し、電池の状態変化を読む](timeline-guides.md)

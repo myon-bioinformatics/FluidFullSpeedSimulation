@@ -1,0 +1,190 @@
+# 停止と折り返しをどう読むか
+
+## 連結物体が同じ場所を通るとき
+
+先頭が同じ座標に戻っても、列の形は元に戻るとは限らない。
+往路のステップ **9** と復路の **13** で、末尾の位置を比べてみよう。
+
+![6点をつないだ列の往復。大きな水色の点が先頭。折り返しで2ステップ静止する。](chain-return.gif)
+
+大きな点が先頭。右が x の正方向、上が y の正方向である。
+ステップ10で先頭を止めると、11、12でも6点すべてが同じ位置を保つ。
+13では先頭が往路と同じ場所を通るが、末尾は往路より下にある。
+
+<!-- chain-rows -->
+| ステップ | 状態 | 先頭 x | 先頭 y | 末尾 x | 末尾 y |
+|---:|:---|---:|---:|---:|---:|
+| 0 | 出発 | 0.000 | 0.000 | -5.000 | 0.000 |
+| 9 | 往路 | 4.050 | 0.371 | -0.859 | 0.341 |
+| 10 | 到着 | 4.500 | 0.000 | -0.355 | 0.413 |
+| 11 | 停止中 | 4.500 | 0.000 | -0.355 | 0.413 |
+| 12 | 停止終了 | 4.500 | 0.000 | -0.355 | 0.413 |
+| 13 | 復路 | 4.050 | 0.371 | -0.810 | 0.253 |
+| 22 | 帰着 | 0.000 | 0.000 | 1.040 | -2.309 |
+<!-- /chain-rows -->
+
+### 形が残る理由
+
+各点は直前の配置から、隣の点との距離と曲がり角の制約に従って動く。
+先頭の座標だけでは、残りの点の位置は決まらない。
+6点を長さ1の棒5本でつなぎ、屈曲角の上限を45°とした。
+先頭は x を0.45ずつ進め、振幅1.2の正弦波を半周期たどってから同じ経路を戻る。
+座標はモデル単位で、小数第3位まで表示した。質量や慣性は計算していない。
+
+<!-- chain-figure -->
+```toon
+frames:
+  title: 両端の座標
+  numbered: false
+  guide: true
+  frames[7]:
+    - label: 0 出発
+      checklist:
+        sections[1]:
+          - heading: 0 出発
+            items[4]{label,state}:
+              先頭 x  0.0,info
+              先頭 y  0.0,info
+              末尾 x  -5.0,info
+              末尾 y  0.0,info
+    - label: 9 往路
+      checklist:
+        sections[1]:
+          - heading: 9 往路
+            items[4]{label,state}:
+              先頭 x  4.05,info
+              先頭 y  0.371,info
+              末尾 x  -0.859,info
+              末尾 y  0.341,info
+    - label: 10 到着
+      checklist:
+        sections[1]:
+          - heading: 10 到着
+            items[4]{label,state}:
+              先頭 x  4.5,info
+              先頭 y  0.0,info
+              末尾 x  -0.355,info
+              末尾 y  0.413,info
+    - label: 11 停止中
+      checklist:
+        sections[1]:
+          - heading: 11 停止中
+            items[4]{label,state}:
+              先頭 x  4.5,info
+              先頭 y  0.0,info
+              末尾 x  -0.355,info
+              末尾 y  0.413,info
+    - label: 12 停止終了
+      checklist:
+        sections[1]:
+          - heading: 12 停止終了
+            items[4]{label,state}:
+              先頭 x  4.5,info
+              先頭 y  0.0,info
+              末尾 x  -0.355,info
+              末尾 y  0.413,info
+    - label: 13 復路
+      checklist:
+        sections[1]:
+          - heading: 13 復路
+            items[4]{label,state}:
+              先頭 x  4.05,info
+              先頭 y  0.371,info
+              末尾 x  -0.81,info
+              末尾 y  0.253,info
+    - label: 22 帰着
+      checklist:
+        sections[1]:
+          - heading: 22 帰着
+            items[4]{label,state}:
+              先頭 x  0.0,info
+              先頭 y  0.0,info
+              末尾 x  1.04,info
+              末尾 y  -2.309,info
+```
+<!-- /chain-figure -->
+
+## ダニエル電池で電子の移動が止まるとき
+
+不透過膜では、初回に外部回路を通った電子は **2パケット**。その後は累計が増えない。
+隔膜なしでは最初から0である。どちらも水平な線になるので、最初の2ステップに注目したい。
+
+![横軸は計算ステップ、縦軸は外部電子の累計。多孔質膜の線だけが20ステップまで伸び続ける。](cell-transfer.gif)
+
+黄色が隔膜なし、緑が不透過膜、水色が多孔質膜である。
+グラフは初期値から各ステップまでの軌跡を順に表示する。表の単位は電子パケットである。
+
+<!-- cell-rows -->
+| ステップ | 隔膜なし | 不透過膜 | 多孔質膜 |
+|---:|---:|---:|---:|
+| 0 | 0 | 0 | 0 |
+| 1 | 0 | 2 | 4 |
+| 2 | 0 | 2 | 8 |
+| 10 | 0 | 2 | 40 |
+| 20 | 0 | 2 | 80 |
+<!-- /cell-rows -->
+
+### 累計と各ステップの違い
+
+隔膜なしでは両液が混ざり、モデル上の反応は外部回路を経由しない。
+不透過膜では初回に生じた電荷の偏りが残る。多孔質膜ではイオンの移動で偏りが解消され、毎回4パケットずつ増える。
+初期の亜鉛金属は100、銅金属は20、亜鉛イオンと銅イオンは各40パケットとした。
+この離散モデルには実時間の設定がないため、表からアンペアへの換算はできない。
+
+<!-- cell-figure -->
+```toon
+frames:
+  title: 外部回路を通った電子の累計
+  numbered: false
+  guide: true
+  frames[5]:
+    - label: "0"
+      terminal:
+        title: 外部回路を通った電子の累計
+        frames[1]:
+          - label: 計算ステップ 0
+            lines[3]: 隔膜なし  0 パケット,不透過膜  0 パケット,多孔質膜  0 パケット
+    - label: "1"
+      terminal:
+        title: 外部回路を通った電子の累計
+        frames[1]:
+          - label: 計算ステップ 1
+            lines[3]: 隔膜なし  0 パケット,不透過膜  2 パケット,多孔質膜  4 パケット
+    - label: "2"
+      terminal:
+        title: 外部回路を通った電子の累計
+        frames[1]:
+          - label: 計算ステップ 2
+            lines[3]: 隔膜なし  0 パケット,不透過膜  2 パケット,多孔質膜  8 パケット
+    - label: "10"
+      terminal:
+        title: 外部回路を通った電子の累計
+        frames[1]:
+          - label: 計算ステップ 10
+            lines[3]: 隔膜なし  0 パケット,不透過膜  2 パケット,多孔質膜  40 パケット
+    - label: "20"
+      terminal:
+        title: 外部回路を通った電子の累計
+        frames[1]:
+          - label: 計算ステップ 20
+            lines[3]: 隔膜なし  0 パケット,不透過膜  2 パケット,多孔質膜  80 パケット
+```
+<!-- /cell-figure -->
+
+## 再現手順
+
+[連結物体](../fluidlib/link_chain.py)の全23姿勢と[電池](../fluidlib/daniell_cell.py)の初期値を含む21時点を使う。
+どちらも1コマ180ミリ秒は表示用である。[歩行ガイド](gait-center.md)では横軸に位相を使っている。
+
+リポジトリ直下で次を実行すると表を再計算できる。
+
+```sh
+python -m scripts.timeline_guides
+python -m unittest discover -s tests -p 'test_timeline_guides.py'
+```
+
+GIFと手動で切り替える図も更新する場合は、隣に [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing/tree/3cb3d5a75262f1dd59c90361c901c418a837dbb9) と [Portfolio](https://github.com/myon-bioinformatics/myon-bioinformatics.github.io/tree/070c69cc69bb7ad8aeb35f2475e7bae980b62c35/vendor/toon_format) を置き、既存の描画機能とTOONを使う。
+
+```sh
+PYTHONPATH=../DRAgoWing:../myon-bioinformatics.github.io/vendor python -m scripts.timeline_guides --publish
+```

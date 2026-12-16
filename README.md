@@ -104,6 +104,8 @@ python -S fluidfullspeedsimulation.py thermometer -10 --minimum-c -20 --maximum-
 
 [重心の比較表・計算条件・再現手順](docs/gait-center.md) ｜ [生成スクリプト](scripts/gait_center.py) ｜ [回帰テスト](tests/test_gait_center_report.py)
 
+[連結物体の折り返しとダニエル電池の状態変化](docs/timeline-guides.md)も、同じ計算結果からGIF・比較表・手動で切り替える図を生成する。
+
 ## 🎞️ デモ（場面ごとに GIF 1 枚）
 
 `draw` の場面を既定の引数で 1 枚ずつ。断面図は 16 段・40 時刻（最初と最後で一息。往復する 🫀 D24 は 1 コマの秒を揃えて 90 時刻）、ドット絵は `draw --view files` と同じ。🕰️ は同じ場面を時空図（横 = 列、縦 = 時刻）で見たもの。
