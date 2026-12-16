@@ -31,6 +31,7 @@ from pathlib import Path
 from fluidlib import load_cli_args, load_thermal_reference
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
+from fluidlib.fluid_coupling import simulate_fluid_coupling
 from fluidlib.fluids import FLUIDS, PLACEHOLDER_MU_SCALE, REAL_FLUIDS, RE_LAMINAR, Section, channel_reynolds, fall_time
 from fluidlib.fluids import bisection, fluid_table, get_fluid, lip_head
 from fluidlib.fluids import ORIFICE_DELTA, TEMP_TABLES, normal_depth, superelevation, table_value, viscous_orifice
@@ -4596,6 +4597,40 @@ def e34_daniell_cell(steps: int = 20, initial_zn_metal: int = 100, initial_cu_me
     return {"checks": checks, "runs": runs}
 
 
+def e36_fluid_coupling(steps: int = 20, initial_drive: int = 100, chamber_capacity: int = 8,
+                       pump_rate: int = 5, turbine_rate: int = 2, load_rate: int = 4,
+                       soft_rate: int = 1) -> dict:
+    """🛢️ 流体継手（空・油あり・ロック・磁気みなし）で運動量パケットの受け渡しを記録する。"""
+    checks, runs = [], {}
+    loads = {}
+    for mode in ("empty", "filled", "locked", "magnetic"):
+        result = simulate_fluid_coupling(
+            mode, steps=steps, initial_drive=initial_drive,
+            chamber_capacity=chamber_capacity, pump_rate=pump_rate,
+            turbine_rate=turbine_rate, load_rate=load_rate, soft_rate=soft_rate)
+        history = result["history"]
+        checks.append(check(f"{mode}:conservation", "⚖️", result["conserved"]))
+        checks.append(check(f"{mode}:inventory", "⚖️",
+                            all(row["drive"] + row["chamber"] + row["turbine"] + row["load"]
+                                == initial_drive for row in history)))
+        loads[mode] = result["load"]
+        runs[mode] = history
+
+    checks.append(check("empty:no-path", "🚫", loads["empty"] == 0,
+                        value=loads["empty"], expected=0, tol=0,
+                        note="油が無いとポンプからタービンへ渡らない"))
+    checks.append(check("locked:fastest", "🔒",
+                        loads["locked"] >= loads["filled"] >= loads["magnetic"] >= loads["empty"],
+                        value=loads, note="ロック ≥ 油あり ≥ 磁気みなし ≥ 空"))
+    checks.append(check("filled:chamber-used", "🛢️",
+                        any(row["chamber"] > 0 for row in runs["filled"]),
+                        note="油室が遅れのバッファになる"))
+    checks.append(check("magnetic:no-chamber", "🧲",
+                        all(row["chamber"] == 0 for row in runs["magnetic"]),
+                        note="磁気継手を流体みなししても油室は使わない"))
+    return {"checks": checks, "runs": runs}
+
+
 EXPERIMENTS = {
     "E01": ("tank-integrator", "🧮", "水槽は積分器（整数で厳密）", e01_tank_integrator),
     "E02": ("fluid-drain", "💧", "流体ごとの排水（細管 / 小孔）", e02_fluid_drain),
@@ -4639,6 +4674,7 @@ EXPERIMENTS = {
             e33_csf),
     "E34": ("daniell-cell", "🔋", "ダニエル電池（イオン移動・電子量・電荷保存）", e34_daniell_cell),
     "E35": ("organ-transit", "⏱️", "臓器の初回通過（平均を揃えて完全混合と遅延管を比較）", e35_organ_transit),
+    "E36": ("fluid-coupling", "🛢️", "流体継手（油室の遅れ・空打ち・ロック・磁気みなし）", e36_fluid_coupling),
 }
 SLUGS = {slug: eid for eid, (slug, *_rest) in EXPERIMENTS.items()}
 
