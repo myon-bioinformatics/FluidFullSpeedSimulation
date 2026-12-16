@@ -1,4 +1,6 @@
+import math
 import unittest
+from decimal import Decimal, localcontext
 
 from fluidlib.generalized_exam_suite import simulate_exam_system
 
@@ -29,6 +31,33 @@ class RayleighShockleyWaveSimTests(unittest.TestCase):
         sh = simulate_exam_system("shockley_diode_voltage_sweep", sample_count=5)
         self.assertEqual(len(sh["samples"]), 5)
         self.assertLess(sh["max_conductance_rel_error"], 1e-12)
+
+    def test_shockley_reverse_bias_all_samples_against_decimal(self):
+        result = simulate_exam_system(
+            "shockley_diode_voltage_sweep", v_min_v=-2.0, duration_s=0.5,
+            steps=10, sample_count=11,
+        )
+        self.assertEqual(len(result["samples"]), 11)
+        with localcontext() as ctx:
+            ctx.prec = 60
+            vt = Decimal("1.380649e-23") * Decimal(300) / Decimal("1.602176634e-19")
+            for index, row in enumerate(result["samples"]):
+                with self.subTest(index=index):
+                    v = row["bias_voltage_v"]
+                    self.assertAlmostEqual(v, -2.0 + 0.25 * index)
+                    e = (Decimal(str(v)) / vt).exp()
+                    expected = float(Decimal("1e-12") * e / vt)
+                    self.assertGreater(row["dynamic_conductance_s"], 0.0)
+                    self.assertTrue(math.isclose(row["dynamic_conductance_s"], expected, rel_tol=1e-12))
+                    expected_current = float(Decimal("1e-12") * (e - 1))
+                    self.assertTrue(math.isclose(row["diode_current_a"], expected_current, rel_tol=1e-12))
+        self.assertLess(result["max_conductance_rel_error"], 1e-12)
+
+    def test_shockley_unrepresentable_conductance_rejected(self):
+        with self.assertRaisesRegex(ValueError, "representable range"):
+            simulate_exam_system("shockley_diode_voltage_sweep", v_min_v=-100.0)
+        with self.assertRaisesRegex(ValueError, "thermal voltage"):
+            simulate_exam_system("shockley_diode_voltage_sweep", temperature_k=1e-320)
 
     def test_wave_sims_negative_inputs_raise_value_error(self):
         for sys_id, kwargs in (

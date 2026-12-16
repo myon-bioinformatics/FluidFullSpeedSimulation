@@ -191,6 +191,8 @@ def _sim_shockley_diode_voltage_sweep(duration_s: float = 0.7, steps: int = 100,
     n_id = validate_finite(params.get("ideality_n", 1.0), "ideality_n", positive=True)
     temp = validate_finite(params.get("temperature_k", 300.0), "temperature_k", positive=True)
     v_t = (n_id * 1.380649e-23 * temp) / 1.602176634e-19
+    if not math.isfinite(v_t) or v_t <= 0.0:
+        raise ValueError("thermal voltage is outside representable range")
     if v_max / v_t > 100.0:
         raise ValueError("duration_s exceeds safe exponential range")
 
@@ -200,10 +202,25 @@ def _sim_shockley_diode_voltage_sweep(duration_s: float = 0.7, steps: int = 100,
     current = 0.0
     for step in range(n_steps + 1):
         v = v_min + ((v_max - v_min) * step) / n_steps
-        current = i_s * math.expm1(v / v_t)
-        g_dyn = (current + i_s) / v_t
-        g_expected = (i_s / v_t) * math.exp(v / v_t)
-        max_cond_rel_err = max(max_cond_rel_err, abs(g_dyn - g_expected) / g_expected)
+        arg = v / v_t
+        if not math.isfinite(arg) or arg > 100.0:
+            raise ValueError("bias voltage exceeds safe exponential range")
+        current = i_s * math.expm1(arg)
+        # Do not recover the derivative from current + saturation current:
+        # reverse bias rounds expm1(arg) to -1 long before exp(arg) underflows.
+        g_dyn = (i_s / v_t) * math.exp(arg)
+        # Algebraic roundoff check using a separately evaluated log form.
+        try:
+            g_expected = math.exp(math.log(i_s) - math.log(v_t) + arg)
+        except OverflowError as exc:
+            raise ValueError("dynamic conductance is outside representable range") from exc
+        if not (math.isfinite(current) and math.isfinite(g_dyn)
+                and g_dyn > 0.0 and math.isfinite(g_expected) and g_expected > 0.0):
+            raise ValueError("dynamic conductance or current is outside representable range")
+        rel_error = abs(g_dyn - g_expected) / g_expected
+        if not math.isfinite(rel_error):
+            raise ValueError("conductance comparison is outside representable range")
+        max_cond_rel_err = max(max_cond_rel_err, rel_error)
         if step in sample_idx:
             samples.append({"bias_voltage_v": v, "diode_current_a": current, "dynamic_conductance_s": g_dyn})
 
