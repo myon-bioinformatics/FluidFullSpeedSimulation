@@ -3,38 +3,12 @@
 import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_rutherford_scattering(
@@ -49,16 +23,16 @@ def simulate_rutherford_scattering(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate 2D repulsive Coulomb scattering trajectory via Velocity Verlet."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    k = _validate_finite(k_c, "k_c", positive=True)
-    m = _validate_finite(mass_kg, "mass_kg", positive=True)
-    v_inf = _validate_finite(v_inf_mps, "v_inf_mps", positive=True)
-    b = _validate_finite(impact_param_m, "impact_param_m", positive=True)
-    x = _validate_finite(x_start_m, "x_start_m")
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    k = validate_finite(k_c, "k_c", positive=True)
+    m = validate_finite(mass_kg, "mass_kg", positive=True)
+    v_inf = validate_finite(v_inf_mps, "v_inf_mps", positive=True)
+    b = validate_finite(impact_param_m, "impact_param_m", positive=True)
+    x = validate_finite(x_start_m, "x_start_m")
     if x >= 0.0:
         raise ValueError("x_start_m must be < 0")
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     y = b
     vx = v_inf
@@ -84,7 +58,7 @@ def simulate_rutherford_scattering(
     max_energy_error = 0.0
     max_lz_error = 0.0
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append(

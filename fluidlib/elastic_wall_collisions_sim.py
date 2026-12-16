@@ -3,38 +3,12 @@
 import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_elastic_wall_collisions(
@@ -49,16 +23,16 @@ def simulate_elastic_wall_collisions(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Simulate elastic 2-body + wall collisions with exact sub-step event resolution."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    m_big = _validate_finite(big_mass_kg, "big_mass_kg", positive=True)
-    m_small = _validate_finite(small_mass_kg, "small_mass_kg", positive=True)
-    x_big = _validate_finite(x_big_0_m, "x_big_0_m", positive=True)
-    x_small = _validate_finite(x_small_0_m, "x_small_0_m", positive=True)
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    m_big = validate_finite(big_mass_kg, "big_mass_kg", positive=True)
+    m_small = validate_finite(small_mass_kg, "small_mass_kg", positive=True)
+    x_big = validate_finite(x_big_0_m, "x_big_0_m", positive=True)
+    x_small = validate_finite(x_small_0_m, "x_small_0_m", positive=True)
     if x_big <= x_small:
         raise ValueError("x_big_0_m must be > x_small_0_m")
-    v0 = _validate_finite(v0_mps, "v0_mps", positive=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    v0 = validate_finite(v0_mps, "v0_mps", positive=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     v_big = -v0
     v_small = 0.0
@@ -68,7 +42,7 @@ def simulate_elastic_wall_collisions(
     max_energy_error = 0.0
     m_sum = m_big + m_small
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append(

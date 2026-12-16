@@ -3,38 +3,12 @@
 import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_double_slit_profile(
@@ -48,20 +22,20 @@ def simulate_double_slit_profile(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Evaluate normalized Fraunhofer double-slit intensity I(y) across screen positions."""
-    n_pts = _validate_positive_int(num_points, "num_points")
+    n_pts = validate_positive_int(num_points, "num_points")
     if n_pts < 3:
         raise ValueError("num_points must be >= 3")
-    d = _validate_finite(slit_sep_m, "slit_sep_m", positive=True)
-    a = _validate_finite(slit_width_m, "slit_width_m", positive=True)
+    d = validate_finite(slit_sep_m, "slit_sep_m", positive=True)
+    a = validate_finite(slit_width_m, "slit_width_m", positive=True)
     if a >= d:
         raise ValueError("slit_width_m must be < slit_sep_m")
-    wl_m = _validate_finite(wavelength_nm, "wavelength_nm", positive=True) * 1.0e-9
-    dist = _validate_finite(screen_dist_m, "screen_dist_m", positive=True)
-    y_max = _validate_finite(y_max_m, "y_max_m", positive=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    wl_m = validate_finite(wavelength_nm, "wavelength_nm", positive=True) * 1.0e-9
+    dist = validate_finite(screen_dist_m, "screen_dist_m", positive=True)
+    y_max = validate_finite(y_max_m, "y_max_m", positive=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     intensities: list[float] = []
-    sample_idx = _sample_indices(n_pts - 1, n_samples)
+    sample_idx = sample_indices(n_pts - 1, n_samples)
     samples: list[dict[str, float]] = []
 
     for i in range(n_pts):

@@ -3,38 +3,12 @@
 import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_foucault_pendulum(
@@ -49,16 +23,16 @@ def simulate_foucault_pendulum(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate 2D Foucault pendulum motion with Coriolis coupling via RK4."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    length = _validate_finite(length_m, "length_m", positive=True)
-    g = _validate_finite(g_mps2, "g_mps2", positive=True)
-    lat = _validate_finite(latitude_deg, "latitude_deg")
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    length = validate_finite(length_m, "length_m", positive=True)
+    g = validate_finite(g_mps2, "g_mps2", positive=True)
+    lat = validate_finite(latitude_deg, "latitude_deg")
     if lat <= -90.0 or lat >= 90.0 or lat == 0.0:
         raise ValueError("latitude_deg must be in (-90, 90) and non-zero")
-    omega_e = _validate_finite(omega_earth_rad_s, "omega_earth_rad_s", positive=True)
-    x = _validate_finite(x0_m, "x0_m")
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    omega_e = validate_finite(omega_earth_rad_s, "omega_earth_rad_s", positive=True)
+    x = validate_finite(x0_m, "x0_m")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     omega0_sq = g / length
     two_oz = 2.0 * omega_e * math.sin(math.radians(lat))
@@ -78,7 +52,7 @@ def simulate_foucault_pendulum(
     e0 = _energy(x, y, vx, vy)
     max_energy_error = 0.0
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append({"time_s": 0.0, "x_m": x, "y_m": y, "specific_energy_j_per_kg": e0})
