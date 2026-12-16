@@ -4,7 +4,7 @@ DRAgoWing gets multi-series chart arguments; ascii_artist gets terminal, frames
 and bento payloads. No gif-series or animation engines live here.
 """
 
-from fluidlib.simulation_inputs import validate_finite, validate_nonnegative_int
+from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int
 
 
 def timeline_chart(cases: dict, *, y: str | tuple[str, ...], label: str, unit: str,
@@ -127,10 +127,7 @@ def _keyframe_indices(length: int, picks, count) -> tuple[int, ...]:
         raise ValueError("still frames need 2 to 8 keyframes")
     if count > length:
         raise ValueError("count exceeds the observation grid")
-    if count == length:
-        return tuple(range(length))
-    last = count - 1
-    return tuple((i * (length - 1) + last // 2) // last for i in range(count))
+    return tuple(sorted(sample_indices(length - 1, count, ties="up")))
 
 
 def _frame_chrome(*, tabs: bool, guide: bool, numbered: bool | None) -> tuple[bool, dict]:
@@ -192,10 +189,15 @@ def still_frames_records(cases: dict, *, picks=None, count: int | None = None,
     kept as static metadata (HTML/text retain it; nothing animates here). No
     Remotion, Lottie, ``gif-series`` or property tween.
     """
+    return _chart_frames(timeline_chart(cases, **options), picks=picks, count=count, tabs=tabs,
+                         guide=guide, numbered=numbered, body=body, durations_ms=durations_ms)
+
+
+def _chart_frames(chart, *, picks, count=None, tabs=False, guide=False, numbered=None,
+                  body="terminal", durations_ms=None):
     _, chrome = _frame_chrome(tabs=tabs, guide=guide, numbered=numbered)
     if body not in ("terminal", "checklist"):
         raise ValueError("body must be terminal or checklist")
-    chart = timeline_chart(cases, **options)
     x_axis, y_axis = chart["axes"]["x"], chart["axes"]["y"]
     series = chart["series"]
     indices = _keyframe_indices(len(series[0]["x"]), picks, count)
@@ -338,3 +340,19 @@ def bento_records(cases: dict, *, title: str, panels, x: str = "step",
     if narrow is not None:
         record["narrow"] = {"columns": narrow}
     return [{"bento": record}]
+
+
+def guide_views(cases: dict, *, picks=None, **options) -> dict:
+    """Validate once, then use the same raw observations in the plot, table and guide."""
+    chart = timeline_chart(cases, **options)
+    series = chart["series"]
+    grid = series[0]["x"]
+    n = len(grid)
+    if picks is None:
+        picks = sorted(sample_indices(n - 1, 6))
+    frames = _chart_frames(chart, picks=picks, guide=True, body="checklist")[0]
+    indices = sorted(sample_indices(n - 1, 81).union(picks))
+    points = [{**s, "mode": "markers", **{a: [s[a][i] for i in indices] for a in ("x", "y")}}
+              for s in series]
+    rows = [(grid[i], *(s["y"][i] for s in series)) for i in picks]
+    return {"chart": {**chart, "series": points}, "total": n, "frames": frames, "rows": rows}

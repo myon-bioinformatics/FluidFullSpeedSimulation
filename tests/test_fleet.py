@@ -16,6 +16,7 @@ fleet = load_cli_args().load_vendored("fluidfullspeedsimulation_fleet_check", Pa
 ROOT = fleet.repo_root(__file__)
 PARENT_PINS = {"main"}
 ACCEPTED = {
+    "fluidlib/simulation_inputs.py",
     "vendor/cli_args.py",
     "vendor/py_launch.cjs",
     "vendor/fleet_check.py",

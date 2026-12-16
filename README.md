@@ -48,7 +48,10 @@ PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_
 | E18〜E25 | 雨、鹿威し、サイフォン、一定流量、水時計、慣性の限界、蒸留、樽 |
 | E26〜E35 | 資金と資源、出口数、循環、発電、暖房、吸収、電池、初回通過 |
 
-FFSS の既定の記録から系列を選ぶ。E09 は青いマスの数、E14・E17 は試行別集計を使う。E33 は定常状態から吸収あり・なしを同じ回路で計算する。横軸は秒・分・日・年・ステップ・流量・倍率を区別する。図は最大81個の等間隔に近い標本に、表とコマ送りで使う点を加える。点の間や未観測の極値は推定しない。全件生成では計算に時間がかかるため、個別の確認には実験 ID を指定する。
+[SSIS の標本選択と入力検査](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/1b5c38d1ba97c9ff78af85b399bbd1f2bccaaa9d/ssislib/simulation_inputs.py) を `vendor.lock.json` で [fluidlib/simulation_inputs.py](fluidlib/simulation_inputs.py) に固定する。標本の中間値は偶数側、コマ数で指定した静止画の中間値は後の観測に丸める。
+[実験ごとの観測値と単位](fluidlib/experiment_observations.py) を [timeline](fluidlib/timeline.py) で一度だけ検査し、図・比較表・コマ送りに同じ値を渡す。描画は DRAgoWing と ascii_artist に委ねる。
+
+FFSS の既定の記録から系列を選ぶ。E09 はセル種別から集計した `fill_cells`（青いマスの数）、E14・E17 は試行別集計を使う。E33 は定常状態から吸収あり・なしを同じ回路で計算する。横軸は秒・分・日・年・ステップ・流量・倍率を区別する。図は最大81個の等間隔に近い標本に、表とコマ送りで使う点を加える。点の間や未観測の極値は推定しない。全件生成では計算に時間がかかるため、個別の確認には実験 ID を指定する。
 
 ### 同じ時点の観測量と仮説の差を追う
 

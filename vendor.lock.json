@@ -49,6 +49,15 @@
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
+      "commit": "1b5c38d1ba97c9ff78af85b399bbd1f2bccaaa9d",
+      "source": "ssislib/simulation_inputs.py",
+      "destination": "fluidlib/simulation_inputs.py",
+      "blob_sha": "0c9bfd78783248a28d63ced27fa2fdd1c0807dc2",
+      "sha256": "be51c93732423d64250fdfdb39df05539c0fb672a979c83242af8704e405c690"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
       "commit": "a39e0c031c40c2a953af8256312b180df1f124e7",
       "source": "ssislib/shallow_water_reference.py",
       "destination": "vendor/ssis_shallow_water_reference.py",

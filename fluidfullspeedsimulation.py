@@ -477,7 +477,11 @@ def e09_pixel_water(seed: int = 0, base_rate: float = 0.5, scale: int = 8, rows:
                   value=moves[-1] if moves else None, expected=19, note="🍜 の列は下流へ進むだけ（戻らない）"),
             conserved(f"section:{key}:conserve", res),
         ]
-        runs[f"section:{key}"] = [{"t": fr["t"], "lines": fr["lines"]} for fr in view["frames"]]
+        runs[f"section:{key}"] = [
+            {"t": fr["t"], "lines": fr["lines"],
+             "fill_cells": sum(row.count(pw.CELL_FILL) for row in fr["cells"])}
+            for fr in view["frames"]
+        ]
         summary[f"section:{key}"] = {"dx_over_v": dx_v, "front_gap": spacing[key], "arrivals": arr,
                                      "caps": view["caps"][:1], "rows": rows}
     checks.append(close("section:ethanol:slower", "🍶⏱️", spacing["ethanol"] / spacing["water"],
