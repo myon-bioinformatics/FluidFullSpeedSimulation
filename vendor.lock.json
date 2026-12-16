@@ -108,6 +108,15 @@
       "destination": "vendor/ssislib/LICENSE.signal-MIT",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "c20d810b5554d2bc2538275472b1341fd9bae65a",
+      "source": "ssislib/centroid.py",
+      "destination": "vendor/ssislib/centroid.py",
+      "blob_sha": "cad5c98c78bd4c835c8982decbeb2cac55e57a62",
+      "sha256": "652352286b0750c7d6e25a85b874b8d7af1e2db44e254cfd49b6ab2a939f76a5"
     }
   ]
 }

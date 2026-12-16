@@ -10,7 +10,18 @@ stance foot fixed.
 from __future__ import annotations
 
 import math
+from functools import cache
+from pathlib import Path
 from typing import Any, Sequence
+
+from fluidlib import load_cli_args
+
+
+@cache
+def _centroid():
+    return load_cli_args().load_vendored(
+        "ffss_ssis_centroid", Path(__file__).resolve().parents[1] / "vendor/ssislib/centroid.py"
+    ).centroid
 
 
 # Named gait styles from common locomotion vocabulary (walk … sprint).
@@ -190,11 +201,10 @@ def _pose_from_axes(
     ]
     # Uniform rods with common linear density: mass is proportional to
     # nominal length. Use corrected endpoints, including the trunk.
-    total = math.fsum(length for _, _, _, length in segments)
-    center = [
-        math.fsum(length / total * (a[i] + b[i]) / 2 for _, a, b, length in segments)
-        for i in range(2)
-    ]
+    center = _centroid()(
+        [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for _, a, b, _ in segments],
+        [length for _, _, _, length in segments],
+    )
     length_errors = []
     for _name, a, b, expected in segments:
         length_errors.append(abs(math.hypot(b[0] - a[0], b[1] - a[1]) - expected))
