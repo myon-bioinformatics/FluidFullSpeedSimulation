@@ -194,16 +194,23 @@ def guide(keys, *, toon, read=observations):
     if not keys or len(set(keys)) != len(keys):
         raise ValueError("select distinct experiment IDs")
     sections = [exhibit(k, read(k), toon=toon) for k in keys]
+    selection = ["--all"] if list(keys) == list(EXHIBITS) else keys
+    command = (
+        "site=../myon-bioinformatics.github.io\n"
+        "export PYTHONPATH=$site/vendor\n"
+        "python -m scripts.experiment_guides \\\n"
+        + " \\\n".join("  " + " ".join(selection[i:i + 6]) for i in range(0, len(selection), 6))
+        + " > guide.md"
+    )
     return "\n\n---\n\n".join([
         "# 変化を読む実験室　" + (keys[0] if len(keys) == 1 else f"{len(keys)}の実験") + "\n\n"
         "図の点は計算で記録した値である。点の間は補間していない。表は代表点を有効数字6桁で示す。"
         "コマ送りでは同じ観測を元の精度で比較できる。",
         *sections,
-        "## 再現手順\n\n[FFSS](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation) の"
-        "各実験の計算条件は本文と生成スクリプトに従う。"
-        "隣にPortfolioを置き、FFSS直下で次を実行する。\n\n"
-        "```sh\nPYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_guides "
-        + ("--all" if list(keys) == list(EXHIBITS) else " ".join(keys)) + " > guide.md\n```",
+        "## 再現手順\n\n[FFSS](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation) と"
+        "[Portfolio](https://github.com/myon-bioinformatics/myon-bioinformatics.github.io) を同じ親フォルダに置く。"
+        "FFSS直下で次を実行する。\n\n"
+        f"```sh\n{command}\n```",
     ]) + "\n"
 
 

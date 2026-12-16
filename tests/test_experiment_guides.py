@@ -49,3 +49,15 @@ class ExperimentGuideTests(unittest.TestCase):
         runs["porous"].pop()
         with self.assertRaises(ValueError):
             exhibit("E34", runs, toon=json)
+
+    def test_reproduction_command_wraps_only_between_ids(self):
+        from shlex import split
+        from unittest.mock import patch
+
+        keys = list(EXHIBITS)[:9]
+        with patch("scripts.experiment_guides.exhibit", return_value="sample"):
+            source = guide(keys, toon=json, read=lambda key: {})
+        shell = source.split("```sh\n")[1].split("```")[0]
+        self.assertLessEqual(max(map(len, shell.splitlines())), 38)
+        self.assertEqual(split(shell.replace("\\\n", " ").split("python -m ")[1]),
+                         ["scripts.experiment_guides", *keys, ">", "guide.md"])
