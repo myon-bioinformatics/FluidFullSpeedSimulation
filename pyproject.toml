@@ -9,6 +9,11 @@ authors = [{ name = "myon" }]
 # 実行は標準ライブラリだけ。uv は開発・CI の道具（pytest）だけを管理する。
 dependencies = []
 
+
+# Source-checkout entry points for OLNM; does not install or package this repository.
+[project.entry-points."olnm.checkout"]
+ffss = "ffss:main"
+
 [dependency-groups]
 dev = ["pytest>=8"]
 
