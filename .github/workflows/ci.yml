@@ -54,7 +54,7 @@ jobs:
           save-cache: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           prune-cache: true
       - name: Exercise dependency-free CLI
-        run: python -S fluidfullspeedsimulation.py run E01
+        run: python -S ffss.py run E01
       - name: Test with JUnit
         env:
           RUN_ALL: ${{ needs.changes.outputs.run_all }}
@@ -99,7 +99,7 @@ jobs:
       extra-runners: '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]'
       commands: |
         python -S -m unittest discover -s tests -v
-        python -S fluidfullspeedsimulation.py run E01
+        python -S ffss.py run E01
 
   actionlint:
     needs: changes

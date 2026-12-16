@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import fluidfullspeedsimulation as ffs
+import ffss as ffs
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -260,11 +260,11 @@ class Vendor(unittest.TestCase):
         self.assertEqual((cli.EXIT_OK, cli.EXIT_FAILURE, cli.EXIT_USAGE), (0, 1, 2))
         # Existing in-process tests keep their mutation/injection contracts;
         # verify the actual public entry through the same command runner as CI.
-        result = cli.run_cli(ROOT / "fluidfullspeedsimulation.py", "list",
+        result = cli.run_cli(ROOT / "ffss.py", "list",
                              python_options=("-S",), timeout=30, cwd=ROOT)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("E01", result.stdout)
-        bad = cli.run_cli(ROOT / "fluidfullspeedsimulation.py", "run", "E99",
+        bad = cli.run_cli(ROOT / "ffss.py", "run", "E99",
                           python_options=("-S",), timeout=30, cwd=ROOT)
         self.assertEqual(bad.returncode, cli.EXIT_USAGE)
 

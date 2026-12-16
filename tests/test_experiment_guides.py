@@ -2,7 +2,7 @@
 import json
 import unittest
 
-import fluidfullspeedsimulation as ff
+import ffss as ff
 from scripts.experiment_guides import EXHIBITS, exhibit, guide, observations
 
 

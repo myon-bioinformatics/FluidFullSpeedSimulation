@@ -1,7 +1,7 @@
 import json, tempfile, unittest
 from pathlib import Path
 
-import fluidfullspeedsimulation as ffs
+import ffss as ffs
 
 from fluidlib.daniell_cell import simulate_daniell_cell
 

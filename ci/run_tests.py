@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     version = f"{sys.version_info.major}.{sys.version_info.minor}"
     if targets == ["tests"]:
         demo = cli_args.run_command(
-            cli_args.uv_python_command(version, "fluidfullspeedsimulation.py", "demos", "--check", locked=True),
+            cli_args.uv_python_command(version, "ffss.py", "demos", "--check", locked=True),
             cwd=ROOT,
             capture=False,
         )

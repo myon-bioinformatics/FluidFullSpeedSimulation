@@ -87,9 +87,9 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertIn('"os":"windows-latest","python":"3.15"', runtime)
         self.assertIn('"os":"macos-latest","python":"3.15"', runtime)
         self.assertIn("python -S -m unittest discover -s tests -v", runtime)
-        self.assertIn("python -S fluidfullspeedsimulation.py run E01", runtime)
+        self.assertIn("python -S ffss.py run E01", runtime)
         test_job = fleet.workflow_job(ROOT, "test", "ci.yml")
-        self.assertIn("python -S fluidfullspeedsimulation.py run E01", test_job)
+        self.assertIn("python -S ffss.py run E01", test_job)
         self.assertIn("python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml", test_job)
         self.assertNotIn("uv sync", test_job)
         self.assertIn('UV_PYTHON: "3.15"', test_job)
@@ -137,7 +137,7 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
                 self.assertEqual(mod.main(["--run-all", "true", "--junitxml", report]), 4)
                 run.assert_called_once()
                 self.assertEqual(run.call_args.args[0].argv, cli.uv_python_command(
-                    version, "fluidfullspeedsimulation.py", "demos", "--check", locked=True).argv)
+                    version, "ffss.py", "demos", "--check", locked=True).argv)
 
     def test_cli_replay_stops_on_failed_child_and_preserves_partial_bytes(self):
         cli = load_cli_args()

@@ -5,10 +5,10 @@ MONIAC（フィリップス・マシン）の物理部品（水槽＝積分器�
 
 名前で呼べる（``__main__`` を通らない）:
 
-- Python: ``from fluidfullspeedsimulation import run_experiment; run_experiment("E02")``
-- Node:   ``node py_launch.cjs --call run_experiment -- fluidfullspeedsimulation.py E02``
+- Python: ``from ffss import run_experiment; run_experiment("E02")``
+- Node:   ``node py_launch.cjs --call run_experiment -- ffss.py E02``
           （親リポジトリの py_launch.cjs。kwargs は ``call(script, "run_experiment", {args, kwargs})``）
-- CLI:    ``python fluidfullspeedsimulation.py run E02``
+- CLI:    ``python ffss.py run E02``
 
 終了コード: 0 = ✅ 全検証が通った / 1 = ❌ どれかが外れた / 2 = 引数の誤り（argparse）。
 """
@@ -5438,7 +5438,7 @@ def build_parser() -> argparse.ArgumentParser:
     """引数は argparse の choices / type で宣言する（vendor/cli_args.py の make_parser。省略形は受け付けない）。
     実験・場面・流体は名前のほか絵文字をそのまま書ける: ``run 🥢``、``draw 🏛️ 🟩``、``draw 🥢 🟥``。"""
     cli = load_cli_args()
-    p = cli.make_parser(suggest_unknown=True, prog="fluidfullspeedsimulation", description="🌊 流れ・遅れ・検証")
+    p = cli.make_parser(suggest_unknown=True, prog="ffss", description="🌊 流れ・遅れ・検証")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="🗂️ 実験の一覧", allow_abbrev=False)
     plasma = sub.add_parser("rna-plasma", help="血漿中のRNA濃度・構成比・残存率の時系列をJSONで出力", allow_abbrev=False)
