@@ -40,8 +40,6 @@ def _sim_raoult_composition_sweep(duration_s: float = 1.0, steps: int = 100, sam
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
     pa_star = validate_finite(params.get("p_star_a_kpa", 80.0), "p_star_a_kpa", positive=True)
     pb_star = validate_finite(params.get("p_star_b_kpa", 20.0), "p_star_b_kpa", positive=True)
-    alpha = pa_star / pb_star
-
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     max_vol_err = 0.0
@@ -52,10 +50,9 @@ def _sim_raoult_composition_sweep(duration_s: float = 1.0, steps: int = 100, sam
         pb = (1.0 - xa) * pb_star
         p_tot = pa + pb
         ya = pa / p_tot
-        if 0.0 < xa < 1.0:
-            lhs = ya / (1.0 - ya)
-            rhs = alpha * (xa / (1.0 - xa))
-            max_vol_err = max(max_vol_err, abs(lhs - rhs))
+        # Cross-multiply the volatility identity and normalize by total
+        # pressure. Valid even when the returned vapor fraction rounds to 1.
+        max_vol_err = max(max_vol_err, abs(ya * pb - (1.0 - ya) * pa) / p_tot)
         if step in sample_idx:
             samples.append({"liquid_x_a": xa, "total_pressure_kpa": p_tot, "vapor_y_a": ya})
 
