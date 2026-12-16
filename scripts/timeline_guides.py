@@ -54,12 +54,41 @@ def report(source, blocks, *, toon=None):
     return source
 
 
+def rich_markdown(source, chain, blocks, chart, *, toon):
+    """Compose the same observations for a display without GIF files or a drawing runtime."""
+    chain_chart = {
+        "title": "往路9・復路13：同じ先頭位置で列の形を比較",
+        "axes": {axis: {"label": axis, "unit": "モデル単位", "type": "continuous"} for axis in ("x", "y")},
+        "series": [
+            {"name": name, "x": list(xs), "y": list(ys), "mode": "lines+markers"}
+            for step, name in ((9, "9 往路"), (13, "13 復路"))
+            for xs, ys in [zip(*chain[step]["nodes"], strict=True)]
+        ],
+    }
+    cell_chart = {**chart, "series": [{**series, "mode": "markers"} for series in chart["series"]]}
+    views = (("chain", chain_chart), ("cell", cell_chart))
+    for key, view in views:
+        tag = f"{key}-preview"
+        before, rest = source.split(f"<!-- {tag} -->")
+        _, after = rest.split(f"<!-- /{tag} -->")
+        source = f"{before}```toon\n{toon.dumps({'multi-series': view})}\n```{after}"
+    return report(source, blocks, toon=toon)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--publish", action="store_true", help="Include DRAgoWing GIFs and TOON")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--publish", action="store_true", help="Include DRAgoWing GIFs and TOON")
+    mode.add_argument("--rich-markdown", action="store_true", help="Write an asset-free Markdown+TOON exhibit to stdout")
     args = parser.parse_args()
     chain, cases = observations()
     blocks, chart = sections(chain, cases)
+    source = DOC.read_text(encoding="utf-8")
+    if args.rich_markdown:
+        import toon_format as toon
+
+        print(rich_markdown(source, chain, blocks, chart, toon=toon), end="")
+        raise SystemExit(0)
     toon = None
     if args.publish:
         import toon_format as toon
@@ -68,7 +97,6 @@ if __name__ == "__main__":
         DOC.with_name("chain-return.gif").write_bytes(chain_gif_bytes(chain, delay_cs=18))
         DOC.with_name("cell-transfer.gif").write_bytes(series_gif_bytes(
             chart["series"], frames=len(chart["series"][0]["x"]) - 1, delay_cs=18))
-    source = DOC.read_text(encoding="utf-8")
     updated = report(source, blocks, toon=toon)
     if args.publish:
         DOC.write_text(updated, encoding="utf-8")

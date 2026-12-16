@@ -1,7 +1,8 @@
+import json
 import unittest
 from importlib.util import find_spec
 
-from scripts.timeline_guides import DOC, observations, report, sections
+from scripts.timeline_guides import DOC, observations, report, rich_markdown, sections
 
 
 class TimelineGuideTests(unittest.TestCase):
@@ -27,6 +28,22 @@ class TimelineGuideTests(unittest.TestCase):
         for name in ("chain-return.gif", "cell-transfer.gif"):
             self.assertIn(f"]({name})", source)
             self.assertEqual(DOC.with_name(name).read_bytes()[:6], b"GIF89a")
+
+    def test_rich_markdown_uses_observed_points_and_keeps_frames_in_order(self):
+        chain, cases = observations()
+        blocks, chart = sections(chain, cases)
+        source = DOC.read_text(encoding="utf-8")
+        output = rich_markdown(source, chain, blocks, chart, toon=json)
+        self.assertNotIn(".gif)", output)
+        self.assertIn("| 20 | 0 | 2 | 80 |", output)
+        records = [json.loads(part.split("```")[0]) for part in output.split("```toon\n")[1:]]
+        self.assertEqual(len(records), 4)
+        for step, series in zip((9, 13), records[0]["multi-series"]["series"], strict=True):
+            self.assertEqual([list(point) for point in zip(series["x"], series["y"], strict=True)], chain[step]["nodes"])
+        self.assertEqual(records[1], blocks["chain"][1])
+        for have, original in zip(records[2]["multi-series"]["series"], chart["series"], strict=True):
+            self.assertEqual(have, dict(original, mode="markers"))
+        self.assertEqual(records[3], blocks["cell"][1])
 
     @unittest.skipUnless(find_spec("toon_format") and find_spec("draglib"), "publication checkouts")
     def test_published_figures(self):
