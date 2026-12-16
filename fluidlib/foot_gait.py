@@ -69,49 +69,59 @@ def _positive(value: Any, name: str) -> float:
     return out
 
 
-def _knee_from_ends(
-    foot: tuple[float, float],
-    hip: tuple[float, float],
-    shank: float,
-    thigh: float,
-    outward: float,
-) -> tuple[float, float]:
-    """Place the knee so |knee−foot|=shank and |hip−knee|=thigh.
+_Point = tuple[float, float]
 
-    ``outward`` > 0 prefers the knee on the +x side of the foot→hip axis
-    (usual sagittal bend); ``outward`` < 0 flips to the other intersection.
-    """
-    fx, fy = foot
-    hx, hy = hip
-    dx, dy = hx - fx, hy - fy
-    dist = math.hypot(dx, dy)
-    if dist == 0.0:
-        # Degenerate stack: put the knee beside the shared point.
-        side = 1.0 if outward >= 0.0 else -1.0
-        return (fx + side * shank, fy)
-    if dist > shank + thigh or dist < abs(thigh - shank):
-        # Unreachable: project along the chord with the nearer feasible length.
-        reach = min(shank + thigh, max(abs(thigh - shank), dist))
-        scale = reach / dist
-        hx, hy = fx + dx * scale, fy + dy * scale
-        dx, dy = hx - fx, hy - fy
-        dist = math.hypot(dx, dy)
-    # Circle–circle intersection; choose the side by ``outward``.
-    a = (shank * shank - thigh * thigh + dist * dist) / (2.0 * dist)
-    h_sq = max(shank * shank - a * a, 0.0)
-    h = math.sqrt(h_sq)
-    mx, my = fx + a * dx / dist, fy + a * dy / dist
-    px, py = -dy / dist * h, dx / dist * h
-    k1 = (mx + px, my + py)
-    k2 = (mx - px, my - py)
-    # Prefer the candidate whose cross product (hip−foot)×(knee−foot) matches outward.
-    def cross(k: tuple[float, float]) -> float:
-        return dx * (k[1] - fy) - dy * (k[0] - fx)
 
-    c1, c2 = cross(k1), cross(k2)
-    if outward >= 0.0:
-        return k1 if c1 >= c2 else k2
-    return k1 if c1 <= c2 else k2
+def _circle_point(
+    start: _Point, end: _Point, first: float, second: float, side: float,
+) -> _Point:
+    """One intersection of two meeting circles, signed by the chord cross product."""
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    distance = math.hypot(dx, dy)
+    if distance == 0.0:
+        # Equal concentric circles admit any direction.
+        return start[0] + (first if side >= 0 else -first), start[1]
+    ux, uy = dx / distance, dy / distance
+    along = 0.5 * (distance + (first - second) * (first + second) / distance)
+    height = math.sqrt(max(0.0, (first - along) * (first + along)))
+    if side < 0:
+        height = -height
+    return start[0] + along * ux - height * uy, start[1] + along * uy + height * ux
+
+
+def _reachable_hip(
+    target: _Point, stance: _Point, swing: _Point, inner: float, outer: float,
+) -> _Point:
+    """Keep both feet and select the nearest hip in their shared reach."""
+    feet = (stance, swing)
+    if all(inner <= math.dist(target, foot) <= outer for foot in feet):
+        return target
+
+    # On a smooth boundary the closest point is the radial projection.
+    for foot, other in ((stance, swing), (swing, stance)):
+        distance = math.dist(target, foot)
+        if inner <= distance <= outer:
+            continue
+        radius = inner if distance < inner else outer
+        if distance == 0.0:
+            point = (foot[0], foot[1] + radius)
+        else:
+            scale = radius / distance
+            point = (foot[0] + (target[0] - foot[0]) * scale,
+                     foot[1] + (target[1] - foot[1]) * scale)
+        if foot == other or inner <= math.dist(point, other) <= outer:
+            return point
+
+    # Otherwise both constraints bind. Reuse the knee circle geometry.
+    # Allowed stride and clearance bound span by hypot(1.5, 1) * outer,
+    # so the two outer circles always meet.
+    span = math.dist(stance, swing)
+    candidates = []
+    for a in (inner, outer):
+        for b in (inner, outer):
+            if abs(a - b) <= span <= a + b:
+                candidates.extend(_circle_point(stance, swing, a, b, side) for side in (1, -1))
+    return min(candidates, key=lambda point: (math.dist(point, target), -point[1]))
 
 
 def _axis_dict(axes: dict[str, float] | None, style: str | None) -> dict[str, float]:
@@ -158,10 +168,13 @@ def _pose_from_axes(
         clearance = axes["swing_clearance"] * max_leg * 0.55
     swing_foot = (swing_x, toe + clearance)
     hip_x = 0.35 * swing_x + asym * 0.15 * max_leg
-    hip = (hip_x, hip_h + toe)
+    hip = _reachable_hip(
+        (hip_x, hip_h + toe), stance_foot, swing_foot,
+        abs(thigh_length - shank_length), max_leg,
+    )
     outward = axes["knee_outward"]
-    stance_knee = _knee_from_ends(stance_foot, hip, shank_length, thigh_length, outward)
-    swing_knee = _knee_from_ends(swing_foot, hip, shank_length, thigh_length, outward)
+    stance_knee = _circle_point(stance_foot, hip, shank_length, thigh_length, outward)
+    swing_knee = _circle_point(swing_foot, hip, shank_length, thigh_length, outward)
     lean = math.radians(axes["trunk_lean_deg"])
     # Trunk tip from hip along the body axis (0° = upright +y, +lean toward +x).
     trunk_tip = (hip[0] + trunk_length * math.sin(lean), hip[1] + trunk_length * math.cos(lean))
@@ -213,7 +226,7 @@ def simulate_foot_gait_pose(
     trunk_length: float = 0.6,
     phase: float = 0.5,
 ) -> dict[str, Any]:
-    """Build one foot-rooted bipedal pose for ``style`` or custom ``axes``."""
+    """Build a pose with both feet preserved and hip height reported after reach correction."""
     thigh = _positive(thigh_length, "thigh_length")
     shank = _positive(shank_length, "shank_length")
     trunk = _positive(trunk_length, "trunk_length")

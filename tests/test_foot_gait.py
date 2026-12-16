@@ -49,6 +49,55 @@ class FootGaitTests(unittest.TestCase):
                     math.dist(nodes["hip"], nodes["trunk_tip"]), trunk, places=12
                 )
 
+    def assert_skeleton(self, frame, planted, thigh, shank, trunk):
+        nodes = frame["nodes"]
+        hip = nodes["hip"]
+        self.assertEqual(nodes["stance_foot"], planted)
+        self.assertAlmostEqual(frame["axes"]["hip_height"], hip[1] - planted[1])
+        self.assertAlmostEqual(math.dist(hip, nodes["trunk_tip"]), trunk, places=12)
+        for leg in ("stance", "swing"):
+            foot, knee = nodes[leg + "_foot"], nodes[leg + "_knee"]
+            reach = math.dist(foot, hip)
+            self.assertGreaterEqual(reach, abs(thigh - shank) - 1e-12)
+            self.assertLessEqual(reach, thigh + shank + 1e-12)
+            self.assertAlmostEqual(math.dist(foot, knee), shank, places=12)
+            self.assertAlmostEqual(math.dist(knee, hip), thigh, places=12)
+
+    def test_long_stride_preserves_both_targets_and_uses_one_hip(self):
+        pose = simulate_foot_gait_pose(axes={"hip_height": 1, "stride": 1.5}, phase=0.5)
+        self.assert_skeleton(pose, [0.0, 0.0], 1, 1, 0.6)
+        nodes = pose["nodes"]
+        self.assertEqual(nodes["swing_foot"], [3.0, 0.12])
+        for leg in ("stance", "swing"):
+            self.assertAlmostEqual(math.dist(nodes[leg + "_foot"], nodes["hip"]), 2)
+        self.assertGreater(nodes["hip"][1], 0)
+        self.assertLess(pose["max_length_error"], 1e-12)
+
+    def test_inner_reach_and_coincident_targets(self):
+        for thigh, shank in ((1.5, 0.5), (0.5, 1.5), (1, 1)):
+            pose = simulate_foot_gait_pose(
+                axes={"hip_height": 0.25, "stride": 0, "swing_clearance": 0.25},
+                thigh_length=thigh, shank_length=shank,
+            )
+            self.assert_skeleton(pose, [0, 0], thigh, shank, 0.6)
+            self.assertEqual(pose["nodes"]["swing_foot"], [0, 0.5])
+            if thigh == shank:
+                self.assertEqual(pose["nodes"]["hip"], [0, 0.5])
+
+    def test_all_styles_at_every_cycle_sample(self):
+        for style, recipe in GAIT_AXIS_PRESETS.items():
+            for thigh, shank in ((1, 1), (1.6, 0.4)):
+                with self.subTest(style=style, thigh=thigh):
+                    cycle = simulate_foot_gait_cycle(
+                        style, thigh_length=thigh, shank_length=shank, steps=240
+                    )
+                    planted = [0.0, recipe["toe_rise"] * shank]
+                    self.assertEqual(len(cycle["frames"]), 240)
+                    for i, frame in enumerate(cycle["frames"]):
+                        self.assertEqual(frame["phase"], i / 239)
+                        self.assert_skeleton(frame, planted, thigh, shank, 0.6)
+                    self.assertLess(cycle["max_length_error"], 1e-12)
+
     def test_tiptoe_raises_contact_and_sprint_leans_forward(self) -> None:
         tip = simulate_foot_gait_pose("tiptoe", phase=0.5)
         walk = simulate_foot_gait_pose("walk", phase=0.5)
