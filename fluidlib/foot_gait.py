@@ -89,13 +89,6 @@ def _knee_from_ends(
         # Degenerate stack: put the knee beside the shared point.
         side = 1.0 if outward >= 0.0 else -1.0
         return (fx + side * shank, fy)
-    if dist > shank + thigh or dist < abs(thigh - shank):
-        # Unreachable: project along the chord with the nearer feasible length.
-        reach = min(shank + thigh, max(abs(thigh - shank), dist))
-        scale = reach / dist
-        hx, hy = fx + dx * scale, fy + dy * scale
-        dx, dy = hx - fx, hy - fy
-        dist = math.hypot(dx, dy)
     # Circle–circle intersection; choose the side by ``outward``.
     a = (shank * shank - thigh * thigh + dist * dist) / (2.0 * dist)
     h_sq = max(shank * shank - a * a, 0.0)
@@ -158,7 +151,21 @@ def _pose_from_axes(
         clearance = axes["swing_clearance"] * max_leg * 0.55
     swing_foot = (swing_x, toe + clearance)
     hip_x = 0.35 * swing_x + asym * 0.15 * max_leg
-    hip = (hip_x, hip_h + toe)
+    # Keep both feet fixed. Lower the shared hip only as far as needed
+    # for full extension, preserving its requested horizontal position.
+    hip_y = min(hip_h + toe, *(
+        y + math.sqrt(max(0.0, max_leg**2 - (hip_x - x)**2))
+        for x, y in (stance_foot, swing_foot)
+    ))
+    hip = (hip_x, hip_y)
+    min_leg = abs(thigh_length - shank_length)
+    if any(not min_leg <= math.dist(foot, hip) <= max_leg + math.ulp(max_leg)
+           for foot in (stance_foot, swing_foot)):
+        # Unequal segments can also forbid over-folding. The feet are
+        # less than two leg lengths apart by the stride/clearance bounds.
+        # Reuse the upper intersection of the two full-reach circles.
+        hip = ((0.0, toe + min_leg) if stance_foot == swing_foot else
+               _knee_from_ends(stance_foot, swing_foot, max_leg, max_leg, 1.0))
     outward = axes["knee_outward"]
     stance_knee = _knee_from_ends(stance_foot, hip, shank_length, thigh_length, outward)
     swing_knee = _knee_from_ends(swing_foot, hip, shank_length, thigh_length, outward)
