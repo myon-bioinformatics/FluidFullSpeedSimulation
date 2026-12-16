@@ -1,40 +1,13 @@
 """Discrete-time RK4 simulation for eddy-current braking of a conducting loop."""
 
-import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_eddy_brake(
@@ -50,15 +23,15 @@ def simulate_eddy_brake(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate conducting loop entry into a magnetic field via RK4."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    m = _validate_finite(mass_kg, "mass_kg", positive=True)
-    r = _validate_finite(resistance_ohm, "resistance_ohm", positive=True)
-    b = _validate_finite(b_tesla, "b_tesla", positive=True)
-    w = _validate_finite(width_m, "width_m", positive=True)
-    length = _validate_finite(loop_length_m, "loop_length_m", positive=True)
-    v = _validate_finite(v0_mps, "v0_mps", positive=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    m = validate_finite(mass_kg, "mass_kg", positive=True)
+    r = validate_finite(resistance_ohm, "resistance_ohm", positive=True)
+    b = validate_finite(b_tesla, "b_tesla", positive=True)
+    w = validate_finite(width_m, "width_m", positive=True)
+    length = validate_finite(loop_length_m, "loop_length_m", positive=True)
+    v = validate_finite(v0_mps, "v0_mps", positive=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     bw = b * w
     k_drag = (bw * bw) / (m * r)
@@ -77,7 +50,7 @@ def simulate_eddy_brake(
             dh = 0.0
         return sv, acc, dh
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append(

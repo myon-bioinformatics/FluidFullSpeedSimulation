@@ -7,38 +7,12 @@ HC_EV_NM = 1239.8419843320026
 E_CHARGE_C = 1.602176634e-19
 M_ELECTRON_KG = 9.1093837015e-31
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_photoelectric_retarding_flight(
@@ -52,13 +26,13 @@ def simulate_photoelectric_retarding_flight(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Simulate fastest photoelectron flight under retarding potential via Velocity Verlet."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    wl = _validate_finite(wavelength_nm, "wavelength_nm", positive=True)
-    phi = _validate_finite(work_function_ev, "work_function_ev", positive=True)
-    v_ret = _validate_finite(retarding_voltage_v, "retarding_voltage_v", nonnegative=True)
-    gap = _validate_finite(plate_gap_m, "plate_gap_m", positive=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    wl = validate_finite(wavelength_nm, "wavelength_nm", positive=True)
+    phi = validate_finite(work_function_ev, "work_function_ev", positive=True)
+    v_ret = validate_finite(retarding_voltage_v, "retarding_voltage_v", nonnegative=True)
+    gap = validate_finite(plate_gap_m, "plate_gap_m", positive=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     k_max_ev = max(0.0, (HC_EV_NM / wl) - phi)
     e0 = k_max_ev * E_CHARGE_C
@@ -74,7 +48,7 @@ def simulate_photoelectric_retarding_flight(
     def _energy(px: float, pv: float) -> float:
         return 0.5 * M_ELECTRON_KG * pv * pv + (E_CHARGE_C * v_ret * px) / gap
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append(

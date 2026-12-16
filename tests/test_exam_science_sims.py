@@ -125,6 +125,23 @@ class TestExamScienceSims(unittest.TestCase):
         with patch("fluidlib.simulation_inputs.range", side_effect=bounded_range, create=True):
             self.assertEqual(sample_indices(4, 10**12), {0, 1, 2, 3, 4})
 
+    def test_model_oversampling_uses_bounded_shared_grid(self) -> None:
+        def bounded_range(*args):
+            grid = range(*args)
+            self.assertLessEqual(len(grid), 5, "model must not iterate over excess samples")
+            return grid
+
+        for module, simulate in (
+            ("chemostat_sim", simulate_chemostat),
+            ("rlc_circuit_sim", simulate_rlc_circuit),
+        ):
+            with self.subTest(module=module):
+                params = {"duration_s": 0.04, "steps": 4}
+                expected = simulate(**params, sample_count=5)
+                with patch(f"fluidlib.{module}.range", side_effect=bounded_range, create=True), \
+                     patch("fluidlib.simulation_inputs.range", side_effect=bounded_range, create=True):
+                    self.assertEqual(simulate(**params, sample_count=10**12), expected)
+
     def test_shared_input_validation_preserves_contract(self) -> None:
         for bad in (True, "1", float("nan"), float("inf"), -float("inf")):
             with self.subTest(bad=bad), self.assertRaises(ValueError):

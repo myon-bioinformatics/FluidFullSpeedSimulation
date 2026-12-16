@@ -3,38 +3,12 @@
 import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_coriolis_inertial(
@@ -48,15 +22,15 @@ def simulate_coriolis_inertial(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate horizontal Coriolis inertial motion via RK4."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    omega = _validate_finite(omega_earth_rad_s, "omega_earth_rad_s", positive=True)
-    lat = _validate_finite(latitude_deg, "latitude_deg")
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    omega = validate_finite(omega_earth_rad_s, "omega_earth_rad_s", positive=True)
+    lat = validate_finite(latitude_deg, "latitude_deg")
     if lat <= -90.0 or lat >= 90.0 or lat == 0.0:
         raise ValueError("latitude_deg must be in (-90, 90) and non-zero")
-    vx = _validate_finite(vx0_mps, "vx0_mps")
-    vy = _validate_finite(vy0_mps, "vy0_mps")
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    vx = validate_finite(vx0_mps, "vx0_mps")
+    vy = validate_finite(vy0_mps, "vy0_mps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     f = 2.0 * omega * math.sin(math.radians(lat))
     dt = t_end / n_steps
@@ -68,7 +42,7 @@ def simulate_coriolis_inertial(
     def _deriv(svx: float, svy: float) -> tuple[float, float, float, float]:
         return svx, svy, f * svy, -f * svx
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append({"time_s": 0.0, "x_m": x, "y_m": y, "vx_mps": vx, "vy_mps": vy, "speed_mps": s0})

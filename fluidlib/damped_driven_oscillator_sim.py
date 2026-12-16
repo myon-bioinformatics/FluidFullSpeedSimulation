@@ -3,38 +3,12 @@
 import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_damped_driven_oscillator(
@@ -51,16 +25,16 @@ def simulate_damped_driven_oscillator(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate m * x'' + c * x' + k * x = F0 * cos(w_d * t) via RK4."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    m = _validate_finite(mass_kg, "mass_kg", positive=True)
-    c = _validate_finite(damping_c, "damping_c", nonnegative=True)
-    k = _validate_finite(spring_k, "spring_k", positive=True)
-    f0 = _validate_finite(drive_force_n, "drive_force_n", nonnegative=True)
-    wd = _validate_finite(drive_omega_rad_s, "drive_omega_rad_s", positive=True)
-    x = _validate_finite(x0_m, "x0_m")
-    v = _validate_finite(v0_mps, "v0_mps")
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    m = validate_finite(mass_kg, "mass_kg", positive=True)
+    c = validate_finite(damping_c, "damping_c", nonnegative=True)
+    k = validate_finite(spring_k, "spring_k", positive=True)
+    f0 = validate_finite(drive_force_n, "drive_force_n", nonnegative=True)
+    wd = validate_finite(drive_omega_rad_s, "drive_omega_rad_s", positive=True)
+    x = validate_finite(x0_m, "x0_m")
+    v = validate_finite(v0_mps, "v0_mps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     dt = t_end / n_steps
     w_damp = 0.0
@@ -79,7 +53,7 @@ def simulate_damped_driven_oscillator(
         bal = ke + pe + wdamp - wdrv
         return ke, pe, bal
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         ke0, pe0, bal0 = _metrics(x, v, w_damp, w_drive)

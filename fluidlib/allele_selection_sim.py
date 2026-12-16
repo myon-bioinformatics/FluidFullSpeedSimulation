@@ -1,40 +1,13 @@
 """Discrete-generation simulation for diploid natural selection."""
 
-import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_allele_selection(
@@ -47,14 +20,14 @@ def simulate_allele_selection(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Simulate discrete-generation allele frequency evolution under selection."""
-    n_gen = _validate_positive_int(generations, "generations")
-    p = _validate_finite(p0, "p0", nonnegative=True)
+    n_gen = validate_positive_int(generations, "generations")
+    p = validate_finite(p0, "p0", nonnegative=True)
     if p > 1.0:
         raise ValueError("p0 must be <= 1")
-    waa = _validate_finite(w_aa, "w_aa", nonnegative=True)
-    wab = _validate_finite(w_ab, "w_ab", nonnegative=True)
-    wbb = _validate_finite(w_bb, "w_bb", nonnegative=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    waa = validate_finite(w_aa, "w_aa", nonnegative=True)
+    wab = validate_finite(w_ab, "w_ab", nonnegative=True)
+    wbb = validate_finite(w_bb, "w_bb", nonnegative=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     def _mean_fitness(pv: float) -> float:
         qv = 1.0 - pv
@@ -64,7 +37,7 @@ def simulate_allele_selection(
     if w0 <= 0.0:
         raise ValueError("initial mean fitness must be > 0")
 
-    sample_idx = _sample_indices(n_gen, n_samples)
+    sample_idx = sample_indices(n_gen, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append({"generation": 0.0, "p": p, "q": 1.0 - p, "mean_fitness": w0})

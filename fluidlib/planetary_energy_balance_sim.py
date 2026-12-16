@@ -1,42 +1,15 @@
 """Discrete-time RK4 simulation for a 1-layer greenhouse planetary energy balance."""
 
-import math
 from typing import Any
 
 STEFAN_BOLTZMANN = 5.670374419e-8
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_planetary_energy_balance(
@@ -51,18 +24,18 @@ def simulate_planetary_energy_balance(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate surface temperature C_s * dT_s/dt = F_in - (1 - eps/2) * sigma * T_s^4 via RK4."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    c_s = _validate_finite(heat_capacity_j_per_m2_k, "heat_capacity_j_per_m2_k", positive=True)
-    s0 = _validate_finite(solar_constant_w_m2, "solar_constant_w_m2", positive=True)
-    alpha = _validate_finite(albedo, "albedo", nonnegative=True)
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    c_s = validate_finite(heat_capacity_j_per_m2_k, "heat_capacity_j_per_m2_k", positive=True)
+    s0 = validate_finite(solar_constant_w_m2, "solar_constant_w_m2", positive=True)
+    alpha = validate_finite(albedo, "albedo", nonnegative=True)
     if alpha >= 1.0:
         raise ValueError("albedo must be < 1")
-    eps = _validate_finite(greenhouse_emissivity, "greenhouse_emissivity", nonnegative=True)
+    eps = validate_finite(greenhouse_emissivity, "greenhouse_emissivity", nonnegative=True)
     if eps > 1.0:
         raise ValueError("greenhouse_emissivity must be <= 1")
-    temp = _validate_finite(t0_k, "t0_k", positive=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    temp = validate_finite(t0_k, "t0_k", positive=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     f_in = 0.25 * s0 * (1.0 - alpha)
     eff_eps = 1.0 - 0.5 * eps
@@ -74,7 +47,7 @@ def simulate_planetary_energy_balance(
     def _net_flux(t_val: float) -> float:
         return f_in - eff_eps * STEFAN_BOLTZMANN * (t_val**4)
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append(

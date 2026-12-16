@@ -1,42 +1,15 @@
 """Discrete-altitude RK4 integration for hydrostatic atmospheric pressure and column mass."""
 
-import math
 from typing import Any
 
 R_GAS = 8.314462618
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_atmospheric_profile(
@@ -51,14 +24,14 @@ def simulate_atmospheric_profile(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate dP/dz = -rho * g and column mass dSigma/dz = rho via RK4."""
-    z_end = _validate_finite(max_altitude_m, "max_altitude_m", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    p0 = _validate_finite(p0_pa, "p0_pa", positive=True)
-    t0 = _validate_finite(t0_k, "t0_k", positive=True)
-    gamma = _validate_finite(lapse_rate_k_per_m, "lapse_rate_k_per_m", nonnegative=True)
-    m_mol = _validate_finite(molar_mass_kg_per_mol, "molar_mass_kg_per_mol", positive=True)
-    g = _validate_finite(g_mps2, "g_mps2", positive=True)
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    z_end = validate_finite(max_altitude_m, "max_altitude_m", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    p0 = validate_finite(p0_pa, "p0_pa", positive=True)
+    t0 = validate_finite(t0_k, "t0_k", positive=True)
+    gamma = validate_finite(lapse_rate_k_per_m, "lapse_rate_k_per_m", nonnegative=True)
+    m_mol = validate_finite(molar_mass_kg_per_mol, "molar_mass_kg_per_mol", positive=True)
+    g = validate_finite(g_mps2, "g_mps2", positive=True)
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     if t0 - gamma * z_end <= 0.0:
         raise ValueError("max_altitude_m exceeds top of linear-lapse atmosphere (temperature <= 0 K)")
@@ -76,7 +49,7 @@ def simulate_atmospheric_profile(
         rho = _rho(alt, press)
         return -rho * g, rho
 
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append(

@@ -1,40 +1,13 @@
 """Discrete-time Velocity Verlet simulation for two-body coupled spring oscillation."""
 
-import math
 from typing import Any
 
-
-def _validate_finite(value: Any, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite real number")
-    out = float(value)
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be finite")
-    if positive and out <= 0.0:
-        raise ValueError(f"{name} must be > 0")
-    if nonnegative and out < 0.0:
-        raise ValueError(f"{name} must be >= 0")
-    return out
-
-
-def _validate_positive_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
-def _validate_nonnegative_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{name} must be a non-negative integer")
-    return value
-
-
-def _sample_indices(steps: int, sample_count: int) -> set[int]:
-    if sample_count <= 0:
-        return set()
-    if sample_count == 1:
-        return {steps}
-    return {round(i * steps / (sample_count - 1)) for i in range(sample_count)}
+from .simulation_inputs import (
+    sample_indices,
+    validate_finite,
+    validate_nonnegative_int,
+    validate_positive_int,
+)
 
 
 def simulate_two_body_spring(
@@ -52,17 +25,17 @@ def simulate_two_body_spring(
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Simulate a 1D two-body spring system using Velocity Verlet integration."""
-    t_end = _validate_finite(duration_s, "duration_s", nonnegative=True)
-    n_steps = _validate_positive_int(steps, "steps")
-    m1 = _validate_finite(m1_kg, "m1_kg", positive=True)
-    m2 = _validate_finite(m2_kg, "m2_kg", positive=True)
-    k = _validate_finite(spring_k, "spring_k", positive=True)
-    x1 = _validate_finite(x1_0_m, "x1_0_m")
-    x2 = _validate_finite(x2_0_m, "x2_0_m")
-    l0 = _validate_finite(natural_length_m, "natural_length_m", nonnegative=True)
-    v1 = _validate_finite(v1_0_mps, "v1_0_mps")
-    v2 = _validate_finite(v2_0_mps, "v2_0_mps")
-    n_samples = _validate_nonnegative_int(sample_count, "sample_count")
+    t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
+    n_steps = validate_positive_int(steps, "steps")
+    m1 = validate_finite(m1_kg, "m1_kg", positive=True)
+    m2 = validate_finite(m2_kg, "m2_kg", positive=True)
+    k = validate_finite(spring_k, "spring_k", positive=True)
+    x1 = validate_finite(x1_0_m, "x1_0_m")
+    x2 = validate_finite(x2_0_m, "x2_0_m")
+    l0 = validate_finite(natural_length_m, "natural_length_m", nonnegative=True)
+    v1 = validate_finite(v1_0_mps, "v1_0_mps")
+    v2 = validate_finite(v2_0_mps, "v2_0_mps")
+    n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     dt = t_end / n_steps
 
@@ -75,7 +48,7 @@ def simulate_two_body_spring(
     ext0, e0, p0 = _state_metrics(x1, x2, v1, v2)
     max_energy_error = 0.0
     max_momentum_error = 0.0
-    sample_idx = _sample_indices(n_steps, n_samples)
+    sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
         samples.append(
