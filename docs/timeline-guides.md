@@ -183,7 +183,7 @@ python -m scripts.timeline_guides
 python -m unittest discover -s tests -p 'test_timeline_guides.py'
 ```
 
-GIFと手動で切り替える図も更新する場合は、隣に [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing/tree/3cb3d5a75262f1dd59c90361c901c418a837dbb9) と [Portfolio](https://github.com/myon-bioinformatics/myon-bioinformatics.github.io/tree/070c69cc69bb7ad8aeb35f2475e7bae980b62c35/vendor/toon_format) を置き、既存の描画機能とTOONを使う。
+GIFと手動で切り替える図も更新する場合は、隣に [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing/tree/20d7f11515c198ca9826f13eb6a6773da202de22) と [Portfolio](https://github.com/myon-bioinformatics/myon-bioinformatics.github.io/tree/070c69cc69bb7ad8aeb35f2475e7bae980b62c35/vendor/toon_format) を置き、既存の描画機能とTOONを使う。
 
 ```sh
 PYTHONPATH=../DRAgoWing:../myon-bioinformatics.github.io/vendor python -m scripts.timeline_guides --publish

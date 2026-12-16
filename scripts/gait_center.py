@@ -41,7 +41,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     data = cycles()
     if args.font:
+        from PIL import Image, ImageDraw, ImageFont
         from draglib.gait import gait_comparison_gif
 
-        DOC.with_suffix(".gif").write_bytes(gait_comparison_gif(data, args.font))
+        DOC.with_suffix(".gif").write_bytes(gait_comparison_gif(
+            data, args.font, image_modules=(Image, ImageDraw, ImageFont)))
     DOC.write_text(report(DOC.read_text(encoding="utf-8"), data), encoding="utf-8")
