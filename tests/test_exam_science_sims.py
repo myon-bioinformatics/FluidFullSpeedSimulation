@@ -1355,7 +1355,7 @@ class TestExamScienceSims(unittest.TestCase):
                 no_invariant = {"mutation_selection_dynamics", "wheatstone_bridge_transient",
                                 "repressilator_network", "friedmann_flat_cosmos",
                                 "solubility_precipitation_kinetics", "ross_macdonald_sim",
-                                "two_layer_greenhouse_relaxation"}
+                                "two_layer_greenhouse_relaxation", "fitzhugh_nagumo_sim"}
                 if sys_id in no_invariant:
                     self.assertIsNone(res["max_invariant_error"])
                 elif "max_invariant_error" in res:
