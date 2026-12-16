@@ -366,6 +366,36 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertLess(res["max_energy_error_j"], 1e-6)
         self.assertEqual(len(res["samples"]), 5)
 
+    def test_mutual_inductance_uncoupled_small_signal(self) -> None:
+        run = simulate_mutual_inductance_lc(
+            duration_s=math.pi / 2, steps=512, mutual_m_h=0.0, q2_0_c=1e-20)
+        self.assertAlmostEqual(run["q2_c"] / 1e-20, -1.0, delta=1e-10)
+
+    def test_mutual_inductance_nearly_singular_quarter_period(self) -> None:
+        for inductance in (1.0, 1.5):
+            mutual = math.nextafter(inductance, 0.0)
+            fast = 1.0 / math.sqrt((inductance - mutual) * 0.25)
+            slow = 1.0 / math.sqrt((inductance + mutual) * 0.25)
+            end = math.pi / (2.0 * fast)
+            run = simulate_mutual_inductance_lc(
+                duration_s=end, steps=512, inductance_h=inductance, mutual_m_h=mutual,
+                capacitance_f=0.25, q1_0_c=2.0, q2_0_c=0.0, sample_count=17)
+            self.assertEqual(len(run["samples"]), 17)
+            self.assertLess(run["max_energy_error_j"], 1e-10)
+            for i, row in enumerate(run["samples"]):
+                with self.subTest(inductance=inductance, index=i):
+                    t = end * i / 16
+                    self.assertEqual(row["time_s"], t)
+                    for sign, key in ((1, "1"), (-1, "2")):
+                        q = math.cos(slow * t) + sign * math.cos(fast * t)
+                        current = -slow * math.sin(slow * t) - sign * fast * math.sin(fast * t)
+                        self.assertAlmostEqual(row[f"q{key}_c"], q, delta=1e-10)
+                        self.assertAlmostEqual(row[f"i{key}_a"] / fast, current / fast, delta=1e-10)
+                    self.assertAlmostEqual(row["total_energy_j"], 8.0, delta=1e-10)
+            for invalid in (inductance, math.nextafter(inductance, math.inf)):
+                with self.assertRaises(ValueError):
+                    simulate_mutual_inductance_lc(inductance_h=inductance, mutual_m_h=invalid)
+
     def test_atmospheric_profile_hydrostatic_balance_and_samples(self) -> None:
         res = simulate_atmospheric_profile(max_altitude_m=10000.0, steps=1000, sample_count=5)
         self.assertLess(res["max_hydrostatic_error_pa"], 1e-6)
@@ -1159,7 +1189,7 @@ class TestExamScienceSims(unittest.TestCase):
             simulate_brusselator, simulate_geostrophic_adjustment,
             simulate_langmuir_adsorption, simulate_hawk_dove_replicator,
             simulate_isostatic_rebound, simulate_ultracentrifuge_trajectory,
-            simulate_joule_radiative,
+            simulate_joule_radiative, simulate_mutual_inductance_lc,
         ):
             with self.subTest(model=simulate.__name__):
                 samples = simulate(duration_s=0.0, steps=2, sample_count=3)["samples"]
