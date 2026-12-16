@@ -6,7 +6,7 @@ import unittest
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.moniac_engine import Network
 from fluidlib.organ_system_network import simulate_organ_network
-from fluidlib.timeline import timeline_chart, timeline_records, timeline_views
+from fluidlib.timeline import still_frames_records, timeline_chart, timeline_records, timeline_views
 
 
 class TimelineTests(unittest.TestCase):
@@ -99,3 +99,23 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual([set(item) for item in records],
                          [{"multi-series"}, {"terminal"}, {"terminal"}])
         self.assertNotIn("gif-series", {next(iter(item)) for item in records})
+
+    def test_still_frames_replace_selection_animation_with_static_panels(self):
+        rows = [{"step": i, "n": 10 - i} for i in range(9)]
+        opts = dict(y="n", label="残量", unit="個")
+        records = still_frames_records({"A": rows, "B": [{"step": i, "n": i} for i in range(9)]},
+                                       **opts, count=3, tabs=True)
+        panel = records[0]["frames"]
+        self.assertEqual(list(records[0]), ["frames"])
+        self.assertEqual(panel["tabs"], True)
+        self.assertEqual(panel["numbered"], False)
+        self.assertEqual([f["label"] for f in panel["frames"]], ["0", "4", "8"])
+        self.assertEqual(panel["frames"][1]["terminal"]["frames"][0]["lines"],
+                         ["A  6 個", "B  4 個"])
+        guided = still_frames_records({"A": rows}, **opts, picks=(0, 8), guide=True)
+        self.assertEqual(guided[0]["frames"]["guide"], True)
+        self.assertEqual([f["label"] for f in guided[0]["frames"]["frames"]], ["0", "8"])
+        for bad in (dict(count=1), dict(picks=(0,)), dict(picks=(0, 1), count=2),
+                    dict(tabs=True, guide=True), dict(picks=(2, 1)), dict(picks=(0, 9))):
+            with self.assertRaises(ValueError):
+                still_frames_records({"A": rows}, **opts, **bad)
