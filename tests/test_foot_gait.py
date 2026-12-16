@@ -14,6 +14,30 @@ from fluidlib.foot_gait import (
 
 
 class FootGaitTests(unittest.TestCase):
+    def test_mass_center_on_straight_and_raised_skeletons(self) -> None:
+        # Two vertical legs of length 2 and a trunk of length 1.
+        for rise in (0.0, 0.25):
+            pose = simulate_foot_gait_pose(
+                axes={"hip_height": 1, "stride": 0, "swing_clearance": 0,
+                      "toe_rise": rise, "trunk_lean_deg": 0}, trunk_length=1)
+            self.assertEqual(pose["mass_model"], "uniform_linear_density")
+            self.assertEqual(pose["center_of_mass"][0], 0)
+            self.assertAlmostEqual(pose["center_of_mass"][1], 1.3 + rise)
+            self.assertAlmostEqual(pose["center_from_stance"][1], 1.3)
+
+    def test_mass_center_uses_returned_nodes(self) -> None:
+        for style in list_gait_styles():
+            for frame in simulate_foot_gait_cycle(style, steps=33)["frames"]:
+                nodes = frame["nodes"]
+                for i in (0, 1):
+                    # Endpoint weights from the adjacent rods, default lengths.
+                    moment = sum(nodes[side + "_foot"][i] / 2 + nodes[side + "_knee"][i]
+                                 for side in ("stance", "swing"))
+                    moment += 1.3 * nodes["hip"][i] + 0.3 * nodes["trunk_tip"][i]
+                    self.assertAlmostEqual(frame["center_of_mass"][i], moment / 4.6)
+                    self.assertAlmostEqual(frame["center_from_stance"][i],
+                                           moment / 4.6 - nodes["stance_foot"][i])
+
     def test_shared_hip_reach_across_cycles(self) -> None:
         for options in [
             *({"style": name} for name in list_gait_styles()),

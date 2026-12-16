@@ -188,11 +188,21 @@ def _pose_from_axes(
         ("swing_shank", swing_knee, swing_foot, shank_length),
         ("trunk", hip, trunk_tip, trunk_length),
     ]
+    # Uniform rods with common linear density: mass is proportional to
+    # nominal length. Use corrected endpoints, including the trunk.
+    total = math.fsum(length for _, _, _, length in segments)
+    center = [
+        math.fsum(length / total * (a[i] + b[i]) / 2 for _, a, b, length in segments)
+        for i in range(2)
+    ]
     length_errors = []
     for _name, a, b, expected in segments:
         length_errors.append(abs(math.hypot(b[0] - a[0], b[1] - a[1]) - expected))
     return {
         "nodes": nodes,
+        "center_of_mass": center,
+        "center_from_stance": [center[i] - stance_foot[i] for i in range(2)],
+        "mass_model": "uniform_linear_density",
         "axes": {
             "trunk_lean_deg": axes["trunk_lean_deg"],
             "hip_height": hip[1] - toe,
@@ -220,7 +230,11 @@ def simulate_foot_gait_pose(
     trunk_length: float = 0.6,
     phase: float = 0.5,
 ) -> dict[str, Any]:
-    """Build one foot-rooted bipedal pose for ``style`` or custom ``axes``."""
+    """Build a pose with a five-rod center of mass (common linear density).
+
+    center_from_stance gives horizontal offset and height above the
+    stance point in model units. Neither quantity indicates stability.
+    """
     thigh = _positive(thigh_length, "thigh_length")
     shank = _positive(shank_length, "shank_length")
     trunk = _positive(trunk_length, "trunk_length")
@@ -266,7 +280,7 @@ def simulate_foot_gait_cycle(
         elif foot != planted:
             raise RuntimeError("stance foot must remain planted across the cycle")
         max_length_error = max(max_length_error, pose["max_length_error"])
-        frames.append({"step": i, "phase": phase, "nodes": pose["nodes"], "axes": pose["axes"]})
+        frames.append({"step": i, "phase": phase, **pose})
     return {
         "style": _style_label(style, axes),
         "thigh_length": thigh,
