@@ -40,6 +40,15 @@
 
 ## 再現手順
 
+[GIF不要の原稿](gait-center-rich.md) を Better than Word で開くと、水平差と高さを位相ごとに比較できる。行進の最初の段差を見分けるため、点の間は補間しない。
+
+[Portfolio の TOON](https://github.com/myon-bioinformatics/myon-bioinformatics.github.io/tree/070c69cc69bb7ad8aeb35f2475e7bae980b62c35/vendor/toon_format) を使って原稿を再生成する。
+
+```sh
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.gait_center --rich-markdown > docs/gait-center-rich.md
+```
+
+
 [README](../README.md) とこの原稿は同じ [GIF](gait-center.gif) を参照する。
 リポジトリ直下で次を実行すると、[歩行モデル](../fluidlib/foot_gait.py) の出力から表を更新できる。
 

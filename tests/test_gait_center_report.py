@@ -17,3 +17,33 @@ class GaitReportTests(unittest.TestCase):
             self.assertIn(f"| {name} | {x:+.3f} | {y:.3f} |", source)
         self.assertNotEqual(report(source.replace("+0.215", "+9.999"), data),
                             source.replace("+0.215", "+9.999"))
+
+    def test_phase_observations(self):
+        from scripts.gait_center import charts
+
+        data = cycles()
+        views = list(charts(data))
+        self.assertEqual(len(views), 2)
+        for axis, view in enumerate(views):
+            for series, name in zip(view["series"], data, strict=True):
+                self.assertEqual(series["name"], name)
+                self.assertEqual(series["mode"], "markers")
+                self.assertEqual(series["x"], [i / 40 for i in range(41)])
+                self.assertEqual(series["y"], [f["center_from_stance"][axis] for f in data[name]])
+
+    def test_rich_export(self):
+        try:
+            import toon_format as toon
+        except ModuleNotFoundError as error:
+            if error.name != "toon_format":
+                raise
+            self.skipTest("Portfolio TOON required for export verification")
+        from scripts.gait_center import charts, rich_markdown
+
+        data = cycles()
+        text = rich_markdown(DOC.read_text(encoding="utf-8"), data, toon=toon)
+        self.assertEqual(text, DOC.with_name("gait-center-rich.md").read_text(encoding="utf-8"))
+        self.assertNotIn(".gif", text)
+        blocks = text.split("```toon\n")[1:]
+        for block, view in zip(blocks, charts(data), strict=True):
+            self.assertEqual(toon.loads(block.split("\n```")[0]), {"multi-series": view})
