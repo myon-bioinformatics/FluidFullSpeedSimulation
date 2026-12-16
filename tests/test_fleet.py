@@ -25,6 +25,7 @@ ACCEPTED = {
     "vendor/ssis_thermal_reference.py",
     "vendor/ssislib/signal.py",
     "vendor/ssislib/centroid.py",
+    "vendor/observation_panels.py",
     "vendor/ssislib/LICENSE.signal-MIT",
     "formal/lean-toolchain",  # 🔁 the parent's shared Lean CI pins the toolchain
 }  # 🔁 locked destinations; they follow main
