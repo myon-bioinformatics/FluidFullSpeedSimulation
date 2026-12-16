@@ -6,7 +6,7 @@ import unittest
 
 from fluidlib.fixedq import ONE
 
-from fluidfullspeedsimulation import EXPERIMENTS, HUB_FLOWS, experiment_defaults, export_ttl, hub_network, hub_spec, main, run_experiment
+from ffss import EXPERIMENTS, HUB_FLOWS, experiment_defaults, export_ttl, hub_network, hub_spec, main, run_experiment
 from fluidlib.moniac_engine import FIELD, Iri, Literal, field_value, build, model_ttl, read_ttl, simulate, spec_ttl, ttl_model, ttl_spec, write_ttl
 
 
@@ -74,8 +74,8 @@ class TTLTest(unittest.TestCase):
     def test_constants_roundtrip_and_override_only_while_running(self):
         """🔢 実験が使う定数（竹・麺・カム表…）も TTL で。差し替えは回している間だけ、終われば元どおり。"""
         import json
-        from fluidfullspeedsimulation import BAMBOO, constant_models, constants_overridden, tunable_constants
-        import fluidfullspeedsimulation as ffss
+        from ffss import BAMBOO, constant_models, constants_overridden, tunable_constants
+        import ffss as ffss
         models = constant_models()
         self.assertTrue({"BAMBOO", "STRAND", "RIG_OPEN", "CAM_TABLE", "NOODLES"} <= set(models))
         self.assertNotIn("HUB_FLOWS", models)                                  # 💴 は hubs で

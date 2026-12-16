@@ -86,7 +86,7 @@ AXES = {
 
 
 def observations(key):
-    import fluidfullspeedsimulation as ff
+    import ffss as ff
 
     if key == "E33":
         return {"paired": ff.csf_network((1.0, 0.0), steady=True).run(1440)["series"]}

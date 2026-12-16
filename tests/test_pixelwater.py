@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import fluidfullspeedsimulation as ffs
+import ffss as ffs
 import fluidlib.pixelwater as pw
 from fluidlib.fixedq import ONE, random_scales
 

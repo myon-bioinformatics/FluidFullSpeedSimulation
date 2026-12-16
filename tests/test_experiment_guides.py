@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-import fluidfullspeedsimulation as ff
+import ffss as ff
 from fluidlib import timeline
 from fluidlib.experiment_observations import MEASUREMENTS, observations
 from fluidlib.simulation_inputs import sample_indices

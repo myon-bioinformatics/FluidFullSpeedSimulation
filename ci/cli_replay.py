@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "fluidfullspeedsimulation.py"
+CLI = ROOT / "ffss.py"
 
 if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(ROOT))

@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import fluidfullspeedsimulation as ffs
+import ffss as ffs
 
 from fluidlib.fluid_coupling import MODES, simulate_fluid_coupling
 

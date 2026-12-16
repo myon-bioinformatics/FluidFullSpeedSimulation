@@ -22,7 +22,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-import fluidfullspeedsimulation as ffs
+import ffss as ffs
 import fluidlib.pixelwater as pw
 from fluidlib.fixedq import from_q, qmul, random_scales, to_q
 from fluidlib.fluids import (

@@ -10,7 +10,7 @@ import json
 import math
 import unittest
 
-import fluidfullspeedsimulation as ffs
+import ffss as ffs
 from fluidlib.fixedq import from_q, qmul, random_scales, to_q
 from fluidlib.moniac_engine import (
     EJECT, LAWS, Network, PACKING, build, crest, critical_gain, jsonable, pile_height, register_law, settling_time,

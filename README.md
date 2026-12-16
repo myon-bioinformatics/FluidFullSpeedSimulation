@@ -18,7 +18,7 @@
 新しい実験も `run` / `verify --jsonl` で 1 行 1 サンプルの記録を出す。FFSS は物理計算・保存則を担当し、静止図・Markdown の描画は [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing) と [PySaiyanWeBoo RenderMarket](https://github.com/myon-bioinformatics/PySaiyanWeBoo/blob/main/pswlib/render_market.py) に委譲する。例えばダニエル電池の 3 条件の電子数・各槽の電荷・粒子数を同じ記録から描く。
 
 ```sh
-python -S fluidfullspeedsimulation.py run E34 --jsonl daniell.jsonl
+python -S ffss.py run E34 --jsonl daniell.jsonl
 ```
 
 `step` は無次元ステップであり秒ではない。`external_electrons` は累積電子パケット数でありアンペアではない。計算結果を再入力する図・HTML・独自の表示エンジンは追加しない。既存の動的 GIF はそのまま利用する。時系列の比較はリッチMarkdownの静止投影（`multi-series` ＋手送り `terminal`、2〜8 枚の静止 `frames`、同一時点の `bento`）で足りる。Motion / Anime / Remotion / Lottie / spring UI などのアニメーションエンジンや `gif-series` は使わない。
@@ -110,9 +110,9 @@ board = bento_records(
 `thermometer_spec(temp_c, *, minimum_c=None, maximum_c=None, fluid=None)` は摂氏温度の値を保持し、液柱の高さの比率 (0..1) を返す。`thermometer_svg(...)` は同じ表示モデルを静止 SVG にする。汎用の目盛り・UI 制御は PSWB の責務であり、FFSS は温度の意味・液柱だけを担当する。
 
 ```sh
-python -S fluidfullspeedsimulation.py thermometer 36.5 > thermometer.svg
-python -S fluidfullspeedsimulation.py thermometer 20 --fluid water --json
-python -S fluidfullspeedsimulation.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
+python -S ffss.py thermometer 36.5 > thermometer.svg
+python -S ffss.py thermometer 20 --fluid water --json
+python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 ```
 
 既定の表示範囲は 0..100 °C。流体を指定すると既存の物性表 (`temperature_range`, `get_fluid`) の範囲を使用する。表示範囲は上下限を両方指定した場合のみ変更できる。物性表の範囲外・表示範囲外・非有限値・絶対零度未満は拒否し、値の丸めや暗黙の飽和は行わない。仮置きの流体の状態は JSON に明示する。温度センサーの実測・液体の熱膨張係数・時間発展をモデル化するものではない。
@@ -175,13 +175,13 @@ python -S fluidfullspeedsimulation.py thermometer -10 --minimum-c -20 --maximum-
 | ![D36](docs/demos/D36_flume-kymo_water.gif) | **D36 🕰️🎋 `flume`**<br>D03 を時空図で（横 = 樋の 20 区間、下へ時刻 0〜60 秒）。右上の空いた三角が先端の遅れ（境目の傾き = 先端の速さ）、🟨 の点線が 🍜 の通り道（傾き = 運ばれる速さ） |
 | ![D37](docs/demos/D37_rain-runoff-kymo_water.gif) | **D37 🕰️🌧️ `rain-runoff`**<br>D11 を時空図で（横 = 斜面の 20 区間 ｜ 受け皿、下へ時刻 0〜286 秒）。雨で下流ほど濃くなり、やむと上流から斜めに引いていく。受け皿は遅れて溜まり続ける |
 | ![RNA量の比較。左から基準、合成速度2倍、半減期2倍](docs/demos/D38_rna-turnover_water.gif) | **D38 🧬 `rna-turnover`**<br>左から基準・合成速度2倍・半減期2倍。同じ高さ10から始め、4時間で全条件の合成を停止。4時間の量は10・17.5・15、8時間では2.5・4.375・7.5（共通目盛0〜20、任意単位）。 |
-| ![血漿中RNAの残存率。各組は既存A・追加B、左組はAだけが標的、右組は両方が標的](docs/demos/D39_rna-competition_water.gif) | **D39 🧫 `rna-competition`**<br>2時間でBをA+Bの10%まで加えたときの残存率（Aは開始時、Bは投入時が100%）。投入6時間後のBは標的部位の共有なしで35.4%、ありで6.0%。`python -S fluidfullspeedsimulation.py rna-plasma` は投入比率1・10・50%で、濃度（copies/µL・fmol/mL）、血漿内総量、構成比、残存率、経路別分解量と、COVID-19 mRNAワクチンのヒト血漿中の観測値をJSONで出力。[Kentら（2024年）](https://pubmed.ncbi.nlm.nih.gov/39298422/) |
+| ![血漿中RNAの残存率。各組は既存A・追加B、左組はAだけが標的、右組は両方が標的](docs/demos/D39_rna-competition_water.gif) | **D39 🧫 `rna-competition`**<br>2時間でBをA+Bの10%まで加えたときの残存率（Aは開始時、Bは投入時が100%）。投入6時間後のBは標的部位の共有なしで35.4%、ありで6.0%。`python -S ffss.py rna-plasma` は投入比率1・10・50%で、濃度（copies/µL・fmol/mL）、血漿内総量、構成比、残存率、経路別分解量と、COVID-19 mRNAワクチンのヒト血漿中の観測値をJSONで出力。[Kentら（2024年）](https://pubmed.ncbi.nlm.nih.gov/39298422/) |
 
 - 🟦 1 段 = 縦いっぱい / 16。縦いっぱいは走らせた中の最大（樋は全区間で共通、水槽はそれぞれ）。いちばん上の段は明るい色（水面）。💴 は中央銀行を除く槽、🪙 ⛏️ は全槽で縦いっぱいを揃えてあるので、その範囲内で列をまたいで量を比べられる。💴 の中央銀行は別スケールで、他の槽と高さを比較できない。🫀 は槽ごと（脳 52.5 mL も静脈 3.2 L も、満ちれば縦いっぱい）。🪨 🌀 は出口 4 つ（送電・所内・煙突・海）を揃え、燃料と段は槽ごと。❄️ は 電気・外気・部屋 を揃える。🧠 はくも膜下腔 2 つを揃え、脳室は槽ごと。💧 ♨️ は比エンタルピーをいちばん熱い槽の値で揃える。📉 🌅 は 🪨 と同じ。🌡️ は 2 つとも動いているときの温度（外気 + 575 K）を縦いっぱいにする。🫧 は 💧 と同じ。🏠 は 2 部屋とも 20 °C を縦いっぱいにする
 - 🟨 は運ばれる物（🍜）、灰色の帯は遅れのある管、下の帯は時刻（最初 → 最後）。色は Ironmate の色 ID と派生規則
 - 🕰️ 時空図: 1 行 = 1 時刻（下へ進む）、濃さ = 水深の段（空 → 流体の shadow を 16 段）。同じ組の列は継ぎ目なしの面。斜めの境目・線が遅れと速さ、縦にまっすぐな線は溜まって待っている所。`draw 🎋 --view kymo` で 1 場面だけ（GIF + PNG + 🧾）
 - 🖼️ 描き分け: 🌊 ここは流量・流体が時間で動く GIF まで。サンキー図・T–Q 線図・トルネード図のような静止の図は [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing) が `--jsonl` の 📒 記録から描く（SVG は親の [`plotly_min`](https://github.com/myon-bioinformatics/myon-bioinformatics/blob/main/docs/plotly-min.md)）
-- 🔁 作り直す: `uv run python fluidfullspeedsimulation.py demos`（`docs/demos/` の GIF と `demos.json` に bytes・sha256）。`demos --check` は書かずにバイト単位で比べ、違えば終了コード 1（CI で確かめる）。`--only 🏛️ D03` で一部だけ
+- 🔁 作り直す: `uv run python ffss.py demos`（`docs/demos/` の GIF と `demos.json` に bytes・sha256）。`demos --check` は書かずにバイト単位で比べ、違えば終了コード 1（CI で確かめる）。`--only 🏛️ D03` で一部だけ
 - 🖼️ 1 場面だけ好きな引数で: `draw 🥢 --view files --frames 60 --rows 24 --fill 🟥`（GIF + PNG + 🧾 受領記録 JSON）
 
 ## 🚀 使い方
@@ -192,26 +192,26 @@ PR の変更が登録済みテストファイルだけの場合は、Python 3.15
 
 ```bash
 uv sync --locked                                       # 🔒 uv.lock どおり（実行は標準ライブラリだけ）
-uv run python fluidfullspeedsimulation.py verify        # ✅ 全実験 → 終了コード 0 / 1
-uv run python fluidfullspeedsimulation.py list          # 🗂️ 実験の一覧
-uv run python fluidfullspeedsimulation.py fluids        # 🧪 流体の物性
-uv run python fluidfullspeedsimulation.py run flume -v --jsonl plot.jsonl   # 🎋 1 本だけ + 記録
-uv run python fluidfullspeedsimulation.py run E31 --jsonl e31.jsonl       # 📒 静止の図の元（energy:coal・tq・startup・sensitivity・rate-window）→ DRAgoWing が描く
-uv run python fluidfullspeedsimulation.py run 🥢                             # 実験はアイコンでも選べる
-uv run python fluidfullspeedsimulation.py draw 🏛️ 🟩                         # 場面と流体（ブロック）を絵文字のまま
-uv run python fluidfullspeedsimulation.py draw 🥢 🟥                          # 流体でない絵文字は、その色で塗るだけ
-uv run python fluidfullspeedsimulation.py draw 🧊 --temp-c 5                  # 🧊 水温を変えて細い流れ（場面: 🏛️ 🥢 🧊 🪵 🎋 🫙 🌊 🕳️）
-uv run python fluidfullspeedsimulation.py draw 🥢 --viscosity-scale 8         # 🍯 粘度を 8 倍（--mu 8 なら 8 mPa·s を直接）
-uv run python fluidfullspeedsimulation.py draw 🏺 --frames 4                   # 🏺 水時計（4 次の放物面 / 筒 / 円すい）
-uv run python fluidfullspeedsimulation.py draw ⚗️ --frames 4                   # ⚗️ 釜と前留・ハート・セコンド・後留
-uv run python fluidfullspeedsimulation.py draw 👼 --frames 4                   # 👼 4 つの蔵の樽が 30 年で減っていく
-uv run python fluidfullspeedsimulation.py draw 🪙 --frames 4 --rows 16         # 🪙 金庫から行き渡る（💴 ⛏️ も同じ配管）
-uv run python fluidfullspeedsimulation.py draw 🫙 --view files --out-dir build/pixel  # 🎞️ 断面図も GIF・PNG・受領記録に
-uv run python fluidfullspeedsimulation.py demos --check                      # 🎞️ README のデモが今のコードと同じか
-uv run python fluidfullspeedsimulation.py run 🚧                             # 🚧 慣性が要る題材をどれだけ外すか（数で記す）
-uv run python fluidfullspeedsimulation.py ttl experiments > p.ttl             # 📜 全実験の引数の既定値を TTL に（hubs・money・gold・rare-metal も）
-uv run python fluidfullspeedsimulation.py ttl constants > c.ttl               # 🔢 実験が使う定数（竹・麺・カム表…）も TTL に
-uv run python fluidfullspeedsimulation.py run E11 --ttl p.ttl                 # 📜 TTL で書き換えた値・係数・定数で回す（verify --ttl も。定数は回す間だけ）
+uv run python ffss.py verify        # ✅ 全実験 → 終了コード 0 / 1
+uv run python ffss.py list          # 🗂️ 実験の一覧
+uv run python ffss.py fluids        # 🧪 流体の物性
+uv run python ffss.py run flume -v --jsonl plot.jsonl   # 🎋 1 本だけ + 記録
+uv run python ffss.py run E31 --jsonl e31.jsonl       # 📒 静止の図の元（energy:coal・tq・startup・sensitivity・rate-window）→ DRAgoWing が描く
+uv run python ffss.py run 🥢                             # 実験はアイコンでも選べる
+uv run python ffss.py draw 🏛️ 🟩                         # 場面と流体（ブロック）を絵文字のまま
+uv run python ffss.py draw 🥢 🟥                          # 流体でない絵文字は、その色で塗るだけ
+uv run python ffss.py draw 🧊 --temp-c 5                  # 🧊 水温を変えて細い流れ（場面: 🏛️ 🥢 🧊 🪵 🎋 🫙 🌊 🕳️）
+uv run python ffss.py draw 🥢 --viscosity-scale 8         # 🍯 粘度を 8 倍（--mu 8 なら 8 mPa·s を直接）
+uv run python ffss.py draw 🏺 --frames 4                   # 🏺 水時計（4 次の放物面 / 筒 / 円すい）
+uv run python ffss.py draw ⚗️ --frames 4                   # ⚗️ 釜と前留・ハート・セコンド・後留
+uv run python ffss.py draw 👼 --frames 4                   # 👼 4 つの蔵の樽が 30 年で減っていく
+uv run python ffss.py draw 🪙 --frames 4 --rows 16         # 🪙 金庫から行き渡る（💴 ⛏️ も同じ配管）
+uv run python ffss.py draw 🫙 --view files --out-dir build/pixel  # 🎞️ 断面図も GIF・PNG・受領記録に
+uv run python ffss.py demos --check                      # 🎞️ README のデモが今のコードと同じか
+uv run python ffss.py run 🚧                             # 🚧 慣性が要る題材をどれだけ外すか（数で記す）
+uv run python ffss.py ttl experiments > p.ttl             # 📜 全実験の引数の既定値を TTL に（hubs・money・gold・rare-metal も）
+uv run python ffss.py ttl constants > c.ttl               # 🔢 実験が使う定数（竹・麺・カム表…）も TTL に
+uv run python ffss.py run E11 --ttl p.ttl                 # 📜 TTL で書き換えた値・係数・定数で回す（verify --ttl も。定数は回す間だけ）
 uv run python -m pytest -q                              # 🧪 テスト（python -S -m unittest discover -s tests でも可）
 ```
 
@@ -231,7 +231,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 ### 🐍 / 🟩 名前で呼ぶ（`__main__` を通らない）
 
 ```python
-from fluidfullspeedsimulation import run_experiment
+from ffss import run_experiment
 run_experiment("E05", gain_high=0.03)          # 既定値を上書きして回す
 
 from fluidlib.moniac_engine import simulate           # 🧩 回路を JSON の仕様で組む
@@ -311,7 +311,7 @@ assert fast["conservation_error_q"] == slow["conservation_error_q"] == 0
 
 ```bash
 # vendor/py_launch.cjs（親リポジトリの py_launch.cjs を vendor.lock.json で固定。Node 26+）
-node vendor/py_launch.cjs --call run_experiment -- fluidfullspeedsimulation.py E08
+node vendor/py_launch.cjs --call run_experiment -- ffss.py E08
 node vendor/py_launch.cjs --call simulate -- fluidlib/moniac_engine.py '{"dt":1,"tanks":[...],"links":[...],"t_end":10}'
 ```
 
@@ -390,12 +390,12 @@ commit・blob・sha256 は `vendor.lock.json` に固定。更新は親の `vendo
 ## 🟦 断面図（溜まる・流れる・遅れる）
 
 ```bash
-uv run python fluidfullspeedsimulation.py draw flume-hopper --frames 4 --rows 4   # じょうご → 管（遅れ 3 秒）→ 樋
-uv run python fluidfullspeedsimulation.py draw flume --fluid namekian-water         # 🟩 Namekian Water（🏷️ 仮置き）
-uv run python fluidfullspeedsimulation.py draw flume --fluid ethanol --fill 🟥      # 色は自由（--fill で何色でも）
-uv run python fluidfullspeedsimulation.py draw moniac-rig --frames 4               # 🏛️ 試験台の槽が溜まっていく
-uv run python fluidfullspeedsimulation.py draw somen-flume --cap-mode rim          # 🥢 竹の縁を縦いっぱいに
-uv run python fluidfullspeedsimulation.py draw bamboo-wear                         # 🎋 節の手前にたまり、うどんが止まる
+uv run python ffss.py draw flume-hopper --frames 4 --rows 4   # じょうご → 管（遅れ 3 秒）→ 樋
+uv run python ffss.py draw flume --fluid namekian-water         # 🟩 Namekian Water（🏷️ 仮置き）
+uv run python ffss.py draw flume --fluid ethanol --fill 🟥      # 色は自由（--fill で何色でも）
+uv run python ffss.py draw moniac-rig --frames 4               # 🏛️ 試験台の槽が溜まっていく
+uv run python ffss.py draw somen-flume --cap-mode rim          # 🥢 竹の縁を縦いっぱいに
+uv run python ffss.py draw bamboo-wear                         # 🎋 節の手前にたまり、うどんが止まる
 ```
 
 ```
@@ -415,9 +415,9 @@ uv run python fluidfullspeedsimulation.py draw bamboo-wear                      
 ## 🍜 麺の長さ・たまり・箸（E12〜E14）
 
 ```bash
-uv run python fluidfullspeedsimulation.py draw noodle-length --frames 4   # 🍜 が 3 区間にまたがって流れる
-uv run python fluidfullspeedsimulation.py draw noodle-clog --frames 6     # 縁に積もって溜まり、一気に流れる
-uv run python fluidfullspeedsimulation.py draw chopsticks --frames 6      # 取られた 🍜 はそこで消える
+uv run python ffss.py draw noodle-length --frames 4   # 🍜 が 3 区間にまたがって流れる
+uv run python ffss.py draw noodle-clog --frames 6     # 縁に積もって溜まり、一気に流れる
+uv run python ffss.py draw chopsticks --frames 6      # 取られた 🍜 はそこで消える
 ```
 
 - 🍜 `tracer(..., length=, strands=, density=, friction=)`: 体は頭の後ろに通ってきた区間を合計 length まで（区間の分解能）。体のどこかが「越流水深 < 太さ」の縁に掛かっていれば全体が止まる
@@ -431,7 +431,7 @@ uv run python fluidfullspeedsimulation.py draw chopsticks --frames 6      # 取�
 GIF は 🎞️ デモの D02 🕳️・D16 🌊。
 
 ```bash
-uv run python fluidfullspeedsimulation.py draw moniac-drain --fluid ethanol --scale 8 --out-dir build/pixel \
+uv run python ffss.py draw moniac-drain --fluid ethanol --scale 8 --out-dir build/pixel \
     --file-prefix demo- --file-suffix _try   # 🎞️ GIF + 🖼️ PNG + 🧾 受領記録 JSON
 ```
 
@@ -489,7 +489,7 @@ uv run python fluidfullspeedsimulation.py draw moniac-drain --fluid ethanol --sc
 - 📐 広い平面のべき乗則 q = α·h^m（Manning: α = √S/n、m = 5/3。層流: α = gS/(3ν)、m = 3）の t_e = (L/(α·i^(m−1)))^(1/m) は、R ≈ h とみなす分（2h/B）だけずれる
 
 ```bash
-uv run python fluidfullspeedsimulation.py draw 🌧️ --frames 4 --rows 6   # 雨が行き渡り（下流ほど深い）、やむと上流から引く
+uv run python ffss.py draw 🌧️ --frames 4 --rows 6   # 雨が行き渡り（下流ほど深い）、やむと上流から引く
 ```
 
 ## 🍯 粘度のつまみ
@@ -510,9 +510,9 @@ uv run python fluidfullspeedsimulation.py draw 🌧️ --frames 4 --rows 6   # �
 | 🫗 | マリオットびん `mariotte(area, h_air, cd)` | 水面が空気管の下端 | 下端より上は水頭 h_air で一定の Q = Cd·a·√(2g·h_air)。下端より下はふつうの Torricelli |
 
 ```bash
-uv run python fluidfullspeedsimulation.py draw 🎍 --frames 10 --rows 4   # 筒がのこぎり歯、受け皿が階段
-uv run python fluidfullspeedsimulation.py draw 🍷 --frames 8             # 杯が頂で吸い切られる
-uv run python fluidfullspeedsimulation.py draw 🫗 🟩                     # びんは直線で下がり、下端から鈍る
+uv run python ffss.py draw 🎍 --frames 10 --rows 4   # 筒がのこぎり歯、受け皿が階段
+uv run python ffss.py draw 🍷 --frames 8             # 杯が頂で吸い切られる
+uv run python ffss.py draw 🫗 🟩                     # びんは直線で下がり、下端から鈍る
 ```
 
 ## 🏺 断面が高さで変わる器
@@ -603,7 +603,7 @@ uv run python fluidfullspeedsimulation.py draw 🫗 🟩                     # �
 JSON の要約で到着の 10・50・90 % 時刻を、JSONL で出口の累積比率を確認できます。
 
 ```sh
-python -S fluidfullspeedsimulation.py run organ-transit --json --jsonl organ-transit.jsonl
+python -S ffss.py run organ-transit --json --jsonl organ-transit.jsonl
 ```
 
 腎臓の血漿 4.8 ± 2.2 s と尿細管 131.1 ± 60.2 s は、無症状者 5 人・10 腎の半量群で推定された区画ごとの平均通過時間（平均 ± 標準偏差）です。
@@ -616,7 +616,7 @@ python -S fluidfullspeedsimulation.py run organ-transit --json --jsonl organ-tra
 論文の4.8秒・131.1秒と、血漿側を12秒にした感度条件を出力します。結果は評価群の腎曲線ごとの増強ピークで正規化したRMSEです。
 
 ```sh
-python -S fluidfullspeedsimulation.py run organ-transit --kruk-data KRUK.dmr.zip --json --jsonl renal-transit.jsonl
+python -S ffss.py run organ-transit --kruk-data KRUK.dmr.zip --json --jsonl renal-transit.jsonl
 ```
 
 大動脈入力と区画の残留応答を畳み込み、非負の2成分の振幅を曲線内の約3分の2の点で推定し、残りの点で誤差を測ります。
@@ -632,7 +632,7 @@ python -S fluidfullspeedsimulation.py run organ-transit --kruk-data KRUK.dmr.zip
 継手の3D形状・剛体の運動学・機構図鑑UIはここには置きません。記録は JSONL で出し、静止図は DRAgoWing / ascii_artist 側で描きます。
 
 ```sh
-python -S fluidfullspeedsimulation.py run fluid-coupling --json --jsonl fluid-coupling.jsonl
+python -S ffss.py run fluid-coupling --json --jsonl fluid-coupling.jsonl
 ```
 
 | 経路 | 意味 | 既定20ステップ後の負荷 |
