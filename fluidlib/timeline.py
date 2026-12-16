@@ -81,3 +81,16 @@ def timeline_views(cases: dict, **options) -> dict:
         lines = [f'{s["name"]}  {s["y"][i]} {y["unit"]}'.rstrip() for s in series]
         screens[-1]["frames"].append({"label": f'{x["label"]} {t} {x["unit"]}'.rstrip(), "lines": lines})
     return {"chart": chart, "terminal": screens}
+
+
+def timeline_records(cases: dict, **options) -> list:
+    """Portable rich-Markdown TOON records: static multi-series plus hand-stepped terminals.
+
+    Returns ``[{"multi-series": chart}, {"terminal": screen}, ...]`` for a host that
+    dumps each item into a ``toon`` fence (PSWB RenderMarket / Markdown). No
+    ``gif-series``, GIF bytes or animation engine: the chart is a still figure and
+    each terminal screen is scrolled by hand (ascii_artist's 1..64 frames).
+    """
+    views = timeline_views(cases, **options)
+    return [{"multi-series": views["chart"]},
+            *({"terminal": screen} for screen in views["terminal"])]
