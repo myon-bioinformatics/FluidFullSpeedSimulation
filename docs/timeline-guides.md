@@ -5,9 +5,11 @@
 先頭が同じ座標に戻っても、列の形は元に戻るとは限らない。
 往路のステップ **9** と復路の **13** で、末尾の位置を比べてみよう。
 
+<!-- chain-preview -->
 ![6点をつないだ列の往復。大きな水色の点が先頭。折り返しで2ステップ静止する。](chain-return.gif)
+<!-- /chain-preview -->
 
-大きな点が先頭。右が x の正方向、上が y の正方向である。
+右が x の正方向、上が y の正方向である。GIFでは大きな点が先頭で、静止比較では各線の最初の点が先頭である。線は同じステップ内の棒を結び、ステップ間の軌跡を補間したものではない。
 ステップ10で先頭を止めると、11、12でも6点すべてが同じ位置を保つ。
 13では先頭が往路と同じ場所を通るが、末尾は往路より下にある。
 
@@ -109,10 +111,11 @@ frames:
 不透過膜では、初回に外部回路を通った電子は **2パケット**。その後は累計が増えない。
 隔膜なしでは最初から0である。どちらも水平な線になるので、最初の2ステップに注目したい。
 
+<!-- cell-preview -->
 ![横軸は計算ステップ、縦軸は外部電子の累計。多孔質膜の線だけが20ステップまで伸び続ける。](cell-transfer.gif)
+<!-- /cell-preview -->
 
-黄色が隔膜なし、緑が不透過膜、水色が多孔質膜である。
-グラフは初期値から各ステップまでの軌跡を順に表示する。表の単位は電子パケットである。
+GIFでは黄色が隔膜なし、緑が不透過膜、水色が多孔質膜である。GIFの線は点の順番をたどる案内で、静止比較では記録された点だけを置く。ステップの間に電荷がどう変わったかは、この出力では分からない。表の単位は電子パケットである。
 
 <!-- cell-rows -->
 | ステップ | 隔膜なし | 不透過膜 | 多孔質膜 |
@@ -173,8 +176,8 @@ frames:
 
 ## 再現手順
 
-[連結物体](../fluidlib/link_chain.py)の全23姿勢と[電池](../fluidlib/daniell_cell.py)の初期値を含む21時点を使う。
-どちらも1コマ180ミリ秒は表示用である。[歩行ガイド](gait-center.md)では横軸に位相を使っている。
+[連結物体](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/fluidlib/link_chain.py)の全23姿勢と[電池](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/fluidlib/daniell_cell.py)の初期値を含む21時点を使う。
+どちらも1コマ180ミリ秒は表示用である。[歩行ガイド](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/gait-center.md)では横軸に位相を使っている。
 
 リポジトリ直下で次を実行すると表を再計算できる。
 
@@ -188,3 +191,13 @@ GIFと手動で切り替える図も更新する場合は、隣に [DRAgoWing](h
 ```sh
 PYTHONPATH=../DRAgoWing:../myon-bioinformatics.github.io/vendor python -m scripts.timeline_guides --publish
 ```
+
+同じ原稿を別の場所で使う場合は、GIFの代わりに実際の観測点を描く Markdown＋TOON を出力できる。追加するのは既存の TOON 読み書き部品だけで、Pillow やブラウザは出力に要らない。
+
+```sh
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.timeline_guides --rich-markdown > exhibit.md
+```
+
+`exhibit.md` には観測表と手動コマ送りが残る。DRAgoWing は座標と点の順序を描き、ascii_artist は指定した状態をコマにする。PSWB の RenderMarket は両方を同じ原稿で表示する。表示から物理的な遷移を判定し直さない。連続曲線に解析式がある場合は、SSIS などの提供元で評価した標本と観測値を区別して渡す。
+
+QueRyu を使う場合、管理するのは生成・検証ジョブの状態（開始、成功、失敗など）である。例えば生成した原稿のハッシュを結果に記録できるが、そのジョブの状態を電池や連結物体の状態に読み替えない。
