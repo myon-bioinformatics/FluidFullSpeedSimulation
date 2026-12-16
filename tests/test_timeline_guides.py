@@ -38,8 +38,14 @@ class TimelineGuideTests(unittest.TestCase):
         self.assertIn("| 20 | 0 | 2 | 80 |", output)
         records = [json.loads(part.split("```")[0]) for part in output.split("```toon\n")[1:]]
         self.assertEqual(len(records), 4)
-        for step, series in zip((9, 13), records[0]["multi-series"]["series"], strict=True):
-            self.assertEqual([list(point) for point in zip(series["x"], series["y"], strict=True)], chain[step]["nodes"])
+        spatial = records[0]["spatial"]
+        self.assertEqual(spatial["anchors"], {
+            "先頭": chain[9]["nodes"][0], "往路の末尾": chain[9]["nodes"][-1],
+            "復路の末尾": chain[13]["nodes"][-1],
+        })
+        for step, element in zip((9, 13), spatial["elements"], strict=True):
+            self.assertEqual(element["type"], "polyline")
+            self.assertEqual(element["points"], chain[step]["nodes"])
         self.assertEqual(records[1], blocks["chain"][1])
         for have, original in zip(records[2]["multi-series"]["series"], chart["series"], strict=True):
             self.assertEqual(have, dict(original, mode="markers"))
@@ -55,6 +61,13 @@ class TimelineGuideTests(unittest.TestCase):
         source = DOC.read_text(encoding="utf-8")
         for part, (_, record) in zip(source.split("```toon\n")[1:], blocks.values(), strict=True):
             self.assertEqual(toon_format.loads(part.split("```")[0]), record)
+        from dragowing import spatial_figure
+
+        portable = rich_markdown(source, chain, blocks, chart, toon=toon_format)
+        args = toon_format.loads(portable.split("```toon\n", 1)[1].split("```", 1)[0])["spatial"]
+        spec = spatial_figure(**args)
+        self.assertEqual(spec["layout"]["yaxis"]["scaleanchor"], "x")
+        self.assertEqual(spec["layout"]["yaxis"]["scaleratio"], 1)
         self.assertEqual(DOC.with_name("chain-return.gif").read_bytes(),
                          chain_gif_bytes(chain, delay_cs=18))
         self.assertEqual(DOC.with_name("cell-transfer.gif").read_bytes(),

@@ -49,6 +49,15 @@
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
+      "commit": "1b5c38d1ba97c9ff78af85b399bbd1f2bccaaa9d",
+      "source": "ssislib/simulation_inputs.py",
+      "destination": "fluidlib/simulation_inputs.py",
+      "blob_sha": "0c9bfd78783248a28d63ced27fa2fdd1c0807dc2",
+      "sha256": "be51c93732423d64250fdfdb39df05539c0fb672a979c83242af8704e405c690"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
       "commit": "a39e0c031c40c2a953af8256312b180df1f124e7",
       "source": "ssislib/shallow_water_reference.py",
       "destination": "vendor/ssis_shallow_water_reference.py",
@@ -106,6 +115,33 @@
       "commit": "2543e115ed2e44bb9d7caa36179d9a759d5e6be4",
       "source": "ssislib/LICENSE.signal-MIT",
       "destination": "vendor/ssislib/LICENSE.signal-MIT",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "c20d810b5554d2bc2538275472b1341fd9bae65a",
+      "source": "ssislib/centroid.py",
+      "destination": "vendor/ssislib/centroid.py",
+      "blob_sha": "cad5c98c78bd4c835c8982decbeb2cac55e57a62",
+      "sha256": "652352286b0750c7d6e25a85b874b8d7af1e2db44e254cfd49b6ab2a939f76a5"
+    },
+    {
+      "repository": "myon-bioinformatics/ascii_artist",
+      "ref": "main",
+      "commit": "c9bdc58b6436ddf80e979ab7863ed07c06f40ec3",
+      "source": "scripts/observation_panels.py",
+      "destination": "vendor/observation_panels.py",
+      "blob_sha": "b33275550813a0a47c0fb369ca9411f0b7d3bdb9",
+      "sha256": "6bf3579746faf64b99bc7b53e5d525b2e26bee2d154c99073b84eabe32132aee"
+    },
+    {
+      "repository": "myon-bioinformatics/ascii_artist",
+      "ref": "main",
+      "commit": "c9bdc58b6436ddf80e979ab7863ed07c06f40ec3",
+      "source": "LICENSE",
+      "destination": "vendor/ascii_artist-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }

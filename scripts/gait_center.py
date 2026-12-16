@@ -35,11 +35,48 @@ def report(source, data):
     return re.sub(r"約[0-9.]+下がる", f"約{drop:.3f}下がる", source)
 
 
+def charts(data):
+    """Keep phase order, including the distinct endpoints of the march."""
+    for index, label in enumerate(("水平差", "重心の高さ")):
+        yield {
+            "title": f"支持足からの{label}",
+            "axes": {
+                "x": {"label": "位相", "unit": "無次元", "type": "continuous"},
+                "y": {"label": label, "unit": "モデル単位", "type": "continuous"},
+            },
+            "series": [
+                {"name": name, "mode": "markers",
+                 "x": [frame["phase"] for frame in frames],
+                 "y": [frame["center_from_stance"][index] for frame in frames]}
+                for name, frames in data.items()
+            ],
+        }
+
+
+def rich_markdown(source, data, *, toon):
+    """Replace the GIF and its legend with portable plots of the same samples."""
+    text = report(source, data).split("## 再現手順", 1)[0]
+    intro, rest = text.split("![", 1)
+    _, tables = rest.split("## 位相 0.500 の比較", 1)
+    plots = ["```toon\n" + toon.dumps({"multi-series": chart}) + "\n```"
+             for chart in charts(data)]
+    return (intro + "横軸は半周期の位相。各姿勢の41点を補間せずに示す。"
+            "水平差は正が前方、負が後方である。\n\n"
+            + "\n\n".join(plots) + "\n\n## 位相 0.500 の比較" + tables.rstrip() + "\n")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--font", help="Also regenerate the GIF with this Japanese font")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--rich-markdown", action="store_true", help="Export Markdown + TOON to stdout")
+    mode.add_argument("--font", help="Also regenerate the GIF with this Japanese font")
     args = parser.parse_args()
     data = cycles()
+    if args.rich_markdown:
+        import toon_format as toon
+
+        print(rich_markdown(DOC.read_text(encoding="utf-8"), data, toon=toon), end="")
+        raise SystemExit(0)
     if args.font:
         from PIL import Image, ImageDraw, ImageFont
         from draglib.gait import gait_comparison_gif

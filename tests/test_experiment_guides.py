@@ -1,9 +1,13 @@
 """Check the same records used by the rich Markdown host without a renderer."""
 import json
 import unittest
+from unittest.mock import patch
 
 import ffss as ff
-from scripts.experiment_guides import EXHIBITS, exhibit, guide, observations
+from fluidlib import timeline
+from fluidlib.experiment_observations import MEASUREMENTS, observations
+from fluidlib.simulation_inputs import sample_indices
+from scripts.experiment_guides import EXHIBITS, exhibit, guide
 
 
 def figures(source):
@@ -13,6 +17,7 @@ def figures(source):
 class ExperimentGuideTests(unittest.TestCase):
     def test_catalog_and_summary_experiments(self):
         self.assertEqual(set(EXHIBITS), set(ff.EXPERIMENTS))
+        self.assertEqual(set(MEASUREMENTS), set(EXHIBITS))
         for key, x, y in [("E14", "q", "caught"), ("E17", "scale", "travel")]:
             rows = [{x: v, y: v + 1, "missed": 29 - v} for v in (1, 2, 8)]
             chart, frames = figures(exhibit(key, {"summary": rows}, toon=json))
@@ -52,7 +57,6 @@ class ExperimentGuideTests(unittest.TestCase):
 
     def test_reproduction_command_wraps_only_between_ids(self):
         from shlex import split
-        from unittest.mock import patch
 
         keys = list(EXHIBITS)[:9]
         with patch("scripts.experiment_guides.exhibit", return_value="sample"):
@@ -61,3 +65,23 @@ class ExperimentGuideTests(unittest.TestCase):
         self.assertLessEqual(max(map(len, shell.splitlines())), 38)
         self.assertEqual(split(shell.replace("\\\n", " ").split("python -m ")[1]),
                          ["scripts.experiment_guides", *keys, ">", "guide.md"])
+
+    def test_section_counts_do_not_depend_on_rendered_characters(self):
+        runs = observations("E09")
+        rows = runs["section:water"]
+        expected = [0, 60, 120, 159, 160, 160]
+        self.assertEqual([row["fill_cells"] for row in rows], expected)
+        for row in rows:
+            del row["lines"]
+        chart, _ = figures(exhibit("E09", runs, toon=json))
+        self.assertEqual(chart["multi-series"]["series"][0]["y"], expected)
+
+    def test_single_projection_and_distinct_rounding_rules(self):
+        runs = observations("E34")
+        with patch.object(timeline, "timeline_chart", wraps=timeline.timeline_chart) as project:
+            exhibit("E34", runs, toon=json)
+            project.assert_called_once()
+        self.assertEqual(sample_indices(5, 3), {0, 2, 5})
+        cases = {"sample": [{"step": i, "v": i} for i in range(6)]}
+        frames = timeline.still_frames_records(cases, y="v", label="v", unit="", count=3, guide=True)
+        self.assertEqual([f["label"] for f in frames[0]["frames"]["frames"]], ["0", "3", "5"])

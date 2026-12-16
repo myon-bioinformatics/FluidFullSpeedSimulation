@@ -29,6 +29,7 @@ from pathlib import Path
 
 from fluidlib.fixedq import ONE, to_q
 from fluidlib.fluids import get_fluid
+from fluidlib.simulation_inputs import sample_indices
 
 WALL, WATER, EMPTY = "#", "~", "."
 
@@ -728,7 +729,7 @@ def _pick(n: int, count: int | None) -> list[int]:
         return list(range(n))
     if count < 2:
         return [n - 1]
-    return sorted({round(i * (n - 1) / (count - 1)) for i in range(count)})
+    return sorted(sample_indices(n - 1, count))
 
 
 def network_frames(res: dict, columns, *, frames: int | None = 6, rows: int = SECTION_ROWS,

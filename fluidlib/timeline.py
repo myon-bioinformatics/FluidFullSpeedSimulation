@@ -4,7 +4,11 @@ DRAgoWing gets multi-series chart arguments; ascii_artist gets terminal, frames
 and bento payloads. No gif-series or animation engines live here.
 """
 
-from fluidlib.simulation_inputs import validate_finite, validate_nonnegative_int
+from functools import cache
+from pathlib import Path
+
+from fluidlib import load_cli_args
+from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int
 
 
 def timeline_chart(cases: dict, *, y: str | tuple[str, ...], label: str, unit: str,
@@ -127,56 +131,18 @@ def _keyframe_indices(length: int, picks, count) -> tuple[int, ...]:
         raise ValueError("still frames need 2 to 8 keyframes")
     if count > length:
         raise ValueError("count exceeds the observation grid")
-    if count == length:
-        return tuple(range(length))
-    last = count - 1
-    return tuple((i * (length - 1) + last // 2) // last for i in range(count))
+    return tuple(sorted(sample_indices(length - 1, count, ties="up")))
 
 
-def _frame_chrome(*, tabs: bool, guide: bool, numbered: bool | None) -> tuple[bool, dict]:
-    """Shared still-frame chrome: tabs and guide are mutually exclusive."""
-    if type(tabs) is not bool or type(guide) is not bool:
-        raise ValueError("tabs and guide must be boolean")
-    if tabs and guide:
-        raise ValueError("tabs and guide cannot both be set")
-    if numbered is None:
-        numbered = not tabs and not guide
-    elif type(numbered) is not bool:
-        raise ValueError("numbered must be boolean")
-    chrome = {"numbered": numbered}
-    if tabs:
-        chrome["tabs"] = True
-    if guide:
-        chrome["guide"] = True
-    return numbered, chrome
+@cache
+def _panels():
+    return load_cli_args().load_vendored(
+        "ffss_observation_panels", Path(__file__).resolve().parents[1] / "vendor/observation_panels.py"
+    )
 
 
 def _value_lines(series: list, index: int, unit: str) -> list[str]:
     return [f'{s["name"]}  {s["y"][index]} {unit}'.rstrip() for s in series]
-
-
-def _observation_body(kind: str, *, title: str, heading: str, lines: list[str]) -> dict:
-    """One ascii_artist frame/card body. Terminal or checklist; never a tween."""
-    if kind == "terminal":
-        return {"terminal": {"title": title, "frames": [{"label": heading, "lines": lines}]}}
-    if kind == "checklist":
-        return {"checklist": {"sections": [
-            {"heading": heading, "items": [{"label": line, "state": "info"} for line in lines]},
-        ]}}
-    raise ValueError("body must be terminal or checklist")
-
-
-def _attach_durations(panels: list, durations_ms) -> None:
-    """Optional authored frame timing. Stored as data; nothing autoplays."""
-    if durations_ms is None:
-        return
-    if not isinstance(durations_ms, (list, tuple)) or len(durations_ms) != len(panels):
-        raise ValueError("durations_ms must match the number of still frames")
-    for panel, duration in zip(panels, durations_ms, strict=True):
-        validate_nonnegative_int(duration, "durations_ms")
-        if duration == 0:
-            raise ValueError("durations_ms must be positive")
-        panel["duration_ms"] = duration
 
 
 def still_frames_records(cases: dict, *, picks=None, count: int | None = None,
@@ -192,10 +158,12 @@ def still_frames_records(cases: dict, *, picks=None, count: int | None = None,
     kept as static metadata (HTML/text retain it; nothing animates here). No
     Remotion, Lottie, ``gif-series`` or property tween.
     """
-    _, chrome = _frame_chrome(tabs=tabs, guide=guide, numbered=numbered)
-    if body not in ("terminal", "checklist"):
-        raise ValueError("body must be terminal or checklist")
-    chart = timeline_chart(cases, **options)
+    return _chart_frames(timeline_chart(cases, **options), picks=picks, count=count, tabs=tabs,
+                         guide=guide, numbered=numbered, body=body, durations_ms=durations_ms)
+
+
+def _chart_frames(chart, *, picks, count=None, tabs=False, guide=False, numbered=None,
+                  body="terminal", durations_ms=None):
     x_axis, y_axis = chart["axes"]["x"], chart["axes"]["y"]
     series = chart["series"]
     indices = _keyframe_indices(len(series[0]["x"]), picks, count)
@@ -206,11 +174,10 @@ def still_frames_records(cases: dict, *, picks=None, count: int | None = None,
             f'{x_axis["label"]} {t} {x_axis["unit"]}'.rstrip())
         heading = f'{x_axis["label"]} {t} {x_axis["unit"]}'.rstrip()
         lines = _value_lines(series, index, y_axis["unit"])
-        panel = {"label": label, **_observation_body(
-            body, title=chart["title"], heading=heading, lines=lines)}
-        panels.append(panel)
-    _attach_durations(panels, durations_ms)
-    return [{"frames": {"title": chart["title"], **chrome, "frames": panels}}]
+        panels.append((label, heading, lines))
+    return [_panels().observation_frames(
+        chart["title"], panels, body=body, tabs=tabs, guide=guide,
+        numbered=numbered, durations_ms=durations_ms)]
 
 
 def state_frames_records(states: dict, *, title: str, unit: str = "",
@@ -223,9 +190,6 @@ def state_frames_records(states: dict, *, title: str, unit: str = "",
     number. Both (or all) states stay visible as panels; there is no mid-tween
     text snap. Body is ``checklist`` (default) or ``terminal``.
     """
-    _, chrome = _frame_chrome(tabs=tabs, guide=guide, numbered=numbered)
-    if body not in ("terminal", "checklist"):
-        raise ValueError("body must be terminal or checklist")
     if not isinstance(title, str) or not title.strip():
         raise ValueError("title must be nonempty text")
     if not isinstance(unit, str):
@@ -250,10 +214,10 @@ def state_frames_records(states: dict, *, title: str, unit: str = "",
         for key, value in metrics.items():
             validate_finite(value, key)
             lines.append(f"{key}  {value} {unit}".rstrip())
-        panels.append({"label": name, **_observation_body(
-            body, title=title, heading=name, lines=lines)})
-    _attach_durations(panels, durations_ms)
-    return [{"frames": {"title": title, **chrome, "frames": panels}}]
+        panels.append((name, name, lines))
+    return [_panels().observation_frames(
+        title, panels, body=body, tabs=tabs, guide=guide,
+        numbered=numbered, durations_ms=durations_ms)]
 
 
 def bento_records(cases: dict, *, title: str, panels, x: str = "step",
@@ -316,7 +280,7 @@ def bento_records(cases: dict, *, title: str, panels, x: str = "step",
         y_axis = chart["axes"]["y"]
         heading = y_axis["label"] if not y_axis["unit"] else f'{y_axis["label"]}（{y_axis["unit"]}）'
         lines = _value_lines(chart["series"], pick, y_axis["unit"])
-        body = _observation_body(
+        body = _panels().observation_body(
             "checklist", title=panel["label"], heading=heading, lines=lines)
         card = {"id": panel["id"], "label": panel["label"], "body": body}
         if "tone" in panel:
@@ -338,3 +302,19 @@ def bento_records(cases: dict, *, title: str, panels, x: str = "step",
     if narrow is not None:
         record["narrow"] = {"columns": narrow}
     return [{"bento": record}]
+
+
+def guide_views(cases: dict, *, picks=None, **options) -> dict:
+    """Validate once, then use the same raw observations in the plot, table and guide."""
+    chart = timeline_chart(cases, **options)
+    series = chart["series"]
+    grid = series[0]["x"]
+    n = len(grid)
+    if picks is None:
+        picks = sorted(sample_indices(n - 1, 6))
+    frames = _chart_frames(chart, picks=picks, guide=True, body="checklist")[0]
+    indices = sorted(sample_indices(n - 1, 81).union(picks))
+    points = [{**s, "mode": "markers", **{a: [s[a][i] for i in indices] for a in ("x", "y")}}
+              for s in series]
+    rows = [(grid[i], *(s["y"][i] for s in series)) for i in picks]
+    return {"chart": {**chart, "series": points}, "total": n, "frames": frames, "rows": rows}
