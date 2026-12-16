@@ -32,12 +32,12 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | タイマー駆動のループ | 手送り `terminal`、または `durations_ms` をメタデータとして残すだけ |
 | 数字のレイアウトジャンプ | 観測値をそのまま 1 行に書く（幅合わせの演出はしない） |
 
-### 変化を読む実験室（E01〜E35）
+### 変化を読む実験室（E01〜E36）
 
 [原稿の生成](scripts/experiment_guides.py) は、各実験の読みどころ、観測点の図、比較表、手動のコマ送りを一つの Markdown にまとめる。Better than Word で開ける。GIF や通信は不要。既存の Portfolio を隣に置き、そこに固定された TOON を使う。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_guides E03 E13 E19 E35 > guide.md
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_guides E03 E13 E19 E36 > guide.md
 PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_guides --all > experiments.md
 ```
 
@@ -46,7 +46,7 @@ PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_
 | E01〜E08 | 注水、排水、管の遅れ、堰、浮き弁、連結槽、流体、樋 |
 | E09〜E17 | 断面の段数、増水、分流、麺の詰まり、箸、温度、漏れ、粘度 |
 | E18〜E25 | 雨、鹿威し、サイフォン、一定流量、水時計、慣性の限界、蒸留、樽 |
-| E26〜E35 | 資金と資源、出口数、循環、発電、暖房、吸収、電池、初回通過 |
+| E26〜E36 | 資金と資源、出口数、循環、発電、暖房、吸収、電池、初回通過、流体継手 |
 
 [SSIS の標本選択と入力検査](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/1b5c38d1ba97c9ff78af85b399bbd1f2bccaaa9d/ssislib/simulation_inputs.py) を `vendor.lock.json` で [fluidlib/simulation_inputs.py](fluidlib/simulation_inputs.py) に固定する。標本の中間値は偶数側、コマ数で指定した静止画の中間値は後の観測に丸める。
 [実験ごとの観測値と単位](fluidlib/experiment_observations.py) を [timeline](fluidlib/timeline.py) で一度だけ検査し、図・比較表・コマ送りに同じ値を渡す。描画は DRAgoWing と ascii_artist に委ねる。
@@ -59,6 +59,7 @@ FFSS の既定の記録から系列を選ぶ。E09 はセル種別から集計�
 
 ```python
 from fluidlib.daniell_cell import simulate_daniell_cell
+from fluidlib.fluid_coupling import simulate_fluid_coupling
 from fluidlib.organ_system_network import simulate_organ_network
 from fluidlib.timeline import (
     bento_records, state_frames_records, still_frames_records,
@@ -68,6 +69,9 @@ from fluidlib.timeline import (
 cells = {kind: simulate_daniell_cell(kind, include_initial=True)["history"]
          for kind in ("none", "impermeable", "porous")}
 ions = timeline_views(cells, y="cu2_cathode", label="銅極側の Cu²⁺", unit="パケット")
+couplings = {mode: simulate_fluid_coupling(mode, include_initial=True)["history"]
+             for mode in ("empty", "filled", "locked", "magnetic")}
+loads = timeline_views(couplings, y="load", label="負荷へ届いた運動量", unit="パケット")
 runs = {name: simulate_organ_network(
     duration_min=5, steps=500, sample_count=21, plasma_initial_amount=10,
     organs={"tissue": {"from_plasma_rate": 0.2, "clearance_rate": k}},
@@ -218,7 +222,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 | 🧮 | `tests/test_fixedq.py` | Q 整数・遅れ・カム |
 | 🧪 | `tests/test_fluids.py` | 物性・閉じた式・🧊 水温・🍯 粘度・🍷 混合物 |
 | 🌊 | `tests/test_moniac_engine.py` | 回路・🎋 竹の傷み・🍜 麺・🚰 単弁・🧮 丸め方 |
-| 🔬 | `tests/test_experiments.py` | E01〜E33・📒 記録 |
+| 🔬 | `tests/test_experiments.py` | E01〜E36・📒 記録 |
 | 🟦 | `tests/test_pixelwater.py` | ドット絵・断面図・PNG / GIF・🎞️ デモ |
 | ⌨️ | `tests/test_cli.py` | コマンド・絵文字の引数 |
 | 📜 | `tests/test_ttl.py` | TTL ⇄ 係数・実験の引数・定数・回路、🧠 概念の拡散、🎚 値域つきの変数（ε） |
@@ -620,6 +624,25 @@ python -S ffss.py run organ-transit --kruk-data KRUK.dmr.zip --json --jsonl rena
 [Basak ほかの研究](https://doi.org/10.1016/j.mri.2019.03.005) · [公開データの版とライセンス](https://doi.org/10.5281/zenodo.20364938)
 
 肺と皮膚は E30 の模型の通過時間を使います。別の経路は `fluidlib.transit_response.simulate_transit_response` に経由順の区画平均と管の遅延を渡して比較できます。
+
+### 流体継手（E36）
+
+`fluid-coupling` は駆動側の運動量パケットを、空・油あり・ロック・磁気みなしの4経路で負荷へ渡す実験です。
+油ありだけ油室にたまり遅れが出ます。ロックがいちばん早く、空は届きません。磁気継手は油室を使わない軟伝達として同じ保存則で扱います。
+継手の3D形状・剛体の運動学・機構図鑑UIはここには置きません。記録は JSONL で出し、静止図は DRAgoWing / ascii_artist 側で描きます。
+
+```sh
+python -S ffss.py run fluid-coupling --json --jsonl fluid-coupling.jsonl
+```
+
+| 経路 | 意味 | 既定20ステップ後の負荷 |
+|---|---|---|
+| empty | 油なし（伝達路なし） | 0 |
+| filled | ポンプ → 油室 → タービン → 負荷 | 40 |
+| locked | クラッチ直結 | 80 |
+| magnetic | 磁気継手を流体みなし（速度制限のみ） | 20 |
+
+機構図鑑の21種のうち、保存・遅れ・離散化の受入に乗るのは流体継手と（みなしの）磁気継手など伝達媒体付きのものに限る。ホブソン継手・オルダム継手・パンタグラフなどの剛体運動学は FFSS の責務外。
 
 ## 🔥 火力発電（E31）
 

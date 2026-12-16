@@ -72,12 +72,15 @@ MEASUREMENTS = {
             [["隔膜なし", "none", "external_electrons"], ["不透過膜", "impermeable", "external_electrons"], ["多孔質膜", "porous", "external_electrons"]]),
     "E35": ("出口に届いた割合", "無次元",
             [["完全混合", "renal-plasma:mixed", "outlet_fraction"], ["遅延管あり", "renal-plasma:delayed", "outlet_fraction"]]),
+    "E36": ("負荷へ届いた運動量", "パケット",
+            [["空", "empty", "load"], ["油あり", "filled", "load"], ["ロック", "locked", "load"], ["磁気みなし", "magnetic", "load"]]),
 }
 
 AXES = {
     "E14": ("q", "流量", "m³/s"), "E17": ("scale", "粘度倍率", "倍"),
     "E25": ("year", "経過年数", "年"), "E33": ("t", "経過時間", "min"),
     "E34": ("step", "計算ステップ", ""),
+    "E36": ("step", "計算ステップ", ""),
     **{k: ("t", "経過日数", "日") for k in ("E26", "E27", "E28")},
 }
 
