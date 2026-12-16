@@ -126,6 +126,24 @@
       "destination": "vendor/ssislib/centroid.py",
       "blob_sha": "cad5c98c78bd4c835c8982decbeb2cac55e57a62",
       "sha256": "652352286b0750c7d6e25a85b874b8d7af1e2db44e254cfd49b6ab2a939f76a5"
+    },
+    {
+      "repository": "myon-bioinformatics/ascii_artist",
+      "ref": "main",
+      "commit": "c9bdc58b6436ddf80e979ab7863ed07c06f40ec3",
+      "source": "scripts/observation_panels.py",
+      "destination": "vendor/observation_panels.py",
+      "blob_sha": "b33275550813a0a47c0fb369ca9411f0b7d3bdb9",
+      "sha256": "6bf3579746faf64b99bc7b53e5d525b2e26bee2d154c99073b84eabe32132aee"
+    },
+    {
+      "repository": "myon-bioinformatics/ascii_artist",
+      "ref": "main",
+      "commit": "c9bdc58b6436ddf80e979ab7863ed07c06f40ec3",
+      "source": "LICENSE",
+      "destination": "vendor/ascii_artist-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }

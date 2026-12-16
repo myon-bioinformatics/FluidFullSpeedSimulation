@@ -131,6 +131,7 @@ class TimelineTests(unittest.TestCase):
                     dict(tabs=True, guide=True), dict(picks=(2, 1)), dict(picks=(0, 9)),
                     dict(picks=(0, 8), body="ui-mock"),
                     dict(picks=(0, 8), durations_ms=(1,)),
+                    dict(picks=(0, 8), durations_ms=(1, 2**53 - 1)),
                     dict(picks=(0, 8), durations_ms=(0, 1))):
             with self.assertRaises(ValueError):
                 still_frames_records({"A": rows}, **opts, **bad)
