@@ -56,22 +56,24 @@ def report(source, blocks, *, toon=None):
 
 def rich_markdown(source, chain, blocks, chart, *, toon):
     """Compose the same observations for a display without GIF files or a drawing runtime."""
-    chain_chart = {
+    outbound, returning = (chain[step]["nodes"] for step in (9, 13))
+    chain_view = {
         "title": "往路9・復路13：同じ先頭位置で列の形を比較",
-        "axes": {axis: {"label": axis, "unit": "モデル単位", "type": "continuous"} for axis in ("x", "y")},
-        "series": [
-            {"name": name, "x": list(xs), "y": list(ys), "mode": "lines+markers"}
-            for step, name in ((9, "9 往路"), (13, "13 復路"))
-            for xs, ys in [zip(*chain[step]["nodes"], strict=True)]
+        "x_title": "x（モデル単位）",
+        "y_title": "y（モデル単位）",
+        "anchors": {"先頭": outbound[0], "往路の末尾": outbound[-1], "復路の末尾": returning[-1]},
+        "elements": [
+            {"type": "polyline", "name": name, "points": points}
+            for name, points in (("9 往路", outbound), ("13 復路", returning))
         ],
     }
     cell_chart = {**chart, "series": [{**series, "mode": "markers"} for series in chart["series"]]}
-    views = (("chain", chain_chart), ("cell", cell_chart))
-    for key, view in views:
+    views = (("chain", {"spatial": chain_view}), ("cell", {"multi-series": cell_chart}))
+    for key, record in views:
         tag = f"{key}-preview"
         before, rest = source.split(f"<!-- {tag} -->")
         _, after = rest.split(f"<!-- /{tag} -->")
-        source = f"{before}```toon\n{toon.dumps({'multi-series': view})}\n```{after}"
+        source = f"{before}```toon\n{toon.dumps(record)}\n```{after}"
     return report(source, blocks, toon=toon)
 
 
