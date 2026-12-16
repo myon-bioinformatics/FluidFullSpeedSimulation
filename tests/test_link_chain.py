@@ -63,6 +63,24 @@ class LinkChainTests(unittest.TestCase):
             self.assertAlmostEqual(nodes[1][0] / scale, -1.0)
             self.assertAlmostEqual(nodes[1][1] / scale, 0.0)
 
+    def test_foot_root_plants_the_tail_and_preserves_lengths(self) -> None:
+        # Drive the planted foot along the ground; free end follows upward.
+        path = [(0.0, 0.0), (0.4, 0.0), (0.8, 0.0)]
+        result = simulate_link_chain(path, n_links=4, link_length=1.0, max_bend_deg=50.0, root="foot")
+        self.assertEqual(result["root"], "foot")
+        self.assertLess(result["max_length_error"], 1e-9)
+        for frame, foot in zip(result["frames"], path, strict=True):
+            nodes = frame["nodes"]
+            self.assertEqual(nodes[-1], list(foot))
+            for a, b in zip(nodes, nodes[1:]):
+                self.assertAlmostEqual(math.dist(a, b), 1.0, places=12)
+
+    def test_tail_root_hold_keeps_the_pose(self) -> None:
+        path = [(0.0, 0.0), (0.3, 0.0), (0.3, 0.0)]
+        frames = simulate_link_chain(path, n_links=3, link_length=0.5, root="tail")["frames"]
+        self.assertEqual(frames[1]["nodes"], frames[2]["nodes"])
+        self.assertIsNot(frames[2]["nodes"][0], frames[1]["nodes"][0])
+
     def test_rejects_invalid_inputs(self) -> None:
         with self.assertRaises(ValueError):
             simulate_link_chain([(0, 0)], n_links=4)
@@ -72,6 +90,8 @@ class LinkChainTests(unittest.TestCase):
             simulate_link_chain([(0, 0), (1, 0)], link_length=0.0)
         with self.assertRaises(ValueError):
             simulate_link_chain([(0, 0), (1, 0)], max_bend_deg=0.0)
+        with self.assertRaises(ValueError):
+            simulate_link_chain([(0, 0), (1, 0)], root="hip")
 
 
 if __name__ == "__main__":
