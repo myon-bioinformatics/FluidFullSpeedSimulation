@@ -6,7 +6,7 @@ import unittest
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.moniac_engine import Network
 from fluidlib.organ_system_network import simulate_organ_network
-from fluidlib.timeline import timeline_chart, timeline_views
+from fluidlib.timeline import timeline_chart, timeline_records, timeline_views
 
 
 class TimelineTests(unittest.TestCase):
@@ -89,3 +89,13 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual([f["label"] for f in frames], [f"計算ステップ {3 * i}" for i in range(129)])
         self.assertEqual([f["lines"] for f in frames],
                          [[f"A  {n} 個"] for n in views["chart"]["series"][0]["y"]])
+
+    def test_rich_markdown_records_are_static_multi_series_and_terminals(self):
+        rows = [{"step": i, "n": i} for i in range(65)]
+        records = timeline_records({"A": rows}, y="n", label="N", unit="個")
+        views = timeline_views({"A": rows}, y="n", label="N", unit="個")
+        self.assertEqual(records[0], {"multi-series": views["chart"]})
+        self.assertEqual(records[1:], [{"terminal": screen} for screen in views["terminal"]])
+        self.assertEqual([set(item) for item in records],
+                         [{"multi-series"}, {"terminal"}, {"terminal"}])
+        self.assertNotIn("gif-series", {next(iter(item)) for item in records})
