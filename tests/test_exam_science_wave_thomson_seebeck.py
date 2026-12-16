@@ -1,3 +1,4 @@
+import math
 import unittest
 
 from fluidlib.generalized_exam_suite import simulate_exam_system
@@ -20,6 +21,7 @@ class ThomsonSeebeckWaveSimTests(unittest.TestCase):
         hh = simulate_exam_system("hodgkin_potassium_gate_sim", sample_count=5)
         self.assertEqual(len(hh["samples"]), 5)
         self.assertLess(abs(hh["gate_n"] - hh["analytic_n_steady"]), 1e-3)
+        self.assertAlmostEqual(hh["samples"][-1]["time_s"], 0.020, places=12)
 
         gw = simulate_exam_system("gravity_wave_wavelength_sweep", sample_count=4)
         self.assertEqual(len(gw["samples"]), 4)
@@ -28,6 +30,23 @@ class ThomsonSeebeckWaveSimTests(unittest.TestCase):
         sb = simulate_exam_system("seebeck_load_sweep", sample_count=5)
         self.assertEqual(len(sb["samples"]), 5)
         self.assertAlmostEqual(sb["observed_max_power_w"], sb["analytic_max_power_w"], places=9)
+
+    def test_hodgkin_gate_seconds_match_rate_units_at_every_sample(self):
+        result = simulate_exam_system(
+            "hodgkin_potassium_gate_sim", duration_s=0.010, steps=200,
+            sample_count=5, alpha_n_per_ms=0.3, beta_n_per_ms=0.1, n0=0.05,
+        )
+        self.assertEqual(len(result["samples"]), 5)
+        for index, row in enumerate(result["samples"]):
+            time_s = index * 0.0025
+            expected_n = 0.75 - 0.70 * math.exp(-400.0 * time_s)
+            with self.subTest(time_s=time_s):
+                self.assertAlmostEqual(row["time_s"], time_s, places=12)
+                self.assertAlmostEqual(row["gate_n"], expected_n, places=8)
+                self.assertGreaterEqual(row["gate_n"], 0.0)
+                self.assertLessEqual(row["gate_n"], 1.0)
+        self.assertEqual(result["gate_n"], result["samples"][-1]["gate_n"])
+        self.assertAlmostEqual(result["open_probability"], result["gate_n"] ** 4, places=12)
 
     def test_wave_sims_negative_inputs_raise_value_error(self):
         for sys_id, kwargs in (

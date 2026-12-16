@@ -101,7 +101,8 @@ def _sim_chevron_denaturant_sweep(duration_s: float = 6.0, steps: int = 120, sam
     }
 
 
-def _sim_hodgkin_potassium_gate(duration_s: float = 20.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+def _sim_hodgkin_potassium_gate(duration_s: float = 0.020, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
+    """Integrate in seconds; the supplied gate rate constants are per millisecond."""
     alpha = validate_finite(params.get("alpha_n_per_ms", 0.3), "alpha_n_per_ms", nonnegative=True)
     beta = validate_finite(params.get("beta_n_per_ms", 0.1), "beta_n_per_ms", nonnegative=True)
     if alpha + beta <= 0.0:
@@ -113,7 +114,7 @@ def _sim_hodgkin_potassium_gate(duration_s: float = 20.0, steps: int = 200, samp
         duration_s=duration_s,
         steps=steps,
         initial_state=(n0,),
-        rhs=lambda _t, y: (alpha * (1.0 - y[0]) - beta * y[0],),
+        rhs=lambda _t, y: (1000.0 * (alpha * (1.0 - y[0]) - beta * y[0]),),
         state_names=("gate_n",),
         invariant_fn=lambda _t, _y: 0.0,
         sample_count=sample_count,
