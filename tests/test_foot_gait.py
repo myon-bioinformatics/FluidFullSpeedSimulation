@@ -14,6 +14,27 @@ from fluidlib.foot_gait import (
 
 
 class FootGaitTests(unittest.TestCase):
+    def test_shared_hip_reach_across_cycles(self) -> None:
+        for options in [
+            *({"style": name} for name in list_gait_styles()),
+            {"axes": {"hip_height": 1, "stride": 1.5}},
+            {"axes": {"hip_height": 0, "stride": 0}, "shank_length": 0.2},
+        ]:
+            cycle = simulate_foot_gait_cycle(**options, steps=239)
+            thigh, shank = cycle["thigh_length"], cycle["shank_length"]
+            for frame in cycle["frames"]:
+                nodes = frame["nodes"]
+                hip = nodes["hip"]
+                self.assertEqual(nodes["stance_foot"], cycle["stance_foot"])
+                self.assertAlmostEqual(math.dist(hip, nodes["trunk_tip"]), cycle["trunk_length"])
+                for side in ("stance", "swing"):
+                    foot, knee = nodes[side + "_foot"], nodes[side + "_knee"]
+                    self.assertLessEqual(math.dist(foot, hip), thigh + shank + 1e-12)
+                    self.assertGreaterEqual(math.dist(foot, hip), abs(thigh - shank) - 1e-12)
+                    self.assertAlmostEqual(math.dist(foot, knee), shank, places=12)
+                    self.assertAlmostEqual(math.dist(knee, hip), thigh, places=12)
+            self.assertLess(cycle["max_length_error"], 1e-12)
+
     def test_lists_sixteen_named_styles(self) -> None:
         styles = list_gait_styles()
         self.assertEqual(len(styles), 16)
