@@ -32,6 +32,24 @@ python -S fluidfullspeedsimulation.py run E34 --jsonl daniell.jsonl
 | タイマー駆動のループ | 手送り `terminal`、または `durations_ms` をメタデータとして残すだけ |
 | 数字のレイアウトジャンプ | 観測値をそのまま 1 行に書く（幅合わせの演出はしない） |
 
+### 変化を読む実験室（E01〜E35）
+
+[原稿の生成](scripts/experiment_guides.py) は、各実験の読みどころ、観測点の図、比較表、手動のコマ送りを一つの Markdown にまとめる。Better than Word で開ける。GIF や通信は不要。既存の Portfolio を隣に置き、そこに固定された TOON を使う。
+
+```sh
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_guides E03 E13 E19 E35 > guide.md
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_guides --all > experiments.md
+```
+
+| 実験 | 比べる場面 |
+|---|---|
+| E01〜E08 | 注水、排水、管の遅れ、堰、浮き弁、連結槽、流体、樋 |
+| E09〜E17 | 断面の段数、増水、分流、麺の詰まり、箸、温度、漏れ、粘度 |
+| E18〜E25 | 雨、鹿威し、サイフォン、一定流量、水時計、慣性の限界、蒸留、樽 |
+| E26〜E35 | 資金と資源、出口数、循環、発電、暖房、吸収、電池、初回通過 |
+
+FFSS の既定の記録から系列を選ぶ。E09 は青いマスの数、E14・E17 は試行別集計を使う。E33 は定常状態から吸収あり・なしを同じ回路で計算する。横軸は秒・分・日・年・ステップ・流量・倍率を区別する。図は最大81個の等間隔に近い標本に、表とコマ送りで使う点を加える。点の間や未観測の極値は推定しない。全件生成では計算に時間がかかるため、個別の確認には実験 ID を指定する。
+
 ### 同じ時点の観測量と仮説の差を追う
 
 `timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ（手スクロールの静止画面。自動再生しない）。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。文書に載せるときは `timeline_records` が同じ投影を TOON 1 レコードずつ（`multi-series`、続けて各 `terminal`）に並べる。代表時点だけ並べるときは `still_frames_records` が ascii_artist の `frames`（2〜8 枚）を返す。`tabs=True` はラベル行のアクティブ印（遷移アニメなし）、`guide=True` はネイティブ radio の手送り。両方は同時に指定しない。`body="checklist"` でチェックリスト本文、`durations_ms` でコマごとの意図した表示時間（自動再生はしない）を付けられる。名前付きの離散状態（開/閉など）は `state_frames_records` が同じ `frames` 形で両状態を残す。複数指標を 1 時点で並べるときは `bento_records` が ascii_artist の `bento` を返す。
