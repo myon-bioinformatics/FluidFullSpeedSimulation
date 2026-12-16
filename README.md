@@ -98,6 +98,12 @@ python -S fluidfullspeedsimulation.py thermometer -10 --minimum-c -20 --maximum-
 
 クリックで拡大できます。切り出したアイコン・ファビコン・概念図は [assets/brand/](assets/brand/) に分けて置いてあります。
 
+## 歩行姿勢と重心の位置
+
+![歩行・行進・全力走の重心と支持足を41コマで比較](docs/gait-center.gif)
+
+[重心の比較表・計算条件・再現手順](docs/gait-center.md) ｜ [生成スクリプト](scripts/gait_center.py) ｜ [回帰テスト](tests/test_gait_center_report.py)
+
 ## 🎞️ デモ（場面ごとに GIF 1 枚）
 
 `draw` の場面を既定の引数で 1 枚ずつ。断面図は 16 段・40 時刻（最初と最後で一息。往復する 🫀 D24 は 1 コマの秒を揃えて 90 時刻）、ドット絵は `draw --view files` と同じ。🕰️ は同じ場面を時空図（横 = 列、縦 = 時刻）で見たもの。
