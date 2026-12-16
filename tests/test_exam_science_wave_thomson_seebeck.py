@@ -1,0 +1,46 @@
+import unittest
+
+from fluidlib.generalized_exam_suite import simulate_exam_system
+
+
+class ThomsonSeebeckWaveSimTests(unittest.TestCase):
+    def test_wave_sims_accuracy_and_samples(self):
+        th = simulate_exam_system("thomson_em_trajectory_sim", duration_s=1.0e-10, steps=200, sample_count=5)
+        self.assertEqual(len(th["samples"]), 5)
+        self.assertLess(th["max_invariant_error"] / (2.0e7 ** 2), 1e-6)
+
+        ra = simulate_exam_system("raoult_composition_sweep", sample_count=5)
+        self.assertEqual(len(ra["samples"]), 5)
+        self.assertLess(ra["max_volatility_identity_error"], 1e-10)
+
+        ch = simulate_exam_system("chevron_denaturant_sweep", sample_count=5)
+        self.assertEqual(len(ch["samples"]), 5)
+        self.assertLess(ch["max_linear_free_energy_error"], 1e-9)
+
+        hh = simulate_exam_system("hodgkin_potassium_gate_sim", sample_count=5)
+        self.assertEqual(len(hh["samples"]), 5)
+        self.assertLess(abs(hh["gate_n"] - hh["analytic_n_steady"]), 1e-3)
+
+        gw = simulate_exam_system("gravity_wave_wavelength_sweep", sample_count=4)
+        self.assertEqual(len(gw["samples"]), 4)
+        self.assertLess(gw["max_group_phase_ratio_error"], 1e-12)
+
+        sb = simulate_exam_system("seebeck_load_sweep", sample_count=5)
+        self.assertEqual(len(sb["samples"]), 5)
+        self.assertAlmostEqual(sb["observed_max_power_w"], sb["analytic_max_power_w"], places=9)
+
+    def test_wave_sims_negative_inputs_raise_value_error(self):
+        for sys_id, kwargs in (
+            ("thomson_em_trajectory_sim", {"b_field_t": 0.0}),
+            ("raoult_composition_sweep", {"duration_s": 1.2}),
+            ("chevron_denaturant_sweep", {"temperature_k": 0.0}),
+            ("hodgkin_potassium_gate_sim", {"n0": 1.5}),
+            ("gravity_wave_wavelength_sweep", {"lam_min_m": 300.0, "duration_s": 200.0}),
+            ("seebeck_load_sweep", {"internal_resistance_ohm": 0.0}),
+        ):
+            with self.subTest(sys_id=sys_id, kwargs=kwargs), self.assertRaises(ValueError):
+                simulate_exam_system(sys_id, **kwargs)
+
+
+if __name__ == "__main__":
+    unittest.main()
