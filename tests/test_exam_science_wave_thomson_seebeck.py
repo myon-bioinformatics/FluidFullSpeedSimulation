@@ -6,13 +6,31 @@ from fluidlib.generalized_exam_suite import simulate_exam_system
 
 class ThomsonSeebeckWaveSimTests(unittest.TestCase):
     def test_wave_sims_accuracy_and_samples(self):
-        th = simulate_exam_system("thomson_em_trajectory_sim", duration_s=1.0e-10, steps=200, sample_count=5)
+        th = simulate_exam_system("thomson_em_trajectory_sim", duration_s=2.0e-8, steps=200, sample_count=5)
         self.assertEqual(len(th["samples"]), 5)
         self.assertLess(th["max_invariant_error"] / (2.0e7 ** 2), 1e-6)
+        speed = 2.0e7
+        omega = 1.602176634e-19 * 1.0e-3 / 9.1093837015e-31
+        radius = speed / omega
+        for i, row in enumerate(th["samples"]):
+            time_s = i * 5.0e-9
+            angle = omega * time_s
+            self.assertAlmostEqual(row["time_s"], time_s, delta=1e-20)
+            self.assertAlmostEqual(row["x_m"], radius * math.sin(angle), delta=radius * 1e-7)
+            self.assertAlmostEqual(row["y_m"], radius * (math.cos(angle) - 1), delta=radius * 1e-7)
+            self.assertAlmostEqual(row["vx_mps"], speed * math.cos(angle), delta=speed * 1e-7)
+            self.assertAlmostEqual(row["vy_mps"], -speed * math.sin(angle), delta=speed * 1e-7)
 
         ra = simulate_exam_system("raoult_composition_sweep", sample_count=5)
         self.assertEqual(len(ra["samples"]), 5)
         self.assertLess(ra["max_volatility_identity_error"], 1e-10)
+        for x in (math.nextafter(1.0, 0.0), 1.0):
+            edge = simulate_exam_system("raoult_composition_sweep", duration_s=x, steps=1, sample_count=2)
+            self.assertEqual(len(edge["samples"]), 2)
+            self.assertEqual(edge["samples"][-1]["liquid_x_a"], x)
+            self.assertEqual(edge["samples"][-1]["vapor_y_a"], 1.0)
+            self.assertAlmostEqual(edge["samples"][-1]["total_pressure_kpa"], 80.0)
+            self.assertLess(edge["max_volatility_identity_error"], 1e-15)
 
         ch = simulate_exam_system("chevron_denaturant_sweep", sample_count=5)
         self.assertEqual(len(ch["samples"]), 5)
