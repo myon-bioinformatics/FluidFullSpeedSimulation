@@ -6,7 +6,14 @@ import unittest
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.moniac_engine import Network
 from fluidlib.organ_system_network import simulate_organ_network
-from fluidlib.timeline import still_frames_records, timeline_chart, timeline_records, timeline_views
+from fluidlib.timeline import (
+    bento_records,
+    state_frames_records,
+    still_frames_records,
+    timeline_chart,
+    timeline_records,
+    timeline_views,
+)
 
 
 class TimelineTests(unittest.TestCase):
@@ -115,7 +122,69 @@ class TimelineTests(unittest.TestCase):
         guided = still_frames_records({"A": rows}, **opts, picks=(0, 8), guide=True)
         self.assertEqual(guided[0]["frames"]["guide"], True)
         self.assertEqual([f["label"] for f in guided[0]["frames"]["frames"]], ["0", "8"])
+        checklist = still_frames_records({"A": rows}, **opts, picks=(0, 8), body="checklist",
+                                         durations_ms=(250, 500))
+        self.assertEqual([f["duration_ms"] for f in checklist[0]["frames"]["frames"]], [250, 500])
+        self.assertEqual(checklist[0]["frames"]["frames"][0]["checklist"]["sections"][0]["items"],
+                         [{"label": "A  10 個", "state": "info"}])
         for bad in (dict(count=1), dict(picks=(0,)), dict(picks=(0, 1), count=2),
-                    dict(tabs=True, guide=True), dict(picks=(2, 1)), dict(picks=(0, 9))):
+                    dict(tabs=True, guide=True), dict(picks=(2, 1)), dict(picks=(0, 9)),
+                    dict(picks=(0, 8), body="ui-mock"),
+                    dict(picks=(0, 8), durations_ms=(1,)),
+                    dict(picks=(0, 8), durations_ms=(0, 1))):
             with self.assertRaises(ValueError):
                 still_frames_records({"A": rows}, **opts, **bad)
+
+    def test_state_frames_keep_both_states_without_crossfade(self):
+        states = {"開": {"水位": 4, "流量": 2}, "閉": {"水位": 4, "流量": 0}}
+        records = state_frames_records(states, title="弁", unit="個", tabs=True)
+        panel = records[0]["frames"]
+        self.assertEqual(panel["tabs"], True)
+        self.assertEqual([f["label"] for f in panel["frames"]], ["開", "閉"])
+        self.assertEqual(panel["frames"][1]["checklist"]["sections"][0]["items"][1],
+                         {"label": "流量  0 個", "state": "info"})
+        terminal = state_frames_records(states, title="弁", unit="個", body="terminal", guide=True)
+        self.assertEqual(terminal[0]["frames"]["guide"], True)
+        self.assertEqual(terminal[0]["frames"]["frames"][0]["terminal"]["frames"][0]["lines"],
+                         ["水位  4 個", "流量  2 個"])
+        for bad in ({"開": states["開"]}, {"開": {}, "閉": states["閉"]},
+                    {"開": states["開"], "閉": {"水位": 1}},
+                    {"開": states["開"], "閉": {"水位": float("nan"), "流量": 0}}):
+            with self.assertRaises(ValueError):
+                state_frames_records(bad, title="弁", unit="個")
+
+    def test_bento_records_are_static_multi_card_snapshots(self):
+        cases = {
+            "A": [{"step": i, "n": 10 - i, "m": i} for i in range(5)],
+            "B": [{"step": i, "n": i, "m": 2 * i} for i in range(5)],
+        }
+        panels = (
+            {"id": "level", "y": "n", "label": "残量", "unit": "個", "tone": "accent"},
+            {"id": "moved", "y": "m", "label": "移動量", "unit": "個", "col_span": 1},
+        )
+        records = bento_records(cases, title="同一時点", panels=panels, columns=2, pick=2, narrow=1)
+        board = records[0]["bento"]
+        self.assertEqual(list(records[0]), ["bento"])
+        self.assertEqual(board["columns"], 2)
+        self.assertEqual(board["narrow"], {"columns": 1})
+        self.assertEqual([c["id"] for c in board["cards"]], ["level", "moved"])
+        self.assertEqual(board["cards"][0]["tone"], "accent")
+        self.assertEqual(board["cards"][0]["body"]["checklist"]["sections"][0]["items"],
+                         [{"label": "A  8 個", "state": "info"}, {"label": "B  2 個", "state": "info"}])
+        self.assertEqual(board["cards"][1]["body"]["checklist"]["sections"][0]["items"],
+                         [{"label": "A  2 個", "state": "info"}, {"label": "B  4 個", "state": "info"}])
+        default_pick = bento_records(cases, title="末尾", panels=panels[:1])
+        self.assertEqual(default_pick[0]["bento"]["cards"][0]["body"]["checklist"]["sections"][0]["items"],
+                         [{"label": "A  6 個", "state": "info"}, {"label": "B  4 個", "state": "info"}])
+        for bad in (
+            dict(panels=[]),
+            dict(panels=[{"id": "x", "y": "n", "label": "残量"}]),
+            dict(panels=[{"id": "x", "y": "n", "label": "残量", "unit": "個"},
+                         {"id": "x", "y": "m", "label": "移動量", "unit": "個"}]),
+            dict(panels=panels, pick=9),
+            dict(panels=panels, columns=0),
+            dict(panels=panels, narrow=3),
+            dict(panels=[{"id": "x", "y": "n", "label": "残量", "unit": "個", "extra": 1}]),
+        ):
+            with self.assertRaises(ValueError):
+                bento_records(cases, title="同一時点", **bad)
