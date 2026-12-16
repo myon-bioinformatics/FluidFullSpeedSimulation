@@ -81,3 +81,94 @@ def timeline_views(cases: dict, **options) -> dict:
         lines = [f'{s["name"]}  {s["y"][i]} {y["unit"]}'.rstrip() for s in series]
         screens[-1]["frames"].append({"label": f'{x["label"]} {t} {x["unit"]}'.rstrip(), "lines": lines})
     return {"chart": chart, "terminal": screens}
+
+
+def timeline_records(cases: dict, **options) -> list:
+    """Portable rich-Markdown TOON records: static multi-series plus hand-stepped terminals.
+
+    Returns ``[{"multi-series": chart}, {"terminal": screen}, ...]`` for a host that
+    dumps each item into a ``toon`` fence (PSWB RenderMarket / Markdown). No
+    ``gif-series``, GIF bytes or animation engine: the chart is a still figure and
+    each terminal screen is scrolled by hand (ascii_artist's 1..64 frames).
+    """
+    views = timeline_views(cases, **options)
+    return [{"multi-series": views["chart"]},
+            *({"terminal": screen} for screen in views["terminal"])]
+
+
+def _keyframe_indices(length: int, picks, count) -> tuple[int, ...]:
+    """Choose 2–8 observation indices. ``picks`` wins; else evenly spaced ``count``."""
+    if picks is not None:
+        if count is not None:
+            raise ValueError("picks and count cannot both be set")
+        if not isinstance(picks, (list, tuple)) or not picks:
+            raise ValueError("picks must name observation indices")
+        indices = []
+        for item in picks:
+            validate_nonnegative_int(item, "picks")
+            if item >= length:
+                raise ValueError("picks index is outside the observation grid")
+            if indices and item <= indices[-1]:
+                raise ValueError("picks must increase")
+            indices.append(item)
+        if not 2 <= len(indices) <= 8:
+            raise ValueError("still frames need 2 to 8 keyframes")
+        return tuple(indices)
+    if length < 2:
+        raise ValueError("still frames need at least two observations")
+    if count is None:
+        count = min(8, length)
+    validate_nonnegative_int(count, "count")
+    if not 2 <= count <= 8:
+        raise ValueError("still frames need 2 to 8 keyframes")
+    if count > length:
+        raise ValueError("count exceeds the observation grid")
+    if count == length:
+        return tuple(range(length))
+    last = count - 1
+    return tuple((i * (length - 1) + last // 2) // last for i in range(count))
+
+
+def still_frames_records(cases: dict, *, picks=None, count: int | None = None,
+                         tabs: bool = False, guide: bool = False,
+                         numbered: bool | None = None, **options) -> list:
+    """Portable rich-Markdown still frames that replace tween/selection animation.
+
+    Returns ``[{"frames": {...}}]`` for ascii_artist's ``frames`` kind (2–8 panels).
+    Optional ``tabs`` marks one active label without Motion/Anime transitions;
+    ``guide`` uses native radios for hand-stepped walkthroughs. No Remotion,
+    Lottie, ``gif-series`` or property tween: panels are static side-by-side
+    stills (or a guide), each carrying a one-screen ``terminal`` of the values.
+    """
+    if type(tabs) is not bool or type(guide) is not bool:
+        raise ValueError("tabs and guide must be boolean")
+    if tabs and guide:
+        raise ValueError("tabs and guide cannot both be set")
+    if numbered is None:
+        numbered = not tabs and not guide
+    elif type(numbered) is not bool:
+        raise ValueError("numbered must be boolean")
+    chart = timeline_chart(cases, **options)
+    x_axis, y_axis = chart["axes"]["x"], chart["axes"]["y"]
+    series = chart["series"]
+    indices = _keyframe_indices(len(series[0]["x"]), picks, count)
+    panels = []
+    for index in indices:
+        t = series[0]["x"][index]
+        label = f'{t} {x_axis["unit"]}'.rstrip() if tabs or guide else (
+            f'{x_axis["label"]} {t} {x_axis["unit"]}'.rstrip())
+        lines = [f'{s["name"]}  {s["y"][index]} {y_axis["unit"]}'.rstrip() for s in series]
+        panels.append({
+            "label": label,
+            "terminal": {
+                "title": chart["title"],
+                "frames": [{"label": f'{x_axis["label"]} {t} {x_axis["unit"]}'.rstrip(),
+                            "lines": lines}],
+            },
+        })
+    record = {"title": chart["title"], "numbered": numbered, "frames": panels}
+    if tabs:
+        record["tabs"] = True
+    if guide:
+        record["guide"] = True
+    return [{"frames": record}]

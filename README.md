@@ -21,16 +21,16 @@
 python -S fluidfullspeedsimulation.py run E34 --jsonl daniell.jsonl
 ```
 
-`step` は無次元ステップであり秒ではない。`external_electrons` は累積電子パケット数でありアンペアではない。計算結果を再入力する図・HTML・独自の表示エンジンは追加しない。既存の動的 GIF はそのまま利用する。
+`step` は無次元ステップであり秒ではない。`external_electrons` は累積電子パケット数でありアンペアではない。計算結果を再入力する図・HTML・独自の表示エンジンは追加しない。既存の動的 GIF はそのまま利用する。時系列の比較はリッチMarkdownの静止投影（`multi-series` ＋手送り `terminal`、または 2〜8 枚の静止 `frames`）で足りる。Motion / Anime / Remotion / Lottie などのアニメーションエンジンや `gif-series` は使わない。
 
 ### 同じ時点の観測量と仮説の差を追う
 
-`timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。
+`timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ（手スクロールの静止画面。自動再生しない）。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。文書に載せるときは `timeline_records` が同じ投影を TOON 1 レコードずつ（`multi-series`、続けて各 `terminal`）に並べる。代表時点だけ並べるときは `still_frames_records` が ascii_artist の `frames`（2〜8 枚）を返す。`tabs=True` はラベル行のアクティブ印（遷移アニメなし）、`guide=True` はネイティブ radio の手送り。両方は同時に指定しない。
 
 ```python
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.organ_system_network import simulate_organ_network
-from fluidlib.timeline import timeline_views
+from fluidlib.timeline import still_frames_records, timeline_records, timeline_views
 
 cells = {kind: simulate_daniell_cell(kind, include_initial=True)["history"]
          for kind in ("none", "impermeable", "porous")}
@@ -43,7 +43,13 @@ runs = {name: simulate_organ_network(
 loss = timeline_views(runs, x="time_min", x_label="時刻", x_unit="min",
                       y=("plasma_amount", "tissue_amount"), label="体内量",
                       unit="モデル量", decrease=True, reference="移動のみ")
+# ホスト側で toon_format.dumps(item) を code_block(..., "toon") に載せる
+records = timeline_records(cells, y="cu2_cathode", label="銅極側の Cu²⁺", unit="パケット")
+stills = still_frames_records(cells, y="cu2_cathode", label="銅極側の Cu²⁺", unit="パケット",
+                              count=4, tabs=True)
 ```
+
+仮説の計画文まで同じ文書に載せるときは、[PSWB `hypothesis_records`](https://github.com/myon-bioinformatics/PySaiyanWeBoo/blob/main/pswlib/render_market.py) にデコード済みの `plan` と観測行、および `timeline=timeline_views` を渡す。計画の `blocks` のあとに上記と同じ `multi-series` / `terminal` が続く。描画・フェンス合成は Markdown / DRAgoWing / ascii_artist / RenderMarket の責務のまま。
 
 電池は各区画の個数を記録する。単一粒子の位置は推定しない。`include_initial=True` で反応前を含める。既定の E34 出力は従来通りステップ1から始まる。
 
