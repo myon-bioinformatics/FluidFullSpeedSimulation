@@ -4,6 +4,7 @@ import math
 import unittest
 
 from fluidlib.daniell_cell import simulate_daniell_cell
+from fluidlib.fluid_coupling import simulate_fluid_coupling
 from fluidlib.moniac_engine import Network
 from fluidlib.organ_system_network import simulate_organ_network
 from fluidlib.timeline import (
@@ -37,6 +38,21 @@ class TimelineTests(unittest.TestCase):
                          ["history"][0]["cu2_cathode"], 7)
         with self.assertRaises(ValueError):
             simulate_daniell_cell("none", include_initial=1)
+
+    def test_fluid_coupling_load_series_without_renderer(self):
+        histories = {
+            mode: simulate_fluid_coupling(mode, include_initial=True)["history"]
+            for mode in ("empty", "filled", "locked", "magnetic")
+        }
+        chart = timeline_chart(histories, y="load", label="負荷", unit="パケット")
+        self.assertEqual(chart["axes"]["x"]["unit"], "")
+        by_name = {s["name"]: s["y"] for s in chart["series"]}
+        self.assertEqual(by_name["empty"][-1], 0)
+        self.assertEqual(by_name["filled"][-1], 40)
+        self.assertEqual(by_name["locked"][-1], 80)
+        self.assertEqual(by_name["magnetic"][-1], 20)
+        self.assertTrue(all(y == 0 for y in by_name["empty"]))
+        self.assertLess(by_name["filled"][5], by_name["locked"][5])
 
     def test_exchange_clearance_and_production_are_distinct(self):
         cases = {name: simulate_organ_network(

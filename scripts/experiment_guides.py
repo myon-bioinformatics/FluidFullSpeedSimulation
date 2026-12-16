@@ -77,6 +77,8 @@ EXHIBITS = {
             "不透過膜では最初の2パケットで止まる。多孔質膜ではイオンが移動できるので、次のステップでも増える。横軸に実時間の設定はない。"),
     "E35": ("平均が同じでも到着は違う",
             "平均通過時間を4.8秒にそろえた腎血漿の模型である。片方は平均の半分を管の遅れに割り当てた。最初の到着と、半分が出るまでの時間を別々に比べよう。"),
+    "E36": ("油室があると遅れ、空だと届かない",
+            "同じ駆動パケットを空・油あり・ロック・磁気みなしで渡す。油ありだけ油室にたまり、ロックがいちばん早く負荷へ届く。3Dの継手形状は扱わない。"),
 }
 
 # Indices refer to default runs only. Adjacent samples bracket the transitions.
@@ -85,6 +87,7 @@ FOCUS = {
     "E13": (0, 181, 182, 183, 266, 267, 309), "E19": (0, 46, 47, 48, 49, 205),
     "E20": (0, 41, 42, 43, 44, 57, 200), "E28": (0, 28, 29, 30, 60, 239),
     "E34": (0, 1, 9, 19), "E35": (0, 9, 10, 11, 14, 17, 40, 240),
+    "E36": (0, 1, 4, 9, 19),
 }
 
 
@@ -136,7 +139,7 @@ def guide(keys, *, toon, read=observations):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("keys", nargs="*", metavar="E01…E35")
+    parser.add_argument("keys", nargs="*", metavar="E01…E36")
     parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
     if args.all and args.keys:
@@ -144,7 +147,7 @@ if __name__ == "__main__":
     if args.all:
         args.keys = list(EXHIBITS)
     if not args.keys or set(args.keys) - EXHIBITS.keys():
-        parser.error("choose --all or IDs from E01 to E35")
+        parser.error("choose --all or IDs from E01 to E36")
     import toon_format
 
     print(guide(args.keys, toon=toon_format), end="")
