@@ -21,15 +21,18 @@ def _sim_curzon_ahlborn_temp_sweep(duration_s: float = 1500.0, steps: int = 100,
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
+    root_cold = math.sqrt(tc)
     min_carnot_margin = float("inf")
     eta_ca = 0.0
     p_max = 0.0
     for step in range(n_steps + 1):
         th = th_min + ((th_max - th_min) * step) / n_steps
-        eta_c = 1.0 - (tc / th)
-        eta_ca = 1.0 - math.sqrt(tc / th)
-        p_max = 0.25 * kappa * ((math.sqrt(th) - math.sqrt(tc)) ** 2)
-        min_carnot_margin = min(min_carnot_margin, eta_c - eta_ca)
+        # Avoid subtracting rounded roots or nearly equal efficiencies.
+        root_hot = math.sqrt(th)
+        root_gap = (th - tc) / (root_hot + root_cold)
+        eta_ca = root_gap / root_hot
+        p_max = 0.25 * kappa * root_gap ** 2
+        min_carnot_margin = min(min_carnot_margin, eta_ca * (root_cold / root_hot))
         if step in sample_idx:
             samples.append({"t_hot_k": th, "curzon_ahlborn_efficiency": eta_ca, "max_power_w": p_max})
 
@@ -58,28 +61,6 @@ def _sim_betatron_orbit(duration_s: float = 0.005, steps: int = 200, sample_coun
         invariant_fn=lambda _t, y: y[0] - q * r0 * y[1],
         sample_count=sample_count,
     )
-
-
-def _sim_mrna_transcription(duration_s: float = 15000.0, steps: int = 300, sample_count: int = 0, **params: Any) -> dict[str, Any]:
-    km = validate_finite(params.get("transcription_rate_per_s", 0.05), "transcription_rate_per_s", nonnegative=True)
-    gm = validate_finite(params.get("mrna_decay_per_s", 0.002), "mrna_decay_per_s", positive=True)
-    kp = validate_finite(params.get("translation_rate_per_s", 0.2), "translation_rate_per_s", nonnegative=True)
-    gp = validate_finite(params.get("protein_decay_per_s", 0.0005), "protein_decay_per_s", positive=True)
-    res = run_generalized_rk4(
-        duration_s=duration_s,
-        steps=steps,
-        initial_state=(0.0, 0.0),
-        rhs=lambda _t, y: (
-            km - gm * y[0],
-            kp * y[0] - gp * y[1],
-        ),
-        state_names=("mrna_count", "protein_count"),
-        invariant_fn=lambda _t, _y: 0.0,
-        sample_count=sample_count,
-    )
-    res["steady_mrna"] = km / gm
-    res["steady_protein"] = (kp / gp) * (km / gm)
-    return res
 
 
 def _sim_renal_glucose_titration_sweep(duration_s: float = 5.0, steps: int = 100, sample_count: int = 0, **params: Any) -> dict[str, Any]:
@@ -176,7 +157,6 @@ def _sim_reynolds_velocity_sweep(duration_s: float = 0.1, steps: int = 100, samp
 EXAM_SIMS = {
     "curzon_ahlborn_temp_sweep": _sim_curzon_ahlborn_temp_sweep,
     "betatron_orbit_sim": _sim_betatron_orbit,
-    "mrna_transcription_sim": _sim_mrna_transcription,
     "renal_glucose_titration_sweep": _sim_renal_glucose_titration_sweep,
     "brunt_vaisala_oscillation_sim": _sim_brunt_vaisala_oscillation,
     "reynolds_velocity_sweep": _sim_reynolds_velocity_sweep,
