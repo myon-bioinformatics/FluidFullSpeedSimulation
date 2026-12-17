@@ -96,7 +96,8 @@ jobs:
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-stdlib-runtime.yml@main
     with:
       python-versions: '["3.12"]'
-      extra-runners: '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]'
+      # Keep macOS portability on the existing daily full run.
+      extra-runners: ${{ github.event_name == 'schedule' && github.event.schedule == '20 19 * * *' && '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]' || '[{"os":"windows-latest","python":"3.15"}]' }}
       commands: |
         python -S -m unittest discover -s tests -v
         python -S ffss.py run E01
