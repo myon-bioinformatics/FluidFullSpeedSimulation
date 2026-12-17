@@ -1189,3 +1189,15 @@ payload を返します。時間に直接依存するハザードや決定論的
 遺伝学的な合祖率・系譜構成は SSIS、グラフは ONTO、集計と評価は SakAnalytics /
 PythDRagoras の責務です。乱数自体は `random.Random` を使い、独自実装しません。
 
+
+### 実験と観測条件の階層図
+
+`scripts.experiment_guides.experiment_graph(["E04", "E05"])` は、選択した実験と
+物理量・単位・条件名を既存の観測定義から取り出す。辺は実験と条件の所属を示す。
+実験の再計算は行わない。測定値と時系列は従来のガイドで確認できる。
+
+ホスト側で `graph = experiment_graph(keys)` を作り、`dragowing.archify_tree(**graph)`
+または `dragowing.graph_figure(**graph)` に渡す。前者は既存の `toon_format.dumps`
+と `loads` で往復できる。復号したオブジェクトは PSWB の `mount_html` から
+[archify-svg.mjs](https://github.com/myon-bioinformatics/MAKIMONO/pull/376) の
+`renderDiagram` に渡す。FFSS 自体にはブラウザ依存を追加しない。

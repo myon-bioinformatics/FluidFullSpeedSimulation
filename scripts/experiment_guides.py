@@ -1,7 +1,7 @@
 """Compose rich Markdown from FFSS observation records."""
 import argparse
 
-from fluidlib.experiment_observations import observations, series_inputs
+from fluidlib.experiment_observations import MEASUREMENTS, observations, series_inputs
 from fluidlib.timeline import guide_views
 
 
@@ -113,9 +113,29 @@ def exhibit(key, runs, *, toon):
     ])
 
 
-def guide(keys, *, toon, read=observations):
-    if not keys or len(set(keys)) != len(keys):
+def _check_keys(keys):
+    if not keys or len(set(keys)) != len(keys) or set(keys) - EXHIBITS.keys():
         raise ValueError("select distinct experiment IDs")
+
+
+def experiment_graph(keys):
+    """Project experiment → quantity → case labels for DRAW without running simulations."""
+    _check_keys(keys)
+    labels = {"root": "FFSS"}
+    edges = []
+    for key in keys:
+        quantity, unit, sources = MEASUREMENTS[key]
+        labels[key] = f"{key} {quantity}" + (f"（{unit}）" if unit else "")
+        edges.append(["root", key])
+        for i, (name, *_) in enumerate(sources):
+            child = f"{key}_{i}"
+            labels[child] = name
+            edges.append([key, child])
+    return {"title": "実験と観測条件", "nodes": list(labels), "edges": edges, "node_labels": labels}
+
+
+def guide(keys, *, toon, read=observations):
+    _check_keys(keys)
     sections = [exhibit(k, read(k), toon=toon) for k in keys]
     selection = ["--all"] if list(keys) == list(EXHIBITS) else keys
     command = (

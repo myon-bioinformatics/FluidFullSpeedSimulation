@@ -7,7 +7,7 @@ import ffss as ff
 from fluidlib import timeline
 from fluidlib.experiment_observations import MEASUREMENTS, observations
 from fluidlib.simulation_inputs import sample_indices
-from scripts.experiment_guides import EXHIBITS, exhibit, guide
+from scripts.experiment_guides import EXHIBITS, exhibit, experiment_graph, guide
 
 
 def figures(source):
@@ -15,6 +15,20 @@ def figures(source):
 
 
 class ExperimentGuideTests(unittest.TestCase):
+    def test_experiment_graph_keeps_conditions_distinct(self):
+        for key, (quantity, unit, sources) in MEASUREMENTS.items():
+            graph = experiment_graph([key])
+            labels = graph["node_labels"]
+            self.assertEqual(graph["nodes"], list(labels))
+            self.assertEqual(graph["edges"][0], ["root", key])
+            self.assertIn(quantity, labels[key])
+            self.assertIn(unit, labels[key])
+            self.assertEqual([(parent, labels[child]) for parent, child in graph["edges"][1:]],
+                             [(key, source[0]) for source in sources])
+        for keys in ([], ["E01", "E01"], ["unknown"]):
+            with self.assertRaises(ValueError):
+                experiment_graph(keys)
+
     def test_catalog_and_summary_experiments(self):
         self.assertEqual(set(EXHIBITS), set(ff.EXPERIMENTS))
         self.assertEqual(set(MEASUREMENTS), set(EXHIBITS))
