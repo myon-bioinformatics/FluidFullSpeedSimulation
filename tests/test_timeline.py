@@ -14,9 +14,11 @@ from fluidlib.timeline import (
     guide_views,
     layout_compare_records,
     state_frames_records,
+    state_transition_area_records,
     still_frames_records,
     timeline_chart,
     timeline_records,
+    transition_area_records,
     timeline_views,
 )
 
@@ -209,6 +211,45 @@ class TimelineTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 bento_records(cases, title="同一時点", **bad)
+
+    def test_transition_area_pairs_timeline_and_gif_timed_frames(self):
+        rows = [{"step": i, "n": 10 - i} for i in range(9)]
+        opts = dict(y="n", label="残量", unit="個")
+        records = transition_area_records({"A": rows}, **opts, picks=(0, 4, 8), delay_ms=180)
+        self.assertEqual([set(item) for item in records], [{"multi-series"}, {"frames"}])
+        self.assertEqual(records[0]["multi-series"], timeline_chart({"A": rows}, **opts))
+        panel = records[1]["frames"]
+        self.assertEqual(panel["guide"], True)
+        self.assertEqual([f["label"] for f in panel["frames"]], ["0", "4", "8"])
+        self.assertEqual([f["duration_ms"] for f in panel["frames"]], [180, 180, 180])
+        self.assertEqual(panel["frames"][1]["terminal"]["frames"][0]["lines"], ["A  6 個"])
+        tabs = transition_area_records({"A": rows}, **opts, count=2, delay_ms=90,
+                                       tabs=True, guide=False, body="checklist")
+        self.assertEqual(tabs[1]["frames"]["tabs"], True)
+        self.assertEqual([f["duration_ms"] for f in tabs[1]["frames"]["frames"]], [90, 90])
+        for bad in (dict(picks=(0, 4), tabs=True, guide=True),
+                    dict(picks=(0, 4), tabs=False, guide=False),
+                    dict(picks=(0, 4), delay_ms=0),
+                    dict(picks=(0,))):
+            with self.assertRaises(ValueError):
+                transition_area_records({"A": rows}, **opts, **bad)
+
+    def test_state_transition_area_keeps_one_viewport_with_gif_delay(self):
+        states = {"開": {"水位": 4, "流量": 2}, "閉": {"水位": 4, "流量": 0}}
+        records = state_transition_area_records(states, title="弁", unit="個", delay_ms=180)
+        self.assertEqual(list(records[0]), ["frames"])
+        panel = records[0]["frames"]
+        self.assertEqual(panel["guide"], True)
+        self.assertEqual([f["label"] for f in panel["frames"]], ["開", "閉"])
+        self.assertEqual([f["duration_ms"] for f in panel["frames"]], [180, 180])
+        tabs = state_transition_area_records(states, title="弁", unit="個", delay_ms=50,
+                                             tabs=True, guide=False)
+        self.assertEqual(tabs[0]["frames"]["tabs"], True)
+        self.assertEqual([f["duration_ms"] for f in tabs[0]["frames"]["frames"]], [50, 50])
+        for bad in (dict(tabs=True, guide=True), dict(tabs=False, guide=False),
+                    dict(delay_ms=0)):
+            with self.assertRaises(ValueError):
+                state_transition_area_records(states, title="弁", unit="個", **bad)
 
     def test_layout_compare_keeps_column_and_list_without_morph(self):
         cases = {
