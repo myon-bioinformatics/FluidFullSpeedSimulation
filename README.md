@@ -207,6 +207,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [連結物体の折り返しとダニエル電池の状態変化](docs/timeline-guides.md)も、同じ計算結果からGIF・比較表・手動で切り替える図を生成する。
 
+[留数定理のつくりかた](docs/residue-theorem.md) は円周積分の数値受け入れと、導出段階の静止投影（`spatial`・番号付き `card-board`・手送り `guide`・`compare`）を載せる。アニメーションエンジンは使わない。[生成スクリプト](scripts/residue_theorem.py) ｜ [回帰テスト](tests/test_residue_theorem.py) ｜ [GIF不要原稿](docs/residue-theorem-rich.md)
+
 ## 🎞️ デモ（場面ごとに GIF 1 枚）
 
 `draw` の場面を既定の引数で 1 枚ずつ。断面図は 16 段・40 時刻（最初と最後で一息。往復する 🫀 D24 は 1 コマの秒を揃えて 90 時刻）、ドット絵は `draw --view files` と同じ。🕰️ は同じ場面を時空図（横 = 列、縦 = 時刻）で見たもの。
