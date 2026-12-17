@@ -39,6 +39,7 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | トグル・ミュート・錠の ON/OFF | `state_frames_records`（両端だけ） |
 | A/B のスワイプ対比・勝敗ピル | `compare_records` / `case_compare_records`（両側を同時に残す） |
 | ステージ連動ハイライト（サイドバー＋カード） | `guide` / `tabs`（1 ステージをアクティブ印）＋指標は `bento` |
+| 共有住所バーで rank0〜4 を同時ハイライト（添字を数える UI） | `shared_address_records`（`guide` / `tabs` で住所を手送り。各 rank は必要な添字だけ読む）＋同一住所の `shared_address_bento_records` |
 | コンテキスト端末ログの点滅更新 | 手送り `terminal`（自動スクロールしない） |
 | Remotion / Motion Canvas / Manim のタイムライン再生 | `still_frames_records`（`guide`）＋任意で `durations_ms` メタデータ |
 | Lottie / Anime / Tween / Ola のプロパティ補間 | 観測点をそのまま書く（補間・中割りはしない） |
@@ -75,7 +76,7 @@ FFSS の既定の記録から系列を選ぶ。E09 はセル種別から集計�
 
 ### 同じ時点の観測量と仮説の差を追う
 
-`timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ（手スクロールの静止画面。自動再生しない）。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。文書に載せるときは `timeline_records` が同じ投影を TOON 1 レコードずつ（`multi-series`、続けて各 `terminal`）に並べる。代表時点だけ並べるときは `still_frames_records` が ascii_artist の `frames`（2〜8 枚）を返す。`tabs=True` はラベル行のアクティブ印（遷移アニメなし）、`guide=True` はネイティブ radio の手送り。両方は同時に指定しない。`body="checklist"` でチェックリスト本文、`durations_ms` でコマごとの意図した表示時間（自動再生はしない）を付けられる。名前付きの離散状態（開/閉など）は `state_frames_records` が同じ `frames` 形で両状態を残す。複数指標を 1 時点で並べるときは `bento_records` が ascii_artist の `bento` を返す。カラム表示とリスト表示を比べるときは `layout_compare_records` が両レイアウトの `bento` を返す（モーフしない）。二条件の勝敗対比は `compare_records` / `case_compare_records` が ascii_artist の `compare` を返す。番号付きの区分ポスターは `card_board_records`（凡例・区分・用途バッジ）または観測1時点の `case_card_board_records` が ascii_artist の `card-board` を返す。区分フィルタの代わりに `card_board_group_records`、格子／行の切替の代わりに `card_board_layout_compare_records` を使う。タイムライン図と GIF 対応の静止コマを同じ表示領域向けに出すときは `transition_area_records`（`multi-series` ＋ `durations_ms` 付き `frames`）または名前付き状態の `state_transition_area_records`（1 つの `frames` に順序と GIF 間隔メタデータを載せる）。実験ガイド用の `guide_views` は既定で `guide` コマ送り、`tabs=True` でタブ印に切り替えられる。
+`timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ（手スクロールの静止画面。自動再生しない）。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。文書に載せるときは `timeline_records` が同じ投影を TOON 1 レコードずつ（`multi-series`、続けて各 `terminal`）に並べる。代表時点だけ並べるときは `still_frames_records` が ascii_artist の `frames`（2〜8 枚）を返す。`tabs=True` はラベル行のアクティブ印（遷移アニメなし）、`guide=True` はネイティブ radio の手送り。両方は同時に指定しない。`body="checklist"` でチェックリスト本文、`durations_ms` でコマごとの意図した表示時間（自動再生はしない）を付けられる。名前付きの離散状態（開/閉など）は `state_frames_records` が同じ `frames` 形で両状態を残す。複数指標を 1 時点で並べるときは `bento_records` が ascii_artist の `bento` を返す。カラム表示とリスト表示を比べるときは `layout_compare_records` が両レイアウトの `bento` を返す（モーフしない）。二条件の勝敗対比は `compare_records` / `case_compare_records` が ascii_artist の `compare` を返す。番号付きの区分ポスターは `card_board_records`（凡例・区分・用途バッジ）または観測1時点の `case_card_board_records` が ascii_artist の `card-board` を返す。区分フィルタの代わりに `card_board_group_records`、格子／行の切替の代わりに `card_board_layout_compare_records` を使う。一つの共有住所（`i,j,k,…`）でスカラー〜高階まで同時に指す見せ方は `shared_address_records`（住所の手送り）と `shared_address_bento_records`（同一住所の rank カード）。各 rank は宣言した添字だけを読む。タイムライン図と GIF 対応の静止コマを同じ表示領域向けに出すときは `transition_area_records`（`multi-series` ＋ `durations_ms` 付き `frames`）または名前付き状態の `state_transition_area_records`（1 つの `frames` に順序と GIF 間隔メタデータを載せる）。同期ハイライトや再生ループは書かない。実験ガイド用の `guide_views` は既定で `guide` コマ送り、`tabs=True` でタブ印に切り替えられる。
 
 ```python
 from fluidlib.daniell_cell import simulate_daniell_cell
@@ -83,9 +84,10 @@ from fluidlib.fluid_coupling import simulate_fluid_coupling
 from fluidlib.organ_system_network import simulate_organ_network
 from fluidlib.timeline import (
     bento_records, card_board_records, case_card_board_records, case_compare_records,
-    compare_records, layout_compare_records, state_frames_records,
-    state_transition_area_records, still_frames_records, timeline_records,
-    timeline_views, transition_area_records,
+    compare_records, layout_compare_records, shared_address_bento_records,
+    shared_address_records,
+    state_frames_records, state_transition_area_records, still_frames_records,
+    timeline_records, timeline_views, transition_area_records,
 )
 
 cells = {kind: simulate_daniell_cell(kind, include_initial=True)["history"]
@@ -157,6 +159,18 @@ catalog = case_card_board_records(
         {"label": "外部回路を通らない／止まる", "ids": ("none", "impermeable")},
         {"label": "毎回増える", "ids": ("porous",)},
     ))
+# 共有住所で rank0〜2 を同時に指す（同期ハイライトの代わりに手送り）
+ranks = {
+    "a": {"indices": (), "values": 7},
+    "v_i": {"indices": ("i",), "values": (3, 4, -1)},
+    "M_ij": {"indices": ("i", "j"), "values": ((1, 2, 3, 4), (5, 6, 7, 8), (9, 10, 11, 12))},
+}
+address_guide = shared_address_records(
+    ranks, title="一つの住所",
+    addresses={"例1": {"i": 2, "j": 3}, "例2": {"i": 3, "j": 1}},
+    guide=True)
+address_board = shared_address_bento_records(
+    ranks, title="例1の各 rank", address={"i": 2, "j": 3}, columns=3)
 ```
 
 仮説の計画文まで同じ文書に載せるときは、[PSWB `hypothesis_records`](https://github.com/myon-bioinformatics/PySaiyanWeBoo/blob/main/pswlib/render_market.py) にデコード済みの `plan` と観測行、および `timeline=timeline_views` を渡す。計画の `blocks` のあとに上記と同じ `multi-series` / `terminal` が続く。描画・フェンス合成は Markdown / DRAgoWing / ascii_artist / RenderMarket の責務のまま。
@@ -1174,3 +1188,4 @@ RL は `(R/L) * dt <= 1`、2 段 RC は `((1/R1 + 1/R2)/C1 + 1/(R2*C2)) * dt <= 
 payload を返します。時間に直接依存するハザードや決定論的な予約イベントには未対応です。
 遺伝学的な合祖率・系譜構成は SSIS、グラフは ONTO、集計と評価は SakAnalytics /
 PythDRagoras の責務です。乱数自体は `random.Random` を使い、独自実装しません。
+

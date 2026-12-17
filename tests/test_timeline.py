@@ -17,6 +17,8 @@ from fluidlib.timeline import (
     compare_records,
     guide_views,
     layout_compare_records,
+    shared_address_bento_records,
+    shared_address_records,
     state_frames_records,
     state_transition_area_records,
     still_frames_records,
@@ -255,6 +257,77 @@ class TimelineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 state_transition_area_records(states, title="弁", unit="個", **bad)
 
+    def test_shared_address_keeps_ranks_without_sync_highlight(self):
+        matrix = ((1, -2, 3, 4), (5, 6, -7, 8), (9, 10, 11, -12))
+        cube = tuple(
+            tuple(tuple(100 * i + 10 * j + k for k in (1, 2)) for j in (1, 2, 3, 4))
+            for i in (1, 2, 3))
+        hyper = tuple(
+            tuple(
+                tuple(tuple(1000 * i + 100 * j + 10 * k + l for l in (1, 2, 3))
+                      for k in (1, 2))
+                for j in (1, 2, 3, 4))
+            for i in (1, 2, 3))
+        ranks = {
+            "a": {"indices": (), "values": 7},
+            "v_i": {"indices": ("i",), "values": (3, 4, -1)},
+            "M_ij": {"indices": ("i", "j"), "values": matrix},
+            "A_ijk": {"indices": ("i", "j", "k"), "values": cube},
+            "B_ijkl": {"indices": ("i", "j", "k", "l"), "values": hyper},
+        }
+        addresses = {
+            "共有1": {"i": 2, "j": 3, "k": 1, "l": 1},
+            "lだけ": {"i": 2, "j": 3, "k": 1, "l": 2},
+        }
+        records = shared_address_records(
+            ranks, title="一つの住所", addresses=addresses, unit="量", guide=True)
+        panel = records[0]["frames"]
+        self.assertEqual(panel["guide"], True)
+        self.assertEqual([f["label"] for f in panel["frames"]], ["共有1", "lだけ"])
+        first = [item["label"] for item in panel["frames"][0]["checklist"]["sections"][0]["items"]]
+        second = [item["label"] for item in panel["frames"][1]["checklist"]["sections"][0]["items"]]
+        self.assertEqual(first[:4], ["i  2", "j  3", "k  1", "l  1"])
+        self.assertEqual(second[:4], ["i  2", "j  3", "k  1", "l  2"])
+        self.assertEqual(first[4:],
+                         ["a  7 量", "v_i  4 量", "M_ij  -7 量", "A_ijk  231 量", "B_ijkl  2311 量"])
+        self.assertEqual(second[4:],
+                         ["a  7 量", "v_i  4 量", "M_ij  -7 量", "A_ijk  231 量", "B_ijkl  2312 量"])
+        # Only l and the 4-tensor change; lower ranks ignore l.
+        self.assertEqual([line for line in first if not line.startswith(("l  ", "B_ijkl "))],
+                         [line for line in second if not line.startswith(("l  ", "B_ijkl "))])
+        board = shared_address_bento_records(
+            ranks, title="共有1の各 rank", address=addresses["共有1"], unit="量",
+            columns=2, narrow=1)
+        cards = board[0]["bento"]["cards"]
+        self.assertEqual([c["id"] for c in cards], list(ranks))
+        self.assertEqual(board[0]["bento"]["columns"], 2)
+        self.assertEqual(cards[0]["body"]["checklist"]["sections"][0]["items"],
+                         [{"label": "選択  7 量", "state": "info"},
+                          {"label": "成分数  1", "state": "info"}])
+        self.assertEqual(cards[2]["body"]["checklist"]["sections"][0]["heading"],
+                         "M_ij(i=2 j=3)")
+        self.assertEqual(cards[-1]["body"]["checklist"]["sections"][0]["items"][1],
+                         {"label": "成分数  72", "state": "info"})
+        for bad in (
+            dict(ranks={}, addresses=addresses),
+            dict(ranks=ranks, addresses={"だけ": addresses["共有1"]}),
+            dict(ranks=ranks, addresses={"a": {"i": 1, "j": 1, "k": 1, "l": 1},
+                                         "b": {"i": 1, "j": 1, "k": 1}}),
+            dict(ranks={"i": {"indices": (), "values": 1}},
+                 addresses={"a": {"i": 1}, "b": {"i": 1}}),
+            dict(ranks=ranks, addresses={"a": {"i": 0, "j": 1, "k": 1, "l": 1},
+                                         "b": {"i": 1, "j": 1, "k": 1, "l": 1}}),
+            dict(ranks={**ranks, "v_i": {"indices": ("i",), "values": (1, 2)}},
+                 addresses={"a": {"i": 1, "j": 1, "k": 1, "l": 1},
+                            "b": {"i": 3, "j": 1, "k": 1, "l": 1}}),
+            dict(ranks={**ranks, "v_i": {"indices": ("i", "z"), "values": matrix}},
+                 addresses=addresses),
+        ):
+            with self.assertRaises(ValueError):
+                shared_address_records(title="一つの住所", **bad)
+        with self.assertRaises(ValueError):
+            shared_address_bento_records(ranks, title="x", address={"i": 9, "j": 1, "k": 1, "l": 1})
+
     def test_layout_compare_keeps_column_and_list_without_morph(self):
         cases = {
             "A": [{"step": i, "n": 10 - i, "m": i} for i in range(5)],
@@ -441,3 +514,4 @@ class TimelineTests(unittest.TestCase):
                 card_board_records(**bad)
         with self.assertRaises(ValueError):
             case_card_board_records(cases, title="残量板", y="n", label="残量", unit="個", pick=9)
+
