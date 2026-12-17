@@ -304,15 +304,55 @@ def bento_records(cases: dict, *, title: str, panels, x: str = "step",
     return [{"bento": record}]
 
 
-def guide_views(cases: dict, *, picks=None, **options) -> dict:
-    """Validate once, then use the same raw observations in the plot, table and guide."""
+def layout_compare_records(cases: dict, *, title: str, panels, column_columns: int | None = None,
+                           narrow: int | None = None, column_label: str = "カラム",
+                           list_label: str = "リスト", **options) -> list:
+    """Both column and list bentos as still records instead of a morphing view toggle.
+
+    Emits two ``bento`` records: a multi-column board and a single-column list.
+    Labels stay in the titles; nothing crossfades or stretches between layouts.
+    ``column_columns`` defaults to ``min(len(panels), 6)`` (at least 2 when there
+    are two or more panels).
+    """
+    if not isinstance(column_label, str) or not column_label.strip():
+        raise ValueError("column_label must be nonempty text")
+    if not isinstance(list_label, str) or not list_label.strip():
+        raise ValueError("list_label must be nonempty text")
+    if not isinstance(panels, (list, tuple)) or not 1 <= len(panels) <= 16:
+        raise ValueError("bento needs 1 to 16 panels")
+    if column_columns is None:
+        column_columns = min(max(len(panels), 2 if len(panels) >= 2 else 1), 6)
+    column = bento_records(
+        cases, title=f"{title}（{column_label}）", panels=panels,
+        columns=column_columns, narrow=narrow, **options)
+    listed = bento_records(
+        cases, title=f"{title}（{list_label}）", panels=panels, columns=1, **options)
+    return [*column, *listed]
+
+
+def guide_views(cases: dict, *, picks=None, tabs: bool = False, guide: bool | None = None,
+                body: str = "checklist", durations_ms=None, **options) -> dict:
+    """Validate once, then use the same raw observations in the plot, table and guide.
+
+    ``tabs`` and ``guide`` select still-frame chrome (mutually exclusive; default
+    is the hand-stepped guide). Passing ``tabs=True`` turns the guide off unless
+    ``guide`` is set explicitly. ``body`` and ``durations_ms`` pass through as
+    static metadata — nothing autoplays.
+    """
+    if type(tabs) is not bool:
+        raise ValueError("tabs must be boolean")
+    if guide is None:
+        guide = not tabs
+    elif type(guide) is not bool:
+        raise ValueError("guide must be boolean")
     chart = timeline_chart(cases, **options)
     series = chart["series"]
     grid = series[0]["x"]
     n = len(grid)
     if picks is None:
         picks = sorted(sample_indices(n - 1, 6))
-    frames = _chart_frames(chart, picks=picks, guide=True, body="checklist")[0]
+    frames = _chart_frames(chart, picks=picks, tabs=tabs, guide=guide, body=body,
+                           durations_ms=durations_ms)[0]
     indices = sorted(sample_indices(n - 1, 81).union(picks))
     points = [{**s, "mode": "markers", **{a: [s[a][i] for i in indices] for a in ("x", "y")}}
               for s in series]

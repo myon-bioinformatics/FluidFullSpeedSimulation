@@ -9,6 +9,8 @@ from fluidlib.moniac_engine import Network
 from fluidlib.organ_system_network import simulate_organ_network
 from fluidlib.timeline import (
     bento_records,
+    guide_views,
+    layout_compare_records,
     state_frames_records,
     still_frames_records,
     timeline_chart,
@@ -205,3 +207,54 @@ class TimelineTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 bento_records(cases, title="同一時点", **bad)
+
+    def test_layout_compare_keeps_column_and_list_without_morph(self):
+        cases = {
+            "A": [{"step": i, "n": 10 - i, "m": i} for i in range(5)],
+            "B": [{"step": i, "n": i, "m": 2 * i} for i in range(5)],
+        }
+        panels = (
+            {"id": "level", "y": "n", "label": "残量", "unit": "個"},
+            {"id": "moved", "y": "m", "label": "移動量", "unit": "個"},
+        )
+        records = layout_compare_records(
+            cases, title="同一時点", panels=panels, pick=2, narrow=1)
+        self.assertEqual([set(item) for item in records], [{"bento"}, {"bento"}])
+        column, listed = (item["bento"] for item in records)
+        self.assertEqual(column["title"], "同一時点（カラム）")
+        self.assertEqual(listed["title"], "同一時点（リスト）")
+        self.assertEqual(column["columns"], 2)
+        self.assertEqual(listed["columns"], 1)
+        self.assertEqual(column["narrow"], {"columns": 1})
+        self.assertNotIn("narrow", listed)
+        self.assertEqual([c["id"] for c in column["cards"]], ["level", "moved"])
+        self.assertEqual(column["cards"][0]["body"], listed["cards"][0]["body"])
+        named = layout_compare_records(
+            cases, title="板", panels=panels[:1], column_label="格子", list_label="縦並び")
+        self.assertEqual(named[0]["bento"]["title"], "板（格子）")
+        self.assertEqual(named[1]["bento"]["title"], "板（縦並び）")
+        self.assertEqual(named[0]["bento"]["columns"], 1)
+        for bad in (
+            dict(panels=[]),
+            dict(panels=panels, column_label=""),
+            dict(panels=panels, list_label=" "),
+            dict(panels=panels, column_columns=0),
+        ):
+            with self.assertRaises(ValueError):
+                layout_compare_records(cases, title="同一時点", **bad)
+
+    def test_guide_views_share_chart_table_and_still_chrome(self):
+        rows = [{"step": i, "n": 10 - i} for i in range(9)]
+        views = guide_views({"A": rows}, y="n", label="残量", unit="個", picks=(0, 4, 8))
+        self.assertEqual(views["total"], 9)
+        self.assertEqual(views["frames"]["frames"]["guide"], True)
+        self.assertEqual([f["label"] for f in views["frames"]["frames"]["frames"]],
+                         ["0", "4", "8"])
+        self.assertEqual(views["rows"], [(0, 10), (4, 6), (8, 2)])
+        self.assertEqual(len(views["chart"]["series"][0]["x"]), 9)
+        tabs = guide_views({"A": rows}, y="n", label="残量", unit="個", picks=(0, 8), tabs=True)
+        self.assertEqual(tabs["frames"]["frames"]["tabs"], True)
+        self.assertNotIn("guide", tabs["frames"]["frames"])
+        with self.assertRaises(ValueError):
+            guide_views({"A": rows}, y="n", label="残量", unit="個", picks=(0, 8),
+                        tabs=True, guide=True)
