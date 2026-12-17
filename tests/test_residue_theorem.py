@@ -61,6 +61,17 @@ class ResidueTheoremSimTests(unittest.TestCase):
 
 
 class ResidueTheoremDocsTests(unittest.TestCase):
+    def test_markdown_roundoff_is_stable_without_hiding_larger_errors(self) -> None:
+        source = DOC.read_text(encoding="utf-8")
+        res = observations()
+        for error in (0.0, 4.967e-16, 4.988e-16, 9.999e-13):
+            with self.subTest(error=error):
+                self.assertEqual(report(source, dict(res, holomorphic_integral_abs=error)), source)
+        for error in (1e-12, 1.25e-9):
+            with self.subTest(error=error):
+                self.assertIn(f"| 正則 z² の |∫| | {error:.3e} |",
+                              report(source, dict(res, holomorphic_integral_abs=error)))
+
     def test_published_markdown_matches_observations(self) -> None:
         source = DOC.read_text(encoding="utf-8")
         res = observations()
@@ -68,8 +79,8 @@ class ResidueTheoremDocsTests(unittest.TestCase):
         self.assertIn("留数定理", source)
         self.assertNotIn("gif-series", source)
         for row in (
-            f"| 正則 z² の |∫| | {res['holomorphic_integral_abs']:.3e} |",
-            f"| 複数極の |∫ − 2πi Σ Res| | {res['residue_theorem_error']:.3e} |",
+            "| 正則 z² の |∫| | `< 1e-12` |",
+            "| 複数極の |∫ − 2πi Σ Res| | `< 1e-12` |",
         ):
             self.assertIn(row, source)
 
