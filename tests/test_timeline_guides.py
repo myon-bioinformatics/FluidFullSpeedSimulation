@@ -28,6 +28,8 @@ class TimelineGuideTests(unittest.TestCase):
         for name in ("chain-return.gif", "cell-transfer.gif"):
             self.assertIn(f"]({name})", source)
             self.assertEqual(DOC.with_name(name).read_bytes()[:6], b"GIF89a")
+        self.assertEqual(list(blocks["cell-board"][1]), ["bento"])
+        self.assertEqual(list(blocks["cell-compare"][1]), ["compare"])
 
     def test_rich_markdown_uses_observed_points_and_keeps_frames_in_order(self):
         chain, cases = observations()
@@ -37,7 +39,7 @@ class TimelineGuideTests(unittest.TestCase):
         self.assertNotIn(".gif)", output)
         self.assertIn("| 20 | 0 | 2 | 80 |", output)
         records = [json.loads(part.split("```")[0]) for part in output.split("```toon\n")[1:]]
-        self.assertEqual(len(records), 4)
+        self.assertEqual(len(records), 6)
         spatial = records[0]["spatial"]
         self.assertEqual(spatial["anchors"], {
             "先頭": chain[9]["nodes"][0], "往路の末尾": chain[9]["nodes"][-1],
@@ -50,6 +52,8 @@ class TimelineGuideTests(unittest.TestCase):
         for have, original in zip(records[2]["multi-series"]["series"], chart["series"], strict=True):
             self.assertEqual(have, dict(original, mode="markers"))
         self.assertEqual(records[3], blocks["cell"][1])
+        self.assertEqual(records[4], blocks["cell-board"][1])
+        self.assertEqual(records[5], blocks["cell-compare"][1])
 
     @unittest.skipUnless(find_spec("toon_format") and find_spec("draglib"), "publication checkouts")
     def test_published_figures(self):
@@ -59,7 +63,9 @@ class TimelineGuideTests(unittest.TestCase):
         chain, cases = observations()
         blocks, chart = sections(chain, cases)
         source = DOC.read_text(encoding="utf-8")
-        for part, (_, record) in zip(source.split("```toon\n")[1:], blocks.values(), strict=True):
+        expected = [blocks["chain"][1], blocks["cell"][1],
+                    blocks["cell-board"][1], blocks["cell-compare"][1]]
+        for part, record in zip(source.split("```toon\n")[1:], expected, strict=True):
             self.assertEqual(toon_format.loads(part.split("```")[0]), record)
         from dragowing import spatial_figure
 

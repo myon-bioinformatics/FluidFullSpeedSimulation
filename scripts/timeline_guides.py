@@ -4,7 +4,10 @@ from pathlib import Path
 
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.link_chain import simulate_link_chain, snake_wave_path
-from fluidlib.timeline import state_frames_records, still_frames_records, timeline_chart
+from fluidlib.timeline import (
+    bento_records, case_compare_records, state_frames_records, still_frames_records,
+    timeline_chart,
+)
 
 DOC = Path(__file__).resolve().parents[1] / "docs/timeline-guides.md"
 
@@ -32,25 +35,45 @@ def sections(chain, cases):
     chart = timeline_chart(cases, **options)
     cell_rows = [f"| {i} | " + " | ".join(str(s["y"][i]) for s in chart["series"]) + " |"
                  for i in picks]
+    board = bento_records(
+        cases, title="最終ステップの電子累計",
+        panels=({"id": "electrons", "y": "external_electrons",
+                 "label": "外部回路を通った電子の累計", "unit": "パケット", "tone": "accent"},),
+        columns=1)
+    duel = case_compare_records(
+        cases, title="膜なしと多孔質（最終ステップ）",
+        left="隔膜なし", right="多孔質膜",
+        left_tone="danger", left_verdict="移動なし",
+        right_tone="success", right_verdict="移動あり",
+        **options)
     return {
         "chain": (chain_rows, state_frames_records(states, title="両端の座標", guide=True)[0]),
         "cell": (cell_rows, still_frames_records(cases, picks=picks, guide=True, **options)[0]),
+        "cell-board": (None, board[0]),
+        "cell-compare": (None, duel[0]),
     }, chart
+
+
+def _replace_tag(source, tag, body):
+    start, end = f"<!-- {tag} -->", f"<!-- /{tag} -->"
+    before, rest = source.split(start)
+    _, after = rest.split(end)
+    return f"{before}{start}\n{body}\n{end}{after}"
 
 
 def report(source, blocks, *, toon=None):
     for key, (rows, record) in blocks.items():
-        for suffix, body in [("rows", "\n".join(rows)),
-                             ("figure", None if toon is None else f"```toon\n{toon.dumps(record)}\n```")]:
-            if body is None:
-                continue
-            tag = f"{key}-{suffix}"
-            start, end = f"<!-- {tag} -->", f"<!-- /{tag} -->"
+        if rows is not None:
+            tag = f"{key}-rows"
+            start = f"<!-- {tag} -->"
             before, rest = source.split(start)
-            old, after = rest.split(end)
-            if suffix == "rows":
-                body = "\n".join([*old.strip().splitlines()[:2], body])
-            source = f"{before}{start}\n{body}\n{end}{after}"
+            old, after = rest.split(f"<!-- /{tag} -->")
+            body = "\n".join([*old.strip().splitlines()[:2], *rows])
+            source = f"{before}{start}\n{body}\n<!-- /{tag} -->{after}"
+        if toon is None:
+            continue
+        tag = key if key in ("cell-board", "cell-compare") else f"{key}-figure"
+        source = _replace_tag(source, tag, f"```toon\n{toon.dumps(record)}\n```")
     return source
 
 
@@ -70,10 +93,7 @@ def rich_markdown(source, chain, blocks, chart, *, toon):
     cell_chart = {**chart, "series": [{**series, "mode": "markers"} for series in chart["series"]]}
     views = (("chain", {"spatial": chain_view}), ("cell", {"multi-series": cell_chart}))
     for key, record in views:
-        tag = f"{key}-preview"
-        before, rest = source.split(f"<!-- {tag} -->")
-        _, after = rest.split(f"<!-- /{tag} -->")
-        source = f"{before}```toon\n{toon.dumps(record)}\n```{after}"
+        source = _replace_tag(source, f"{key}-preview", f"```toon\n{toon.dumps(record)}\n```")
     return report(source, blocks, toon=toon)
 
 

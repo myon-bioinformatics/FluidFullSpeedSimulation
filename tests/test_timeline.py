@@ -9,6 +9,8 @@ from fluidlib.moniac_engine import Network
 from fluidlib.organ_system_network import simulate_organ_network
 from fluidlib.timeline import (
     bento_records,
+    case_compare_records,
+    compare_records,
     guide_views,
     layout_compare_records,
     state_frames_records,
@@ -258,3 +260,65 @@ class TimelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             guide_views({"A": rows}, y="n", label="残量", unit="個", picks=(0, 8),
                         tabs=True, guide=True)
+
+    def test_compare_records_keep_both_sides_without_swipe(self):
+        records = compare_records(
+            title="開閉",
+            unit="個",
+            left={"label": "開", "metrics": {"水位": 4, "流量": 2}, "tone": "success",
+                  "verdict": "流れる"},
+            right={"label": "閉", "metrics": {"水位": 4, "流量": 0}, "tone": "danger",
+                   "verdict": "止まる"},
+            caption="両状態を残す",
+        )
+        panel = records[0]["compare"]
+        self.assertEqual(list(records[0]), ["compare"])
+        self.assertEqual(panel["title"], "開閉")
+        self.assertEqual(panel["caption"], "両状態を残す")
+        self.assertEqual([side["label"] for side in panel["sides"]], ["開", "閉"])
+        self.assertEqual(panel["sides"][0]["tone"], "success")
+        self.assertEqual(panel["sides"][1]["verdict"], "止まる")
+        self.assertEqual(panel["sides"][0]["body"]["checklist"]["sections"][0]["items"],
+                         [{"label": "水位  4 個", "state": "info"},
+                          {"label": "流量  2 個", "state": "info"}])
+        cases = {
+            "A": [{"step": i, "n": 10 - i} for i in range(5)],
+            "B": [{"step": i, "n": i} for i in range(5)],
+        }
+        observed = case_compare_records(
+            cases, title="末尾", left="A", right="B", y="n", label="残量", unit="個",
+            left_tone="warning", right_verdict="増えた")
+        sides = observed[0]["compare"]["sides"]
+        self.assertEqual(sides[0]["label"], "A")
+        self.assertEqual(sides[0]["tone"], "warning")
+        self.assertEqual(sides[0]["body"]["checklist"]["sections"][0]["items"],
+                         [{"label": "残量  6 個", "state": "info"}])
+        self.assertEqual(sides[1]["body"]["checklist"]["sections"][0]["items"],
+                         [{"label": "残量  4 個", "state": "info"}])
+        self.assertEqual(sides[1]["verdict"], "増えた")
+        mid = case_compare_records(
+            cases, title="中間", left="A", right="B", pick=2, y="n", label="残量", unit="個")
+        self.assertEqual(mid[0]["compare"]["sides"][0]["body"]["checklist"]["sections"][0]["items"],
+                         [{"label": "残量  8 個", "state": "info"}])
+        for bad in (
+            dict(title="", left={"label": "A", "metrics": {"n": 1}},
+                 right={"label": "B", "metrics": {"n": 2}}),
+            dict(title="対比", left={"label": "A", "metrics": {}},
+                 right={"label": "B", "metrics": {"n": 2}}),
+            dict(title="対比", left={"label": "A", "metrics": {"n": 1}, "tone": "pink"},
+                 right={"label": "B", "metrics": {"n": 2}}),
+            dict(title="対比", left={"label": "A", "metrics": {"n": 1}, "verdict": ""},
+                 right={"label": "B", "metrics": {"n": 2}}),
+            dict(title="対比", left={"label": "A", "metrics": {"n": 1}, "extra": 1},
+                 right={"label": "B", "metrics": {"n": 2}}),
+        ):
+            with self.assertRaises(ValueError):
+                compare_records(**bad)
+        for bad in (
+            dict(left="missing", right="B"),
+            dict(left="A", right="A"),
+            dict(left="A", right="B", pick=9),
+            dict(left="A", right="B", left_tone="pink"),
+        ):
+            with self.assertRaises(ValueError):
+                case_compare_records(cases, title="末尾", y="n", label="残量", unit="個", **bad)
