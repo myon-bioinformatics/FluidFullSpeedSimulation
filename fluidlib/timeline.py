@@ -1,7 +1,7 @@
 """Project existing observation rows into portable rich-Markdown figure records.
 
-DRAgoWing gets multi-series chart arguments; ascii_artist gets terminal, frames
-and bento payloads. No gif-series or animation engines live here.
+DRAgoWing gets multi-series chart arguments; ascii_artist gets terminal, frames,
+bento and compare payloads. No gif-series or animation engines live here.
 """
 
 from functools import cache
@@ -328,6 +328,110 @@ def layout_compare_records(cases: dict, *, title: str, panels, column_columns: i
     listed = bento_records(
         cases, title=f"{title}（{list_label}）", panels=panels, columns=1, **options)
     return [*column, *listed]
+
+
+_COMPARE_TONES = frozenset({"neutral", "accent", "info", "success", "warning", "danger"})
+
+
+def _compare_side(side: dict, *, unit: str) -> dict:
+    """Package one ascii_artist compare side from a label + finite metrics."""
+    if not isinstance(side, dict):
+        raise ValueError("each compare side must be a mapping")
+    required = ("label", "metrics")
+    if any(key not in side for key in required):
+        raise ValueError("each compare side needs label and metrics")
+    unknown = set(side) - {"label", "metrics", "tone", "verdict"}
+    if unknown:
+        raise ValueError(f"unknown compare side fields: {sorted(unknown)}")
+    label = side["label"]
+    if not isinstance(label, str) or not label.strip():
+        raise ValueError("compare side labels must be nonempty text")
+    metrics = side["metrics"]
+    if not isinstance(metrics, dict) or not 1 <= len(metrics) <= 8:
+        raise ValueError("each compare side needs 1 to 8 metrics")
+    if any(not isinstance(key, str) or not key.strip() for key in metrics):
+        raise ValueError("metric names must be nonempty text")
+    lines = []
+    for key, value in metrics.items():
+        validate_finite(value, key)
+        lines.append(f"{key}  {value} {unit}".rstrip())
+    record = {
+        "label": label,
+        "body": _panels().observation_body("checklist", title=label, heading=label, lines=lines),
+    }
+    if "tone" in side:
+        tone = side["tone"]
+        if tone not in _COMPARE_TONES:
+            raise ValueError("compare tone is not allowed")
+        record["tone"] = tone
+    if "verdict" in side:
+        verdict = side["verdict"]
+        if not isinstance(verdict, str) or not verdict.strip():
+            raise ValueError("verdict must be nonempty text")
+        record["verdict"] = verdict
+    return record
+
+
+def compare_records(*, title: str, left: dict, right: dict, caption: str | None = None,
+                    unit: str = "") -> list:
+    """Two-sided still comparison (ascii_artist ``compare``) instead of a swipe duel.
+
+    Each side is ``{"label", "metrics"}`` plus optional ``tone`` and ``verdict``.
+    ``metrics`` maps a nonempty name to a finite number; shared ``unit`` suffixes
+    the checklist lines. Both sides stay visible — no Motion/Anime crossfade.
+    """
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("title must be nonempty text")
+    if not isinstance(unit, str):
+        raise ValueError("unit must be text")
+    record = {"title": title, "sides": [_compare_side(left, unit=unit), _compare_side(right, unit=unit)]}
+    if caption is not None:
+        if not isinstance(caption, str) or not caption.strip():
+            raise ValueError("caption must be nonempty text")
+        record["caption"] = caption
+    return [{"compare": record}]
+
+
+def case_compare_records(cases: dict, *, title: str, left: str, right: str,
+                         pick: int | None = None, caption: str | None = None,
+                         left_tone: str | None = None, right_tone: str | None = None,
+                         left_verdict: str | None = None, right_verdict: str | None = None,
+                         **options) -> list:
+    """Compare two named cases at one shared observation index as a ``compare`` record.
+
+    Values come from ``timeline_chart`` at ``pick`` (default: last index). Optional
+    tones and verdicts are still metadata for ascii_artist — nothing animates.
+    """
+    if not isinstance(left, str) or not left.strip() or left not in cases:
+        raise ValueError("left must name a case")
+    if not isinstance(right, str) or not right.strip() or right not in cases:
+        raise ValueError("right must name a case")
+    if left == right:
+        raise ValueError("left and right must differ")
+    chart = timeline_chart(cases, **options)
+    grid = chart["series"][0]["x"]
+    if pick is None:
+        pick = len(grid) - 1
+    validate_nonnegative_int(pick, "pick")
+    if pick >= len(grid):
+        raise ValueError("pick is outside the observation grid")
+    by_name = {series["name"]: series["y"][pick] for series in chart["series"]}
+    y_label = chart["axes"]["y"]["label"]
+    unit = chart["axes"]["y"]["unit"]
+
+    def side(name: str, tone: str | None, verdict: str | None) -> dict:
+        payload = {"label": name, "metrics": {y_label: by_name[name]}}
+        if tone is not None:
+            payload["tone"] = tone
+        if verdict is not None:
+            payload["verdict"] = verdict
+        return payload
+
+    return compare_records(
+        title=title, caption=caption, unit=unit,
+        left=side(left, left_tone, left_verdict),
+        right=side(right, right_tone, right_verdict),
+    )
 
 
 def guide_views(cases: dict, *, picks=None, tabs: bool = False, guide: bool | None = None,

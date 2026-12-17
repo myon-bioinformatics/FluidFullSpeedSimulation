@@ -23,7 +23,7 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 
 `step` は無次元ステップであり秒ではない。`external_electrons` は累積電子パケット数でありアンペアではない。計算結果を再入力する図・HTML・独自の表示エンジンは追加しない。既存の動的 GIF はそのまま利用する。時系列の比較はリッチMarkdownの静止投影（`multi-series` ＋手送り `terminal`、2〜8 枚の静止 `frames`、同一時点の `bento`）で足りる。Motion / Anime / Remotion / Lottie / spring UI などのアニメーションエンジンや `gif-series` は使わない。
 
-静止で足りる見せ方の対応（装飾の遷移は載せない）:
+静止で足りる見せ方の対応（装飾の遷移は載せない。Motion / Anime / Remotion / Lottie / Manim / Konva などの再生エンジンは足さない）:
 
 | やりがちなアニメ | リッチMarkdown側 |
 | --- | --- |
@@ -34,6 +34,16 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | 個数ステッパーの伸縮 | `state_frames_records` で 0・1・2… を並置 |
 | カラム↔リストのモーフ | `layout_compare_records`（両レイアウトの `bento` を並べる） |
 | フォロー⇔フォロー中の塗り替え | `state_frames_records`（両ラベルの状態を残す） |
+| 再生⇔一時停止・開閉アイコンのベクトルモーフ | `state_frames_records`（両形を並置。途中形状は書かない） |
+| 検索欄や Submit の伸縮・多段状態 | `state_frames_records`（折りたたみ／展開、送信前／完了など） |
+| トグル・ミュート・錠の ON/OFF | `state_frames_records`（両端だけ） |
+| A/B のスワイプ対比・勝敗ピル | `compare_records` / `case_compare_records`（両側を同時に残す） |
+| ステージ連動ハイライト（サイドバー＋カード） | `guide` / `tabs`（1 ステージをアクティブ印）＋指標は `bento` |
+| コンテキスト端末ログの点滅更新 | 手送り `terminal`（自動スクロールしない） |
+| Remotion / Motion Canvas / Manim のタイムライン再生 | `still_frames_records`（`guide`）＋任意で `durations_ms` メタデータ |
+| Lottie / Anime / Tween / Ola のプロパティ補間 | 観測点をそのまま書く（補間・中割りはしない） |
+| Konva / Two.js / Lume のキャンバス描画 | `spatial` / `multi-series`（DRAgoWing。描画ランタイムは委譲） |
+| gifenc などでのループ GIF 再エンコード | 既存デモ GIF レーンのみ。時系列比較に `gif-series` は使わない |
 | ホバーで URL がせり出す | `links` にラベルと URL を併記（隠れ情報にしない） |
 | タイマー駆動のループ | 手送り `terminal`、または `durations_ms` をメタデータとして残すだけ |
 | 数字のレイアウトジャンプ | 観測値をそのまま 1 行に書く（幅合わせの演出はしない） |
@@ -61,15 +71,15 @@ FFSS の既定の記録から系列を選ぶ。E09 はセル種別から集計�
 
 ### 同じ時点の観測量と仮説の差を追う
 
-`timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ（手スクロールの静止画面。自動再生しない）。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。文書に載せるときは `timeline_records` が同じ投影を TOON 1 レコードずつ（`multi-series`、続けて各 `terminal`）に並べる。代表時点だけ並べるときは `still_frames_records` が ascii_artist の `frames`（2〜8 枚）を返す。`tabs=True` はラベル行のアクティブ印（遷移アニメなし）、`guide=True` はネイティブ radio の手送り。両方は同時に指定しない。`body="checklist"` でチェックリスト本文、`durations_ms` でコマごとの意図した表示時間（自動再生はしない）を付けられる。名前付きの離散状態（開/閉など）は `state_frames_records` が同じ `frames` 形で両状態を残す。複数指標を 1 時点で並べるときは `bento_records` が ascii_artist の `bento` を返す。カラム表示とリスト表示を比べるときは `layout_compare_records` が両レイアウトの `bento` を返す（モーフしない）。実験ガイド用の `guide_views` は既定で `guide` コマ送り、`tabs=True` でタブ印に切り替えられる。
+`timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ（手スクロールの静止画面。自動再生しない）。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。文書に載せるときは `timeline_records` が同じ投影を TOON 1 レコードずつ（`multi-series`、続けて各 `terminal`）に並べる。代表時点だけ並べるときは `still_frames_records` が ascii_artist の `frames`（2〜8 枚）を返す。`tabs=True` はラベル行のアクティブ印（遷移アニメなし）、`guide=True` はネイティブ radio の手送り。両方は同時に指定しない。`body="checklist"` でチェックリスト本文、`durations_ms` でコマごとの意図した表示時間（自動再生はしない）を付けられる。名前付きの離散状態（開/閉など）は `state_frames_records` が同じ `frames` 形で両状態を残す。複数指標を 1 時点で並べるときは `bento_records` が ascii_artist の `bento` を返す。カラム表示とリスト表示を比べるときは `layout_compare_records` が両レイアウトの `bento` を返す（モーフしない）。二条件の勝敗対比は `compare_records` / `case_compare_records` が ascii_artist の `compare` を返す。実験ガイド用の `guide_views` は既定で `guide` コマ送り、`tabs=True` でタブ印に切り替えられる。
 
 ```python
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.fluid_coupling import simulate_fluid_coupling
 from fluidlib.organ_system_network import simulate_organ_network
 from fluidlib.timeline import (
-    bento_records, layout_compare_records, state_frames_records,
-    still_frames_records, timeline_records, timeline_views,
+    bento_records, case_compare_records, compare_records, layout_compare_records,
+    state_frames_records, still_frames_records, timeline_records, timeline_views,
 )
 
 cells = {kind: simulate_daniell_cell(kind, include_initial=True)["history"]
@@ -109,6 +119,17 @@ layouts = layout_compare_records(
         {"id": "so4", "y": ("so4_anode", "so4_cathode"), "label": "SO₄²⁻ 合計", "unit": "パケット"},
     ),
     narrow=1)
+# スワイプ対比の代わりに、二条件を同時に残す
+duel = case_compare_records(
+    cells, title="膜なしと多孔質（最終ステップ）",
+    left="none", right="porous", y="external_electrons",
+    label="外部回路を通った電子の累計", unit="パケット",
+    left_tone="danger", left_verdict="移動なし",
+    right_tone="success", right_verdict="移動あり")
+valve_duel = compare_records(
+    title="弁", unit="個",
+    left={"label": "開", "metrics": {"水位": 4, "流量": 2}, "tone": "success", "verdict": "流れる"},
+    right={"label": "閉", "metrics": {"水位": 4, "流量": 0}, "tone": "danger", "verdict": "止まる"})
 ```
 
 仮説の計画文まで同じ文書に載せるときは、[PSWB `hypothesis_records`](https://github.com/myon-bioinformatics/PySaiyanWeBoo/blob/main/pswlib/render_market.py) にデコード済みの `plan` と観測行、および `timeline=timeline_views` を渡す。計画の `blocks` のあとに上記と同じ `multi-series` / `terminal` が続く。描画・フェンス合成は Markdown / DRAgoWing / ascii_artist / RenderMarket の責務のまま。

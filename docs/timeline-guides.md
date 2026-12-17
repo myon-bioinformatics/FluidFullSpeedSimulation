@@ -174,6 +174,54 @@ frames:
 ```
 <!-- /cell-figure -->
 
+最終ステップだけを指標板と二条件の対比として残す。カードのばね移動やスワイプ切替は使わない。
+
+<!-- cell-board -->
+```toon
+bento:
+  title: 最終ステップの電子累計
+  columns: 1
+  cards[1]:
+    - id: electrons
+      label: 外部回路を通った電子の累計
+      tone: accent
+      body:
+        checklist:
+          sections[1]:
+            - heading: 外部回路を通った電子の累計（パケット）
+              items[3]{label,state}:
+                隔膜なし  0 パケット,info
+                不透過膜  2 パケット,info
+                多孔質膜  80 パケット,info
+```
+<!-- /cell-board -->
+
+<!-- cell-compare -->
+```toon
+compare:
+  title: 膜なしと多孔質（最終ステップ）
+  sides[2]:
+    - label: 隔膜なし
+      tone: danger
+      verdict: 移動なし
+      body:
+        checklist:
+          sections[1]:
+            - heading: 隔膜なし
+              items[1]{label,state}:
+                外部回路を通った電子の累計  0 パケット,info
+    - label: 多孔質膜
+      tone: success
+      verdict: 移動あり
+      body:
+        checklist:
+          sections[1]:
+            - heading: 多孔質膜
+              items[1]{label,state}:
+                外部回路を通った電子の累計  80 パケット,info
+```
+<!-- /cell-compare -->
+
 ## 再現手順
 
 [連結物体](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/fluidlib/link_chain.py)の全23姿勢と[電池](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/fluidlib/daniell_cell.py)の初期値を含む21時点を使う。
@@ -198,6 +246,6 @@ PYTHONPATH=../DRAgoWing:../myon-bioinformatics.github.io/vendor python -m script
 PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.timeline_guides --rich-markdown > exhibit.md
 ```
 
-`exhibit.md` には観測表と手動コマ送りが残る。DRAgoWing は座標と点の順序を描き、ascii_artist は指定した状態をコマにする。PSWB の RenderMarket は両方を同じ原稿で表示する。表示から物理的な遷移を判定し直さない。連続曲線に解析式がある場合は、SSIS などの提供元で評価した標本と観測値を区別して渡す。
+`exhibit.md` には観測表・手動コマ送り・同一時点の `bento`・二条件の `compare` が残る。DRAgoWing は座標と点の順序を描き、ascii_artist は指定した状態をコマ・カード・対比にする。PSWB の RenderMarket は同じ原稿で表示する。表示から物理的な遷移を判定し直さない。連続曲線に解析式がある場合は、SSIS などの提供元で評価した標本と観測値を区別して渡す。
 
 QueRyu を使う場合、管理するのは生成・検証ジョブの状態（開始、成功、失敗など）である。例えば生成した原稿のハッシュを結果に記録できるが、そのジョブの状態を電池や連結物体の状態に読み替えない。
