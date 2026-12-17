@@ -220,6 +220,179 @@ def state_frames_records(states: dict, *, title: str, unit: str = "",
         numbered=numbered, durations_ms=durations_ms)]
 
 
+def _nested_extent(grid, depth: int, *, label: str) -> int:
+    """Product of nested sequence lengths at a fixed depth (rank-0 scalar → 1)."""
+    if depth == 0:
+        validate_finite(grid, label)
+        return 1
+    if not isinstance(grid, (list, tuple)) or not grid:
+        raise ValueError(f"{label}: values must be a nonempty nested sequence")
+    width = len(grid)
+    if depth == 1:
+        for item in grid:
+            validate_finite(item, label)
+        return width
+    child = _nested_extent(grid[0], depth - 1, label=label)
+    for item in grid[1:]:
+        if _nested_extent(item, depth - 1, label=label) != child:
+            raise ValueError(f"{label}: rectangular values required")
+    return width * child
+
+
+def _lookup_address(grid, path: tuple[int, ...], *, label: str):
+    """Read one finite entry with 1-based indices (scalar when ``path`` is empty)."""
+    cursor = grid
+    for index in path:
+        if not isinstance(cursor, (list, tuple)):
+            raise ValueError(f"{label}: address leaves the value grid")
+        validate_nonnegative_int(index, "address")
+        if index < 1 or index > len(cursor):
+            raise ValueError(f"{label}: address index out of range")
+        cursor = cursor[index - 1]
+    validate_finite(cursor, label)
+    return cursor
+
+
+def _shared_rank(name: str, rank: dict, address: dict) -> tuple[str, object, int]:
+    """Resolve one rank at a shared address → (line label, value, component count)."""
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("rank labels must be nonempty text")
+    if not isinstance(rank, dict):
+        raise ValueError(f"{name}: rank must be a mapping")
+    required = ("indices", "values")
+    if any(key not in rank for key in required):
+        raise ValueError(f"{name}: each rank needs indices and values")
+    unknown = set(rank) - {"indices", "values"}
+    if unknown:
+        raise ValueError(f"{name}: unknown rank fields: {sorted(unknown)}")
+    indices = rank["indices"]
+    if not isinstance(indices, (list, tuple)) or any(
+            not isinstance(item, str) or not item.strip() for item in indices):
+        raise ValueError(f"{name}: indices must be nonempty-text names")
+    if len(set(indices)) != len(indices):
+        raise ValueError(f"{name}: index names must be unique")
+    missing = [item for item in indices if item not in address]
+    if missing:
+        raise ValueError(f"{name}: address is missing {missing[0]}")
+    path = tuple(address[item] for item in indices)
+    count = _nested_extent(rank["values"], len(indices), label=name)
+    value = _lookup_address(rank["values"], path, label=name)
+    if indices:
+        line = f"{name}({' '.join(f'{k}={v}' for k, v in zip(indices, path, strict=True))})"
+    else:
+        line = name
+    return line, value, count
+
+
+def shared_address_records(ranks: dict, *, title: str, addresses: dict,
+                           unit: str = "", tabs: bool = False, guide: bool = False,
+                           numbered: bool | None = None, body: str = "checklist",
+                           durations_ms=None) -> list:
+    """One shared multi-index address; each rank reads only the indices it needs.
+
+    Replaces synchronized highlight animation across scalar / vector / matrix /
+    higher-rank panels (one global ``i,j,k,…`` bar driving every row). ``ranks``
+    maps a label to ``{"indices": (...names...), "values": grid}``. Rank 0 uses
+    ``indices=()`` and a finite scalar; higher ranks use a rectangular nested
+    sequence whose depth matches ``indices``. Address entries are 1-based.
+    ``addresses`` maps 2–8 frame labels to the shared index mapping (same keys).
+    Emit ``guide`` / ``tabs`` still frames — no Motion/Anime sync loop.
+    """
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("title must be nonempty text")
+    if not isinstance(unit, str):
+        raise ValueError("unit must be text")
+    if not isinstance(ranks, dict) or not 1 <= len(ranks) <= 8:
+        raise ValueError("shared address needs 1 to 8 ranks")
+    if not isinstance(addresses, dict) or not 2 <= len(addresses) <= 8:
+        raise ValueError("still frames need 2 to 8 named addresses")
+    index_names = None
+    panels = []
+    for frame, address in addresses.items():
+        if not isinstance(frame, str) or not frame.strip():
+            raise ValueError("address labels must be nonempty text")
+        if not isinstance(address, dict) or not address:
+            raise ValueError(f"{frame}: address needs index values")
+        if any(not isinstance(key, str) or not key.strip() for key in address):
+            raise ValueError(f"{frame}: index names must be nonempty text")
+        keys = tuple(address)
+        if index_names is None:
+            index_names = keys
+            overlap = set(ranks) & set(index_names)
+            if overlap:
+                raise ValueError(f"rank labels collide with indices: {sorted(overlap)}")
+        elif keys != index_names:
+            raise ValueError(f"{frame}: address keys must match the first address")
+        for key, value in address.items():
+            validate_nonnegative_int(value, key)
+            if value < 1:
+                raise ValueError(f"{frame}: address indices are 1-based")
+        # Index lines stay unitless; only selected rank values take ``unit``.
+        lines = [f"{key}  {address[key]}" for key in index_names]
+        for name, rank in ranks.items():
+            _label, value, _count = _shared_rank(name, rank, address)
+            lines.append(f"{name}  {value} {unit}".rstrip())
+        panels.append((frame, frame, lines))
+    return [_panels().observation_frames(
+        title, panels, body=body, tabs=tabs, guide=guide,
+        numbered=numbered, durations_ms=durations_ms)]
+
+
+def shared_address_bento_records(ranks: dict, *, title: str, address: dict,
+                                 unit: str = "", columns: int | None = None,
+                                 narrow: int | None = None) -> list:
+    """Same shared address as a static bento: one card per rank (no sync tween).
+
+    Each card keeps the selected entry and the rectangular component count for
+    that rank. Optional ``columns`` / ``narrow`` match ``bento_records``.
+    """
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("title must be nonempty text")
+    if not isinstance(unit, str):
+        raise ValueError("unit must be text")
+    if not isinstance(ranks, dict) or not 1 <= len(ranks) <= 16:
+        raise ValueError("bento needs 1 to 16 ranks")
+    if not isinstance(address, dict) or not address:
+        raise ValueError("address needs index values")
+    if any(not isinstance(key, str) or not key.strip() for key in address):
+        raise ValueError("index names must be nonempty text")
+    for key, value in address.items():
+        validate_nonnegative_int(value, key)
+        if value < 1:
+            raise ValueError("address indices are 1-based")
+    if columns is not None:
+        validate_nonnegative_int(columns, "columns")
+        if not 1 <= columns <= 6:
+            raise ValueError("columns must be 1 to 6")
+    if narrow is not None:
+        validate_nonnegative_int(narrow, "narrow")
+        if narrow not in (1, 2):
+            raise ValueError("narrow columns must be 1 or 2")
+        if columns is not None and narrow > columns:
+            raise ValueError("narrow columns cannot exceed columns")
+
+    cards = []
+    ids = []
+    for name, rank in ranks.items():
+        label, value, count = _shared_rank(name, rank, address)
+        if name in ids:
+            raise ValueError("rank labels must be unique")
+        ids.append(name)
+        lines = [
+            f"選択  {value} {unit}".rstrip(),
+            f"成分数  {count}",
+        ]
+        body = _panels().observation_body(
+            "checklist", title=name, heading=label, lines=lines)
+        cards.append({"id": name, "label": name, "body": body})
+    record = {"title": title, "cards": cards}
+    if columns is not None:
+        record["columns"] = columns
+    if narrow is not None:
+        record["narrow"] = {"columns": narrow}
+    return [{"bento": record}]
+
+
 def bento_records(cases: dict, *, title: str, panels, x: str = "step",
                   pick: int | None = None, columns: int | None = None,
                   narrow: int | None = None, **options) -> list:
