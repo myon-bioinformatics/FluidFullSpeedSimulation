@@ -29,6 +29,7 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | --- | --- |
 | カーソル追従・ばねで動くカード群 | 同一時点の `bento_records`（静止カード） |
 | 選択 pill / クロスフェードの状態切替 | `still_frames_records` / `state_frames_records`（両状態を並置。`tabs` / `guide`） |
+| ステップカルーセルの概念レッスン | `lesson_frames_records`（文言コマの手送り。`guide` / `tabs`） |
 | タブの追加・閉じ・切替アニメ | `tabs` / `guide` の静止ラベル（開閉操作の記録は書かない） |
 | ライト↔ダークの反転フリップ | Pages の `theme: auto`（OS 設定に追随。切替 UI は PSWB） |
 | 個数ステッパーの伸縮 | `state_frames_records` で 0・1・2… を並置 |
@@ -76,7 +77,7 @@ FFSS の既定の記録から系列を選ぶ。E09 はセル種別から集計�
 
 ### 同じ時点の観測量と仮説の差を追う
 
-`timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ（手スクロールの静止画面。自動再生しない）。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。文書に載せるときは `timeline_records` が同じ投影を TOON 1 レコードずつ（`multi-series`、続けて各 `terminal`）に並べる。代表時点だけ並べるときは `still_frames_records` が ascii_artist の `frames`（2〜8 枚）を返す。`tabs=True` はラベル行のアクティブ印（遷移アニメなし）、`guide=True` はネイティブ radio の手送り。両方は同時に指定しない。`body="checklist"` でチェックリスト本文、`durations_ms` でコマごとの意図した表示時間（自動再生はしない）を付けられる。名前付きの離散状態（開/閉など）は `state_frames_records` が同じ `frames` 形で両状態を残す。複数指標を 1 時点で並べるときは `bento_records` が ascii_artist の `bento` を返す。カラム表示とリスト表示を比べるときは `layout_compare_records` が両レイアウトの `bento` を返す（モーフしない）。二条件の勝敗対比は `compare_records` / `case_compare_records` が ascii_artist の `compare` を返す。番号付きの区分ポスターは `card_board_records`（凡例・区分・用途バッジ）または観測1時点の `case_card_board_records` が ascii_artist の `card-board` を返す。区分フィルタの代わりに `card_board_group_records`、格子／行の切替の代わりに `card_board_layout_compare_records` を使う。一つの共有住所（`i,j,k,…`）でスカラー〜高階まで同時に指す見せ方は `shared_address_records`（住所の手送り）と `shared_address_bento_records`（同一住所の rank カード）。各 rank は宣言した添字だけを読む。タイムライン図と GIF 対応の静止コマを同じ表示領域向けに出すときは `transition_area_records`（`multi-series` ＋ `durations_ms` 付き `frames`）または名前付き状態の `state_transition_area_records`（1 つの `frames` に順序と GIF 間隔メタデータを載せる）。同期ハイライトや再生ループは書かない。実験ガイド用の `guide_views` は既定で `guide` コマ送り、`tabs=True` でタブ印に切り替えられる。
+`timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ（手スクロールの静止画面。自動再生しない）。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。文書に載せるときは `timeline_records` が同じ投影を TOON 1 レコードずつ（`multi-series`、続けて各 `terminal`）に並べる。代表時点だけ並べるときは `still_frames_records` が ascii_artist の `frames`（2〜8 枚）を返す。`tabs=True` はラベル行のアクティブ印（遷移アニメなし）、`guide=True` はネイティブ radio の手送り。両方は同時に指定しない。`body="checklist"` でチェックリスト本文、`durations_ms` でコマごとの意図した表示時間（自動再生はしない）を付けられる。名前付きの離散状態（開/閉など）は `state_frames_records` が同じ `frames` 形で両状態を残す。概念レッスンの文言コマは `lesson_frames_records`（既定は `guide` 手送り）。複数指標を 1 時点で並べるときは `bento_records` が ascii_artist の `bento` を返す。カラム表示とリスト表示を比べるときは `layout_compare_records` が両レイアウトの `bento` を返す（モーフしない）。二条件の勝敗対比は `compare_records` / `case_compare_records` が ascii_artist の `compare` を返す。番号付きの区分ポスターは `card_board_records`（凡例・区分・用途バッジ）または観測1時点の `case_card_board_records` が ascii_artist の `card-board` を返す。区分フィルタの代わりに `card_board_group_records`、格子／行の切替の代わりに `card_board_layout_compare_records` を使う。一つの共有住所（`i,j,k,…`）でスカラー〜高階まで同時に指す見せ方は `shared_address_records`（住所の手送り）と `shared_address_bento_records`（同一住所の rank カード）。各 rank は宣言した添字だけを読む。タイムライン図と GIF 対応の静止コマを同じ表示領域向けに出すときは `transition_area_records`（`multi-series` ＋ `durations_ms` 付き `frames`）または名前付き状態の `state_transition_area_records`（1 つの `frames` に順序と GIF 間隔メタデータを載せる）。同期ハイライトや再生ループは書かない。実験ガイド用の `guide_views` は既定で `guide` コマ送り、`tabs=True` でタブ印に切り替えられる。
 
 ```python
 from fluidlib.daniell_cell import simulate_daniell_cell
@@ -84,8 +85,8 @@ from fluidlib.fluid_coupling import simulate_fluid_coupling
 from fluidlib.organ_system_network import simulate_organ_network
 from fluidlib.timeline import (
     bento_records, card_board_records, case_card_board_records, case_compare_records,
-    compare_records, layout_compare_records, shared_address_bento_records,
-    shared_address_records,
+    compare_records, layout_compare_records, lesson_frames_records,
+    shared_address_bento_records, shared_address_records,
     state_frames_records, state_transition_area_records, still_frames_records,
     timeline_records, timeline_views, transition_area_records,
 )
@@ -112,6 +113,16 @@ stills = still_frames_records(cells, y="cu2_cathode", label="銅極側の Cu²�
 valve = state_frames_records(
     {"開": {"水位": 4, "流量": 2}, "閉": {"水位": 4, "流量": 0}},
     title="弁", unit="個", tabs=True)
+lesson = lesson_frames_records(
+    {"06 外測度": (
+        "μ*(A) = inf { Σ |I_k| : A ⊆ ⋃ I_k }",
+        "被覆和の下限で上から評価します。",
+    ),
+     "07 カラテオドリ可測": (
+        "μ*(E) = μ*(E ∩ A) + μ*(E ∩ Aᶜ)",
+        "真っ二つに切れる集合だけを選抜します。",
+    )},
+    title="測度空間をつくる", guide=True)
 board = bento_records(
     cells, title="末尾の槽の様子",
     panels=(
@@ -206,6 +217,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 [重心の比較表・計算条件・再現手順](docs/gait-center.md) ｜ [生成スクリプト](scripts/gait_center.py) ｜ [回帰テスト](tests/test_gait_center_report.py)
 
 [連結物体の折り返しとダニエル電池の状態変化](docs/timeline-guides.md)も、同じ計算結果からGIF・比較表・手動で切り替える図を生成する。
+
+[測度空間をつくる（静止ガイド）](docs/measure-space-guide.md)は、素朴な測度から `(X, F, μ)` までの概念ステップを `lesson_frames_records` の手送りコマにする。外測度は被覆和の inf で**上から**評価する（「下から」ではない）。
 
 ## 🎞️ デモ（場面ごとに GIF 1 枚）
 
