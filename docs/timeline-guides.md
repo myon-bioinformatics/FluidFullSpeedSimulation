@@ -200,7 +200,7 @@ GIF・タイムライン図・GIF対応の静止コマは同じ表示領域に�
 初期の亜鉛金属は100、銅金属は20、亜鉛イオンと銅イオンは各40パケットとした。
 この離散モデルには実時間の設定がないため、表からアンペアへの換算はできない。
 
-最終ステップだけを指標板と二条件の対比として残す。カードのばね移動やスワイプ切替は使わない。
+最終ステップだけを指標板・番号付き区分ポスター・二条件の対比として残す。カードのばね移動やポスター内の図の再生、スワイプ切替は使わない。
 
 <!-- cell-board -->
 ```toon
@@ -221,6 +221,45 @@ bento:
   columns: 1
 ```
 <!-- /cell-board -->
+
+<!-- cell-catalog -->
+```toon
+"card-board":
+  title: 膜ごとの最終電子累計
+  numbered: true
+  layout: grid
+  cards[3]:
+    - id: 隔膜なし
+      title: 隔膜なし
+      lines[2]{text}:
+        外部回路を通った電子の累計（パケット）  0 パケット
+        計算ステップ 20
+      badge: 最終
+    - id: 不透過膜
+      title: 不透過膜
+      lines[2]{text}:
+        外部回路を通った電子の累計（パケット）  2 パケット
+        計算ステップ 20
+      badge: 最終
+    - id: 多孔質膜
+      title: 多孔質膜
+      lines[2]{text}:
+        外部回路を通った電子の累計（パケット）  80 パケット
+        計算ステップ 20
+      badge: 最終
+  columns: 3
+  caption: 番号付き区分ポスター。カード内の図は動かさない。
+  legend[3]{key,label,tone,mark}:
+    none,隔膜なし,danger,×
+    block,不透過,warning,■
+    porous,多孔質,success,●
+  groups[2]:
+    - label: 外部回路を通らない／止まる
+      ids[2]: 隔膜なし,不透過膜
+    - label: 毎回増える
+      ids[1]: 多孔質膜
+```
+<!-- /cell-catalog -->
 
 <!-- cell-compare -->
 ```toon
@@ -272,6 +311,6 @@ PYTHONPATH=../DRAgoWing:../myon-bioinformatics.github.io/vendor python -m script
 PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.timeline_guides --rich-markdown > exhibit.md
 ```
 
-`exhibit.md` には、GIFの代わりに同じ表示領域へ載せるタイムライン図と GIF 対応コマ（`duration_ms` 付き）、観測表、同一時点の `bento`、二条件の `compare` が残る。DRAgoWing は座標と点の順序を描き、ascii_artist は指定した状態をコマ・カード・対比にする。PSWB の RenderMarket は同じ原稿で表示する。表示から物理的な遷移を判定し直さない。連続曲線に解析式がある場合は、SSIS などの提供元で評価した標本と観測値を区別して渡す。
+`exhibit.md` には、GIFの代わりに同じ表示領域へ載せるタイムライン図と GIF 対応コマ（`duration_ms` 付き）、観測表、同一時点の `bento`、番号付き区分の `card-board`、二条件の `compare` が残る。DRAgoWing は座標と点の順序を描き、ascii_artist は指定した状態をコマ・カード・対比にする。PSWB の RenderMarket は同じ原稿で表示する。表示から物理的な遷移を判定し直さない。連続曲線に解析式がある場合は、SSIS などの提供元で評価した標本と観測値を区別して渡す。
 
 QueRyu を使う場合、管理するのは生成・検証ジョブの状態（開始、成功、失敗など）である。例えば生成した原稿のハッシュを結果に記録できるが、そのジョブの状態を電池や連結物体の状態に読み替えない。

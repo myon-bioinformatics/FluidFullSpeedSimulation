@@ -33,6 +33,11 @@ class TimelineGuideTests(unittest.TestCase):
         self.assertNotIn("chain-preview", source)
         self.assertNotIn("cell-figure", source)
         self.assertEqual(list(blocks["cell-board"][1][0]), ["bento"])
+        self.assertEqual(list(blocks["cell-catalog"][1][0]), ["card-board"])
+        catalog = blocks["cell-catalog"][1][0]["card-board"]
+        self.assertEqual(catalog["numbered"], True)
+        self.assertEqual([card["id"] for card in catalog["cards"]],
+                         ["隔膜なし", "不透過膜", "多孔質膜"])
         self.assertEqual(list(blocks["cell-compare"][1][0]), ["compare"])
         self.assertEqual([set(item) for item in blocks["chain"][1]], [{"frames"}])
         self.assertEqual([set(item) for item in blocks["cell"][1]],
@@ -52,7 +57,7 @@ class TimelineGuideTests(unittest.TestCase):
         self.assertNotIn(".gif)", output)
         self.assertIn("| 20 | 0 | 2 | 80 |", output)
         records = [json.loads(part.split("```")[0]) for part in output.split("```toon\n")[1:]]
-        self.assertEqual(len(records), 6)
+        self.assertEqual(len(records), 7)
         spatial = records[0]["spatial"]
         self.assertEqual(spatial["anchors"], {
             "先頭": chain[9]["nodes"][0], "往路の末尾": chain[9]["nodes"][-1],
@@ -66,7 +71,8 @@ class TimelineGuideTests(unittest.TestCase):
             self.assertEqual(have, dict(original, mode="markers"))
         self.assertEqual(records[3], blocks["cell"][1][1])
         self.assertEqual(records[4], blocks["cell-board"][1][0])
-        self.assertEqual(records[5], blocks["cell-compare"][1][0])
+        self.assertEqual(records[5], blocks["cell-catalog"][1][0])
+        self.assertEqual(records[6], blocks["cell-compare"][1][0])
 
     @unittest.skipUnless(find_spec("toon_format") and find_spec("draglib"), "publication checkouts")
     def test_published_figures(self):
@@ -80,6 +86,7 @@ class TimelineGuideTests(unittest.TestCase):
             *blocks["chain"][1],
             *blocks["cell"][1],
             blocks["cell-board"][1][0],
+            blocks["cell-catalog"][1][0],
             blocks["cell-compare"][1][0],
         ]
         for part, record in zip(source.split("```toon\n")[1:], expected, strict=True):
