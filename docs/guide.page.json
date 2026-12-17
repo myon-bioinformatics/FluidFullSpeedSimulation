@@ -122,6 +122,33 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "section",
+              "title": "📐 測度空間（静止ガイド）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "素朴な測度 → 有限／完全加法性 → σ-加法族 → 外測度 → カラテオドリ可測 → 測度空間 (X, F, μ) を、手送りの guide コマで残す。"
+                },
+                {
+                  "type": "text",
+                  "text": "外測度は被覆和の inf で上から評価する。被覆は常に集合を含むので上界側であり、「下から」ではない。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 測度空間をつくる",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/measure-space-guide.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_measure_space_guide.py"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },

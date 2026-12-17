@@ -220,6 +220,36 @@ def state_frames_records(states: dict, *, title: str, unit: str = "",
         numbered=numbered, durations_ms=durations_ms)]
 
 
+def lesson_frames_records(steps: dict, *, title: str,
+                          tabs: bool = False, guide: bool = True,
+                          numbered: bool | None = None, body: str = "checklist",
+                          durations_ms=None) -> list:
+    """Named lesson steps as still frames (text lines, no numeric metrics).
+
+    Maps an animated step carousel to portable ``frames`` with ``guide`` (default)
+    or ``tabs``. Each value is a nonempty sequence of nonempty text lines shown
+    as checklist/terminal items. No Motion/Anime transitions.
+    """
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("title must be nonempty text")
+    if not isinstance(steps, dict) or not 2 <= len(steps) <= 8:
+        raise ValueError("still frames need 2 to 8 named steps")
+    panels = []
+    for name, lines in steps.items():
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("step labels must be nonempty text")
+        if isinstance(lines, str):
+            lines = (lines,)
+        if not isinstance(lines, (list, tuple)) or not lines:
+            raise ValueError(f"{name}: no lesson lines")
+        if any(not isinstance(line, str) or not line.strip() for line in lines):
+            raise ValueError(f"{name}: lesson lines must be nonempty text")
+        panels.append((name, name, list(lines)))
+    return [_panels().observation_frames(
+        title, panels, body=body, tabs=tabs, guide=guide,
+        numbered=numbered, durations_ms=durations_ms)]
+
+
 def _nested_extent(grid, depth: int, *, label: str) -> int:
     """Product of nested sequence lengths at a fixed depth (rank-0 scalar → 1)."""
     if depth == 0:
