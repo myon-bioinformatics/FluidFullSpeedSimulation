@@ -55,6 +55,7 @@ from fluidlib.rl_transient_sim import simulate_rl_transient
 from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
 from fluidlib.rocket_ascent_sim import simulate_rocket_ascent
 from fluidlib.rolling_incline_sim import simulate_rolling_incline
+from fluidlib.residue_theorem_sim import simulate_residue_theorem
 from fluidlib.rutherford_scattering_sim import simulate_rutherford_scattering
 from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -918,6 +919,12 @@ class TestExamScienceSims(unittest.TestCase):
         res = simulate_double_slit_profile(num_points=201, sample_count=5)
         self.assertAlmostEqual(res["max_intensity"], 1.0, places=12)
         self.assertGreater(res["bright_fringe_count"], 1)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_residue_theorem_and_samples(self) -> None:
+        res = simulate_residue_theorem(contour_samples=256, sample_count=5)
+        self.assertLess(res["holomorphic_integral_abs"], 1e-12)
+        self.assertLess(res["residue_theorem_error"], 1e-10)
         self.assertEqual(len(res["samples"]), 5)
 
     def test_substrate_inhibition_conservation_and_samples(self) -> None:
