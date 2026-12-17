@@ -9,6 +9,10 @@ from fluidlib.moniac_engine import Network
 from fluidlib.organ_system_network import simulate_organ_network
 from fluidlib.timeline import (
     bento_records,
+    card_board_group_records,
+    card_board_layout_compare_records,
+    card_board_records,
+    case_card_board_records,
     case_compare_records,
     compare_records,
     guide_views,
@@ -436,3 +440,78 @@ class TimelineTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 case_compare_records(cases, title="末尾", y="n", label="残量", unit="個", **bad)
+
+    def test_card_board_keeps_legend_groups_and_badges_without_tween(self):
+        cards = (
+            {"id": "open", "title": "開", "badge": "流れる", "lines": ["流量 2", {"text": "水位は保つ", "tone": "tip"}]},
+            {"id": "shut", "title": "閉", "badge": "止まる", "badge_tone": "danger",
+             "lines": ["流量 0", "水位は保つ"]},
+            {"id": "half", "title": "半開", "lines": ["流量 1"]},
+        )
+        legend = (
+            {"key": "flow", "label": "流れる", "tone": "success", "mark": "→"},
+            {"key": "stop", "label": "止まる", "tone": "danger", "mark": "■"},
+        )
+        groups = (
+            {"label": "端点", "ids": ("open", "shut")},
+            {"label": "中間", "ids": ("half",)},
+        )
+        records = card_board_records(
+            title="弁の目録", cards=cards, legend=legend, groups=groups,
+            columns=3, numbered=True, caption="静止ポスター")
+        board = records[0]["card-board"]
+        self.assertEqual(list(records[0]), ["card-board"])
+        self.assertEqual(board["numbered"], True)
+        self.assertEqual(board["layout"], "grid")
+        self.assertEqual(board["columns"], 3)
+        self.assertEqual([card["id"] for card in board["cards"]], ["open", "shut", "half"])
+        self.assertEqual(board["cards"][0]["badge"], "流れる")
+        self.assertEqual(board["cards"][0]["lines"][1], {"text": "水位は保つ", "tone": "tip"})
+        self.assertEqual(board["cards"][1]["badge_tone"], "danger")
+        self.assertEqual(board["legend"][0]["mark"], "→")
+        self.assertEqual(board["groups"][0]["ids"], ["open", "shut"])
+        layouts = card_board_layout_compare_records(
+            title="弁の目録", cards=cards[:2], legend=legend[:1])
+        self.assertEqual([set(item) for item in layouts], [{"card-board"}, {"card-board"}])
+        self.assertEqual(layouts[0]["card-board"]["layout"], "grid")
+        self.assertEqual(layouts[1]["card-board"]["layout"], "rows")
+        self.assertNotIn("columns", layouts[1]["card-board"])
+        cases = {
+            "A": [{"step": i, "n": 10 - i} for i in range(5)],
+            "B": [{"step": i, "n": i} for i in range(5)],
+        }
+        observed = case_card_board_records(
+            cases, title="残量板", y="n", label="残量", unit="個", pick=2,
+            badge="中間", numbered=True)
+        panel = observed[0]["card-board"]
+        self.assertEqual([card["id"] for card in panel["cards"]], ["A", "B"])
+        self.assertEqual(panel["cards"][0]["lines"][0]["text"], "残量（個）  8 個")
+        self.assertEqual(panel["cards"][0]["badge"], "中間")
+        split = card_board_group_records(
+            title="弁の目録", cards=cards, groups=groups, legend=legend, columns=2)
+        self.assertEqual(len(split), 2)
+        self.assertEqual(split[0]["card-board"]["title"], "弁の目録 — 端点")
+        self.assertEqual([card["id"] for card in split[0]["card-board"]["cards"]],
+                         ["open", "shut"])
+        self.assertEqual([card["id"] for card in split[1]["card-board"]["cards"]], ["half"])
+        self.assertEqual(split[0]["card-board"]["legend"], board["legend"])
+        for bad in (
+            dict(title="", cards=cards[:1]),
+            dict(title="板", cards=[]),
+            dict(title="板", cards=[{"id": "a", "title": "A"}]),
+            dict(title="板", cards=[{"id": "a", "title": "A", "lines": []}],
+            ),
+            dict(title="板", cards=cards[:1], columns=5),
+            dict(title="板", cards=cards[:1], layout="rows", columns=2),
+            dict(title="板", cards=cards[:2],
+                 groups=({"label": "x", "ids": ("open",)},)),
+            dict(title="板", cards=cards[:1],
+                 legend=({"key": "a", "label": "A", "tone": "pink", "mark": "·"},)),
+            dict(title="板", cards=[{"id": "a", "title": "A", "lines": ["x"],
+                                     "href": "http://example.com"}]),
+        ):
+            with self.assertRaises(ValueError):
+                card_board_records(**bad)
+        with self.assertRaises(ValueError):
+            case_card_board_records(cases, title="残量板", y="n", label="残量", unit="個", pick=9)
+

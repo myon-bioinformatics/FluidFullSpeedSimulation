@@ -5,8 +5,8 @@ from pathlib import Path
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.link_chain import simulate_link_chain, snake_wave_path
 from fluidlib.timeline import (
-    bento_records, case_compare_records, state_transition_area_records,
-    timeline_chart, transition_area_records,
+    bento_records, case_card_board_records, case_compare_records,
+    state_transition_area_records, timeline_chart, transition_area_records,
 )
 
 DOC = Path(__file__).resolve().parents[1] / "docs/timeline-guides.md"
@@ -45,6 +45,19 @@ def sections(chain, cases):
         panels=({"id": "electrons", "y": "external_electrons",
                  "label": "外部回路を通った電子の累計", "unit": "パケット", "tone": "accent"},),
         columns=1)
+    catalog = case_card_board_records(
+        cases, title="膜ごとの最終電子累計", columns=3, numbered=True, badge="最終",
+        legend=(
+            {"key": "none", "label": "隔膜なし", "tone": "danger", "mark": "×"},
+            {"key": "block", "label": "不透過", "tone": "warning", "mark": "■"},
+            {"key": "porous", "label": "多孔質", "tone": "success", "mark": "●"},
+        ),
+        groups=(
+            {"label": "外部回路を通らない／止まる", "ids": ("隔膜なし", "不透過膜")},
+            {"label": "毎回増える", "ids": ("多孔質膜",)},
+        ),
+        caption="番号付き区分ポスター。カード内の図は動かさない。",
+        **options)
     duel = case_compare_records(
         cases, title="膜なしと多孔質（最終ステップ）",
         left="隔膜なし", right="多孔質膜",
@@ -55,6 +68,7 @@ def sections(chain, cases):
         "chain": (chain_rows, chain_area),
         "cell": (cell_rows, cell_area),
         "cell-board": (None, board),
+        "cell-catalog": (None, catalog),
         "cell-compare": (None, duel),
     }, chart
 
@@ -89,7 +103,7 @@ def report(source, blocks, *, toon=None, area_leads=None):
             source = f"{before}{start}\n{body}\n<!-- /{tag} -->{after}"
         if toon is None:
             continue
-        if key in ("cell-board", "cell-compare"):
+        if key in ("cell-board", "cell-catalog", "cell-compare"):
             source = _replace_tag(source, key, _toon_fence(toon, records[0]))
             continue
         source = _replace_tag(

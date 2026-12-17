@@ -1,7 +1,7 @@
 """Project existing observation rows into portable rich-Markdown figure records.
 
 DRAgoWing gets multi-series chart arguments; ascii_artist gets terminal, frames,
-bento and compare payloads. No gif-series or animation engines live here.
+bento, compare and card-board payloads. No gif-series or animation engines live here.
 """
 
 from functools import cache
@@ -503,6 +503,344 @@ def layout_compare_records(cases: dict, *, title: str, panels, column_columns: i
     return [*column, *listed]
 
 
+_CARD_LINE_TONES = frozenset({"plain", "warn", "tip"})
+_CARD_BOARD_TONES = frozenset({"neutral", "accent", "info", "success", "warning", "danger"})
+_CARD_FACT_SCALES = frozenset({"text", "ordinal"})
+
+
+def _text_field(value, *, name: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{name} must be nonempty text")
+    return value
+
+
+def _optional_text(value, *, name: str) -> str | None:
+    if value is None:
+        return None
+    return _text_field(value, name=name)
+
+
+def _card_board_line(line) -> dict:
+    if isinstance(line, str):
+        return {"text": _text_field(line, name="card line")}
+    if not isinstance(line, dict):
+        raise ValueError("each card line must be text or a mapping")
+    unknown = set(line) - {"text", "tone"}
+    if unknown:
+        raise ValueError(f"unknown card line fields: {sorted(unknown)}")
+    if "text" not in line:
+        raise ValueError("each card line needs text")
+    record = {"text": _text_field(line["text"], name="card line")}
+    tone = line.get("tone", "plain")
+    if tone not in _CARD_LINE_TONES:
+        raise ValueError("card line tone is not allowed")
+    if tone != "plain":
+        record["tone"] = tone
+    return record
+
+
+def _card_board_card(card: dict) -> dict:
+    if not isinstance(card, dict):
+        raise ValueError("each card must be a mapping")
+    required = ("id", "title", "lines")
+    if any(key not in card for key in required):
+        raise ValueError("each card needs id, title and lines")
+    unknown = set(card) - {"id", "title", "lines", "badge", "badge_tone", "href", "facts"}
+    if unknown:
+        raise ValueError(f"unknown card fields: {sorted(unknown)}")
+    lines = card["lines"]
+    if not isinstance(lines, (list, tuple)) or not 1 <= len(lines) <= 3:
+        raise ValueError("each card needs 1 to 3 lines")
+    record = {
+        "id": _text_field(card["id"], name="card id"),
+        "title": _text_field(card["title"], name="card title"),
+        "lines": [_card_board_line(line) for line in lines],
+    }
+    if "badge" in card:
+        record["badge"] = _text_field(card["badge"], name="badge")
+    if "badge_tone" in card:
+        tone = card["badge_tone"]
+        if tone not in _CARD_BOARD_TONES:
+            raise ValueError("badge_tone is not allowed")
+        record["badge_tone"] = tone
+    if "href" in card:
+        href = _text_field(card["href"], name="href")
+        if not href.startswith("https://"):
+            raise ValueError("card href must be absolute HTTPS")
+        record["href"] = href
+    if "facts" in card:
+        facts = card["facts"]
+        if not isinstance(facts, dict) or not facts:
+            raise ValueError("card facts must be a nonempty mapping")
+        for key, value in facts.items():
+            _text_field(key, name="fact key")
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError("fact values must be nonempty text")
+        record["facts"] = dict(facts)
+    return record
+
+
+def _card_board_legend(entries) -> list:
+    if not isinstance(entries, (list, tuple)) or not 1 <= len(entries) <= 8:
+        raise ValueError("legend needs 1 to 8 entries")
+    keys = []
+    records = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("each legend entry must be a mapping")
+        required = ("key", "label", "tone", "mark")
+        if any(field not in entry for field in required):
+            raise ValueError("each legend entry needs key, label, tone and mark")
+        unknown = set(entry) - set(required)
+        if unknown:
+            raise ValueError(f"unknown legend fields: {sorted(unknown)}")
+        key = _text_field(entry["key"], name="legend key")
+        if key in keys:
+            raise ValueError("legend keys must be unique")
+        keys.append(key)
+        tone = entry["tone"]
+        if tone not in _CARD_BOARD_TONES:
+            raise ValueError("legend tone is not allowed")
+        mark = entry["mark"]
+        if not isinstance(mark, str) or not 1 <= len(mark) <= 2:
+            raise ValueError("legend mark must be one or two characters")
+        records.append({
+            "key": key,
+            "label": _text_field(entry["label"], name="legend label"),
+            "tone": tone,
+            "mark": mark,
+        })
+    return records
+
+
+def _card_board_groups(groups, *, card_ids: set[str]) -> list:
+    if not isinstance(groups, (list, tuple)) or not 1 <= len(groups) <= 16:
+        raise ValueError("groups need 1 to 16 entries")
+    seen = []
+    records = []
+    for group in groups:
+        if not isinstance(group, dict):
+            raise ValueError("each group must be a mapping")
+        if set(group) != {"label", "ids"}:
+            raise ValueError("each group needs only label and ids")
+        ids = group["ids"]
+        if not isinstance(ids, (list, tuple)) or not ids:
+            raise ValueError("each group needs nonempty ids")
+        ordered = []
+        for card_id in ids:
+            card_id = _text_field(card_id, name="group id")
+            if card_id not in card_ids:
+                raise ValueError(f"unknown group card id: {card_id}")
+            if card_id in seen:
+                raise ValueError("each card must belong to one group")
+            seen.append(card_id)
+            ordered.append(card_id)
+        records.append({
+            "label": _text_field(group["label"], name="group label"),
+            "ids": ordered,
+        })
+    if set(seen) != card_ids:
+        raise ValueError("every card must appear in exactly one group")
+    return records
+
+
+def _card_board_table(table: dict, *, cards: list[dict]) -> dict:
+    if not isinstance(table, dict):
+        raise ValueError("table must be a mapping")
+    unknown = set(table) - {"title", "columns", "scale", "row_label"}
+    if unknown:
+        raise ValueError(f"unknown table fields: {sorted(unknown)}")
+    if "columns" not in table:
+        raise ValueError("table needs columns")
+    columns = table["columns"]
+    if not isinstance(columns, (list, tuple)) or not 1 <= len(columns) <= 6:
+        raise ValueError("table needs 1 to 6 columns")
+    keys = []
+    column_records = []
+    ordinal = False
+    for column in columns:
+        if not isinstance(column, dict):
+            raise ValueError("each table column must be a mapping")
+        if set(column) - {"key", "label", "scale"}:
+            raise ValueError("unknown table column fields")
+        if any(field not in column for field in ("key", "label", "scale")):
+            raise ValueError("each table column needs key, label and scale")
+        key = _text_field(column["key"], name="table column key")
+        if key in keys:
+            raise ValueError("table column keys must be unique")
+        keys.append(key)
+        scale = column["scale"]
+        if scale not in _CARD_FACT_SCALES:
+            raise ValueError("table column scale is not allowed")
+        if scale == "ordinal":
+            ordinal = True
+        column_records.append({
+            "key": key,
+            "label": _text_field(column["label"], name="table column label"),
+            "scale": scale,
+        })
+    record = {"columns": column_records}
+    title = _optional_text(table.get("title"), name="table title")
+    if title is not None:
+        record["title"] = title
+    row_label = _optional_text(table.get("row_label"), name="row_label")
+    if row_label is not None:
+        record["row_label"] = row_label
+    levels = table.get("scale")
+    if ordinal:
+        if not isinstance(levels, (list, tuple)) or not 2 <= len(levels) <= 3:
+            raise ValueError("ordinal table needs 2 or 3 scale levels")
+        record["scale"] = [_text_field(level, name="scale level") for level in levels]
+    elif levels is not None:
+        raise ValueError("scale levels require an ordinal column")
+    for card in cards:
+        facts = card.get("facts")
+        if not isinstance(facts, dict) or set(facts) != set(keys):
+            raise ValueError("each card facts must match the table columns")
+        for column in column_records:
+            value = facts[column["key"]]
+            if column["scale"] == "ordinal" and value not in record["scale"]:
+                raise ValueError("ordinal fact must be one of the scale levels")
+    return record
+
+
+def card_board_records(*, title: str, cards, legend=None, groups=None, columns: int = 3,
+                       layout: str = "grid", numbered: bool = True, tags=None,
+                       caption: str | None = None, footer: str | None = None,
+                       table=None) -> list:
+    """Numbered categorized poster as ascii_artist ``card-board`` (no in-card tween).
+
+    Keeps badge / legend / groups / optional quick-reference table as static chrome.
+    Diagrams inside cards are omitted here — hosts may attach strip diagrams later;
+    FFSS only packages observation text. Replaces an auto-zooming educational sheet.
+    """
+    title = _text_field(title, name="title")
+    if type(numbered) is not bool:
+        raise ValueError("numbered must be boolean")
+    if layout not in ("grid", "rows"):
+        raise ValueError("layout must be grid or rows")
+    if not isinstance(cards, (list, tuple)) or not 1 <= len(cards) <= 16:
+        raise ValueError("card-board needs 1 to 16 cards")
+    packed = [_card_board_card(card) for card in cards]
+    ids = [card["id"] for card in packed]
+    if len(set(ids)) != len(ids):
+        raise ValueError("card ids must be unique")
+    record = {"title": title, "numbered": numbered, "layout": layout, "cards": packed}
+    if layout == "grid":
+        validate_nonnegative_int(columns, "columns")
+        if not 1 <= columns <= 4:
+            raise ValueError("columns must be 1 to 4")
+        record["columns"] = columns
+    elif columns != 3:
+        raise ValueError("columns apply only to grid layout")
+    caption = _optional_text(caption, name="caption")
+    if caption is not None:
+        record["caption"] = caption
+    footer = _optional_text(footer, name="footer")
+    if footer is not None:
+        record["footer"] = footer
+    if tags is not None:
+        if not isinstance(tags, (list, tuple)) or not 1 <= len(tags) <= 8:
+            raise ValueError("tags need 1 to 8 entries")
+        record["tags"] = [_text_field(tag, name="tag") for tag in tags]
+    if legend is not None:
+        record["legend"] = _card_board_legend(legend)
+    if groups is not None:
+        record["groups"] = _card_board_groups(groups, card_ids=set(ids))
+        order = [card_id for group in record["groups"] for card_id in group["ids"]]
+        by_id = {card["id"]: card for card in packed}
+        record["cards"] = [by_id[card_id] for card_id in order]
+    if table is not None:
+        record["table"] = _card_board_table(table, cards=record["cards"])
+    return [{"card-board": record}]
+
+
+def card_board_layout_compare_records(*, title: str, cards, grid_columns: int = 3,
+                                      grid_label: str = "格子", rows_label: str = "行",
+                                      **options) -> list:
+    """Both grid and rows card-boards as still records instead of a morphing layout.
+
+    Emits two ``card-board`` records with the same cards, legend and groups.
+    """
+    grid_label = _text_field(grid_label, name="grid_label")
+    rows_label = _text_field(rows_label, name="rows_label")
+    grid = card_board_records(
+        title=f"{title}（{grid_label}）", cards=cards, columns=grid_columns,
+        layout="grid", **options)
+    rows = card_board_records(
+        title=f"{title}（{rows_label}）", cards=cards, layout="rows", **options)
+    return [*grid, *rows]
+
+
+def case_card_board_records(cases: dict, *, title: str, pick: int | None = None,
+                            columns: int = 3, numbered: bool = True,
+                            badge: str | None = None, legend=None, groups=None,
+                            layout: str = "grid", caption: str | None = None,
+                            **options) -> list:
+    """One observation instant as a numbered ``card-board`` (one card per case).
+
+    Values come from ``timeline_chart`` at ``pick`` (default: last index). Optional
+    shared ``badge`` labels the use case; category ``legend`` / ``groups`` stay
+    static. No Ken Burns zoom or in-card diagram animation.
+    """
+    chart = timeline_chart(cases, **options)
+    grid = chart["series"][0]["x"]
+    if pick is None:
+        pick = len(grid) - 1
+    validate_nonnegative_int(pick, "pick")
+    if pick >= len(grid):
+        raise ValueError("pick is outside the observation grid")
+    y_axis = chart["axes"]["y"]
+    unit = y_axis["unit"]
+    heading = y_axis["label"] if not unit else f'{y_axis["label"]}（{unit}）'
+    cards = []
+    for series in chart["series"]:
+        name = series["name"]
+        value = series["y"][pick]
+        card = {
+            "id": name,
+            "title": name,
+            "lines": [
+                f"{heading}  {value} {unit}".rstrip(),
+                f"計算ステップ {grid[pick]}",
+            ],
+        }
+        if badge is not None:
+            card["badge"] = _text_field(badge, name="badge")
+        cards.append(card)
+    return card_board_records(
+        title=title, cards=cards, columns=columns, numbered=numbered,
+        legend=legend, groups=groups, layout=layout, caption=caption,
+    )
+
+
+def card_board_group_records(*, title: str, cards, groups, columns: int = 3,
+                             numbered: bool = True, legend=None,
+                             caption: str | None = None, **options) -> list:
+    """One still ``card-board`` per group instead of an animated category filter.
+
+    Full-board ``groups`` stay available via ``card_board_records``; this helper
+    emits separate posters so each category can be read without hiding the others.
+    """
+    board = card_board_records(
+        title=title, cards=cards, groups=groups, columns=columns,
+        numbered=numbered, legend=legend, caption=caption, **options)[0]["card-board"]
+    by_id = {card["id"]: card for card in board["cards"]}
+    shared = {key: board[key] for key in ("legend", "caption") if key in board}
+    extras = {key: options[key] for key in ("tags", "footer", "table") if key in options}
+    layout = board["layout"]
+    records = []
+    for group in board["groups"]:
+        subset = [by_id[card_id] for card_id in group["ids"]]
+        kwargs = dict(
+            title=f'{title} — {group["label"]}', cards=subset, numbered=numbered,
+            layout=layout, **shared, **extras)
+        if layout == "grid":
+            kwargs["columns"] = columns
+        records.extend(card_board_records(**kwargs))
+    return records
+
+
 def _uniform_durations_ms(count: int, delay_ms: int) -> tuple[int, ...]:
     """Repeat one GIF-frame delay as still ``durations_ms`` metadata (no playback)."""
     validate_nonnegative_int(delay_ms, "delay_ms")
@@ -696,3 +1034,4 @@ def guide_views(cases: dict, *, picks=None, tabs: bool = False, guide: bool | No
               for s in series]
     rows = [(grid[i], *(s["y"][i] for s in series)) for i in picks]
     return {"chart": {**chart, "series": points}, "total": n, "frames": frames, "rows": rows}
+
