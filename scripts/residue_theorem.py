@@ -149,13 +149,18 @@ def theorem_compare(res: dict):
     )
 
 
+def _display_error(value: float) -> str:
+    # Avoid publishing platform-specific roundoff as significant digits.
+    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
+
+
 def table_rows(res: dict) -> list[str]:
     return [
-        f"| 正則 z² の |∫| | {res['holomorphic_integral_abs']:.3e} |",
-        f"| 1/z の |∫ − 2πi| | {res['one_over_z_error']:.3e} |",
-        f"| 複数極の |∫ − 2πi Σ Res| | {res['residue_theorem_error']:.3e} |",
-        f"| ローラン n≠−1 の最大誤差 | {res['max_laurent_non_residue_error']:.3e} |",
-        f"| ローラン n=−1 の誤差 | {res['laurent_residue_error']:.3e} |",
+        f"| 正則 z² の |∫| | {_display_error(res['holomorphic_integral_abs'])} |",
+        f"| 1/z の |∫ − 2πi| | {_display_error(res['one_over_z_error'])} |",
+        f"| 複数極の |∫ − 2πi Σ Res| | {_display_error(res['residue_theorem_error'])} |",
+        f"| ローラン n≠−1 の最大誤差 | {_display_error(res['max_laurent_non_residue_error'])} |",
+        f"| ローラン n=−1 の誤差 | {_display_error(res['laurent_residue_error'])} |",
         f"| コーシー・リーマン残差 (z²) | {res['cauchy_riemann_residual']:.3e} |",
     ]
 
