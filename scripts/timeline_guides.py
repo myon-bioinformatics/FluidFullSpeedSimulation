@@ -5,11 +5,12 @@ from pathlib import Path
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.link_chain import simulate_link_chain, snake_wave_path
 from fluidlib.timeline import (
-    bento_records, case_compare_records, state_frames_records, still_frames_records,
-    timeline_chart,
+    bento_records, case_compare_records, state_transition_area_records,
+    timeline_chart, transition_area_records,
 )
 
 DOC = Path(__file__).resolve().parents[1] / "docs/timeline-guides.md"
+GIF_DELAY_MS = 180
 
 
 def observations():
@@ -35,6 +36,10 @@ def sections(chain, cases):
     chart = timeline_chart(cases, **options)
     cell_rows = [f"| {i} | " + " | ".join(str(s["y"][i]) for s in chart["series"]) + " |"
                  for i in picks]
+    chain_area = state_transition_area_records(
+        states, title="両端の座標", guide=True, delay_ms=GIF_DELAY_MS)
+    cell_area = transition_area_records(
+        cases, picks=picks, guide=True, delay_ms=GIF_DELAY_MS, **options)
     board = bento_records(
         cases, title="最終ステップの電子累計",
         panels=({"id": "electrons", "y": "external_electrons",
@@ -47,10 +52,10 @@ def sections(chain, cases):
         right_tone="success", right_verdict="移動あり",
         **options)
     return {
-        "chain": (chain_rows, state_frames_records(states, title="両端の座標", guide=True)[0]),
-        "cell": (cell_rows, still_frames_records(cases, picks=picks, guide=True, **options)[0]),
-        "cell-board": (None, board[0]),
-        "cell-compare": (None, duel[0]),
+        "chain": (chain_rows, chain_area),
+        "cell": (cell_rows, cell_area),
+        "cell-board": (None, board),
+        "cell-compare": (None, duel),
     }, chart
 
 
@@ -61,8 +66,20 @@ def _replace_tag(source, tag, body):
     return f"{before}{start}\n{body}\n{end}{after}"
 
 
-def report(source, blocks, *, toon=None):
-    for key, (rows, record) in blocks.items():
+def _toon_fence(toon, record):
+    return f"```toon\n{toon.dumps(record)}\n```"
+
+
+def _area_body(toon, lead, records):
+    """One shared display area: timeline/GIF lead, then corresponding still records."""
+    parts = [lead] if lead else []
+    parts.extend(_toon_fence(toon, record) for record in records)
+    return "\n\n".join(parts)
+
+
+def report(source, blocks, *, toon=None, area_leads=None):
+    area_leads = area_leads or {}
+    for key, (rows, records) in blocks.items():
         if rows is not None:
             tag = f"{key}-rows"
             start = f"<!-- {tag} -->"
@@ -72,8 +89,12 @@ def report(source, blocks, *, toon=None):
             source = f"{before}{start}\n{body}\n<!-- /{tag} -->{after}"
         if toon is None:
             continue
-        tag = key if key in ("cell-board", "cell-compare") else f"{key}-figure"
-        source = _replace_tag(source, tag, f"```toon\n{toon.dumps(record)}\n```")
+        if key in ("cell-board", "cell-compare"):
+            source = _replace_tag(source, key, _toon_fence(toon, records[0]))
+            continue
+        source = _replace_tag(
+            source, f"{key}-area",
+            _area_body(toon, area_leads.get(key), records))
     return source
 
 
@@ -90,11 +111,21 @@ def rich_markdown(source, chain, blocks, chart, *, toon):
             for name, points in (("9 往路", outbound), ("13 復路", returning))
         ],
     }
-    cell_chart = {**chart, "series": [{**series, "mode": "markers"} for series in chart["series"]]}
-    views = (("chain", {"spatial": chain_view}), ("cell", {"multi-series": cell_chart}))
-    for key, record in views:
-        source = _replace_tag(source, f"{key}-preview", f"```toon\n{toon.dumps(record)}\n```")
-    return report(source, blocks, toon=toon)
+    cell_records = blocks["cell"][1]
+    marked = {
+        **cell_records[0]["multi-series"],
+        "series": [{**series, "mode": "markers"} for series in chart["series"]],
+    }
+    blocks = {
+        **blocks,
+        "cell": (blocks["cell"][0], [{"multi-series": marked}, cell_records[1]]),
+    }
+    leads = {
+        "chain": _toon_fence(toon, {"spatial": chain_view}),
+        # cell already pairs multi-series + GIF-timed frames in transition_area_records
+        "cell": None,
+    }
+    return report(source, blocks, toon=toon, area_leads=leads)
 
 
 if __name__ == "__main__":
@@ -112,6 +143,7 @@ if __name__ == "__main__":
         print(rich_markdown(source, chain, blocks, chart, toon=toon), end="")
         raise SystemExit(0)
     toon = None
+    area_leads = None
     if args.publish:
         import toon_format as toon
         from draglib.gif import chain_gif_bytes, series_gif_bytes
@@ -119,7 +151,11 @@ if __name__ == "__main__":
         DOC.with_name("chain-return.gif").write_bytes(chain_gif_bytes(chain, delay_cs=18))
         DOC.with_name("cell-transfer.gif").write_bytes(series_gif_bytes(
             chart["series"], frames=len(chart["series"][0]["x"]) - 1, delay_cs=18))
-    updated = report(source, blocks, toon=toon)
+        area_leads = {
+            "chain": "![6点をつないだ列の往復。大きな水色の点が先頭。折り返しで2ステップ静止する。](chain-return.gif)",
+            "cell": "![横軸は計算ステップ、縦軸は外部電子の累計。多孔質膜の線だけが20ステップまで伸び続ける。](cell-transfer.gif)",
+        }
+    updated = report(source, blocks, toon=toon, area_leads=area_leads)
     if args.publish:
         DOC.write_text(updated, encoding="utf-8")
     elif updated != source:

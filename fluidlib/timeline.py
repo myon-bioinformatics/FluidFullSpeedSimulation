@@ -330,6 +330,67 @@ def layout_compare_records(cases: dict, *, title: str, panels, column_columns: i
     return [*column, *listed]
 
 
+def _uniform_durations_ms(count: int, delay_ms: int) -> tuple[int, ...]:
+    """Repeat one GIF-frame delay as still ``durations_ms`` metadata (no playback)."""
+    validate_nonnegative_int(delay_ms, "delay_ms")
+    if not 1 <= delay_ms <= 2**53 - 1:
+        raise ValueError("delay_ms must be a positive safe integer")
+    validate_nonnegative_int(count, "count")
+    if count < 1:
+        raise ValueError("at least one duration is required")
+    if delay_ms * count > 2**53 - 1:
+        raise ValueError("frame durations must have a safe total")
+    return tuple(delay_ms for _ in range(count))
+
+
+def transition_area_records(cases: dict, *, picks=None, count: int | None = None,
+                            delay_ms: int = 180, tabs: bool = False, guide: bool = True,
+                            body: str = "terminal", **options) -> list:
+    """Timeline chart and GIF-timed stills for one shared display area.
+
+    Returns ``[{"multi-series": chart}, {"frames": ...}]``. The chart is the
+    timeline form; the frames reuse the same keyframes with ``durations_ms`` set
+    to ``delay_ms`` each (GIF frame delay as static metadata — nothing autoplays).
+    Hosts that keep one viewport switch between the two records; FFSS does not
+    emit ``gif-series`` or a morph between forms.
+    """
+    if type(tabs) is not bool or type(guide) is not bool:
+        raise ValueError("tabs and guide must be boolean")
+    if tabs and guide:
+        raise ValueError("tabs and guide cannot both be set")
+    if not tabs and not guide:
+        raise ValueError("transition area frames need tabs or guide")
+    chart = timeline_chart(cases, **options)
+    indices = _keyframe_indices(len(chart["series"][0]["x"]), picks, count)
+    frames = _chart_frames(
+        chart, picks=indices, tabs=tabs, guide=guide, body=body,
+        durations_ms=_uniform_durations_ms(len(indices), delay_ms))
+    return [{"multi-series": chart}, frames[0]]
+
+
+def state_transition_area_records(states: dict, *, title: str, unit: str = "",
+                                  delay_ms: int = 180, tabs: bool = False,
+                                  guide: bool = True, numbered: bool | None = None,
+                                  body: str = "checklist") -> list:
+    """Named states in one frames viewport: ordered labels plus GIF delay metadata.
+
+    One ``frames`` record is the shared display area. ``guide`` / ``tabs`` walk the
+    timeline of states; ``durations_ms`` corresponds to GIF frame timing without a
+    second animated lane or crossfade.
+    """
+    if type(tabs) is not bool or type(guide) is not bool:
+        raise ValueError("tabs and guide must be boolean")
+    if tabs and guide:
+        raise ValueError("tabs and guide cannot both be set")
+    if not tabs and not guide:
+        raise ValueError("transition area frames need tabs or guide")
+    if not isinstance(states, dict) or not 2 <= len(states) <= 8:
+        raise ValueError("still frames need 2 to 8 named states")
+    return state_frames_records(
+        states, title=title, unit=unit, tabs=tabs, guide=guide, numbered=numbered,
+        body=body, durations_ms=_uniform_durations_ms(len(states), delay_ms))
+
+
 _COMPARE_TONES = frozenset({"neutral", "accent", "info", "success", "warning", "danger"})
 
 
