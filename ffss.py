@@ -30,6 +30,7 @@ from pathlib import Path
 
 from fluidlib import load_cli_args, load_thermal_reference
 from fluidlib.atom_fluid import SCENARIOS as ATOM_FLUID_SCENARIOS, simulate_atom_fluid
+from fluidlib.bernoulli_bodies_sim import BODIES as BERNOULLI_BODIES, simulate_bernoulli_bodies
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
 from fluidlib.fluid_coupling import simulate_fluid_coupling
@@ -4671,6 +4672,38 @@ def e37_atom_fluid(steps: int = 20, cascade_rate: int = 1) -> dict:
     return {"checks": checks, "runs": runs}
 
 
+def e38_bernoulli_bodies(channel_steps: int = 24, initial_packets: int = 120) -> dict:
+    """✈️ Bernoulli / 物体まわり（SSIS の Cp・ダランベール受入 + バイパス保存）。静止投影は別稿。"""
+    result = simulate_bernoulli_bodies(
+        channel_steps=channel_steps, initial_packets=initial_packets, sample_count=4
+    )
+    checks = []
+    checks.append(check("stagnation-cp", "📍", abs(result["stagnation_cp"] - 1.0) < 1e-12,
+                        value=result["stagnation_cp"], expected=1.0, tol=1e-12))
+    checks.append(check("equator-cp", "📉", abs(result["equator_cp"] + 3.0) < 1e-12,
+                        value=result["equator_cp"], expected=-3.0, tol=1e-12))
+    checks.append(check("dalembert-cd", "🚫", abs(result["drag_coefficient"]) < 1e-9,
+                        value=result["drag_coefficient"], expected=0.0, tol=1e-9,
+                        note="非粘性ポテンシャルでは Cd=0（伴流抗力は範囲外）"))
+    checks.append(check("no-circulation-cl", "⚖️", abs(result["lift_coefficient"]) < 1e-9,
+                        value=result["lift_coefficient"], expected=0.0, tol=1e-9))
+    checks.append(check("bernoulli-head", "∫", abs(result["head_residual_pa"]) < 1e-9,
+                        value=result["head_residual_pa"], expected=0.0, tol=1e-9))
+    checks.append(check("bypass-conserved", "⚖️", result["all_channels_conserved"],
+                        note="capsule/circle/airfoil のバイパスは総量不変"))
+    runs = {}
+    for kind in BERNOULLI_BODIES:
+        ch = result["channels"][kind]
+        runs[kind] = ch["history"]
+        checks.append(check(f"{kind}:inventory", "⚖️", ch["conserved"]))
+    return {"checks": checks, "runs": runs, "summary": {
+        "stagnation_cp": result["stagnation_cp"],
+        "equator_cp": result["equator_cp"],
+        "drag_coefficient": result["drag_coefficient"],
+        "lift_coefficient": result["lift_coefficient"],
+    }}
+
+
 EXPERIMENTS = {
     "E01": ("tank-integrator", "🧮", "水槽は積分器（整数で厳密）", e01_tank_integrator),
     "E02": ("fluid-drain", "💧", "流体ごとの排水（細管 / 小孔）", e02_fluid_drain),
@@ -4716,6 +4749,8 @@ EXPERIMENTS = {
     "E35": ("organ-transit", "⏱️", "臓器の初回通過（平均を揃えて完全混合と遅延管を比較）", e35_organ_transit),
     "E36": ("fluid-coupling", "🛢️", "流体継手（油室の遅れ・空打ち・ロック・磁気みなし）", e36_fluid_coupling),
     "E37": ("atom-fluid", "⚛️", "原子を流体みなし（殻槽の緩和・同位体在庫・模型史は静止コマ）", e37_atom_fluid),
+    "E38": ("bernoulli-bodies", "✈️", "Bernoulli と物体まわり（円柱 Cp・ダランベール・バイパス保存。数式は Aoi、物理参照は SSIS）",
+            e38_bernoulli_bodies),
 }
 SLUGS = {slug: eid for eid, (slug, *_rest) in EXPERIMENTS.items()}
 

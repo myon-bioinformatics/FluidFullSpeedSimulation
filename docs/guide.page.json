@@ -179,6 +179,33 @@
             },
             {
               "type": "section",
+              "title": "✈️ Bernoulli と物体まわり（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "流線上で H が一定。円柱ポテンシャルの Cp よどみ点=1・赤道=−3。非循環では Cd=0（ダランベール）。数式は Aoi、物理参照は SSIS、保存は E38。"
+                },
+                {
+                  "type": "text",
+                  "text": "流線の中割りや Manim 再生は使わない。段階は card-board、円と翼型は compare、外形は spatial。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 Bernoulli と物体まわり",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/bernoulli-bodies.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_bernoulli_bodies.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "⚙️ 古典機構の四枚（静止）",
               "blocks": [
                 {

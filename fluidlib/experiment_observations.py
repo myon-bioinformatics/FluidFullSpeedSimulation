@@ -77,6 +77,9 @@ MEASUREMENTS = {
     "E37": ("殻の外にある電子", "パケット",
             [["¹H", "protium", "free"], ["²H", "deuterium", "free"], ["³H", "tritium", "free"],
              ["⁷Li* の M殻", "lithium-excited", "M"]]),
+    "E38": ("下流へ届いたパケット", "パケット",
+            [["capsule", "capsule", "downstream"], ["circle", "circle", "downstream"],
+             ["airfoil", "airfoil", "downstream"]]),
 }
 
 AXES = {
@@ -85,6 +88,7 @@ AXES = {
     "E34": ("step", "計算ステップ", ""),
     "E36": ("step", "計算ステップ", ""),
     "E37": ("step", "計算ステップ", ""),
+    "E38": ("step", "計算ステップ", ""),
     **{k: ("t", "経過日数", "日") for k in ("E26", "E27", "E28")},
 }
 

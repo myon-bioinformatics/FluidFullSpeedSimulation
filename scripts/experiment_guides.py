@@ -81,6 +81,8 @@ EXHIBITS = {
             "同じ駆動パケットを空・油あり・ロック・磁気みなしで渡す。油ありだけ油室にたまり、ロックがいちばん早く負荷へ届く。3Dの継手形状は扱わない。"),
     "E37": ("殻を槽とみなすと電子は内側へ落ちる",
             "水素同位体は N だけ違い、自由電子の落ち方は同じ。リチウム励起は M 殻が遅れのバッファになる。模型史と同位体在庫は静止コマ側。"),
+    "E38": ("バイパスを回っても総量は減らない",
+            "capsule・circle・airfoil で同じトポロジの整数パケットを上流から下流へ渡す。円柱の Cp とダランベールは SSIS 参照の受入。流線アニメは足さない。"),
 }
 
 # Indices refer to default runs only. Adjacent samples bracket the transitions.
@@ -90,6 +92,7 @@ FOCUS = {
     "E20": (0, 41, 42, 43, 44, 57, 200), "E28": (0, 28, 29, 30, 60, 239),
     "E34": (0, 1, 9, 19), "E35": (0, 9, 10, 11, 14, 17, 40, 240),
     "E36": (0, 1, 4, 9, 19), "E37": (0, 1, 2, 4, 19),
+    "E38": (0, 1, 4, 8, 12, 24),
 }
 
 
@@ -121,6 +124,21 @@ def exhibit(key, runs, *, toon):
             fence(isotope_inventory_records()[0]),
             "原子模型の変遷は文言コマの手送り（軌道アニメは足さない）。",
             fence(atomic_model_lesson_records()[0]),
+        ])
+    if key == "E38":
+        from fluidlib.bernoulli_bodies_guide import (
+            bernoulli_stages_board,
+            body_compare_records,
+            numeric_frames,
+        )
+
+        parts.extend([
+            "Bernoulli の段階は番号付きカード（流線の中割りはしない）。",
+            fence(bernoulli_stages_board()[0]),
+            "円柱と翼型のバイパス保存を対比する。",
+            fence(body_compare_records()[0]),
+            "円柱ポテンシャルの Cp 受入コマ。",
+            fence(numeric_frames()[0]),
         ])
     return "\n\n".join(parts)
 
@@ -171,7 +189,7 @@ def guide(keys, *, toon, read=observations):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("keys", nargs="*", metavar="E01…E37")
+    parser.add_argument("keys", nargs="*", metavar="E01…E38")
     parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
     if args.all and args.keys:
@@ -179,7 +197,7 @@ if __name__ == "__main__":
     if args.all:
         args.keys = list(EXHIBITS)
     if not args.keys or set(args.keys) - EXHIBITS.keys():
-        parser.error("choose --all or IDs from E01 to E37")
+        parser.error("choose --all or IDs from E01 to E38")
     import toon_format
 
     print(guide(args.keys, toon=toon_format), end="")

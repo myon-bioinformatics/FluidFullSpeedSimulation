@@ -56,7 +56,7 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | 同期ループの 2×2 機構ギャラリー | `card_board_records`（番号付き四枚）＋端点は `state_frames_records`。格子／縦並びは `card_board_layout_compare_records` |
 | Maxwell solver の進行波ループ（光速デモ） | `lesson_frames_records` / 番号付き `card-board` ＋ `spatial` の E/B 断面。波長差は `compare_records`（中割りなし） |
 
-### 変化を読む実験室（E01〜E37）
+### 変化を読む実験室（E01〜E38）
 
 [原稿の生成](scripts/experiment_guides.py) は、各実験の読みどころ、観測点の図、比較表、手動のコマ送りを一つの Markdown にまとめる。Better than Word で開ける。GIF や通信は不要。既存の Portfolio を隣に置き、そこに固定された TOON を使う。
 
@@ -70,7 +70,7 @@ PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_
 | E01〜E08 | 注水、排水、管の遅れ、堰、浮き弁、連結槽、流体、樋 |
 | E09〜E17 | 断面の段数、増水、分流、麺の詰まり、箸、温度、漏れ、粘度 |
 | E18〜E25 | 雨、鹿威し、サイフォン、一定流量、水時計、慣性の限界、蒸留、樽 |
-| E26〜E37 | 資金と資源、出口数、循環、発電、暖房、吸収、電池、初回通過、流体継手、原子流体 |
+| E26〜E38 | 資金と資源、出口数、循環、発電、暖房、吸収、電池、初回通過、流体継手、原子流体、Bernoulli 物体 |
 
 [SSIS の標本選択と入力検査](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/1b5c38d1ba97c9ff78af85b399bbd1f2bccaaa9d/ssislib/simulation_inputs.py) を `vendor.lock.json` で [fluidlib/simulation_inputs.py](fluidlib/simulation_inputs.py) に固定する。標本の中間値は偶数側、コマ数で指定した静止画の中間値は後の観測に丸める。
 [実験ごとの観測値と単位](fluidlib/experiment_observations.py) を [timeline](fluidlib/timeline.py) で一度だけ検査し、図・比較表・コマ送りに同じ値を渡す。描画は DRAgoWing と ascii_artist に委ねる。
@@ -323,7 +323,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 | 🧮 | `tests/test_fixedq.py` | Q 整数・遅れ・カム |
 | 🧪 | `tests/test_fluids.py` | 物性・閉じた式・🧊 水温・🍯 粘度・🍷 混合物 |
 | 🌊 | `tests/test_moniac_engine.py` | 回路・🎋 竹の傷み・🍜 麺・🚰 単弁・🧮 丸め方 |
-| 🔬 | `tests/test_experiments.py` | E01〜E37・📒 記録 |
+| 🔬 | `tests/test_experiments.py` | E01〜E38・📒 記録 |
 | 🟦 | `tests/test_pixelwater.py` | ドット絵・断面図・PNG / GIF・🎞️ デモ |
 | ⌨️ | `tests/test_cli.py` | コマンド・絵文字の引数 |
 | 📜 | `tests/test_ttl.py` | TTL ⇄ 係数・実験の引数・定数・回路、🧠 概念の拡散、🎚 値域つきの変数（ε） |
@@ -774,6 +774,16 @@ atomic_model_lesson_records()  # 模型史の文言コマ
 | deuterium | Z=1, N=1、電子は ¹H と同じ | K=1 |
 | tritium | Z=1, N=2、電子は ¹H と同じ | K=1 |
 | lithium-excited | ⁷Li*（K に穴、M に 2） | K=2, L=1 |
+
+### Bernoulli と物体まわり（E38）
+
+`bernoulli-bodies` は SSIS の円柱ポテンシャル参照（よどみ点 $C_p=1$、赤道 $C_p=-3$、ダランベール $C_d=0$）を受入し、capsule / circle / airfoil のバイパスを同じトポロジの整数パケットで保存する実験です。
+数式命題は [Aoi `research/bernoulli-streamline`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/bernoulli-streamline)、物理の閉じた式は [SSIS `bernoulli_potential_flow_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/bernoulli_potential_flow_reference.py)。流線アニメは置きません。
+
+```sh
+python -S ffss.py run bernoulli-bodies
+python -S -m scripts.bernoulli_bodies --write
+```
 
 ## 🔥 火力発電（E31）
 

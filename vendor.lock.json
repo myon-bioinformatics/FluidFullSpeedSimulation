@@ -144,6 +144,24 @@
       "destination": "vendor/ascii_artist-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "3081e79b67d579709db82c9ad16d1e321fc4ea59",
+      "source": "ssislib/bernoulli_potential_flow_reference.py",
+      "destination": "vendor/ssis_bernoulli_potential_flow_reference.py",
+      "blob_sha": "6a69291242f0a84778d55a830dae90a76ea34b9b",
+      "sha256": "45f290e3f36e89425363dbdd875ed66f3feedf4a5a9278ef1839a6385e67949c"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "3081e79b67d579709db82c9ad16d1e321fc4ea59",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_bernoulli_potential_flow_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }
