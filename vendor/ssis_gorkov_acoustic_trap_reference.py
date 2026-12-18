@@ -3,22 +3,12 @@
 Small-particle twin-lobe / standing-wave radiation force via the Gor'kov
 potential. Discrete phased-array time stepping belongs in
 FluidFullSpeedSimulation; pure math propositions belong in Aoi.
-
-Canonical owner: SciSeqInfSuites ``ssislib/gorkov_acoustic_trap_reference.py``.
-This vendor copy is pinned for FFSS acceptance until re-vendored from main.
+Canonical owner: SciSeqInfSuites ``ssislib/gorkov_acoustic_trap_reference.py`` (vendored with local ``_finite`` for FFSS).
 """
 
 from __future__ import annotations
 
 import math
-
-# Marzo et al. 2015 style defaults (40 kHz airborne ultrasound).
-DEFAULT_FREQ_HZ = 40_000.0
-DEFAULT_SOUND_SPEED_MPS = 343.0
-DEFAULT_DENSITY_KG_M3 = 1.2
-DEFAULT_RADIUS_M = 5.0e-4
-DEFAULT_PRESSURE_AMP_PA = 1000.0
-
 
 def _finite(value, name, *, positive=False, nonnegative=False):
     if type(value) not in (int, float):
@@ -32,6 +22,14 @@ def _finite(value, name, *, positive=False, nonnegative=False):
     if (positive and value <= 0) or (nonnegative and value < 0):
         raise ValueError(f"{name} is out of range")
     return value
+
+
+# Marzo et al. 2015 style defaults (40 kHz airborne ultrasound).
+DEFAULT_FREQ_HZ = 40_000.0
+DEFAULT_SOUND_SPEED_MPS = 343.0
+DEFAULT_DENSITY_KG_M3 = 1.2
+DEFAULT_RADIUS_M = 5.0e-4
+DEFAULT_PRESSURE_AMP_PA = 1000.0
 
 
 def wavelength_m(

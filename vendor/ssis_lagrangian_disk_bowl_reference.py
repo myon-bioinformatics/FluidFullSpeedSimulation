@@ -4,14 +4,12 @@ Two-DOF model: vertical bowl bounce x on a spring, rim swing angle φ.
 Provides L = T − V, Euler–Lagrange residual checks on a manufactured modal
 solution, and energy E = T + V. Discrete RK4 acceptance belongs in FFSS;
 stationary-action math propositions belong in Aoi.
-
-Canonical owner: SciSeqInfSuites ``ssislib/lagrangian_disk_bowl_reference.py``.
+Canonical owner: SciSeqInfSuites ``ssislib/lagrangian_disk_bowl_reference.py`` (vendored with local ``_finite`` for FFSS).
 """
 
 from __future__ import annotations
 
 import math
-
 
 def _finite(value, name, *, positive=False, nonnegative=False):
     if type(value) not in (int, float):
@@ -25,6 +23,7 @@ def _finite(value, name, *, positive=False, nonnegative=False):
     if (positive and value <= 0) or (nonnegative and value < 0):
         raise ValueError(f"{name} is out of range")
     return value
+
 
 
 def _params(
@@ -158,7 +157,6 @@ def manufactured_modal_state(
         spring_k_n_m=spring_k_n_m,
         g_mps2=g_mps2,
     )
-    # Linear EL residuals: M ẍ + k (x−x_eq) ≈ 0 and R φ̈ + g φ ≈ 0.
     m_b, m_r, r, k, g = _params(
         bowl_mass_kg=bowl_mass_kg,
         rim_mass_kg=rim_mass_kg,
