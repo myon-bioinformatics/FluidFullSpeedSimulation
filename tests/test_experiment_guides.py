@@ -60,6 +60,17 @@ class ExperimentGuideTests(unittest.TestCase):
         self.assertEqual(len(isotopes["frames"]["frames"]), 3)
         self.assertEqual(len(lesson["frames"]["frames"]), 5)
 
+    def test_bernoulli_bodies_keeps_still_board_and_compare(self):
+        doc = guide(["E38"], toon=json)
+        self.assertNotIn(".gif", doc)
+        self.assertIn("card-board", doc)
+        self.assertIn("compare", doc)
+        self.assertIn("frames", doc)
+        chart, *rest = figures(doc)
+        self.assertEqual(len(chart["multi-series"]["series"]), 3)
+        self.assertTrue(any("card-board" in block for block in rest)
+                        or "card-board" in doc)
+
     def test_preserve_transition_neighbors_even_when_thinning(self):
         cases = {"clog": [{"t": i + 1, "h:take/1": [0] * 9 + [i]} for i in range(310)]}
         chart, frames = figures(exhibit("E13", cases, toon=json))
