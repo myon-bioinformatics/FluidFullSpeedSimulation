@@ -1,14 +1,17 @@
 """Discrete vacuum plane-wave acceptance for c = 1/√(μ₀ε₀).
 
 Samples monochromatic E/B fields that solve the free-space Maxwell wave
-relation. Standard library only; no animation or field solvers.
+relation. Closed-form c is the vendored SSIS Maxwell reference. Standard
+library only; no animation or field solvers.
 """
 
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Any
 
+from fluidlib import load_cli_args
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -16,17 +19,27 @@ from .simulation_inputs import (
     validate_positive_int,
 )
 
-# Historical SI pair used in textbook derivations (c ≈ 2.99792458×10⁸ m/s).
-MU0 = 4.0 * math.pi * 1e-7
-EPS0 = 8.854187817e-12
 DEFAULT_WAVELENGTHS_M = (4.0e-7, 8.0e-7, 3.0e-2)
 
 
+def _ssis():
+    return load_cli_args().load_vendored(
+        "ffss_ssis_maxwell_vacuum",
+        Path(__file__).resolve().parents[1] / "vendor/ssis_maxwell_vacuum_reference.py",
+    )
+
+
+# SSIS CODATA-style vacuum defaults (canonical closed form).
+MU0 = _ssis().MU_0
+EPS0 = _ssis().EPSILON_0
+
+
 def vacuum_light_speed(mu0: float = MU0, eps0: float = EPS0) -> float:
-    """Return c = 1/√(μ₀ε₀) for finite positive vacuum constants."""
-    mu = validate_finite(mu0, "mu0", positive=True)
-    eps = validate_finite(eps0, "eps0", positive=True)
-    return 1.0 / math.sqrt(mu * eps)
+    """Return c = 1/√(μ₀ε₀) via the SSIS closed-form reference."""
+    # Validate locally so FFSS error names stay (mu0/eps0); SSIS uses epsilon0.
+    validate_finite(mu0, "mu0", positive=True)
+    validate_finite(eps0, "eps0", positive=True)
+    return _ssis().vacuum_light_speed_mps(mu0=mu0, epsilon0=eps0)
 
 
 def plane_wave_sample(

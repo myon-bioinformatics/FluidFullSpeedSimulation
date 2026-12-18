@@ -180,6 +180,24 @@
       "destination": "vendor/ssis_einstein_gr_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "8258d2e17e6bf910fc8fccaba2109c8963418ea8",
+      "source": "ssislib/maxwell_vacuum_reference.py",
+      "destination": "vendor/ssis_maxwell_vacuum_reference.py",
+      "blob_sha": "a85dd3057173f782bf1b8d03d90ea93cd9d7c8ec",
+      "sha256": "fe1bb0aed88efb42a04e1b9067e2d80cbd7a2275220792f05c32633ca73ac92c"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "8258d2e17e6bf910fc8fccaba2109c8963418ea8",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_maxwell_vacuum_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }
