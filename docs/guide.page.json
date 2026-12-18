@@ -233,6 +233,33 @@
             },
             {
               "type": "section",
+              "title": "🔣 The Symbolic Syntax（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "十記号 L / g / H / γ / ε₀ / W·Z / μ₀ / u·d / k / Higgs。陽子・中性子の電荷和、λk=2π、L/H、c、Mexican-hat VEV を離散受入。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。十記号は card-board、受入は guide と state_frames、断面は spatial、電荷と L/H は compare。閉形式は SSIS。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 The Symbolic Syntax",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/symbolic-syntax.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_symbolic_syntax.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "✈️ Bernoulli と物体まわり（静止）",
               "blocks": [
                 {

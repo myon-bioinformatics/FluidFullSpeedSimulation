@@ -26,6 +26,7 @@ ACCEPTED = {
     "vendor/ssis_bernoulli_potential_flow_reference.py",
     "vendor/ssis_einstein_gr_reference.py",
     "vendor/ssis_maxwell_vacuum_reference.py",
+    "vendor/ssis_symbolic_syntax_reference.py",
     "vendor/ssis_klein_gordon_reference.py",
     "vendor/ssis_gorkov_acoustic_trap_reference.py",
     "vendor/ssis_pickup_bed_drag_reference.py",
