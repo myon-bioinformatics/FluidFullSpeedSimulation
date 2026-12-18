@@ -224,11 +224,13 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [連結物体の折り返しとダニエル電池の状態変化](docs/timeline-guides.md)も、同じ計算結果からGIF・比較表・手動で切り替える図を生成する。
 
-[測度空間をつくる（静止ガイド）](docs/measure-space-guide.md)は、素朴な測度から `(X, F, μ)` までの概念ステップを `lesson_frames_records` の手送りコマにする。外測度は被覆和の inf で**上から**評価する（「下から」ではない）。
+[測度空間をつくる（静止ガイド）](docs/measure-space-guide.md)は、素朴な測度から `(X, F, μ)` までの概念ステップを `lesson_frames_records` の手送りコマにする。**数学命題の正本は [Aoi `research/measure-space`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/measure-space)**（外測度は上から）。FFSS のレッスン拡大はしない。
 
-[留数定理のつくりかた](docs/residue-theorem.md) は円周積分の数値受け入れと、導出段階の静止投影（`spatial`・番号付き `card-board`・手送り `guide`・`compare`）を載せる。アニメーションエンジンは使わない。[生成スクリプト](scripts/residue_theorem.py) ｜ [回帰テスト](tests/test_residue_theorem.py) ｜ [GIF不要原稿](docs/residue-theorem-rich.md)
+[留数定理のつくりかた](docs/residue-theorem.md) は円周積分の数値受け入れと静止投影の名残。[生成スクリプト](scripts/residue_theorem.py) ｜ [回帰テスト](tests/test_residue_theorem.py) ｜ [GIF不要原稿](docs/residue-theorem-rich.md)。**数学命題の正本は [Aoi `research/residue-theorem`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/residue-theorem)**。FFSS では数学を拡げない。
 
-[光速は電磁気から出る](docs/maxwell-vacuum-wave.md) は真空定数から c = 1/√(μ₀ε₀) を受け入れ、波長によらない位相速度と E∥ŷ・B∥ẑ の同位相を静止投影する。[生成スクリプト](scripts/maxwell_vacuum_wave.py) ｜ [回帰テスト](tests/test_maxwell_vacuum_wave.py) ｜ [GIF不要原稿](docs/maxwell-vacuum-wave-rich.md)
+[光速は電磁気から出る](docs/maxwell-vacuum-wave.md) は真空定数から c = 1/√(μ₀ε₀) を受け入れ、波長によらない位相速度と E∥ŷ・B∥ẑ の同位相を静止投影する。[生成スクリプト](scripts/maxwell_vacuum_wave.py) ｜ [回帰テスト](tests/test_maxwell_vacuum_wave.py) ｜ [GIF不要原稿](docs/maxwell-vacuum-wave-rich.md)。閉形式の正本は [SSIS `maxwell_vacuum_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/maxwell_vacuum_reference.py)。
+
+[Einstein の予測](docs/einstein-predictions.md) は時間遅れと影/地平線比 √27/2 の離散受入と 6 予測の静止投影。[生成スクリプト](scripts/einstein_predictions.py) ｜ [回帰テスト](tests/test_einstein_predictions.py)。数式は [Aoi `research/einstein-predictions`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/einstein-predictions)、閉形式は [SSIS `einstein_gr_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/einstein_gr_reference.py)。
 
 [古典機構の四枚](docs/classical-mechanisms.md) は調速器・扇形歯車とラック・踏板クランク・差動秤を番号付き `card-board` と端点コマで残す（同期ループなし）。[生成スクリプト](scripts/classical_mechanisms.py) ｜ [回帰テスト](tests/test_classical_mechanisms.py) ｜ [GIF不要原稿](docs/classical-mechanisms-rich.md)
 

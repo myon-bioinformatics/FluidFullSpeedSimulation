@@ -1,5 +1,7 @@
 # 留数定理のつくりかた（静止投影）
 
+> **数学命題の正本は [Aoi `research/residue-theorem`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/residue-theorem)。** FFSS では数学を拡げない（静止投影の名残のみ）。
+
 複素関数を実部と虚部に分け、全微分が複素掛け算になることを要求するとコーシー・リーマン方程式が出る。
 内部が正則なら閉路積分は 0（コーシーの積分定理）。孤立特異点を入れるとローラン係数 c₋₁ だけが残り、それが留数である。内部の留数を足すと留数定理になる。
 
