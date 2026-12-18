@@ -148,7 +148,7 @@
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "2bc5b98a51f37702b0da8f471d0d3548301858e3",
+      "commit": "8258d2e17e6bf910fc8fccaba2109c8963418ea8",
       "source": "ssislib/bernoulli_potential_flow_reference.py",
       "destination": "vendor/ssis_bernoulli_potential_flow_reference.py",
       "blob_sha": "2b54eae1d5f857be78e3f5701282b231a24d3e9f",
