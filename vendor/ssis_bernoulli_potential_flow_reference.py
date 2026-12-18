@@ -212,3 +212,94 @@ def streamline_head_residual(
     ]
     h0 = heads[0]
     return max(abs(h - h0) for h in heads)
+
+
+def radial_gap_speed(
+    flow_m3_s: float,
+    radius_m: float,
+    gap_m: float,
+) -> float:
+    """Radial film speed under a pad: v_r = Q / (2π r h) [m/s].
+
+    Continuity for steady incompressible outflow between parallel disks.
+    Viscous boundary layers and Coanda turning at the rim are out of scope.
+    """
+    q = _finite(flow_m3_s, "flow_m3_s", positive=True)
+    r = _finite(radius_m, "radius_m", positive=True)
+    h = _finite(gap_m, "gap_m", positive=True)
+    return q / (2.0 * math.pi * r * h)
+
+
+def bernoulli_gripper_pressure_drop(
+    flow_m3_s: float,
+    radius_m: float,
+    gap_m: float,
+    *,
+    density_kg_m3: float = 1.225,
+) -> float:
+    """Δp(r) = ½ρ v_r² under an inviscid Bernoulli gripper pad [Pa].
+
+    Ambient stagnation is taken at rest far away, so static pressure under the
+    pad is lower by the dynamic head of the radial film.
+    """
+    v = radial_gap_speed(flow_m3_s, radius_m, gap_m)
+    rho = _finite(density_kg_m3, "density_kg_m3", positive=True)
+    return 0.5 * rho * v * v
+
+
+def bernoulli_gripper_lift(
+    flow_m3_s: float,
+    *,
+    outer_radius_m: float,
+    inner_radius_m: float,
+    gap_m: float,
+    density_kg_m3: float = 1.225,
+) -> float:
+    """Integrate pad suction F = ∫_{r0}^{R} Δp(r) 2π r dr = (ρ Q² / (4π h²)) ln(R/r0).
+
+    Non-contact Bernoulli grippers for wafers / thin sheets. Contact vacuum cups
+    and magnetic clamps are out of scope — only the inviscid radial-film model.
+    """
+    q = _finite(flow_m3_s, "flow_m3_s", positive=True)
+    r_out = _finite(outer_radius_m, "outer_radius_m", positive=True)
+    r_in = _finite(inner_radius_m, "inner_radius_m", positive=True)
+    h = _finite(gap_m, "gap_m", positive=True)
+    rho = _finite(density_kg_m3, "density_kg_m3", positive=True)
+    if r_out <= r_in:
+        raise ValueError("outer_radius_m must exceed inner_radius_m")
+    return (rho * q * q / (4.0 * math.pi * h * h)) * math.log(r_out / r_in)
+
+
+def bernoulli_gripper_radius_samples(
+    flow_m3_s: float,
+    *,
+    outer_radius_m: float,
+    inner_radius_m: float,
+    gap_m: float,
+    density_kg_m3: float = 1.225,
+    samples: int = 16,
+) -> list[dict[str, float]]:
+    """Even-log or linear r samples of v_r and Δp for still spatial panels."""
+    r_out = _finite(outer_radius_m, "outer_radius_m", positive=True)
+    r_in = _finite(inner_radius_m, "inner_radius_m", positive=True)
+    if r_out <= r_in:
+        raise ValueError("outer_radius_m must exceed inner_radius_m")
+    n = samples
+    if type(n) is not int or n < 3:
+        raise ValueError("samples must be an integer >= 3")
+    rows: list[dict[str, float]] = []
+    for k in range(n):
+        t = k / (n - 1)
+        radius = r_in + (r_out - r_in) * t
+        speed = radial_gap_speed(flow_m3_s, radius, gap_m)
+        drop = bernoulli_gripper_pressure_drop(
+            flow_m3_s, radius, gap_m, density_kg_m3=density_kg_m3
+        )
+        rows.append(
+            {
+                "radius_m": radius,
+                "speed_mps": speed,
+                "pressure_drop_pa": drop,
+            }
+        )
+    return rows
