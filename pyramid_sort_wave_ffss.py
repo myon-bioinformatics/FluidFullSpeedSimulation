@@ -49,6 +49,16 @@ def _record(cps: list[dict[str, object]], op: int, arr: list[int], every: int) -
         cps.append({"op": op, "order": arr.copy()})
 
 
+def _record_merge(
+    cps: list[dict[str, object]], op: int, every: int,
+    a: list[int], k: int, end: int, left: list[int], i: int, right: list[int], j: int,
+) -> None:
+    if op % every == 0:
+        # The overwritten tail is not a full order; the unconsumed values
+        # are still in the two source runs.
+        cps.append({"op": op, "order": a[:k] + left[i:] + right[j:] + a[end:]})
+
+
 def selection_sort(arr: list[int], checkpoint_every: int = 1000) -> tuple[int, str, list[dict[str, object]]]:
     a = arr.copy()
     n = len(a)
@@ -174,7 +184,7 @@ def merge_sort(arr: list[int], checkpoint_every: int = 1000) -> tuple[int, str, 
                 j += 1
             k += 1
             ops += 1
-            _record(cps, ops, a, checkpoint_every)
+            _record_merge(cps, ops, checkpoint_every, a, k, hi, left, i, right, j)
         while i < len(left):
             a[k] = left[i]
             i += 1
@@ -234,7 +244,7 @@ def tim_sort(arr: list[int], checkpoint_every: int = 1000) -> tuple[int, str, li
                         j += 1
                     k += 1
                     ops += 1
-                    _record(cps, ops, a, checkpoint_every)
+                    _record_merge(cps, ops, checkpoint_every, a, k, right, l_part, i, r_part, j)
                 while i < len(l_part):
                     a[k] = l_part[i]
                     i += 1
@@ -277,7 +287,9 @@ def patience_sort(arr: list[int], checkpoint_every: int = 1000) -> tuple[int, st
         ops += 1
         if piles[p_idx]:
             heapq.heappush(heap, (piles[p_idx][-1], p_idx))
-        _record(cps, ops, out + a[len(out):], checkpoint_every)
+        if ops % checkpoint_every == 0:
+            # The unplaced values are in the piles, not in the old input tail.
+            cps.append({"op": ops, "order": out + [x for pile in piles for x in pile]})
     cps.append({"op": ops, "order": out.copy()})
     return ops, "sorted", cps
 
