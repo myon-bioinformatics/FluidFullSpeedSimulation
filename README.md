@@ -54,6 +54,10 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | ポスターの自動ズーム・ハイライト | 手送り `guide` / `tabs`、または `card_board_group_records`（区分ごとの静止板） |
 | 格子↔行のレイアウトモーフ | `card_board_layout_compare_records`（両 `card-board` を並べる） |
 | 同期ループの 2×2 機構ギャラリー | `card_board_records`（番号付き四枚）＋端点は `state_frames_records`。格子／縦並びは `card_board_layout_compare_records` |
+| 回転だけで直線（Oldham / 剪叉 / Hoeken / Cardan） | `card_board_records`＋端点 `state_frames_records`（数学命題は Aoi、閉形式は SSIS） |
+| 生体↔人工ニューロン解説 | LIF 離散は `state_frames`、シグモイド恒等式は Aoi、膜電位閉形式は SSIS |
+| 四つの濃度の式 | 粒子保存の `state_frames`＋`lesson_frames`（定義代数は Aoi） |
+| Famous Circuits の 3D レッスン | 番号付き `card-board`＋手送りレッスン（素子閉形式は SSIS、Kirchhoff は Aoi） |
 | Maxwell solver の進行波ループ（光速デモ） | `lesson_frames_records` / 番号付き `card-board` ＋ `spatial` の E/B 断面。波長差は `compare_records`（中割りなし） |
 
 ### 変化を読む実験室（E01〜E38）
@@ -233,6 +237,10 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 [Einstein の予測](docs/einstein-predictions.md) は時間遅れと影/地平線比 √27/2 の離散受入と 6 予測の静止投影。[生成スクリプト](scripts/einstein_predictions.py) ｜ [回帰テスト](tests/test_einstein_predictions.py)。数式は [Aoi `research/einstein-predictions`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/einstein-predictions)、閉形式は [SSIS `einstein_gr_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/einstein_gr_reference.py)。
 
 [古典機構の四枚](docs/classical-mechanisms.md) は調速器・扇形歯車とラック・踏板クランク・差動秤を番号付き `card-board` と端点コマで残す（同期ループなし）。[生成スクリプト](scripts/classical_mechanisms.py) ｜ [回帰テスト](tests/test_classical_mechanisms.py) ｜ [GIF不要原稿](docs/classical-mechanisms-rich.md)
+
+[回転だけで直線を描く](docs/rotation-line-mechanisms.md) は Oldham・剪叉・Hoeken・Cardan の離散幾何受入と静止カード。[生成スクリプト](scripts/rotation_line_mechanisms.py) ｜ [回帰テスト](tests/test_rotation_line_mechanisms.py) ｜ [GIF不要原稿](docs/rotation-line-mechanisms-rich.md)。Cardan 直径の数学命題は Aoi、機構閉形式は SSIS。
+
+[漏れ積分発火の離散受入](docs/lif-neuron.md) ｜ [四つの濃度の式](docs/concentration-formulas.md) ｜ [Famous Circuits の静止レッスン](docs/famous-circuits.md)。数学は Aoi、物理閉形式は SSIS、ここは離散受入と静止投影のみ。
 
 ## 🎞️ デモ（場面ごとに GIF 1 枚）
 
