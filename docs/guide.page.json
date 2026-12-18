@@ -179,6 +179,33 @@
             },
             {
               "type": "section",
+              "title": "✈️ 剛体 6DOF（並進 | 回転 | 合成・静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "本体軸の surge / sway / heave と roll / pitch / yaw。Translation・Rotation・Combined を同期した静止三パネル。離散合成でも RᵀR≈I・det R≈1 を受入。"
+                },
+                {
+                  "type": "text",
+                  "text": "数学命題は Aoi、Euler / 運動エネルギー閉形式は SSIS。自作 WebGL や再生ループは置かない。3D は Plotly 図形 JSON。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 剛体 6DOF",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/rigid-body-6dof.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_rigid_body_6dof.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "⚡ 光速（真空 Maxwell・静止）",
               "blocks": [
                 {
