@@ -236,6 +236,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [光速は電磁気から出る](docs/maxwell-vacuum-wave.md) は真空定数から c = 1/√(μ₀ε₀) を受け入れ、波長によらない位相速度と E∥ŷ・B∥ẑ の同位相を静止投影する。[生成スクリプト](scripts/maxwell_vacuum_wave.py) ｜ [回帰テスト](tests/test_maxwell_vacuum_wave.py) ｜ [GIF不要原稿](docs/maxwell-vacuum-wave-rich.md)。閉形式の正本は [SSIS `maxwell_vacuum_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/maxwell_vacuum_reference.py)。
 
+[The Symbolic Syntax](docs/symbolic-syntax.md) は十記号（L, g, H, γ, ε₀, W/Z, μ₀, u/d, k, Higgs）の離散受入と静止投影（核子電荷、λk=2π、L/H、c、Mexican-hat VEV）。[生成スクリプト](scripts/symbolic_syntax.py) ｜ [回帰テスト](tests/test_symbolic_syntax.py)。閉形式の正本は [SSIS `symbolic_syntax_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/symbolic_syntax_reference.py)（c は Maxwell 正本へ委譲）。
+
 [Einstein の予測](docs/einstein-predictions.md) は時間遅れと影/地平線比 √27/2 の離散受入と 6 予測の静止投影。[生成スクリプト](scripts/einstein_predictions.py) ｜ [回帰テスト](tests/test_einstein_predictions.py)。数式は [Aoi `research/einstein-predictions`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/einstein-predictions)、閉形式は [SSIS `einstein_gr_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/einstein_gr_reference.py)。
 
 [Klein-Gordon 波束](docs/klein-gordon-packet.md) は v_p·v_g = c² と m=0 非分散 / m>0 広がりの離散受入と静止投影。[生成スクリプト](scripts/klein_gordon_packet.py) ｜ [回帰テスト](tests/test_klein_gordon_packet.py) ｜ [GIF不要原稿](docs/klein-gordon-packet-rich.md)。閉形式の正本は [SSIS `klein_gordon_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/klein_gordon_reference.py)。
