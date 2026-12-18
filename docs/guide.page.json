@@ -152,6 +152,33 @@
             },
             {
               "type": "section",
+              "title": "🔵 単位円と sin / cos（静止・3D 図形）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単位円・コサイン（横）・サイン（高さ）を独立描写。θ を第3軸にした螺旋は Plotly 図形 JSON として出し、描画は MAKIMONO 登録の plotly に任せる。"
+                },
+                {
+                  "type": "text",
+                  "text": "数学恒等式は Aoi euler-formula。自作 WebGL タイムラインや再生ループは置かない。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 単位円投影",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/unit-circle-projection.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_unit_circle_projection.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "⚡ 光速（真空 Maxwell・静止）",
               "blocks": [
                 {
