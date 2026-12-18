@@ -29,6 +29,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from fluidlib import load_cli_args, load_thermal_reference
+from fluidlib.atom_fluid import SCENARIOS as ATOM_FLUID_SCENARIOS, simulate_atom_fluid
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
 from fluidlib.fluid_coupling import simulate_fluid_coupling
@@ -4631,6 +4632,45 @@ def e36_fluid_coupling(steps: int = 20, initial_drive: int = 100, chamber_capaci
     return {"checks": checks, "runs": runs}
 
 
+def e37_atom_fluid(steps: int = 20, cascade_rate: int = 1) -> dict:
+    """⚛️ 原子を流体みなし（殻槽の緩和・同位体の Z/N・中性条件）。模型史は静止コマ側。"""
+    checks, runs = [], {}
+    finals = {}
+    for scenario in ATOM_FLUID_SCENARIOS:
+        result = simulate_atom_fluid(scenario, steps=steps, cascade_rate=cascade_rate)
+        history = result["history"]
+        checks.append(check(f"{scenario}:conservation", "⚖️", result["conserved"]))
+        checks.append(check(f"{scenario}:mass-number", "🔢",
+                            all(row["A"] == row["Z"] + row["N"] for row in history)))
+        checks.append(check(f"{scenario}:electrons", "⚖️",
+                            all(row["electrons"] == row["free"] + row["K"] + row["L"] + row["M"]
+                                for row in history)))
+        checks.append(check(f"{scenario}:neutral-end", "⚖️", result["neutral"],
+                            note="緩和後は電子数 = 陽子数"))
+        finals[scenario] = result
+        runs[scenario] = history
+
+    for iso, n in (("protium", 0), ("deuterium", 1), ("tritium", 2)):
+        checks.append(check(f"{iso}:neutrons", "🧪", finals[iso]["N"] == n,
+                            value=finals[iso]["N"], expected=n, tol=0))
+        checks.append(check(f"{iso}:ground-K", "⚛️",
+                            finals[iso]["shells"]["K"] == 1 and finals[iso]["free"] == 0,
+                            note="水素同位体は同じ電子緩和（K=1）"))
+
+    h_free = [[row["free"] for row in runs[name]] for name in ("protium", "deuterium", "tritium")]
+    checks.append(check("isotopes:same-electrons", "🪞", h_free[0] == h_free[1] == h_free[2],
+                        note="N が違っても電子の落ち方は同じ"))
+    li = finals["lithium-excited"]
+    checks.append(check("lithium:ground", "⚛️",
+                        li["shells"] == {"K": 2, "L": 1, "M": 0} and li["free"] == 0,
+                        value=li["shells"], note="⁷Li* → K² L¹"))
+    checks.append(check("lithium:used-M", "🫙",
+                        any(row["M"] > 0 for row in runs["lithium-excited"])
+                        and runs["lithium-excited"][-1]["M"] == 0,
+                        note="外殻 M が遅れのバッファになる"))
+    return {"checks": checks, "runs": runs}
+
+
 EXPERIMENTS = {
     "E01": ("tank-integrator", "🧮", "水槽は積分器（整数で厳密）", e01_tank_integrator),
     "E02": ("fluid-drain", "💧", "流体ごとの排水（細管 / 小孔）", e02_fluid_drain),
@@ -4675,6 +4715,7 @@ EXPERIMENTS = {
     "E34": ("daniell-cell", "🔋", "ダニエル電池（イオン移動・電子量・電荷保存）", e34_daniell_cell),
     "E35": ("organ-transit", "⏱️", "臓器の初回通過（平均を揃えて完全混合と遅延管を比較）", e35_organ_transit),
     "E36": ("fluid-coupling", "🛢️", "流体継手（油室の遅れ・空打ち・ロック・磁気みなし）", e36_fluid_coupling),
+    "E37": ("atom-fluid", "⚛️", "原子を流体みなし（殻槽の緩和・同位体在庫・模型史は静止コマ）", e37_atom_fluid),
 }
 SLUGS = {slug: eid for eid, (slug, *_rest) in EXPERIMENTS.items()}
 

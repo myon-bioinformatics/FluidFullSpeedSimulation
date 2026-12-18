@@ -149,6 +149,60 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "section",
+              "title": "⚡ 光速（真空 Maxwell・静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Faraday と Ampère–Maxwell から波動方程式へ。c = 1/√(μ₀ε₀)。波長が違っても位相速度は同じ。E と B は同位相・直交。"
+                },
+                {
+                  "type": "text",
+                  "text": "進行波の再生ループは使わない。導出は card-board と手送り guide、断面は spatial、波長差は compare。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 光速は電磁気から出る",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/maxwell-vacuum-wave.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_maxwell_vacuum_wave.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "⚙️ 古典機構の四枚（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "交叉臂调速器・扇形齿轮齿条・脚踏曲柄・差动称重梁を番号付き card-board に並べ、端点だけ state_frames で残す。"
+                },
+                {
+                  "type": "text",
+                  "text": "同期ループや中割りは書かない。格子と縦並びは layout_compare で両方残す。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 古典機構の四枚",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/classical-mechanisms.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_classical_mechanisms.py"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },

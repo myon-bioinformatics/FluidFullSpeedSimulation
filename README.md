@@ -53,13 +53,15 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | 番号付きカテゴリ格子の教育ポスター（カード内図の再生） | `card_board_records` / `case_card_board_records`（`numbered`・`legend`・`groups`・`badge`。図の中割りはしない） |
 | ポスターの自動ズーム・ハイライト | 手送り `guide` / `tabs`、または `card_board_group_records`（区分ごとの静止板） |
 | 格子↔行のレイアウトモーフ | `card_board_layout_compare_records`（両 `card-board` を並べる） |
+| 同期ループの 2×2 機構ギャラリー | `card_board_records`（番号付き四枚）＋端点は `state_frames_records`。格子／縦並びは `card_board_layout_compare_records` |
+| Maxwell solver の進行波ループ（光速デモ） | `lesson_frames_records` / 番号付き `card-board` ＋ `spatial` の E/B 断面。波長差は `compare_records`（中割りなし） |
 
-### 変化を読む実験室（E01〜E36）
+### 変化を読む実験室（E01〜E37）
 
 [原稿の生成](scripts/experiment_guides.py) は、各実験の読みどころ、観測点の図、比較表、手動のコマ送りを一つの Markdown にまとめる。Better than Word で開ける。GIF や通信は不要。既存の Portfolio を隣に置き、そこに固定された TOON を使う。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_guides E03 E13 E19 E36 > guide.md
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_guides E03 E13 E19 E37 > guide.md
 PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_guides --all > experiments.md
 ```
 
@@ -68,7 +70,7 @@ PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_
 | E01〜E08 | 注水、排水、管の遅れ、堰、浮き弁、連結槽、流体、樋 |
 | E09〜E17 | 断面の段数、増水、分流、麺の詰まり、箸、温度、漏れ、粘度 |
 | E18〜E25 | 雨、鹿威し、サイフォン、一定流量、水時計、慣性の限界、蒸留、樽 |
-| E26〜E36 | 資金と資源、出口数、循環、発電、暖房、吸収、電池、初回通過、流体継手 |
+| E26〜E37 | 資金と資源、出口数、循環、発電、暖房、吸収、電池、初回通過、流体継手、原子流体 |
 
 [SSIS の標本選択と入力検査](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/1b5c38d1ba97c9ff78af85b399bbd1f2bccaaa9d/ssislib/simulation_inputs.py) を `vendor.lock.json` で [fluidlib/simulation_inputs.py](fluidlib/simulation_inputs.py) に固定する。標本の中間値は偶数側、コマ数で指定した静止画の中間値は後の観測に丸める。
 [実験ごとの観測値と単位](fluidlib/experiment_observations.py) を [timeline](fluidlib/timeline.py) で一度だけ検査し、図・比較表・コマ送りに同じ値を渡す。描画は DRAgoWing と ascii_artist に委ねる。
@@ -80,6 +82,7 @@ FFSS の既定の記録から系列を選ぶ。E09 はセル種別から集計�
 `timeline_views` は条件名ごとの観測行を受け取り、DRAgoWing の `multi_series_figure(**views["chart"])` と ascii_artist の `terminal` 用データを返す。各 `views["terminal"]` 要素は最大64コマ（手スクロールの静止画面。自動再生しない）。全観測点を順に収録する。数値とグラフだけなら `timeline_chart` を使う。文書に載せるときは `timeline_records` が同じ投影を TOON 1 レコードずつ（`multi-series`、続けて各 `terminal`）に並べる。代表時点だけ並べるときは `still_frames_records` が ascii_artist の `frames`（2〜8 枚）を返す。`tabs=True` はラベル行のアクティブ印（遷移アニメなし）、`guide=True` はネイティブ radio の手送り。両方は同時に指定しない。`body="checklist"` でチェックリスト本文、`durations_ms` でコマごとの意図した表示時間（自動再生はしない）を付けられる。名前付きの離散状態（開/閉など）は `state_frames_records` が同じ `frames` 形で両状態を残す。概念レッスンの文言コマは `lesson_frames_records`（既定は `guide` 手送り）。複数指標を 1 時点で並べるときは `bento_records` が ascii_artist の `bento` を返す。カラム表示とリスト表示を比べるときは `layout_compare_records` が両レイアウトの `bento` を返す（モーフしない）。二条件の勝敗対比は `compare_records` / `case_compare_records` が ascii_artist の `compare` を返す。番号付きの区分ポスターは `card_board_records`（凡例・区分・用途バッジ）または観測1時点の `case_card_board_records` が ascii_artist の `card-board` を返す。区分フィルタの代わりに `card_board_group_records`、格子／行の切替の代わりに `card_board_layout_compare_records` を使う。一つの共有住所（`i,j,k,…`）でスカラー〜高階まで同時に指す見せ方は `shared_address_records`（住所の手送り）と `shared_address_bento_records`（同一住所の rank カード）。各 rank は宣言した添字だけを読む。タイムライン図と GIF 対応の静止コマを同じ表示領域向けに出すときは `transition_area_records`（`multi-series` ＋ `durations_ms` 付き `frames`）または名前付き状態の `state_transition_area_records`（1 つの `frames` に順序と GIF 間隔メタデータを載せる）。同期ハイライトや再生ループは書かない。実験ガイド用の `guide_views` は既定で `guide` コマ送り、`tabs=True` でタブ印に切り替えられる。
 
 ```python
+from fluidlib.atom_fluid import simulate_atom_fluid
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.fluid_coupling import simulate_fluid_coupling
 from fluidlib.organ_system_network import simulate_organ_network
@@ -97,6 +100,9 @@ ions = timeline_views(cells, y="cu2_cathode", label="銅極側の Cu²⁺", unit
 couplings = {mode: simulate_fluid_coupling(mode, include_initial=True)["history"]
              for mode in ("empty", "filled", "locked", "magnetic")}
 loads = timeline_views(couplings, y="load", label="負荷へ届いた運動量", unit="パケット")
+atoms = {name: simulate_atom_fluid(name, include_initial=True)["history"]
+         for name in ("protium", "deuterium", "tritium", "lithium-excited")}
+shells = timeline_views(atoms, y="free", label="自由電子", unit="パケット")
 runs = {name: simulate_organ_network(
     duration_min=5, steps=500, sample_count=21, plasma_initial_amount=10,
     organs={"tissue": {"from_plasma_rate": 0.2, "clearance_rate": k}},
@@ -222,6 +228,10 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [留数定理のつくりかた](docs/residue-theorem.md) は円周積分の数値受け入れと、導出段階の静止投影（`spatial`・番号付き `card-board`・手送り `guide`・`compare`）を載せる。アニメーションエンジンは使わない。[生成スクリプト](scripts/residue_theorem.py) ｜ [回帰テスト](tests/test_residue_theorem.py) ｜ [GIF不要原稿](docs/residue-theorem-rich.md)
 
+[光速は電磁気から出る](docs/maxwell-vacuum-wave.md) は真空定数から c = 1/√(μ₀ε₀) を受け入れ、波長によらない位相速度と E∥ŷ・B∥ẑ の同位相を静止投影する。[生成スクリプト](scripts/maxwell_vacuum_wave.py) ｜ [回帰テスト](tests/test_maxwell_vacuum_wave.py) ｜ [GIF不要原稿](docs/maxwell-vacuum-wave-rich.md)
+
+[古典機構の四枚](docs/classical-mechanisms.md) は調速器・扇形歯車とラック・踏板クランク・差動秤を番号付き `card-board` と端点コマで残す（同期ループなし）。[生成スクリプト](scripts/classical_mechanisms.py) ｜ [回帰テスト](tests/test_classical_mechanisms.py) ｜ [GIF不要原稿](docs/classical-mechanisms-rich.md)
+
 ## 🎞️ デモ（場面ごとに GIF 1 枚）
 
 `draw` の場面を既定の引数で 1 枚ずつ。断面図は 16 段・40 時刻（最初と最後で一息。往復する 🫀 D24 は 1 コマの秒を揃えて 90 時刻）、ドット絵は `draw --view files` と同じ。🕰️ は同じ場面を時空図（横 = 列、縦 = 時刻）で見たもの。
@@ -313,7 +323,7 @@ uv run python -m pytest -q                              # 🧪 テスト（pytho
 | 🧮 | `tests/test_fixedq.py` | Q 整数・遅れ・カム |
 | 🧪 | `tests/test_fluids.py` | 物性・閉じた式・🧊 水温・🍯 粘度・🍷 混合物 |
 | 🌊 | `tests/test_moniac_engine.py` | 回路・🎋 竹の傷み・🍜 麺・🚰 単弁・🧮 丸め方 |
-| 🔬 | `tests/test_experiments.py` | E01〜E36・📒 記録 |
+| 🔬 | `tests/test_experiments.py` | E01〜E37・📒 記録 |
 | 🟦 | `tests/test_pixelwater.py` | ドット絵・断面図・PNG / GIF・🎞️ デモ |
 | ⌨️ | `tests/test_cli.py` | コマンド・絵文字の引数 |
 | 📜 | `tests/test_ttl.py` | TTL ⇄ 係数・実験の引数・定数・回路、🧠 概念の拡散、🎚 値域つきの変数（ε） |
@@ -734,6 +744,36 @@ python -S ffss.py run fluid-coupling --json --jsonl fluid-coupling.jsonl
 | magnetic | 磁気継手を流体みなし（速度制限のみ） | 20 |
 
 機構図鑑の21種のうち、保存・遅れ・離散化の受入に乗るのは流体継手と（みなしの）磁気継手など伝達媒体付きのものに限る。ホブソン継手・オルダム継手・パンタグラフなどの剛体運動学は FFSS の責務外。
+
+### 原子を流体みなし（E37）
+
+`atom-fluid` は電子を整数パケット、殻を堰つきの槽、同位体を Z/N 在庫として扱う実験です。
+水素同位体（¹H/²H/³H）は中性子数だけ違い、自由電子が K 殻へ落ちる系列は同じです。リチウム励起は M 殻を遅れのバッファにして K² L¹ へ緩和します。
+原子模型の変遷（Dalton→…→量子雲）と同位体在庫は `lesson_frames` / `state_frames` の静止コマだけです。軌道アニメ・Schrödinger ソルバは置きません。
+
+```sh
+python -S ffss.py run atom-fluid --json --jsonl atom-fluid.jsonl
+```
+
+```python
+from fluidlib.atom_fluid import (
+    atomic_model_lesson_records,
+    isotope_inventory_records,
+    simulate_atom_fluid,
+)
+
+runs = {name: simulate_atom_fluid(name, include_initial=True)["history"]
+        for name in ("protium", "deuterium", "tritium", "lithium-excited")}
+isotope_inventory_records()   # Z/N/A/e を並置
+atomic_model_lesson_records()  # 模型史の文言コマ
+```
+
+| シナリオ | 意味 | 既定の終状態 |
+|---|---|---|
+| protium | Z=1, N=0、自由電子→K | K=1 |
+| deuterium | Z=1, N=1、電子は ¹H と同じ | K=1 |
+| tritium | Z=1, N=2、電子は ¹H と同じ | K=1 |
+| lithium-excited | ⁷Li*（K に穴、M に 2） | K=2, L=1 |
 
 ## 🔥 火力発電（E31）
 
