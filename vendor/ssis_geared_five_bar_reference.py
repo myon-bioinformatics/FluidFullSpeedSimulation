@@ -1,9 +1,12 @@
-"""Independent geared five-bar coupler closed-form reference (stdlib only).
+"""Canonical owner: SciSeqInfSuites ``ssislib/geared_five_bar_reference.py`` (vendored with local ``_finite`` for FFSS; pin de8f474cbc22).
 
-Two equal gears (1:1 opposite), equal cranks, equal coupler bars; pen at the
-floating joint. Phase offset Δφ = 2π · slipped_teeth / N. Discrete pose stills
-belong in FFSS; phase algebra belongs in Aoi. Canonical owner: SciSeqInfSuites
-``ssislib/geared_five_bar_reference.py`` (vendored with local ``_finite``).
+Independent geared five-bar pen kinematics (stdlib only).
+
+Equal gears meshed 1:1 opposite; two equal cranks and two equal coupler bars;
+pen at the coupler joint. Phase offset Δφ = 2π · slipped_teeth / N.
+
+Geometry closed form only — no GIF / discrete board animation (FFSS) and no
+pure C₄ / tooth-counting algebra beyond the phase map (Aoi).
 """
 
 from __future__ import annotations
@@ -25,101 +28,146 @@ def _finite(value, name, *, positive=False, nonnegative=False):
     return value
 
 
+
 DEFAULT_TEETH = 16
-DEFAULT_GEAR_SEP_M = 1.0
-DEFAULT_CRANK_M = 0.35
-DEFAULT_BAR_M = 0.95
+DEFAULT_PIVOT_SEPARATION_M = 1.0
+DEFAULT_CRANK_M = 0.30
+DEFAULT_COUPLER_M = 1.40
 
 
-def phase_offset_rad(slipped_teeth: int, *, teeth: int = DEFAULT_TEETH) -> float:
-    """Return drive phase so 0 teeth is mirrored (line) and N/2 is anti-phased.
-
-    Gear 2 angle is −θ + Δφ. Mirrored cranks need Δφ = π; each slipped tooth
-    adds 2π/N from that teaching zero.
-    """
-    if type(slipped_teeth) is not int:
-        raise ValueError("slipped_teeth must be int")
-    n = teeth
-    if type(n) is not int or n <= 0:
-        raise ValueError("teeth must be a positive int")
-    if not 0 <= slipped_teeth <= n:
-        raise ValueError("slipped_teeth must be in [0, teeth]")
-    return math.pi + 2.0 * math.pi * slipped_teeth / n
-
-
-def pen_pose(
-    drive_rad: float,
+def phase_offset_rad(
+    slipped_teeth: float = 0.0,
     *,
-    slipped_teeth: int = 0,
     teeth: int = DEFAULT_TEETH,
-    gear_sep_m: float = DEFAULT_GEAR_SEP_M,
-    crank_m: float = DEFAULT_CRANK_M,
-    bar_m: float = DEFAULT_BAR_M,
-) -> dict[str, float]:
-    """Return pen (x,y) for equal-gear five-bar at drive angle θ.
+) -> float:
+    """Return Δφ = 2π · slipped_teeth / N for the driven gear."""
+    if type(teeth) is not int or teeth < 2:
+        raise ValueError("teeth must be an int >= 2")
+    slipped = _finite(slipped_teeth, "slipped_teeth")
+    return 2.0 * math.pi * slipped / float(teeth)
 
-    Gear centres at (−s/2, 0) and (+s/2, 0). Gear 1 drives CCW at θ; gear 2
-    CW at −θ + Δφ. Coupler bars of length L meet at the pen.
+
+def _circle_intersection(
+    ax: float,
+    ay: float,
+    bx: float,
+    by: float,
+    radius: float,
+    *,
+    assembly: int,
+) -> tuple[float, float]:
+    """Return one intersection of two equal-radius circles (closed form)."""
+    dx = bx - ax
+    dy = by - ay
+    dist = math.hypot(dx, dy)
+    if dist < 1e-15:
+        raise ValueError("crank pins coincide; linkage singular")
+    if dist > 2.0 * radius + 1e-12:
+        raise ValueError("coupler bars cannot reach between crank pins")
+    half = 0.5 * dist
+    # Clamp tiny negative disc from roundoff.
+    disc = max(0.0, radius * radius - half * half)
+    h = math.sqrt(disc)
+    mx = ax + 0.5 * dx
+    my = ay + 0.5 * dy
+    ux = -dy / dist
+    uy = dx / dist
+    sign = 1.0 if assembly >= 0 else -1.0
+    return mx + sign * h * ux, my + sign * h * uy
+
+
+def pen_position(
+    drive_angle_rad: float,
+    *,
+    slipped_teeth: float = 0.0,
+    teeth: int = DEFAULT_TEETH,
+    pivot_separation_m: float = DEFAULT_PIVOT_SEPARATION_M,
+    crank_m: float = DEFAULT_CRANK_M,
+    coupler_m: float = DEFAULT_COUPLER_M,
+    assembly: int = 1,
+) -> dict[str, float]:
+    """Return pen (x, y) for drive angle θ and gear-2 slip.
+
+    Left pivot at (−s/2, 0), right at (+s/2, 0). Drive crank angle θ (CCW from
+    +x). Opposite 1:1 mesh with zero slip uses θ_right = π − θ so the pins are
+    mirror images and the pen rides the midline (x ≈ 0). Nonzero slip adds
+    Δφ = 2π · slipped_teeth / N to the right crank.
     """
-    theta = _finite(drive_rad, "drive_rad")
-    s = _finite(gear_sep_m, "gear_sep_m", positive=True)
-    a = _finite(crank_m, "crank_m", positive=True)
-    L = _finite(bar_m, "bar_m", positive=True)
-    dphi = phase_offset_rad(slipped_teeth, teeth=teeth)
-    c1x = -0.5 * s + a * math.cos(theta)
-    c1y = a * math.sin(theta)
-    c2x = 0.5 * s + a * math.cos(-theta + dphi)
-    c2y = a * math.sin(-theta + dphi)
-    # Intersection of two circles (c1,L) and (c2,L); take the upper solution.
-    dx = c2x - c1x
-    dy = c2y - c1y
-    d = math.hypot(dx, dy)
-    if d <= 0.0 or d > 2.0 * L:
-        raise ValueError("coupler bars do not intersect for this pose")
-    mid = 0.5 * d
-    h = math.sqrt(max(0.0, L * L - mid * mid))
-    mx = c1x + dx * mid / d
-    my = c1y + dy * mid / d
-    ux = -dy / d
-    uy = dx / d
-    # Prefer the joint farther from the gear axis (teaching "pen" above).
-    px_a, py_a = mx + h * ux, my + h * uy
-    px_b, py_b = mx - h * ux, my - h * uy
-    if py_a >= py_b:
-        px, py = px_a, py_a
-    else:
-        px, py = px_b, py_b
+    theta = _finite(drive_angle_rad, "drive_angle_rad")
+    sep = _finite(pivot_separation_m, "pivot_separation_m", positive=True)
+    crank = _finite(crank_m, "crank_m", positive=True)
+    coupler = _finite(coupler_m, "coupler_m", positive=True)
+    if type(assembly) is not int or assembly == 0:
+        raise ValueError("assembly must be a nonzero int")
+    delta = phase_offset_rad(slipped_teeth, teeth=teeth)
+    theta_l = theta
+    theta_r = math.pi - theta + delta
+    half = 0.5 * sep
+    ax = -half + crank * math.cos(theta_l)
+    ay = crank * math.sin(theta_l)
+    bx = half + crank * math.cos(theta_r)
+    by = crank * math.sin(theta_r)
+    px, py = _circle_intersection(ax, ay, bx, by, coupler, assembly=assembly)
     return {
-        "drive_rad": theta,
-        "phase_rad": dphi,
+        "x_m": px,
+        "y_m": py,
+        "drive_angle_rad": theta,
+        "right_crank_angle_rad": theta_r,
+        "phase_offset_rad": delta,
         "slipped_teeth": float(slipped_teeth),
-        "pen_x_m": px,
-        "pen_y_m": py,
-        "crank1_x_m": c1x,
-        "crank1_y_m": c1y,
-        "crank2_x_m": c2x,
-        "crank2_y_m": c2y,
+        "left_pin_x_m": ax,
+        "left_pin_y_m": ay,
+        "right_pin_x_m": bx,
+        "right_pin_y_m": by,
     }
 
 
-def line_vs_figure_eight_sample(
+def sample_path(
     *,
+    slipped_teeth: float = 0.0,
     teeth: int = DEFAULT_TEETH,
-    samples: int = 24,
+    samples: int = 64,
+    **kwargs,
 ) -> dict[str, float]:
-    """Compare max |x| for 0-slip (line) vs N/2-slip (figure-eight)."""
-    if type(samples) is not int or samples < 4:
-        raise ValueError("samples must be int >= 4")
-    half = teeth // 2
-    xs0 = []
-    xs_half = []
+    """Sample one drive revolution and return path diagnostics.
+
+    Zero slip → max |x| near 0 (vertical line). Half-turn slip (N/2 teeth) →
+    elevated figure-eight: mean x ≈ 0, x(θ+π) ≈ −x(θ), y(θ+π) ≈ y(θ),
+    signed area ≈ 0 (opposing lobes), and two x-axis midline crossings.
+    """
+    if type(samples) is not int or samples < 8:
+        raise ValueError("samples must be an int >= 8")
+    xs: list[float] = []
+    ys: list[float] = []
     for i in range(samples):
-        th = 2.0 * math.pi * i / samples
-        xs0.append(abs(pen_pose(th, slipped_teeth=0, teeth=teeth)["pen_x_m"]))
-        xs_half.append(abs(pen_pose(th, slipped_teeth=half, teeth=teeth)["pen_x_m"]))
+        theta = 2.0 * math.pi * i / samples
+        row = pen_position(theta, slipped_teeth=slipped_teeth, teeth=teeth, **kwargs)
+        xs.append(row["x_m"])
+        ys.append(row["y_m"])
+    n = len(xs)
+    max_abs_x = max(abs(x) for x in xs)
+    max_abs_y = max(abs(y) for y in ys)
+    mean_x = sum(xs) / n
+    mean_y = sum(ys) / n
+    # Green signed area; figure-eight lobes cancel toward 0.
+    signed_area = 0.5 * sum(
+        xs[i] * ys[(i + 1) % n] - xs[(i + 1) % n] * ys[i] for i in range(n)
+    )
+    x_zero_crossings = sum(
+        1 for i in range(n) if xs[i] * xs[(i + 1) % n] < 0.0
+    )
+    # Left-right map under half-turn of the drive.
+    a0 = pen_position(0.0, slipped_teeth=slipped_teeth, teeth=teeth, **kwargs)
+    a_pi = pen_position(math.pi, slipped_teeth=slipped_teeth, teeth=teeth, **kwargs)
     return {
-        "max_abs_x_line_m": max(xs0),
-        "max_abs_x_eight_m": max(xs_half),
-        "line_narrower": max(xs0) < max(xs_half),
-        "half_teeth": float(half),
+        "slipped_teeth": float(slipped_teeth),
+        "max_abs_x_m": max_abs_x,
+        "max_abs_y_m": max_abs_y,
+        "mean_x_m": mean_x,
+        "mean_y_m": mean_y,
+        "signed_area_m2": signed_area,
+        "x_zero_crossings": float(x_zero_crossings),
+        "half_turn_x_sum_m": a0["x_m"] + a_pi["x_m"],
+        "half_turn_y_diff_m": a0["y_m"] - a_pi["y_m"],
+        "phase_offset_rad": phase_offset_rad(slipped_teeth, teeth=teeth),
     }

@@ -139,10 +139,14 @@ def _ssis():
 def simulate_rutherford_scatter(
     *,
     samples: int = 32,
-    b_min_m: float = 1.0e-14,
-    b_max_m: float = 5.0e-13,
+    b_min_m: float = 10.0,
+    b_max_m: float = 5000.0,
 ) -> dict[str, Any]:
-    """Map a log-spaced impact-parameter grid to scattering angles and yields."""
+    """Map a log-spaced impact-parameter grid to scattering angles and yields.
+
+    Defaults use didactic SSIS units (k·qα·qAu, KE) with a wide b span so the
+    lattice includes both large-angle and forward (<30°) scatters.
+    """
     n = validate_positive_int(samples, "samples")
     if n < 4:
         raise ValueError("samples must be >= 4")
@@ -157,11 +161,17 @@ def simulate_rutherford_scatter(
     for i in range(n):
         t = i / (n - 1)
         b = b0 * (b1 / b0) ** t
-        row = ref.scattering_angle_rad(b)
-        y = ref.relative_yield(row["theta_rad"])
+        row = ref.scattering_angle_from_impact_parameter(b)
+        theta = row["scattering_angle_rad"]
+        # Skip singular endpoints for the 1/sin⁴ yield.
+        if not 1e-6 < theta < math.pi - 1e-6:
+            continue
+        y = ref.relative_yield(theta)
         ratios.append(b)
-        thetas.append(row["theta_deg"])
-        yields.append(y["relative_n"])
+        thetas.append(row["scattering_angle_deg"])
+        yields.append(y["relative_yield"])
+    if len(thetas) < 4:
+        raise ValueError("impact-parameter grid produced too few interior angles")
     fwd = ref.forward_dominance()
     bounced = sum(1 for th in thetas if th >= 90.0)
     straight = sum(1 for th in thetas if th < 30.0)
@@ -171,7 +181,7 @@ def simulate_rutherford_scatter(
         "relative_n": yields,
         "straight_count": straight,
         "bounced_count": bounced,
-        "forward_ratio": fwd["forward_ratio"],
-        "forward_dominant": bool(fwd["forward_dominant"]),
+        "forward_ratio": fwd["forward_over_backward_yield"],
+        "forward_dominant": bool(fwd["mostly_forward"]),
         "mostly_forward": straight >= bounced,
     }

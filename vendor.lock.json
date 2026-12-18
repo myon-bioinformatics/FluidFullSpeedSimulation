@@ -274,16 +274,16 @@
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
+      "commit": "de8f474cbc225d0be5d121b8bf8659ee9ad4fa9f",
       "source": "ssislib/rutherford_scattering_reference.py",
       "destination": "vendor/ssis_rutherford_scattering_reference.py",
-      "blob_sha": "7bff4722575a1235d0d75c2fd01d6a4fa88b98d8",
-      "sha256": "75033c80255879a2f0b8af95267e057df803009bf8e7e7f12eb1d37aad0b37f5"
+      "blob_sha": "b5bfbc7030a7f7c71cf3bbd711ee7251133c53ab",
+      "sha256": "3d779c9bfe66ed39e9d6d9e4d257aeaff3a30ab21283ff6932e8ef61455ace68"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
+      "commit": "de8f474cbc225d0be5d121b8bf8659ee9ad4fa9f",
       "source": "ssislib/LICENSE.ffss-MIT",
       "destination": "vendor/ssis_rutherford_scattering_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
@@ -292,16 +292,16 @@
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
+      "commit": "de8f474cbc225d0be5d121b8bf8659ee9ad4fa9f",
       "source": "ssislib/geared_five_bar_reference.py",
       "destination": "vendor/ssis_geared_five_bar_reference.py",
-      "blob_sha": "c4f567ab2a8750596005c89f7af986f5ab6f7fe0",
-      "sha256": "b5d3c784ca97e3eb22cdf42dcaed0db8e51db7006ad624e14566309a6497b0ec"
+      "blob_sha": "47e0caf3bcb4e0eaa0369b9ecd96f3a07c28d2a4",
+      "sha256": "9d258fe0afc25c9be5985d905c81d387364e036a03d3f30913902d97f5a1c8b8"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
+      "commit": "de8f474cbc225d0be5d121b8bf8659ee9ad4fa9f",
       "source": "ssislib/LICENSE.ffss-MIT",
       "destination": "vendor/ssis_geared_five_bar_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
@@ -310,16 +310,16 @@
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
+      "commit": "de8f474cbc225d0be5d121b8bf8659ee9ad4fa9f",
       "source": "ssislib/tetris_piece_gravity_reference.py",
       "destination": "vendor/ssis_tetris_piece_gravity_reference.py",
-      "blob_sha": "6b4a7d250a096036a6d4a316deccd66399dd5650",
-      "sha256": "b6a3b47e17f02533dea6fd51e7bad25a4d9276b161d895910bf54ceec4431d4b"
+      "blob_sha": "443687e17e0aae14d2c199a7486922be6d52d4fa",
+      "sha256": "e42438961d849eb8035c55875c60792bb6e76e809cfbeb325d70586d52a6106e"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
+      "commit": "de8f474cbc225d0be5d121b8bf8659ee9ad4fa9f",
       "source": "ssislib/LICENSE.ffss-MIT",
       "destination": "vendor/ssis_tetris_piece_gravity_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",

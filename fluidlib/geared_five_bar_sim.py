@@ -42,19 +42,20 @@ def simulate_geared_five_bar(
         ys = []
         for i in range(n):
             th = 2.0 * math.pi * i / n
-            pose = ref.pen_pose(th, slipped_teeth=slip, teeth=teeth)
-            xs.append(abs(pose["pen_x_m"]))
-            ys.append(pose["pen_y_m"])
+            pose = ref.pen_position(th, slipped_teeth=float(slip), teeth=teeth)
+            xs.append(abs(pose["x_m"]))
+            ys.append(pose["y_m"])
         phase_rows[str(slip)] = {
             "slipped_teeth": float(slip),
             "max_abs_x_m": max(xs),
             "y_span_m": max(ys) - min(ys),
         }
-    compare = ref.line_vs_figure_eight_sample(teeth=teeth, samples=n)
+    line = ref.sample_path(slipped_teeth=0.0, teeth=teeth, samples=max(n, 8))
+    eight = ref.sample_path(slipped_teeth=float(teeth // 2), teeth=teeth, samples=max(n, 8))
     return {
         "phases": phase_rows,
-        "max_abs_x_line_m": compare["max_abs_x_line_m"],
-        "max_abs_x_eight_m": compare["max_abs_x_eight_m"],
-        "line_narrower": bool(compare["line_narrower"]),
+        "max_abs_x_line_m": line["max_abs_x_m"],
+        "max_abs_x_eight_m": eight["max_abs_x_m"],
+        "line_narrower": bool(line["max_abs_x_m"] < eight["max_abs_x_m"]),
         "teeth": float(teeth),
     }

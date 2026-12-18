@@ -27,8 +27,9 @@ class GearedFiveBarSimTests(unittest.TestCase):
             Path(ref.__file__).resolve(),
             root / "vendor/ssis_geared_five_bar_reference.py",
         )
-        row = ref.line_vs_figure_eight_sample()
-        self.assertTrue(row["line_narrower"])
+        line = ref.sample_path(slipped_teeth=0.0)
+        eight = ref.sample_path(slipped_teeth=8.0)
+        self.assertLess(line["max_abs_x_m"], eight["max_abs_x_m"])
 
     def test_discrete_phases(self) -> None:
         res = simulate_geared_five_bar()
