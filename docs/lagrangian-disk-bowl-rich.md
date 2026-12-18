@@ -51,7 +51,7 @@ frames:
         sections[1]:
           - heading: 04 小振動
             items[2]{label,state}:
-              線形の解析参照: ω_x = √(k/M)、ω_φ = √(g/R),info
+              "線形の解析参照: ω_x = √(k/M)、ω_φ = √(g/R)",info
               微小振幅の参照であり、非線形軌道からの周波数計測ではない,info
 ```
 
