@@ -14,6 +14,8 @@ DOC = Path(__file__).resolve().parents[1] / "docs/measure-space-guide.md"
 
 LEAD = """# 測度空間をつくる（静止ガイド）
 
+> **数学命題の正本は [Aoi `research/measure-space`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/measure-space)。** FFSS ではレッスンを拡げない（静止ガイドの名残のみ）。
+
 素朴な測度から測度空間 `(X, F, μ)` までを、手送りの `guide` コマで残す。
 アニメのステップカルーセルは使わない。
 
