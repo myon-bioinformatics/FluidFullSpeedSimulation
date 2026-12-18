@@ -3,6 +3,11 @@
 Verifies Cauchy's integral theorem, simple-pole residues, Laurent term
 selection (only n=-1 survives), and the multi-pole residue theorem on a
 positively oriented circle. Standard library only; no animation.
+
+Near-contour poles: the angular midpoint rule converges like ρ**n for a pole
+at |a|=ρ·radius. ``contour_focus`` clusters nodes with a disk automorphism
+(rate ≈ 1−√(2(1−ρ)) for one pole) and ``contour_samples_for`` selects a
+bounded node count; the integral stays an independent numerical sum.
 """
 
 from __future__ import annotations
@@ -52,25 +57,102 @@ def contour_integral(
     center: complex = 0j,
     radius: float = 1.0,
     samples: int = 256,
+    focus: complex | None = None,
 ) -> complex:
     """Angular midpoint rule for ∮ f(z) dz on a positively oriented circle.
 
     Samples lie on the circle (θ midpoints). Chord midpoints are avoided so
     that f(z)=1/z recovers 2πi up to floating-point noise.
+
+    ``focus`` (strictly inside the circle) clusters the same number of nodes
+    toward it with the disk automorphism u=(w+b)/(1+b̄w), b=(focus−center)/radius,
+    so z=center+radius·u and dz/dφ=i(u−b)(1−b̄u)·radius/(1−|b|²). The integral is
+    still the numerical midpoint sum; ``focus=None`` is the fixed rule (b=0).
     """
     c = _as_complex(center, "center")
     r = validate_finite(radius, "radius", positive=True)
     n = validate_positive_int(samples, "samples")
     if n < 8:
         raise ValueError("samples must be >= 8")
+    b = 0j if focus is None else (_as_complex(focus, "focus") - c) / r
+    if abs(b) >= 1.0:
+        raise ValueError("focus must lie strictly inside the contour")
+    b_bar = b.conjugate()
+    scale = 1.0 - abs(b) ** 2
     dtheta = TWO_PI / n
     total = 0j
     for k in range(n):
-        theta = TWO_PI * (k + 0.5) / n
-        z = c + r * cmath.exp(1j * theta)
-        dz_dtheta = 1j * (z - c)
+        w = cmath.exp(1j * (TWO_PI * (k + 0.5) / n))
+        u = (w + b) / (1.0 + b_bar * w)
+        z = c + r * u
+        dz_dtheta = 1j * (z - c - r * b) * (1.0 - b_bar * u) / scale
         total += f(z) * dz_dtheta * dtheta
     return total
+
+
+def pseudo_hyperbolic_distance(a: complex, b: complex) -> float:
+    """|a−b|/|1−b̄a| in the unit disk: |w| of a after the automorphism centred at b."""
+    return abs(a - b) / abs(1.0 - b.conjugate() * a)
+
+
+def contour_focus(
+    poles: tuple[complex, ...] | list[complex],
+    *,
+    center: complex = 0j,
+    radius: float = 1.0,
+) -> tuple[complex, float]:
+    """Pick a pole-aware ``focus`` and its geometric midpoint-rule rate.
+
+    After the automorphism centred at b the integrand keeps each pole at
+    pseudo-hyperbolic distance d(a_k, b) and gains one singularity at 1/|b|, so
+    the midpoint error decays like ``rate**samples`` with
+    rate = max(|b|, max_k d(a_k, b)). Candidates are b=0 (fixed rule) and the
+    hyperbolic midpoint between 0 and each pole, |b| = ρ/(1+√(1−ρ²)), which is
+    the exact optimum for one pole (rate ≈ 1−√(2(1−ρ)) instead of ρ). Returns
+    (focus in z coordinates, rate) for the smallest rate; ties keep b=0.
+    """
+    c = _as_complex(center, "center")
+    r = validate_finite(radius, "radius", positive=True)
+    scaled = [(_as_complex(p, f"poles[{i}]") - c) / r for i, p in enumerate(poles)]
+    if not scaled:
+        raise ValueError("poles must be nonempty")
+    for i, a in enumerate(scaled):
+        if abs(a) >= 1.0:
+            raise ValueError(f"poles[{i}] must lie strictly inside the contour")
+
+    def rate(b: complex) -> float:
+        return max(abs(b), *(pseudo_hyperbolic_distance(a, b) for a in scaled))
+
+    best_b, best_rate = 0j, rate(0j)
+    for a in scaled:
+        rho = abs(a)
+        if rho == 0.0:
+            continue
+        b = a / rho * (rho / (1.0 + math.sqrt((1.0 - rho) * (1.0 + rho))))
+        candidate = rate(b)
+        if candidate < best_rate:
+            best_b, best_rate = b, candidate
+    return c + r * best_b, best_rate
+
+
+def contour_samples_for(rate: float, *, tolerance: float = 1e-13, max_samples: int = 65536) -> int:
+    """Bounded resolution selection: least multiple of 8 (≥ 8) with rate**n ≤ tolerance.
+
+    Raises instead of returning a silently inaccurate grid when more than
+    ``max_samples`` nodes would be needed (e.g. two antipodal near-contour poles).
+    """
+    q = validate_finite(rate, "rate")
+    tol = validate_finite(tolerance, "tolerance", positive=True)
+    cap = validate_positive_int(max_samples, "max_samples")
+    if not 0.0 <= q < 1.0:
+        raise ValueError("rate must lie in [0, 1)")
+    if not tol < 1.0:
+        raise ValueError("tolerance must be < 1")
+    needed = 1 if q == 0.0 else math.ceil(math.log(tol) / math.log(q))
+    n = max(8, -(-needed // 8) * 8)
+    if n > cap:
+        raise ValueError(f"rate {q:.6g} needs {n} samples > max_samples={cap}")
+    return n
 
 
 def cauchy_riemann_residual(z: complex) -> float:
@@ -93,22 +175,27 @@ def _pole_sum_fn(poles: tuple[complex, ...], residues: tuple[float, ...]) -> Cal
 
 
 def simulate_residue_theorem(
-    contour_samples: int = 256,
+    contour_samples: int | None = 256,
     *,
     radius: float = 1.0,
     poles: tuple[complex, ...] | list[complex] | None = None,
     residues: tuple[float, ...] | list[float] | None = None,
     sample_count: int = 0,
+    pole_aware: bool = True,
 ) -> dict[str, Any]:
     """Accept the residue theorem on one outer circle that encloses every pole.
 
     Returns contour integrals, analytic 2πi Σ Res targets, absolute errors, a
     Laurent n-scan (only n=-1 is nonzero), Cauchy–Riemann residuals for z², and
     optional contour samples of the multi-pole integrand.
+
+    With ``pole_aware`` the multi-pole integral clusters its nodes toward
+    :func:`contour_focus`; the fixed midpoint value is kept beside it for
+    comparison. ``contour_samples=None`` picks the node count with
+    :func:`contour_samples_for` from the convergence rate (bounded).
     """
-    n = validate_positive_int(contour_samples, "contour_samples")
-    if n < 8:
-        raise ValueError("contour_samples must be >= 8")
+    if type(pole_aware) is not bool:
+        raise ValueError("pole_aware must be a bool")
     r = validate_finite(radius, "radius", positive=True)
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
@@ -130,10 +217,23 @@ def simulate_residue_theorem(
     poles_t = tuple(packed_poles)
     residues_t = tuple(packed_res)
 
+    fixed_rate = max(abs(z) for z in poles_t) / r
+    focus, rate = contour_focus(poles_t, radius=r) if pole_aware else (None, fixed_rate)
+    n = contour_samples_for(rate) if contour_samples is None else validate_positive_int(contour_samples, "contour_samples")
+    if n < 8:
+        raise ValueError("contour_samples must be >= 8")
+
     holom = contour_integral(lambda z: z * z, radius=r, samples=n)
     one_over_z = contour_integral(lambda z: 1.0 / z, radius=r, samples=n)
     multi_f = _pole_sum_fn(poles_t, residues_t)
-    multi = contour_integral(multi_f, radius=r, samples=n)
+    calls = [0]
+
+    def counted(z: complex) -> complex:
+        calls[0] += 1
+        return multi_f(z)
+
+    multi = contour_integral(counted, radius=r, samples=n, focus=focus)
+    fixed = multi if focus is None else contour_integral(multi_f, radius=r, samples=n)
     expected_one = 2j * math.pi
     expected_multi = expected_one * sum(residues_t)
 
@@ -181,6 +281,12 @@ def simulate_residue_theorem(
         "expected_integral_re": expected_multi.real,
         "expected_integral_im": expected_multi.imag,
         "residue_theorem_error": abs(multi - expected_multi),
+        "quadrature": "pole_aware" if pole_aware else "midpoint",
+        "focus": (0.0, 0.0) if focus is None else (focus.real, focus.imag),
+        "convergence_rate": rate,
+        "fixed_convergence_rate": fixed_rate,
+        "fixed_midpoint_error": abs(fixed - expected_multi),
+        "multi_pole_evaluations": calls[0],
         "laurent_errors": laurent,
         "max_laurent_non_residue_error": max(laurent[k] for k in laurent if k != "n=-1"),
         "laurent_residue_error": laurent["n=-1"],

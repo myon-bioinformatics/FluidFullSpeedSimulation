@@ -1,12 +1,15 @@
 """Acceptance and still-projection checks for the residue theorem."""
 
+import cmath
 import math
 import unittest
 
 from fluidlib.residue_theorem_sim import (
     DEFAULT_POLES,
     circle_polyline,
+    contour_focus,
     contour_integral,
+    contour_samples_for,
     contour_spatial_record,
     simulate_residue_theorem,
 )
@@ -58,6 +61,115 @@ class ResidueTheoremSimTests(unittest.TestCase):
         names = [el["name"] for el in spatial["elements"]]
         self.assertEqual(names, ["C", "C1", "C2", "C3"])
         self.assertEqual(spatial["elements"][0]["points"][0], spatial["elements"][0]["points"][-1])
+
+
+class NearContourQuadratureTests(unittest.TestCase):
+    """#196: poles close to C, fixed midpoint vs pole-aware nodes with bounded resolution."""
+
+    def test_fixed_midpoint_reproduces_reported_near_contour_errors(self) -> None:
+        f = lambda z: 1.0 / (z - 0.99)  # noqa: E731
+        for samples, error in ((256, 0.445503), (512, 0.036381)):
+            with self.subTest(samples=samples):
+                self.assertAlmostEqual(abs(contour_integral(f, samples=samples) - 2j * math.pi), error, places=6)
+        self.assertLess(abs(contour_integral(f, samples=4096) - 2j * math.pi), 1e-13)
+
+    def test_pole_aware_nodes_converge_for_near_contour_poles(self) -> None:
+        for rho in (0.0, 0.9, 0.99, 0.999, 0.9999):
+            for angle in (0.0, 1.0, -2.5, math.pi):
+                pole = rho * cmath.exp(1j * angle)
+                with self.subTest(rho=rho, angle=angle):
+                    res = simulate_residue_theorem(None, poles=(pole,), residues=(1.0,))
+                    n = res["contour_samples"]
+                    self.assertEqual(res["quadrature"], "pole_aware")
+                    self.assertEqual(res["multi_pole_evaluations"], n)
+                    self.assertEqual(n % 8, 0)
+                    self.assertLessEqual(n, 2120)
+                    self.assertLess(res["residue_theorem_error"], 2e-12)
+                    self.assertLess(res["convergence_rate"], 1.0 - math.sqrt(1.0 - rho) + 1e-12)
+                    self.assertAlmostEqual(res["fixed_convergence_rate"], rho, places=12)
+                    if rho:
+                        self.assertGreater(res["fixed_midpoint_error"], 1e3 * res["residue_theorem_error"])
+                        self.assertAlmostEqual(complex(*res["focus"]) / abs(complex(*res["focus"])), pole / rho, places=12)
+
+    def test_same_node_count_improves_over_fixed_midpoint(self) -> None:
+        for rho, samples in ((0.99, 256), (0.99, 512), (0.999, 512)):
+            with self.subTest(rho=rho, samples=samples):
+                res = simulate_residue_theorem(samples, poles=(rho,), residues=(1.0,))
+                self.assertEqual(res["multi_pole_evaluations"], samples)
+                self.assertLess(res["residue_theorem_error"], 1e-8)
+                self.assertGreater(res["fixed_midpoint_error"], 1e-2)
+
+    def test_multiple_signed_and_clustered_residues(self) -> None:
+        cases = (
+            ((0.99, 0.99j, -0.5 - 0.5j), (1.0, -2.0, 0.5)),
+            ((0.99, 0.99 * cmath.exp(0.05j)), (1.0, -3.0)),
+            ((0.99, -0.99), (1.0, -2.0)),
+        )
+        for poles, residues in cases:
+            with self.subTest(poles=poles):
+                res = simulate_residue_theorem(None, poles=poles, residues=residues)
+                self.assertLess(res["residue_theorem_error"], 2e-12)
+                self.assertAlmostEqual(res["expected_integral_im"], 2.0 * math.pi * sum(residues), places=12)
+                self.assertEqual(res["multi_pole_evaluations"], res["contour_samples"])
+        clustered = simulate_residue_theorem(None, poles=cases[1][0], residues=cases[1][1])
+        self.assertLess(clustered["contour_samples"], 256)
+        self.assertGreater(clustered["fixed_midpoint_error"], 1.0)
+
+    def test_reparameterized_sum_is_independent_numerical_integration(self) -> None:
+        pole = 0.99 * cmath.exp(0.7j)
+        focus, rate = contour_focus([pole])
+        n = contour_samples_for(rate)
+        calls = []
+
+        def f(z: complex) -> complex:
+            calls.append(z)
+            return cmath.exp(z) / (z - pole)
+
+        value = contour_integral(f, samples=2 * n, focus=focus)
+        self.assertEqual(len(calls), 2 * n)
+        self.assertTrue(all(abs(abs(z) - 1.0) < 1e-14 for z in calls))
+        self.assertLess(abs(value - 2j * math.pi * cmath.exp(pole)), 1e-12)
+        for power in (-2, -1, 0, 1):
+            with self.subTest(power=power):
+                target = 2j * math.pi if power == -1 else 0j
+                self.assertLess(abs(contour_integral(lambda z, p=power: z**p, samples=2 * n, focus=focus) - target), 1e-12)
+
+    def test_radius_and_center_scale_the_focus(self) -> None:
+        res = simulate_residue_theorem(256, radius=2.0, poles=(1.98j,), residues=(-1.5,))
+        self.assertLess(res["residue_theorem_error"], 1e-12)
+        self.assertGreater(res["fixed_midpoint_error"], 0.1)
+        focus, rate = contour_focus([0.2 + 0.99 * 0.5j], center=0.2j, radius=0.5)
+        self.assertLess(abs(contour_integral(lambda z: 1.0 / (z - (0.2 + 0.495j)), center=0.2j, radius=0.5,
+                                             samples=contour_samples_for(rate), focus=focus) - 2j * math.pi), 2e-12)
+
+    def test_fixed_rule_and_default_observations_are_unchanged(self) -> None:
+        fixed = simulate_residue_theorem(256, poles=(0.99,), residues=(1.0,), pole_aware=False)
+        self.assertEqual(fixed["quadrature"], "midpoint")
+        self.assertEqual(fixed["focus"], (0.0, 0.0))
+        self.assertEqual(fixed["residue_theorem_error"], fixed["fixed_midpoint_error"])
+        f = lambda z: 1.0 / (z - 0.25)  # noqa: E731
+        self.assertEqual(contour_integral(f, samples=64), contour_integral(f, samples=64, focus=0j))
+        self.assertEqual(contour_focus(DEFAULT_POLES)[0], 0j)
+
+    def test_rejects_invalid_quadrature_inputs(self) -> None:
+        for focus in (1.0, 1j, -2.0, complex(math.nan, 0.0)):
+            with self.subTest(focus=focus), self.assertRaises(ValueError):
+                contour_integral(lambda z: z, samples=8, focus=focus)
+        for poles in ((), (1.0,), (0.5, -1.0j)):
+            with self.subTest(poles=poles), self.assertRaises(ValueError):
+                contour_focus(poles)
+        for kwargs in ({"rate": 1.0}, {"rate": -0.1}, {"rate": math.inf}, {"rate": 0.5, "tolerance": 1.0},
+                       {"rate": 0.5, "tolerance": 0.0}, {"rate": 0.5, "max_samples": 0}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                contour_samples_for(**kwargs)
+        with self.assertRaises(ValueError):
+            simulate_residue_theorem(None, poles=(0.9999, -0.9999), residues=(1.0, 1.0))
+        with self.assertRaises(ValueError):
+            simulate_residue_theorem(None, poles=(1.0,), residues=(1.0,))
+        with self.assertRaises(ValueError):
+            simulate_residue_theorem(pole_aware=1)
+        self.assertEqual(contour_samples_for(0.0), 8)
+        self.assertEqual(contour_samples_for(0.5, tolerance=1e-3), 16)
 
 
 class ResidueTheoremDocsTests(unittest.TestCase):
