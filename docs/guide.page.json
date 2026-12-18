@@ -206,6 +206,33 @@
             },
             {
               "type": "section",
+              "title": "🌀 Bernoulli グリッパ（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "隙間の放射流 v_r=Q/(2πrh)、動圧で負圧、吸着力 F=(ρQ²/(4πh²))ln(R/r₀)。数式は Aoi、物理参照は SSIS、保存は E39。"
+                },
+                {
+                  "type": "text",
+                  "text": "機械チャックのカタログや再生ループは使わない。段階は card-board、隙間対比は compare、外形は spatial。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 Bernoulli グリッパ",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/bernoulli-gripper.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_bernoulli_gripper.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "⚙️ 古典機構の四枚（静止）",
               "blocks": [
                 {

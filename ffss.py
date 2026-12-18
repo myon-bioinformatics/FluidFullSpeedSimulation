@@ -31,6 +31,7 @@ from pathlib import Path
 from fluidlib import load_cli_args, load_thermal_reference
 from fluidlib.atom_fluid import SCENARIOS as ATOM_FLUID_SCENARIOS, simulate_atom_fluid
 from fluidlib.bernoulli_bodies_sim import BODIES as BERNOULLI_BODIES, simulate_bernoulli_bodies
+from fluidlib.bernoulli_gripper_sim import simulate_bernoulli_gripper
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
 from fluidlib.fluid_coupling import simulate_fluid_coupling
@@ -4704,6 +4705,38 @@ def e38_bernoulli_bodies(channel_steps: int = 24, initial_packets: int = 120) ->
     }}
 
 
+def e39_bernoulli_gripper(channel_steps: int = 24, initial_packets: int = 120) -> dict:
+    """🌀 Bernoulli グリッパ（SSIS の放射流・吸着力受入 + 供給→隙間→周囲の保存）。静止投影は別稿。"""
+    result = simulate_bernoulli_gripper(
+        channel_steps=channel_steps, initial_packets=initial_packets, sample_count=4
+    )
+    checks = []
+    checks.append(check("inner-speed", "💨", result["inner_speed_mps"] > 0.0,
+                        value=result["inner_speed_mps"],
+                        note="v_r = Q/(2π r h) > 0"))
+    checks.append(check("inner-drop", "📉", result["inner_pressure_drop_pa"] > 0.0,
+                        value=result["inner_pressure_drop_pa"],
+                        note="動圧ぶんだけ静圧が下がる"))
+    checks.append(check("lift", "⬆️", result["lift_n"] > 0.0,
+                        value=result["lift_n"],
+                        note="非粘性放射流のパッド吸着力"))
+    checks.append(check("bernoulli-head", "∫", abs(result["head_residual_pa"]) < 1e-9,
+                        value=result["head_residual_pa"], expected=0.0, tol=1e-9))
+    checks.append(check("radial-conserved", "⚖️", result["channel_conserved"],
+                        note="供給 → 隙間 → 周囲のパケット総量不変"))
+    ch = result["channel"]
+    checks.append(check("inventory", "⚖️", ch["conserved"]))
+    return {
+        "checks": checks,
+        "runs": {"radial": ch["history"]},
+        "summary": {
+            "inner_speed_mps": result["inner_speed_mps"],
+            "inner_pressure_drop_pa": result["inner_pressure_drop_pa"],
+            "lift_n": result["lift_n"],
+        },
+    }
+
+
 EXPERIMENTS = {
     "E01": ("tank-integrator", "🧮", "水槽は積分器（整数で厳密）", e01_tank_integrator),
     "E02": ("fluid-drain", "💧", "流体ごとの排水（細管 / 小孔）", e02_fluid_drain),
@@ -4751,6 +4784,8 @@ EXPERIMENTS = {
     "E37": ("atom-fluid", "⚛️", "原子を流体みなし（殻槽の緩和・同位体在庫・模型史は静止コマ）", e37_atom_fluid),
     "E38": ("bernoulli-bodies", "✈️", "Bernoulli と物体まわり（円柱 Cp・ダランベール・バイパス保存。数式は Aoi、物理参照は SSIS）",
             e38_bernoulli_bodies),
+    "E39": ("bernoulli-gripper", "🌀", "Bernoulli グリッパ（放射流・負圧・吸着力。数式は Aoi、物理参照は SSIS、保存は放射流路）",
+            e39_bernoulli_gripper),
 }
 SLUGS = {slug: eid for eid, (slug, *_rest) in EXPERIMENTS.items()}
 

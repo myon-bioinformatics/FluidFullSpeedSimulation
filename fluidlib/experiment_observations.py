@@ -80,6 +80,8 @@ MEASUREMENTS = {
     "E38": ("下流へ届いたパケット", "パケット",
             [["capsule", "capsule", "downstream"], ["circle", "circle", "downstream"],
              ["airfoil", "airfoil", "downstream"]]),
+    "E39": ("周囲へ排出したパケット", "パケット",
+            [["放射流路", "radial", "ambient"]]),
 }
 
 AXES = {
@@ -89,6 +91,7 @@ AXES = {
     "E36": ("step", "計算ステップ", ""),
     "E37": ("step", "計算ステップ", ""),
     "E38": ("step", "計算ステップ", ""),
+    "E39": ("step", "計算ステップ", ""),
     **{k: ("t", "経過日数", "日") for k in ("E26", "E27", "E28")},
 }
 
