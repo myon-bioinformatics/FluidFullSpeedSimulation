@@ -3,14 +3,11 @@
 Control-volume style Cd estimates for tailgate-up (capped recirculating bed)
 vs tailgate-down (open cavity, larger wake). Discrete 2D wake acceptance
 belongs in FluidFullSpeedSimulation; math propositions belong in Aoi.
-
-Canonical owner: SciSeqInfSuites ``ssislib/pickup_bed_drag_reference.py``.
 """
 
 from __future__ import annotations
 
 import math
-
 
 def _finite(value, name, *, positive=False, nonnegative=False):
     if type(value) not in (int, float):
@@ -24,6 +21,7 @@ def _finite(value, name, *, positive=False, nonnegative=False):
     if (positive and value <= 0) or (nonnegative and value < 0):
         raise ValueError(f"{name} is out of range")
     return value
+
 
 
 def bed_drag_coefficients(

@@ -220,16 +220,16 @@
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "9ec8843529f8eff9570dd232edbccbcd14450a5c",
+      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
       "source": "ssislib/gorkov_acoustic_trap_reference.py",
       "destination": "vendor/ssis_gorkov_acoustic_trap_reference.py",
-      "blob_sha": "7b21a9ca36d610c5f5aa24b520aa988697c74f7c",
-      "sha256": "6efa1e0c8f705aa4370e0c6c84cb4addeb547f968ea85f4423a971cbaf1da725"
+      "blob_sha": "80cba7cdeed1ba741c9ce504b6601bb18a1c9f96",
+      "sha256": "d3d0ecc23e922a56a3bc369860aeffb6b9fba61303ef71cd544e67c73ca4a2da"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "9ec8843529f8eff9570dd232edbccbcd14450a5c",
+      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
       "source": "ssislib/LICENSE.ffss-MIT",
       "destination": "vendor/ssis_gorkov_acoustic_trap_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
@@ -238,16 +238,16 @@
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "9ec8843529f8eff9570dd232edbccbcd14450a5c",
+      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
       "source": "ssislib/pickup_bed_drag_reference.py",
       "destination": "vendor/ssis_pickup_bed_drag_reference.py",
-      "blob_sha": "379bb8f4e89d4d94e9ba1869b8d3ea7be0cb05e5",
-      "sha256": "98bfd72e9065ad9085a4a986e96549cac389faeabee309e1144c3ab933e78de5"
+      "blob_sha": "e71a60b871378f6ba8a6979e0c632d0ba999a415",
+      "sha256": "cd61bd48b8e57a96a07da4553142c8df6d81a80257b848b0ad88431498cd0a2b"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "9ec8843529f8eff9570dd232edbccbcd14450a5c",
+      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
       "source": "ssislib/LICENSE.ffss-MIT",
       "destination": "vendor/ssis_pickup_bed_drag_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
@@ -256,16 +256,16 @@
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "9ec8843529f8eff9570dd232edbccbcd14450a5c",
+      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
       "source": "ssislib/lagrangian_disk_bowl_reference.py",
       "destination": "vendor/ssis_lagrangian_disk_bowl_reference.py",
-      "blob_sha": "2f7d20312e0da34197a2d6b234d9e122f229bf51",
-      "sha256": "0c226f87f8a0d6e24a9624bce393659d6c8e4987091cc5ef93899327a61fcd55"
+      "blob_sha": "886dbf30741521a2bd0a173f17ee1749e7573372",
+      "sha256": "a420ee177e03692495a89e73b1e08aea188b10dfb97476d3187c22e33861c6dd"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
-      "commit": "9ec8843529f8eff9570dd232edbccbcd14450a5c",
+      "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
       "source": "ssislib/LICENSE.ffss-MIT",
       "destination": "vendor/ssis_lagrangian_disk_bowl_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
