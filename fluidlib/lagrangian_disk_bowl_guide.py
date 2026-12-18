@@ -23,8 +23,8 @@ DISK_STEPS = {
         "作用の停留は Aoi の数学命題",
     ),
     "04 小振動": (
-        "ω_x = √(k/M)、ω_φ = √(g/R)",
-        "製造解との差で受入する",
+        "線形の解析参照: ω_x = √(k/M)、ω_φ = √(g/R)",
+        "微小振幅の参照であり、非線形軌道からの周波数計測ではない",
     ),
 }
 
@@ -83,7 +83,7 @@ def disk_numeric_frames(res: dict | None = None) -> list:
             },
             "終了": {
                 "E": round(data["energy_final_j"], 6),
-                "max|ΔE|": round(data["max_energy_error_j"], 6),
+                "max|ΔE|": float(f"{data['max_energy_error_j']:.6e}"),
                 "|Δx|": round(data["modal_x_error"], 6),
                 "|Δφ|": round(data["modal_phi_error"], 6),
             },

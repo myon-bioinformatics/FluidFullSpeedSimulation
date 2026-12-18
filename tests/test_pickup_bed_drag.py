@@ -47,6 +47,10 @@ class PickupBedDragDocsTests(unittest.TestCase):
         res = observations()
         board = bed_stages_board()
         self.assertEqual(list(board[0]), ["card-board"])
+        self.assertIn("2D 25–45%", str(board))
+        grid = f"{res['relative_delta_cd']:.6f}"
+        self.assertIn(f"ΔCd/Cd  {grid}", str(bed_numeric_frames(res)))
+        self.assertIn(f"| 格子の相対 ΔCd（符号確認） | {grid} |", template())
         lesson = bed_lesson_records()
         self.assertEqual(list(lesson[0]), ["frames"])
         frames = bed_numeric_frames(res)
