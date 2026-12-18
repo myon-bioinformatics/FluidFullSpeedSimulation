@@ -44,8 +44,14 @@ def _is_sorted(arr: list[int]) -> bool:
     return all(arr[i] <= arr[i + 1] for i in range(len(arr) - 1))
 
 
+def _sample_due(cps: list[dict[str, object]], op: int, every: int) -> bool:
+    # Some algorithms reach a valid snapshot only after a swap or a block
+    # of writes. A crossed interval still warrants one real snapshot.
+    return not cps or op // every > int(cps[-1]["op"]) // every
+
+
 def _record(cps: list[dict[str, object]], op: int, arr: list[int], every: int) -> None:
-    if op == 0 or op % every == 0:
+    if _sample_due(cps, op, every):
         cps.append({"op": op, "order": arr.copy()})
 
 
@@ -53,7 +59,7 @@ def _record_merge(
     cps: list[dict[str, object]], op: int, every: int,
     a: list[int], k: int, end: int, left: list[int], i: int, right: list[int], j: int,
 ) -> None:
-    if op % every == 0:
+    if _sample_due(cps, op, every):
         # The overwritten tail is not a full order; the unconsumed values
         # are still in the two source runs.
         cps.append({"op": op, "order": a[:k] + left[i:] + right[j:] + a[end:]})
@@ -287,7 +293,7 @@ def patience_sort(arr: list[int], checkpoint_every: int = 1000) -> tuple[int, st
         ops += 1
         if piles[p_idx]:
             heapq.heappush(heap, (piles[p_idx][-1], p_idx))
-        if ops % checkpoint_every == 0:
+        if _sample_due(cps, ops, checkpoint_every):
             # The unplaced values are in the piles, not in the old input tail.
             cps.append({"op": ops, "order": out + [x for pile in piles for x in pile]})
     cps.append({"op": ops, "order": out.copy()})
@@ -394,7 +400,10 @@ def run_experiment(n: int = 280, seed: int = 42, bogo_cap: int = 1000) -> list[S
             ops, status, cps = fn(base, checkpoint_every=250, step_cap=bogo_cap, seed=seed)
             cap: int | None = bogo_cap
         else:
-            ops, status, cps = fn(base, checkpoint_every=max(1, n * 4))
+            # Patience places one value per operation during its output phase.
+            # Its entire run is 2*n operations, so use a smaller interval.
+            every = max(1, n // 2 if name == "patience_sort" else n * 4)
+            ops, status, cps = fn(base, checkpoint_every=every)
             cap = None
         traces.append(
             SortTrace(
