@@ -1,7 +1,7 @@
 # テールゲート後流抗力の離散受入（静止投影）
 
 荷台ゲート上げ/下げの粗い後流欠損を格子上で積分し、相対 ΔCd が正であることと SSIS の 2D/3D 帯を受け入れる。
-閉形式は SciSeqInfSuites。
+格子結果は符号の受入用で、SciSeqInfSuites の 2D 閉形式や有限幅補正 3D と数値的に同等だとは扱わない。いずれも実車測定値ではない。
 
 ## 数値受け入れ
 
@@ -9,9 +9,9 @@
 |:---|---:|
 | Cd（上げ） | 0.280463 |
 | Cd（下げ） | 0.454736 |
-| 相対 ΔCd | 0.621377 |
-| 閉形式 2D ΔCd | 0.403509 |
-| 閉形式 3D ΔCd | 0.073718 |
+| 格子の相対 ΔCd（符号確認） | 0.621377 |
+| SSIS 2D 閉形式の相対 ΔCd | 0.403509 |
+| SSIS 有限幅補正 3D の相対 ΔCd | 0.073718 |
 
 [計算コード](../fluidlib/pickup_bed_drag_sim.py)
 
@@ -45,13 +45,13 @@ frames:
           - heading: 03 2D と実車
             items[2]{label,state}:
               2D 制御体積は ΔCd を過大評価しがち（〜数十%）,info
-              有限幅補正で風洞帯 1–8% に落ちる（SSIS 閉形式）,info
+              SSIS の有限幅補正 3D は参照帯 1–8%（実車測定ではない）,info
     - label: 04 離散受入
       checklist:
         sections[1]:
           - heading: 04 離散受入
             items[2]{label,state}:
-              格子上の u(y) 欠損から抗力比を読む,info
+              格子上の u(y) 欠損で符号だけを照合する,info
               CFD アニメや動画再生は置かない,info
 ```
 
@@ -83,9 +83,9 @@ frames:
     - id: bands
       title: 帯
       lines[3]:
-        - text: 2D 〜25–40%
+        - text: 2D 25–45%
         - text: 3D 〜1–8%
-        - text: ツイートの数値帯
+        - text: SSIS の参照帯
           tone: tip
       badge: SSIS
     - id: accept

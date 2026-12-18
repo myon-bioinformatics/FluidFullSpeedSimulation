@@ -48,7 +48,7 @@ def template() -> str:
     return f"""# テールゲート後流抗力の離散受入（静止投影）
 
 荷台ゲート上げ/下げの粗い後流欠損を格子上で積分し、相対 ΔCd が正であることと SSIS の 2D/3D 帯を受け入れる。
-閉形式は SciSeqInfSuites。
+格子結果は符号の受入用で、SciSeqInfSuites の 2D 閉形式や有限幅補正 3D と数値的に同等だとは扱わない。いずれも実車測定値ではない。
 
 ## 数値受け入れ
 
@@ -56,9 +56,9 @@ def template() -> str:
 |:---|---:|
 | Cd（上げ） | {result['cd_up']:.6f} |
 | Cd（下げ） | {result['cd_down']:.6f} |
-| 相対 ΔCd | {result['relative_delta_cd']:.6f} |
-| 閉形式 2D ΔCd | {result['closed_relative_delta_2d']:.6f} |
-| 閉形式 3D ΔCd | {result['closed_relative_delta_3d']:.6f} |
+| 格子の相対 ΔCd（符号確認） | {result['relative_delta_cd']:.6f} |
+| SSIS 2D 閉形式の相対 ΔCd | {result['closed_relative_delta_2d']:.6f} |
+| SSIS 有限幅補正 3D の相対 ΔCd | {result['closed_relative_delta_3d']:.6f} |
 
 [計算コード](../fluidlib/pickup_bed_drag_sim.py)
 

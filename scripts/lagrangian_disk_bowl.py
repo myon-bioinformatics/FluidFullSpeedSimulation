@@ -46,15 +46,15 @@ def template() -> str:
     return f"""# ばね鉢・円盤ラグランジュの離散受入（静止投影）
 
 L = T − V の 2 自由度を RK4 で積分し、エネルギー保存と小振動モーダルを受け入れる。
-閉形式は SciSeqInfSuites、作用の停留は Aoi。
+閉形式は SciSeqInfSuites、作用の停留は Aoi。周波数は微小振幅の線形解析参照で、非線形軌道から計測した値ではない。
 
 ## 数値受け入れ
 
 | 検査 | 値 |
 |:---|---:|
 | max \\|ΔE\\| | {result['max_energy_error_j']:.6e} J |
-| ω_x | {result['omega_x_rad_s']:.6f} rad/s |
-| ω_φ | {result['omega_phi_rad_s']:.6f} rad/s |
+| 線形解析参照 ω_x | {result['omega_x_rad_s']:.6f} rad/s |
+| 線形解析参照 ω_φ | {result['omega_phi_rad_s']:.6f} rad/s |
 | モーダル \\|Δx\\| | {result['modal_x_error']:.6e} m |
 | モーダル \\|Δφ\\| | {result['modal_phi_error']:.6e} rad |
 
