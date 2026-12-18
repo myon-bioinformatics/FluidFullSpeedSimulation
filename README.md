@@ -59,6 +59,7 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | 四つの濃度の式 | 粒子保存の `state_frames`＋`lesson_frames`（定義代数は Aoi） |
 | Famous Circuits の 3D レッスン | 番号付き `card-board`＋手送りレッスン（素子閉形式は SSIS、Kirchhoff は Aoi） |
 | Maxwell solver の進行波ループ（光速デモ） | `lesson_frames_records` / 番号付き `card-board` ＋ `spatial` の E/B 断面。波長差は `compare_records`（中割りなし） |
+| Klein-Gordon 波束（位相/群速度・分散） | `lesson_frames` / 番号付き `card-board` ＋ m=0 vs m>0 の `compare`、残差 `bento` / `state_frames`、`spatial`（中割りなし） |
 
 ### 変化を読む実験室（E01〜E38）
 
@@ -235,6 +236,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 [光速は電磁気から出る](docs/maxwell-vacuum-wave.md) は真空定数から c = 1/√(μ₀ε₀) を受け入れ、波長によらない位相速度と E∥ŷ・B∥ẑ の同位相を静止投影する。[生成スクリプト](scripts/maxwell_vacuum_wave.py) ｜ [回帰テスト](tests/test_maxwell_vacuum_wave.py) ｜ [GIF不要原稿](docs/maxwell-vacuum-wave-rich.md)。閉形式の正本は [SSIS `maxwell_vacuum_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/maxwell_vacuum_reference.py)。
 
 [Einstein の予測](docs/einstein-predictions.md) は時間遅れと影/地平線比 √27/2 の離散受入と 6 予測の静止投影。[生成スクリプト](scripts/einstein_predictions.py) ｜ [回帰テスト](tests/test_einstein_predictions.py)。数式は [Aoi `research/einstein-predictions`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/einstein-predictions)、閉形式は [SSIS `einstein_gr_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/einstein_gr_reference.py)。
+
+[Klein-Gordon 波束](docs/klein-gordon-packet.md) は v_p·v_g = c² と m=0 非分散 / m>0 広がりの離散受入と静止投影。[生成スクリプト](scripts/klein_gordon_packet.py) ｜ [回帰テスト](tests/test_klein_gordon_packet.py) ｜ [GIF不要原稿](docs/klein-gordon-packet-rich.md)。閉形式の正本は [SSIS `klein_gordon_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/klein_gordon_reference.py)。
 
 [古典機構の四枚](docs/classical-mechanisms.md) は調速器・扇形歯車とラック・踏板クランク・差動秤を番号付き `card-board` と端点コマで残す（同期ループなし）。[生成スクリプト](scripts/classical_mechanisms.py) ｜ [回帰テスト](tests/test_classical_mechanisms.py) ｜ [GIF不要原稿](docs/classical-mechanisms-rich.md)
 

@@ -198,6 +198,24 @@
       "destination": "vendor/ssis_maxwell_vacuum_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "e7fcd64e8182ce264f47ee2613887241f5cb5163",
+      "source": "ssislib/klein_gordon_reference.py",
+      "destination": "vendor/ssis_klein_gordon_reference.py",
+      "blob_sha": "21a3c92d70fa3d3f09ebdac3a7d1147e69bd6883",
+      "sha256": "623e3c3389f7ebb33745a30cd6f79e75ddd20009099abd56ae3bf6cff0a52630"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "e7fcd64e8182ce264f47ee2613887241f5cb5163",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_klein_gordon_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }
