@@ -3,6 +3,7 @@
 import math
 import unittest
 
+from fluidlib.atom_fluid import simulate_atom_fluid
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.fluid_coupling import simulate_fluid_coupling
 from fluidlib.moniac_engine import Network
@@ -65,6 +66,25 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual(by_name["magnetic"][-1], 20)
         self.assertTrue(all(y == 0 for y in by_name["empty"]))
         self.assertLess(by_name["filled"][5], by_name["locked"][5])
+
+    def test_atom_fluid_shell_series_without_renderer(self):
+        histories = {
+            name: simulate_atom_fluid(name, include_initial=True)["history"]
+            for name in ("protium", "deuterium", "tritium", "lithium-excited")
+        }
+        free = timeline_chart(
+            {k: histories[k] for k in ("protium", "deuterium", "tritium")},
+            y="free", label="自由電子", unit="パケット")
+        by_free = {s["name"]: s["y"] for s in free["series"]}
+        self.assertEqual(by_free["protium"], by_free["deuterium"])
+        self.assertEqual(by_free["deuterium"], by_free["tritium"])
+        self.assertEqual(by_free["protium"][0], 1)
+        self.assertEqual(by_free["protium"][-1], 0)
+        m_shell = timeline_chart(
+            {"lithium-excited": histories["lithium-excited"]},
+            y="M", label="M殻", unit="パケット")
+        self.assertEqual(m_shell["series"][0]["y"][0], 2)
+        self.assertEqual(m_shell["series"][0]["y"][-1], 0)
 
     def test_exchange_clearance_and_production_are_distinct(self):
         cases = {name: simulate_organ_network(

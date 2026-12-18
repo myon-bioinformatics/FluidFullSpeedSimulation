@@ -74,6 +74,9 @@ MEASUREMENTS = {
             [["完全混合", "renal-plasma:mixed", "outlet_fraction"], ["遅延管あり", "renal-plasma:delayed", "outlet_fraction"]]),
     "E36": ("負荷へ届いた運動量", "パケット",
             [["空", "empty", "load"], ["油あり", "filled", "load"], ["ロック", "locked", "load"], ["磁気みなし", "magnetic", "load"]]),
+    "E37": ("殻の外にある電子", "パケット",
+            [["¹H", "protium", "free"], ["²H", "deuterium", "free"], ["³H", "tritium", "free"],
+             ["⁷Li* の M殻", "lithium-excited", "M"]]),
 }
 
 AXES = {
@@ -81,6 +84,7 @@ AXES = {
     "E25": ("year", "経過年数", "年"), "E33": ("t", "経過時間", "min"),
     "E34": ("step", "計算ステップ", ""),
     "E36": ("step", "計算ステップ", ""),
+    "E37": ("step", "計算ステップ", ""),
     **{k: ("t", "経過日数", "日") for k in ("E26", "E27", "E28")},
 }
 

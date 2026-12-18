@@ -49,6 +49,17 @@ class ExperimentGuideTests(unittest.TestCase):
         self.assertEqual(a["x"][-1], 1440)
         self.assertAlmostEqual(b["y"][-1] - a["y"][-1], 504)
 
+    def test_atom_fluid_keeps_still_inventory_and_lesson(self):
+        doc = guide(["E37"], toon=json)
+        self.assertNotIn(".gif", doc)
+        chart, steps, isotopes, lesson = figures(doc)
+        self.assertEqual([s["y"][-1] for s in chart["multi-series"]["series"]], [0, 0, 0, 0])
+        self.assertEqual([f["label"] for f in steps["frames"]["frames"]], ["1", "2", "3", "5", "20"])
+        self.assertIn("frames", isotopes)
+        self.assertIn("frames", lesson)
+        self.assertEqual(len(isotopes["frames"]["frames"]), 3)
+        self.assertEqual(len(lesson["frames"]["frames"]), 5)
+
     def test_preserve_transition_neighbors_even_when_thinning(self):
         cases = {"clog": [{"t": i + 1, "h:take/1": [0] * 9 + [i]} for i in range(310)]}
         chart, frames = figures(exhibit("E13", cases, toon=json))
