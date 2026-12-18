@@ -53,6 +53,8 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | 番号付きカテゴリ格子の教育ポスター（カード内図の再生） | `card_board_records` / `case_card_board_records`（`numbered`・`legend`・`groups`・`badge`。図の中割りはしない） |
 | ポスターの自動ズーム・ハイライト | 手送り `guide` / `tabs`、または `card_board_group_records`（区分ごとの静止板） |
 | 格子↔行のレイアウトモーフ | `card_board_layout_compare_records`（両 `card-board` を並べる） |
+| 同期ループの 2×2 機構ギャラリー | `card_board_records`（番号付き四枚）＋端点は `state_frames_records`。格子／縦並びは `card_board_layout_compare_records` |
+| Maxwell solver の進行波ループ（光速デモ） | `lesson_frames_records` / 番号付き `card-board` ＋ `spatial` の E/B 断面。波長差は `compare_records`（中割りなし） |
 
 ### 変化を読む実験室（E01〜E36）
 
@@ -221,6 +223,10 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 [測度空間をつくる（静止ガイド）](docs/measure-space-guide.md)は、素朴な測度から `(X, F, μ)` までの概念ステップを `lesson_frames_records` の手送りコマにする。外測度は被覆和の inf で**上から**評価する（「下から」ではない）。
 
 [留数定理のつくりかた](docs/residue-theorem.md) は円周積分の数値受け入れと、導出段階の静止投影（`spatial`・番号付き `card-board`・手送り `guide`・`compare`）を載せる。アニメーションエンジンは使わない。[生成スクリプト](scripts/residue_theorem.py) ｜ [回帰テスト](tests/test_residue_theorem.py) ｜ [GIF不要原稿](docs/residue-theorem-rich.md)
+
+[光速は電磁気から出る](docs/maxwell-vacuum-wave.md) は真空定数から c = 1/√(μ₀ε₀) を受け入れ、波長によらない位相速度と E∥ŷ・B∥ẑ の同位相を静止投影する。[生成スクリプト](scripts/maxwell_vacuum_wave.py) ｜ [回帰テスト](tests/test_maxwell_vacuum_wave.py) ｜ [GIF不要原稿](docs/maxwell-vacuum-wave-rich.md)
+
+[古典機構の四枚](docs/classical-mechanisms.md) は調速器・扇形歯車とラック・踏板クランク・差動秤を番号付き `card-board` と端点コマで残す（同期ループなし）。[生成スクリプト](scripts/classical_mechanisms.py) ｜ [回帰テスト](tests/test_classical_mechanisms.py) ｜ [GIF不要原稿](docs/classical-mechanisms-rich.md)
 
 ## 🎞️ デモ（場面ごとに GIF 1 枚）
 

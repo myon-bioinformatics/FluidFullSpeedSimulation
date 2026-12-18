@@ -55,6 +55,7 @@ from fluidlib.rl_transient_sim import simulate_rl_transient
 from fluidlib.rlc_circuit_sim import simulate_rlc_circuit
 from fluidlib.rocket_ascent_sim import simulate_rocket_ascent
 from fluidlib.rolling_incline_sim import simulate_rolling_incline
+from fluidlib.maxwell_vacuum_wave_sim import simulate_maxwell_vacuum_wave
 from fluidlib.residue_theorem_sim import simulate_residue_theorem
 from fluidlib.rutherford_scattering_sim import simulate_rutherford_scattering
 from fluidlib.second_order_reaction_sim import simulate_second_order_reaction
@@ -925,6 +926,12 @@ class TestExamScienceSims(unittest.TestCase):
         res = simulate_residue_theorem(contour_samples=256, sample_count=5)
         self.assertLess(res["holomorphic_integral_abs"], 1e-12)
         self.assertLess(res["residue_theorem_error"], 1e-10)
+        self.assertEqual(len(res["samples"]), 5)
+
+    def test_maxwell_vacuum_wave_and_samples(self) -> None:
+        res = simulate_maxwell_vacuum_wave(sample_count=5, path_samples=32)
+        self.assertLess(res["max_phase_speed_error"], 1e-9)
+        self.assertLess(res["max_phase_mismatch"], 1e-12)
         self.assertEqual(len(res["samples"]), 5)
 
     def test_substrate_inhibition_conservation_and_samples(self) -> None:
