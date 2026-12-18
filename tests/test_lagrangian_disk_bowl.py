@@ -1,0 +1,65 @@
+"""Acceptance and still-projection checks for Lagrangian disk-in-bowl."""
+
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+from fluidlib import load_cli_args
+from fluidlib.lagrangian_disk_bowl_guide import (
+    disk_lesson_records,
+    disk_numeric_frames,
+    disk_stages_board,
+)
+from fluidlib.lagrangian_disk_bowl_sim import simulate_lagrangian_disk_bowl
+from scripts.lagrangian_disk_bowl import DOC, observations, template
+
+
+class LagrangianDiskBowlSimTests(unittest.TestCase):
+    def test_ssis_vendor_modal_residuals(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        ref = load_cli_args().load_vendored(
+            "ffss_ssis_lagrangian_disk_bowl",
+            root / "vendor/ssis_lagrangian_disk_bowl_reference.py",
+        )
+        row = ref.manufactured_modal_state(0.1)
+        self.assertLess(abs(row["el_x_residual"]), 1e-9)
+        self.assertLess(abs(row["el_phi_residual"]), 1e-9)
+
+    def test_energy_and_modal_agreement(self) -> None:
+        res = simulate_lagrangian_disk_bowl(duration_s=1.0, steps=4000, sample_count=4)
+        self.assertLess(res["max_energy_error_j"], 5e-4)
+        # Small-amplitude nonlinear vs linear modal: stay within a few mm / few mrad.
+        self.assertLess(res["modal_x_error"], 5e-3)
+        self.assertLess(res["modal_phi_error"], 5e-2)
+
+    def test_rejects_bad_inputs(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_lagrangian_disk_bowl(duration_s=-1.0)
+        with self.assertRaises(ValueError):
+            simulate_lagrangian_disk_bowl(bowl_mass_kg=0.0)
+        with self.assertRaises(ValueError):
+            simulate_lagrangian_disk_bowl(steps=0)
+
+
+class LagrangianDiskBowlDocsTests(unittest.TestCase):
+    def test_still_projection_helpers(self) -> None:
+        res = observations()
+        board = disk_stages_board()
+        self.assertEqual(list(board[0]), ["card-board"])
+        lesson = disk_lesson_records()
+        self.assertEqual(list(lesson[0]), ["frames"])
+        frames = disk_numeric_frames(res)
+        self.assertEqual(list(frames[0]), ["frames"])
+        self.assertNotIn("gif-series", str(board) + str(lesson))
+
+    def test_template_mentions_aoi_ssis(self) -> None:
+        text = template()
+        self.assertIn("SciSeqInfSuites", text)
+        self.assertIn("Aoi", text)
+        DOC.write_text(text, encoding="utf-8")
+        self.assertTrue(DOC.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
