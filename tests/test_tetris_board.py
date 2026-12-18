@@ -27,9 +27,11 @@ class TetrisBoardSimTests(unittest.TestCase):
             Path(ref.__file__).resolve(),
             root / "vendor/ssis_tetris_piece_gravity_reference.py",
         )
-        row = ref.time_to_lock(y0_cell=0.0, lock_y_cell=10.0)
-        self.assertGreater(row["t_lock_s"], 0.0)
-        self.assertEqual(row["post_lock_v_cell_s"], 0.0)
+        row = ref.time_to_lock(y0_m=0.0, lock_height_m=10.0)
+        self.assertGreater(row["time_to_lock_s"], 0.0)
+        locked = ref.free_fall_center(row["time_to_lock_s"], lock_height_m=10.0)
+        self.assertEqual(locked["vy_mps"], 0.0)
+        self.assertEqual(locked["locked"], 1.0)
 
     def test_c4_preserves_four_cells(self) -> None:
         for name, cells in SHAPES.items():

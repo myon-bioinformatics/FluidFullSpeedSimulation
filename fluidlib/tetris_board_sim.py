@@ -97,7 +97,7 @@ def simulate_tetris_board(
             lock_row = row0 + trial
         if lock_row < 0:
             raise ValueError("board overflow")
-        fall = ref.time_to_lock(y0_cell=float(row0), lock_y_cell=float(lock_row))
+        fall = ref.time_to_lock(y0_m=float(row0), lock_height_m=float(lock_row))
         for r, c in cells:
             board[lock_row + r][col0 + c] = colour
         cells_placed += 4
@@ -109,7 +109,7 @@ def simulate_tetris_board(
             {
                 "piece": name,
                 "lock_row": float(lock_row),
-                "t_lock_s": fall["t_lock_s"],
+                "t_lock_s": fall["time_to_lock_s"],
                 "lines_cleared": float(cleared),
                 "occupied": float(occupied),
                 "cells_placed_cum": float(cells_placed),

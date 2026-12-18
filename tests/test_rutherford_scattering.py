@@ -28,8 +28,8 @@ class RutherfordSimTests(unittest.TestCase):
             root / "vendor/ssis_rutherford_scattering_reference.py",
         )
         row = ref.forward_dominance()
-        self.assertTrue(row["forward_dominant"])
-        self.assertGreater(row["forward_ratio"], 1.0)
+        self.assertTrue(row["mostly_forward"])
+        self.assertGreater(row["forward_over_backward_yield"], 1.0)
 
     def test_discrete_forward(self) -> None:
         res = simulate_rutherford_scatter()
