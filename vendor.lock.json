@@ -342,6 +342,42 @@
       "destination": "vendor/ssis_symbolic_syntax_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "c35caf35e0daaa08ee5ac5460b88596e021ce6ee",
+      "source": "ssislib/belt_launcher_reference.py",
+      "destination": "vendor/ssis_belt_launcher_reference.py",
+      "blob_sha": "0a9c9fdb77415d291e8fbca2d1f68bd38f63a560",
+      "sha256": "ee25771effcc84b40d3b34c3e2bbadbbfb224f8b908259baffa03cbba97f3521"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "c35caf35e0daaa08ee5ac5460b88596e021ce6ee",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_belt_launcher_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "218ba31c5d9f0632c3c1a43867be7c8dd30b9461",
+      "source": "ssislib/spring_launch_reference.py",
+      "destination": "vendor/ssis_spring_launch_reference.py",
+      "blob_sha": "6b21cc7ff1b8b57ad30dfbbb23875e11efb70f49",
+      "sha256": "c354bdbdb7555b7a0f078e786e5952ac7ff9c88dad4f88d5051630733ca646e6"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "218ba31c5d9f0632c3c1a43867be7c8dd30b9461",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_spring_launch_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }

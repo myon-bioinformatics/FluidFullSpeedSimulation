@@ -260,6 +260,33 @@
             },
             {
               "type": "section",
+              "title": "🎯 発射機ベルト（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "モータ駆動の発射機ベルト。有限マガジンの fired + remaining = magazine、等遅延 T、空倉後は追加発射なし。急な送りは詰まりゲート。タイトルの無限連射は否定する。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と手送り guide、残弾とベルト位置は spatial、有限と無限は compare。閉形式は SSIS。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 発射機ベルト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/belt-launcher.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_belt_launcher.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "✈️ Bernoulli と物体まわり（静止）",
               "blocks": [
                 {
