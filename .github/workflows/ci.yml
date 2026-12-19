@@ -133,5 +133,5 @@ jobs:
       contents: write
     with:
       agents-check-cron: "20 0-18,20-23 * * *"
-      node-version: "26.15.0"
+      node-version: "26.15.1"
       check: uv run --locked python -m pytest -q
