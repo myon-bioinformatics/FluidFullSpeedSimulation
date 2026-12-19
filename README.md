@@ -61,6 +61,7 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | Maxwell solver の進行波ループ（光速デモ） | `lesson_frames_records` / 番号付き `card-board` ＋ `spatial` の E/B 断面。波長差は `compare_records`（中割りなし） |
 | Klein-Gordon 波束（位相/群速度・分散） | `lesson_frames` / 番号付き `card-board` ＋ m=0 vs m>0 の `compare`、残差 `bento` / `state_frames`、`spatial`（中割りなし） |
 | 剛体 6DOF（並進 \| 回転 \| 合成） | `lesson_frames` / 番号付き `card-board` ＋三パネル `layout_compare`、手送り `state_frames`（`guide` / `tabs`）、残差 `bento`；3D は Plotly 図形 JSON（MAKIMONO `plotly`）。theme: auto |
+| 糸がピンと張った瞬間（m と 3m） | 番号付き `card-board`＋手送り `guide`、直前／直後の高さは `spatial`、弾性 e=1 と共通速度は `compare`、観測は `state_frames`（中割りなし） |
 
 ### 変化を読む実験室（E01〜E38）
 
@@ -239,6 +240,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 [The Symbolic Syntax](docs/symbolic-syntax.md) は十記号（L, g, H, γ, ε₀, W/Z, μ₀, u/d, k, Higgs）の離散受入と静止投影（核子電荷、λk=2π、L/H、c、Mexican-hat VEV）。[生成スクリプト](scripts/symbolic_syntax.py) ｜ [回帰テスト](tests/test_symbolic_syntax.py)。閉形式の正本は [SSIS `symbolic_syntax_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/symbolic_syntax_reference.py)（c は Maxwell 正本へ委譲）。
 
 [発射機ベルト](docs/belt-launcher.md) は有限マガジンの保存・等遅延 T・空倉・詰まりゲートの離散受入と静止投影。タイトルの無限連射は magazine で fired が止まることで否定する。[生成スクリプト](scripts/belt_launcher.py) ｜ [回帰テスト](tests/test_belt_launcher.py)。閉形式の正本は [SSIS `belt_launcher_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/belt_launcher_reference.py)（1 発は `spring_launch_reference`）。
+
+[糸がピンと張った瞬間](docs/taut-string.md) は 2016 東大の m と 3m の二球について、張った瞬間の弾性撃力（e=1）で運動量・KE・重心速度を受け入れ、直後に糸がたるむことを静止投影する。[生成スクリプト](scripts/taut_string.py) ｜ [回帰テスト](tests/test_taut_string.py) ｜ [GIF不要原稿](docs/taut-string-rich.md)。閉形式の正本は [SSIS `taut_string_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/taut_string_reference.py)（弾性衝突は `collide_spheres`）。
 
 [Einstein の予測](docs/einstein-predictions.md) は時間遅れと影/地平線比 √27/2 の離散受入と 6 予測の静止投影。[生成スクリプト](scripts/einstein_predictions.py) ｜ [回帰テスト](tests/test_einstein_predictions.py)。数式は [Aoi `research/einstein-predictions`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/einstein-predictions)、閉形式は [SSIS `einstein_gr_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/einstein_gr_reference.py)。
 

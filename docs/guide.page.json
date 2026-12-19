@@ -287,6 +287,33 @@
             },
             {
               "type": "section",
+              "title": "🧵 糸がピンと張った瞬間（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2016 東大: 質量 m と 3m。張った瞬間を弾性撃力（e=1）とし、u1=−v1/2・u2=v1/2、重心速度 v1/4 は不変。そのあと糸はたるむ。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、直前／直後の高さは spatial、弾性と共通速度は compare。閉形式は SSIS。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 糸がピンと張った瞬間",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/taut-string.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_taut_string.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "✈️ Bernoulli と物体まわり（静止）",
               "blocks": [
                 {
