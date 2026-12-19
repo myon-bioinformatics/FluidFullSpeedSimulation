@@ -72,7 +72,12 @@ def simulate_etch_sketch(
     max_erase_per_step: float = 0.35,
     sample_limit: int = 200,
 ) -> dict[str, Any]:
-    """Simulate 2-dial (X/Y) stylus motion with backlash, clamping, sub-stepping, and progressive shake erase."""
+    """Simulate two-dial motion, backlash, boundary clamping, and shake erase.
+
+    For replay, start with `initial_sample` (before command zero), then
+    apply `samples`. The origin does not consume the event budget. If
+    `samples_truncated` is true, replay shows a prefix, not the final state.
+    """
     w = _validate_positive("width", width)
     h = _validate_positive("height", height)
     ppr = _validate_positive("px_per_rad", px_per_rad)
@@ -88,6 +93,13 @@ def simulate_etch_sketch(
 
     x = w / 2.0
     y = h / 2.0
+    initial_sample = {
+        "step": -1.0,
+        "x": round(x, 6),
+        "y": round(y, 6),
+        "trace_visibility": 0.0,
+        "erase_amount": 0.0,
+    }
     dir_x = 0
     dir_y = 0
     slack_x = 0.0
@@ -101,8 +113,10 @@ def simulate_etch_sketch(
     trace_visibility = 0.0
 
     samples: list[dict[str, float]] = []
+    samples_truncated = False
 
     def _record_sample(step_idx: int, px: float, py: float, vis: float, erase: float) -> None:
+        nonlocal samples_truncated
         if len(samples) < sample_limit:
             samples.append(
                 {
@@ -113,6 +127,8 @@ def simulate_etch_sketch(
                     "erase_amount": round(erase, 6),
                 }
             )
+        else:
+            samples_truncated = True
 
     for idx, cmd in enumerate(commands):
         dx_rad = _validate_finite("dtheta_x", cmd.get("dtheta_x", 0.0))
@@ -169,5 +185,7 @@ def simulate_etch_sketch(
         "backlash_events": backlash_events,
         "shake_erase_events": shake_erase_events,
         "final_trace_visibility": round(trace_visibility, 6),
+        "initial_sample": initial_sample,
         "samples": samples,
+        "samples_truncated": samples_truncated,
     }

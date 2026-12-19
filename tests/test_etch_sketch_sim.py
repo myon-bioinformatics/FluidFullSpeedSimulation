@@ -67,6 +67,34 @@ class TestEtchSketchSim(unittest.TestCase):
         self.assertGreater(res["final_trace_visibility"], 0.0)
         self.assertLess(res["final_trace_visibility"], 1.0)
 
+    def test_first_motion_has_authoritative_origin(self) -> None:
+        res = simulate_etch_sketch([{"dtheta_x": 0.25}], width=80.0, height=60.0, sample_limit=1)
+        self.assertEqual(res["initial_sample"], {
+            "step": -1.0, "x": 40.0, "y": 30.0, "trace_visibility": 0.0, "erase_amount": 0.0,
+        })
+        self.assertEqual(res["samples"], [{
+            "step": 0.0, "x": 52.0, "y": 30.0, "trace_visibility": 1.0, "erase_amount": 0.0,
+        }])
+        self.assertEqual(res["total_path_length"], 12.0)
+        self.assertFalse(res["samples_truncated"])
+
+    def test_empty_timeline_is_complete(self) -> None:
+        res = simulate_etch_sketch([])
+        self.assertEqual((res["initial_sample"]["x"], res["initial_sample"]["y"]), (200.0, 150.0))
+        self.assertEqual(res["samples"], [])
+        self.assertFalse(res["samples_truncated"])
+
+    def test_truncation_distinguishes_event_prefix_from_final_visibility(self) -> None:
+        commands = [{"dtheta_x": 0.25}, {"shake_delta": 23}]
+        full = simulate_etch_sketch(commands, sample_limit=2)
+        prefix = simulate_etch_sketch(commands, sample_limit=1)
+        self.assertFalse(full["samples_truncated"])
+        self.assertTrue(prefix["samples_truncated"])
+        self.assertEqual(prefix["samples"], full["samples"][:1])
+        self.assertEqual(prefix["final_trace_visibility"], full["final_trace_visibility"])
+        self.assertEqual(prefix["final_trace_visibility"], 0.88)
+        self.assertEqual(full["samples"][1]["erase_amount"], 0.12)
+
     def test_rejects_invalid_inputs(self) -> None:
         with self.assertRaises(ValueError):
             simulate_etch_sketch([], width=0.0)
