@@ -50,8 +50,9 @@ def _ran(eid: str) -> dict:
 def _ran_all() -> dict[str, dict]:
     """⚡ 実験は互いに独立（別プロセスなので状態を共有せず、ファイルも書かない）。まだ回していない分を同時に回す。
 
-    プロセス数は 4 と論理コア数の小さい方まで。結果は直列に回したときと同じ（JSON を越えても変わらない形）。"""
-    missing = [eid for eid in ffs.EXPERIMENTS if eid not in _RESULTS]
+    プロセス数は 4 と論理コア数の小さい方まで。結果は直列に回したときと同じ（JSON を越えても変わらない形）。
+    いちばん長い E27 を先頭で投入する（番号順だと、ほかが終わった後に E27 を 1 本で待つ）。返す並びは番号順のまま。"""
+    missing = sorted((eid for eid in ffs.EXPERIMENTS if eid not in _RESULTS), key=lambda eid: eid != "E27")
     if missing:
         with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
             _RESULTS.update(zip(missing, pool.map(ffs.run_experiment, missing)))
