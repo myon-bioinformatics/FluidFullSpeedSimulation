@@ -239,8 +239,11 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [The Symbolic Syntax](docs/symbolic-syntax.md) は十記号（L, g, H, γ, ε₀, W/Z, μ₀, u/d, k, Higgs）の離散受入と静止投影（核子電荷、λk=2π、L/H、c、Mexican-hat VEV）。[生成スクリプト](scripts/symbolic_syntax.py) ｜ [回帰テスト](tests/test_symbolic_syntax.py)。閉形式の正本は [SSIS `symbolic_syntax_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/symbolic_syntax_reference.py)（c は Maxwell 正本へ委譲）。
 
+<<<<<<< HEAD
 [発射機ベルト](docs/belt-launcher.md) は有限マガジンの保存・等遅延 T・空倉・詰まりゲートの離散受入と静止投影。タイトルの無限連射は magazine で fired が止まることで否定する。[生成スクリプト](scripts/belt_launcher.py) ｜ [回帰テスト](tests/test_belt_launcher.py)。閉形式の正本は [SSIS `belt_launcher_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/belt_launcher_reference.py)（1 発は `spring_launch_reference`）。
 
+=======
+>>>>>>> 448ccb5 (Re-pin taut-string vendor to the SSIS #312 merge commit.)
 [糸がピンと張った瞬間](docs/taut-string.md) は 2016 東大の m と 3m の二球について、張った瞬間の弾性撃力（e=1）で運動量・KE・重心速度を受け入れ、直後に糸がたるむことを静止投影する。[生成スクリプト](scripts/taut_string.py) ｜ [回帰テスト](tests/test_taut_string.py) ｜ [GIF不要原稿](docs/taut-string-rich.md)。閉形式の正本は [SSIS `taut_string_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/taut_string_reference.py)（弾性衝突は `collide_spheres`）。
 
 [Einstein の予測](docs/einstein-predictions.md) は時間遅れと影/地平線比 √27/2 の離散受入と 6 予測の静止投影。[生成スクリプト](scripts/einstein_predictions.py) ｜ [回帰テスト](tests/test_einstein_predictions.py)。数式は [Aoi `research/einstein-predictions`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/einstein-predictions)、閉形式は [SSIS `einstein_gr_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/einstein_gr_reference.py)。
