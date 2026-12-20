@@ -38,11 +38,14 @@ jobs:
     if: ${{ !cancelled() && ((needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false')) && github.event.schedule != '20 0-18,20-23 * * *' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      tested-commit: ${{ steps.source_checkout.outputs.commit }}
     env:
       UV_PYTHON: "3.15"
       UV_LOCKED: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: source_checkout
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -121,7 +124,9 @@ jobs:
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-junit-identity.yml@main
     with:
       producer-failed: ${{ contains(needs.*.result, 'failure') }}
-      commit-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+      # The raw JUnit comes only from test, not from the PR head or collector.
+      # An unavailable output stays empty; the parent does not infer the SHA.
+      commit-sha: ${{ needs.test.outputs.tested-commit }}
       expected-reports: '["junit-py3.15/pytest-3.15.xml"]'
       artifact-pattern: "junit-py*"
       output-artifact: "failure-identity"
