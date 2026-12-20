@@ -341,6 +341,60 @@
             },
             {
               "type": "section",
+              "title": "🎾 テニスラケットの中間軸（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "I=(0.42, 0.75, 1.15)、2 turns/s。軸写像は ω1=p・I1=Ix、ω2=q・I2=Iy、ω3=r・I3=Iz。軸2 は不安定で ω2 が反転し、傾きは約 0° から 180°。軸1 と軸3 は初期軸の近く。1% nudge は模型値。印刷 1.7 s と 6.5 s⁻¹ は照合。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、ω と傾きは spatial と state_frames、安定軸と中間軸は compare、残差は bento。閉形式は SSIS。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 テニスラケットの中間軸",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/tennis-racket.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_tennis_racket.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Γ ガンマ関数の離散求積（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "∫ t^(z−1) e^(−t) dt を z=0.5, 1.5, 2.5, 3.7 で求積し、math.gamma と比べる。Γ(n+1)=n! と Γ(1/2)≈√π を静止表に残す。数学命題は Aoi。SSIS の Gamma モジュールは置かない。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列も |Γ| の 3D も使わない。段階は card-board と guide、求積標本は spatial、静止表は state_frames、求積と math.gamma は compare。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 ガンマ関数の離散求積",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/gamma-quadrature.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_gamma_quadrature.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "🥣 ヤコビアン・ヘッセ・Newton（静止）",
               "blocks": [
                 {
