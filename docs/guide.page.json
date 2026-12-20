@@ -314,6 +314,60 @@
             },
             {
               "type": "section",
+              "title": "🧲 ファラデー誘導（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "六枚: 磁束 Φ=BA cos θ、Faraday ε=−N dΦ/dt（N=8）、Lenz、動く棒 BLv、自己誘導、交流発電機。静止磁石では起電力 0。相互インダクタンスの RK4 とは別。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。六枚は card-board と guide、磁束と棒は spatial、有限差分と閉形式は compare。閉形式は SSIS。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 ファラデー誘導",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/faraday-induction.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_faraday_induction.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "🥣 ヤコビアン・ヘッセ・Newton（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "鉢 f(x,y)=x⁴/24 + x² − 2xy + (5/2)y²。有限差分の勾配とヘッセ、H=J_∇f。Newton の始点は模型であり動画の測定ではない。印刷 det J と A'/A は近いが同じ量ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、軌跡は spatial、Newton と勾配降下は compare、反復は state_frames。数学命題は Aoi。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 ヤコビアン・ヘッセ・Newton",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/jacobian-hessian.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_jacobian_hessian.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "✈️ Bernoulli と物体まわり（静止）",
               "blocks": [
                 {

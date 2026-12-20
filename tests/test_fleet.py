@@ -32,6 +32,7 @@ ACCEPTED = {
     "vendor/ssis_math_primitives.py",
     "vendor/ssis_collision_primitives.py",
     "vendor/ssis_taut_string_reference.py",
+    "vendor/ssis_faraday_induction_reference.py",
     "vendor/ssis_klein_gordon_reference.py",
     "vendor/ssis_gorkov_acoustic_trap_reference.py",
     "vendor/ssis_pickup_bed_drag_reference.py",
