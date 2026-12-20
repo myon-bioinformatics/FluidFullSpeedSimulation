@@ -2,6 +2,7 @@
 
 import math
 import unittest
+from unittest.mock import patch
 
 from fluidlib.gamma_quadrature_guide import (
     LESSON_STEPS,
@@ -49,6 +50,42 @@ class GammaQuadratureSimTests(unittest.TestCase):
             simulate_gamma_quadrature(z_values=())
         with self.assertRaises(ValueError):
             simulate_gamma_quadrature(factorial_n=(0,))
+
+    def test_repeated_quadrature_reuses_only_this_report(self) -> None:
+        args = {"z_values": (0.5, 2.0, 0.5, 2.0), "factorial_n": (1, 1, 2)}
+        with patch("fluidlib.gamma_quadrature_sim.quadrature_gamma",
+                   wraps=quadrature_gamma) as measured:
+            first = simulate_gamma_quadrature(**args)
+            self.assertEqual([call.args[0] for call in measured.call_args_list],
+                             [0.5, 2.0, 3.0])
+            measured.reset_mock()
+            second = simulate_gamma_quadrature(**args, u_max=4.0, panels=51)
+            self.assertEqual([call.args[0] for call in measured.call_args_list],
+                             [0.5, 2.0, 3.0])
+        self.assertEqual(first["z_values"], args["z_values"])
+        self.assertEqual(len(first["rows"]), 4)
+        self.assertEqual([row["n"] for row in first["factorial_rows"]], [1, 1, 2])
+        self.assertEqual(first["rows"][0], first["rows"][2])
+        self.assertEqual(first["rows"][1], first["rows"][3])
+        self.assertEqual(first["half_quadrature"], first["rows"][0]["quadrature"])
+        self.assertEqual(first["factorial_rows"][0]["quadrature"],
+                         first["rows"][1]["quadrature"])
+        self.assertEqual(first["factorial_rows"][0], first["factorial_rows"][1])
+        for row in second["rows"]:
+            self.assertEqual(row["quadrature"],
+                             quadrature_gamma(row["z"], u_max=4.0, panels=51))
+        self.assertEqual(second["panels"], 52)
+        self.assertNotEqual(first["half_quadrature"], second["half_quadrature"])
+
+    def test_repeated_quadrature_does_not_hide_invalid_inputs(self) -> None:
+        for args in (
+            {"z_values": (0.5, 0.5, True)},
+            {"z_values": (0.5, 0.5, float("nan"))},
+            {"z_values": (0.5, 0.5), "factorial_n": (1, True)},
+            {"z_values": (0.5, 0.5), "panels": 1},
+        ):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                simulate_gamma_quadrature(**args)
 
     def test_spatial_record_is_not_3d(self) -> None:
         record = gamma_spatial_record(observations())
