@@ -13,6 +13,7 @@ from fluidlib.golden_spiral_guide import (
     spiral_table_frames,
 )
 from fluidlib.golden_spiral_sim import (
+    DEFAULT_RATIO_TOL,
     radius_spatial_record,
     sample_golden_spiral,
     spiral_spatial_record,
@@ -96,6 +97,23 @@ class GoldenSpiralDocsTests(unittest.TestCase):
         self.assertIn("r(θ) = a exp(k θ)", source)
         self.assertIn("エネルギー保存ではない", source)
         self.assertNotIn("gif-series", source)
+
+    def test_published_error_uses_acceptance_bound_without_hiding_failures(self) -> None:
+        source = DOC.read_text(encoding="utf-8")
+        res = observations()
+        # Windows and Ubuntu libm observations differ by one ulp.
+        for error in (0.0, 2.220446049250313e-16, 4.440892098500626e-16,
+                      math.nextafter(DEFAULT_RATIO_TOL, 0.0)):
+            with self.subTest(error=error):
+                observed = dict(res, max_quarter_ratio_err=error, quarter_turn_accepted=True)
+                self.assertEqual(report(source, observed), source)
+                self.assertEqual(observed["max_quarter_ratio_err"], error)
+        for error in (DEFAULT_RATIO_TOL, 1.25e-9):
+            with self.subTest(error=error):
+                observed = dict(res, max_quarter_ratio_err=error, quarter_turn_accepted=False)
+                rendered = report(source, observed)
+                self.assertIn(f"| 四分の一回転比の最大誤差 | {error:.3e} |", rendered)
+                self.assertIn("| 四分の一回転を受け入れ | false |", rendered)
 
     def test_rich_export(self) -> None:
         try:
