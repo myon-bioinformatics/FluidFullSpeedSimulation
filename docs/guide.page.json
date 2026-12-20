@@ -368,6 +368,33 @@
             },
             {
               "type": "section",
+              "title": "◇ 負のポアソン比の離散圧縮（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "三つの標識模型格子を同じ圧縮ひずみで押す。菱形は広がり、正方格子は幅がほぼ変わらず、回転正方形は細る。印刷比は横変化÷縦変化。論文値 −2.711 と −1.897、データ数 965,736 は外部ラベル。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、幅は spatial、静止表は state_frames、広がると細るは compare。探索は再実行しない。3D 印刷は動画に無い。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 負のポアソン比の離散圧縮",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/negative-poisson.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_negative_poisson.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "Γ ガンマ関数の離散求積（静止）",
               "blocks": [
                 {

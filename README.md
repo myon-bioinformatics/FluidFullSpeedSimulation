@@ -62,6 +62,7 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | Klein-Gordon 波束（位相/群速度・分散） | `lesson_frames` / 番号付き `card-board` ＋ m=0 vs m>0 の `compare`、残差 `bento` / `state_frames`、`spatial`（中割りなし） |
 | 剛体 6DOF（並進 \| 回転 \| 合成） | `lesson_frames` / 番号付き `card-board` ＋三パネル `layout_compare`、手送り `state_frames`（`guide` / `tabs`）、残差 `bento`；3D は Plotly 図形 JSON（MAKIMONO `plotly`）。theme: auto |
 | 糸がピンと張った瞬間（m と 3m） | 番号付き `card-board`＋手送り `guide`、直前／直後の高さは `spatial`、弾性 e=1 と共通速度は `compare`、観測は `state_frames`（中割りなし） |
+| 負のポアソン比の離散圧縮 | 番号付き `card-board`＋手送り `guide`、幅は `spatial`、広がると細るは `compare`、観測は `state_frames`。論文値は外部ラベル |
 
 ### 変化を読む実験室（E01〜E38）
 
@@ -248,6 +249,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 [テニスラケットの中間軸](docs/tennis-racket.md) は I=(0.42, 0.75, 1.15) と 2 turns/s のトルクなし Euler 積分で |L| と回転エネルギーを受け入れ、軸2 の反転と軸1・軸3 の安定を静止投影する。[生成スクリプト](scripts/tennis_racket.py) ｜ [回帰テスト](tests/test_tennis_racket.py) ｜ [GIF不要原稿](docs/tennis-racket-rich.md)。閉形式の正本は [SSIS `tennis_racket_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/6c779478ede2e193354f17b6e0252b6fe9f60f27/ssislib/tennis_racket_reference.py)（Euler RHS は `rigid_body_6dof_reference`）。`rigid_body_6dof_sim` の姿勢受入とは別模型。1% nudge は模型値。印刷 1.7 s と 6.5 s⁻¹ は照合であり、模型をその値に合わせない。
 
 [ガンマ関数の離散求積](docs/gamma-quadrature.md) は ∫ t^(z−1) e^(−t) dt をいくつかの正の実数 z で求積し、`math.gamma`・Γ(n+1)=n!・Γ(1/2)≈√π を静止表で受け入れる。[生成スクリプト](scripts/gamma_quadrature.py) ｜ [回帰テスト](tests/test_gamma_quadrature.py) ｜ [GIF不要原稿](docs/gamma-quadrature-rich.md)。数学命題の正本は Aoi。SSIS の Gamma モジュールは置かない。|Γ| の 3D アニメーションは置かない。
+
+[負のポアソン比の離散圧縮](docs/negative-poisson.md) は三つの標識模型格子を同じ圧縮ひずみで押し、広がる・ほぼ不変・細るを静止投影する。印刷比は横変化÷縦変化。論文値 −2.711 と −1.897、データ数 965,736 は外部ラベルであり模型結果ではない。探索は再実行しない。3D 印刷は動画に無い。[生成スクリプト](scripts/negative_poisson.py) ｜ [回帰テスト](tests/test_negative_poisson.py) ｜ [GIF不要原稿](docs/negative-poisson-rich.md)。
 
 [ヤコビアン・ヘッセ・Newton](docs/jacobian-hessian.md) は鉢 f(x,y)=x⁴/24 + x² − 2xy + (5/2)y² の有限差分、H=J_∇f、模型始点の Newton 反復と勾配降下を静止投影する。[生成スクリプト](scripts/jacobian_hessian.py) ｜ [回帰テスト](tests/test_jacobian_hessian.py) ｜ [GIF不要原稿](docs/jacobian-hessian-rich.md)。数学命題の正本は Aoi。物理閉形式も SSIS モジュールも置かない。
 
