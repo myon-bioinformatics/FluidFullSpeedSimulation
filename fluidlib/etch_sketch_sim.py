@@ -155,12 +155,9 @@ def simulate_etch_sketch(
             total_substeps += substeps
             total_path_length += dist
             trace_visibility = 1.0
-            for s in range(1, substeps + 1):
-                t = s / substeps
-                sx = x + dx_px * t
-                sy = y + dy_px * t
-                if s == substeps:
-                    _record_sample(idx, sx, sy, trace_visibility, 0.0)
+            # Only the t=1 endpoint is recorded. Keep the logical substep
+            # count without iterating over points that cannot be observed.
+            _record_sample(idx, x + dx_px, y + dy_px, trace_visibility, 0.0)
         x = target_x
         y = target_y
 
