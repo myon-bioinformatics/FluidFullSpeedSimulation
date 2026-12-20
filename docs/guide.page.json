@@ -530,6 +530,60 @@
             },
             {
               "type": "section",
+              "title": "φ 黄金螺旋（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "r(θ) = a exp(k θ)、k = 2 ln(φ)/π。四分の一回転で半径は φ 倍。幾何でありエネルギー保存ではない。回転抵抗の減衰は止めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、螺旋と半径は spatial、静止表は state_frames、四分の一回転は compare。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 黄金螺旋",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/golden-spiral.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_golden_spiral.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "ω 回転抵抗（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "I dω/dt = -b ω を離散積分する。b = 0 では ω とエネルギーが一定、b > 0 ではエネルギーが減り閉形式に近い。強い風はゼロ抵抗ではない。黄金螺旋は減衰を止めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、真空と正の抵抗のエネルギーは spatial、静止表は state_frames、二条件は compare。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 回転抵抗",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/rotational-drag.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_rotational_drag.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "Γ ガンマ関数の離散求積（静止）",
               "blocks": [
                 {

@@ -264,6 +264,10 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [自由 Schrödinger 波束](docs/schrodinger-packet.md) は ħ=m=1 の自由ガウス波束を印刷窓で離散標本し、ノルムが 1 付近で幅が増えることを受け入れる。0.80 と 1.38 は動画ラベル。Klein-Gordon は使わない。3:2 ポリリズムは入力ではない。[生成スクリプト](scripts/schrodinger_packet.py) ｜ [回帰テスト](tests/test_schrodinger_packet.py) ｜ [GIF不要原稿](docs/schrodinger-packet-rich.md)。閉形式の正本は SSIS `schrodinger_free_packet_reference`。
 
+[黄金螺旋](docs/golden-spiral.md) は r(θ) = a exp(k θ)、k = 2 ln(φ)/π の離散標本を残し、四分の一回転で半径が φ 倍になることを受け入れる。幾何でありエネルギー保存ではない。回転抵抗の減衰は止めない。[生成スクリプト](scripts/golden_spiral.py) ｜ [回帰テスト](tests/test_golden_spiral.py) ｜ [GIF不要原稿](docs/golden-spiral-rich.md)。閉形式の正本は SSIS `golden_spiral_geometry_reference`。
+
+[回転抵抗](docs/rotational-drag.md) は I dω/dt = -b ω を離散積分し、b = 0 では ω とエネルギーが一定、b > 0 ではエネルギーが減り、閉形式 E0 exp(-2 (b/I) t) に近いことを受け入れる。強い風はゼロ抵抗ではない。黄金螺旋は減衰を止めない。[生成スクリプト](scripts/rotational_drag.py) ｜ [回帰テスト](tests/test_rotational_drag.py) ｜ [GIF不要原稿](docs/rotational-drag-rich.md)。閉形式の正本は SSIS `rigid_rotor_linear_drag_reference`。駆動減衰振動子・スピン歳差・回転直線機構は使わない。
+
 [ヤコビアン・ヘッセ・Newton](docs/jacobian-hessian.md) は鉢 f(x,y)=x⁴/24 + x² − 2xy + (5/2)y² の有限差分、H=J_∇f、模型始点の Newton 反復と勾配降下を静止投影する。[生成スクリプト](scripts/jacobian_hessian.py) ｜ [回帰テスト](tests/test_jacobian_hessian.py) ｜ [GIF不要原稿](docs/jacobian-hessian-rich.md)。数学命題の正本は Aoi。物理閉形式も SSIS モジュールも置かない。
 
 [Einstein の予測](docs/einstein-predictions.md) は時間遅れと影/地平線比 √27/2 の離散受入と 6 予測の静止投影。[生成スクリプト](scripts/einstein_predictions.py) ｜ [回帰テスト](tests/test_einstein_predictions.py)。数式は [Aoi `research/einstein-predictions`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/einstein-predictions)、閉形式は [SSIS `einstein_gr_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/einstein_gr_reference.py)。

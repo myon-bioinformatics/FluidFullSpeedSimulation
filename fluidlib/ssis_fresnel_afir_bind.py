@@ -1,10 +1,10 @@
-"""Bind flat SSIS vendors used by Fresnel, Poisson-ratio, AFIR, chain, sphere, and packet stills.
+"""Bind flat SSIS vendors used by Fresnel, Poisson-ratio, AFIR, chain, sphere, packet, golden-spiral, and rigid-rotor stills.
 
 The vendored blobs stay byte-identical to SciSeqInfSuites and still import
-``ssislib.calculus`` / ``ssislib.vacuum_validation`` and, for the five-experiment
-labels, ``ssislib.afir_linear_bias_reference`` / ``ssislib.falling_chain_reference``.
-Flat FFSS vendors are not a package tree, so those names are registered before
-``load_vendored``.
+``ssislib.calculus`` / ``ssislib.vacuum_validation`` / ``ssislib.math_primitives``
+and, for the five-experiment labels, ``ssislib.afir_linear_bias_reference`` /
+``ssislib.falling_chain_reference``. Flat FFSS vendors are not a package tree,
+so those names are registered before ``load_vendored``.
 """
 
 from __future__ import annotations
@@ -26,6 +26,9 @@ FALLING_CHAIN_PATH = ROOT / "vendor/ssis_falling_chain_reference.py"
 SPHERE_PATH = ROOT / "vendor/ssis_sphere_surface_element_reference.py"
 ILLUSTRATIVE_PATH = ROOT / "vendor/ssis_illustrative_experiments_reference.py"
 SCHRODINGER_PATH = ROOT / "vendor/ssis_schrodinger_free_packet_reference.py"
+MATH_PRIMITIVES_PATH = ROOT / "vendor/ssis_math_primitives.py"
+GOLDEN_SPIRAL_PATH = ROOT / "vendor/ssis_golden_spiral_geometry_reference.py"
+RIGID_ROTOR_PATH = ROOT / "vendor/ssis_rigid_rotor_linear_drag_reference.py"
 
 
 def _finite_ssis(value, name, *, positive=False, nonnegative=False):
@@ -74,6 +77,13 @@ def bind_ssis_package_imports() -> None:
     if chain_name not in sys.modules:
         _load_flat(chain_name, FALLING_CHAIN_PATH)
 
+    math_name = "ssislib.math_primitives"
+    existing_math = sys.modules.get(math_name)
+    # Other stills may register a stub with only one helper.
+    if existing_math is None or not hasattr(existing_math, "from_polar"):
+        sys.modules.pop(math_name, None)
+        _load_flat(math_name, MATH_PRIMITIVES_PATH)
+
 
 def load_fresnel_reference():
     bind_ssis_package_imports()
@@ -115,3 +125,15 @@ def load_schrodinger_reference():
     bind_ssis_package_imports()
     return load_cli_args().load_vendored(
         "ffss_ssis_schrodinger_free_packet", SCHRODINGER_PATH)
+
+
+def load_golden_spiral_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_golden_spiral_geometry", GOLDEN_SPIRAL_PATH)
+
+
+def load_rigid_rotor_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_rigid_rotor_linear_drag", RIGID_ROTOR_PATH)
