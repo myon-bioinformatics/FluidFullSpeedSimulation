@@ -1,8 +1,10 @@
-"""Bind flat SSIS vendors used by Fresnel, Poisson-ratio, and AFIR stills.
+"""Bind flat SSIS vendors used by Fresnel, Poisson-ratio, AFIR, chain, sphere, and packet stills.
 
 The vendored blobs stay byte-identical to SciSeqInfSuites and still import
-``ssislib.calculus`` / ``ssislib.vacuum_validation``. Flat FFSS vendors are
-not a package tree, so those names are registered before ``load_vendored``.
+``ssislib.calculus`` / ``ssislib.vacuum_validation`` and, for the five-experiment
+labels, ``ssislib.afir_linear_bias_reference`` / ``ssislib.falling_chain_reference``.
+Flat FFSS vendors are not a package tree, so those names are registered before
+``load_vendored``.
 """
 
 from __future__ import annotations
@@ -20,6 +22,10 @@ CALCULUS_PATH = ROOT / "vendor/ssis_calculus.py"
 FRESNEL_PATH = ROOT / "vendor/ssis_fresnel_diffraction_reference.py"
 POISSON_PATH = ROOT / "vendor/ssis_poisson_ratio_reference.py"
 AFIR_PATH = ROOT / "vendor/ssis_afir_linear_bias_reference.py"
+FALLING_CHAIN_PATH = ROOT / "vendor/ssis_falling_chain_reference.py"
+SPHERE_PATH = ROOT / "vendor/ssis_sphere_surface_element_reference.py"
+ILLUSTRATIVE_PATH = ROOT / "vendor/ssis_illustrative_experiments_reference.py"
+SCHRODINGER_PATH = ROOT / "vendor/ssis_schrodinger_free_packet_reference.py"
 
 
 def _finite_ssis(value, name, *, positive=False, nonnegative=False):
@@ -60,6 +66,14 @@ def bind_ssis_package_imports() -> None:
     if calc_name not in sys.modules:
         _load_flat(calc_name, CALCULUS_PATH)
 
+    afir_name = "ssislib.afir_linear_bias_reference"
+    if afir_name not in sys.modules:
+        _load_flat(afir_name, AFIR_PATH)
+
+    chain_name = "ssislib.falling_chain_reference"
+    if chain_name not in sys.modules:
+        _load_flat(chain_name, FALLING_CHAIN_PATH)
+
 
 def load_fresnel_reference():
     bind_ssis_package_imports()
@@ -77,3 +91,27 @@ def load_afir_reference():
     bind_ssis_package_imports()
     return load_cli_args().load_vendored(
         "ffss_ssis_afir_linear_bias", AFIR_PATH)
+
+
+def load_falling_chain_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_falling_chain", FALLING_CHAIN_PATH)
+
+
+def load_sphere_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_sphere_surface_element", SPHERE_PATH)
+
+
+def load_illustrative_experiments_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_illustrative_experiments", ILLUSTRATIVE_PATH)
+
+
+def load_schrodinger_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_schrodinger_free_packet", SCHRODINGER_PATH)
