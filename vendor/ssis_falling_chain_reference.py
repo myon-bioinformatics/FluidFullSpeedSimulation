@@ -5,6 +5,11 @@ touching a scale, the scale supports both the landed static mass ``M*(y/L)``
 and the momentum flux ``dp/dt = v * dm/dt = 2*M*g*(y/L)``, giving a total
 scale reading ``3*M*(y/L) = 3*M*(t/T)^2`` during fall (peaking at ``3*M``)
 before settling to ``M`` after ``T = sqrt(2*L/g)``.
+
+The module letter ``y`` is the fallen length. The falling-chain video
+writes the same fraction as ``x/L`` in ``F = 3Mg·x/L``. Verified sampled
+labels are 1.59 Mg during the fall and 1.00 Mg at rest; other scale
+ticks are not registered here.
 """
 
 from __future__ import annotations

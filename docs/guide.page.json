@@ -476,6 +476,60 @@
             },
             {
               "type": "section",
+              "title": "◯ 球面の面積要素（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "印刷パッチの辺は r dθ と r sin θ dφ。dA = r² sin θ dθ dφ。述べた半径で離散和が 4 π r² へ近づく。球は回さない。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、帯面積は spatial、静止表は state_frames、離散と閉形式は compare。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 球面の面積要素",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/sphere-area-element.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_sphere_area_element.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "ψ 自由 Schrödinger 波束（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ħ=m=1 の自由ガウス波束を x∈[-10.5,10.5] で離散標本する。ノルムは 1 付近、幅は増える。0.80 と 1.38 は動画ラベル。Klein-Gordon は使わない。3:2 は入力ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列も音声も使わない。段階は card-board と guide、確率密度は spatial、静止表は state_frames、始めと遅いは compare。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 自由 Schrödinger 波束",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/schrodinger-packet.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_schrodinger_packet.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "Γ ガンマ関数の離散求積（静止）",
               "blocks": [
                 {

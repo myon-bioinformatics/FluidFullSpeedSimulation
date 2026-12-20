@@ -18,7 +18,10 @@ from fluidlib.five_magic_experiments_sim import (
     chain_spatial_record,
     observe_five_magic_experiments,
 )
-from fluidlib.ssis_fresnel_afir_bind import load_falling_chain_reference
+from fluidlib.ssis_fresnel_afir_bind import (
+    load_falling_chain_reference,
+    load_illustrative_experiments_reference,
+)
 from scripts.five_magic_experiments import DOC, RICH, observations, report
 
 
@@ -35,6 +38,9 @@ class FiveMagicExperimentsSimTests(unittest.TestCase):
         self.assertAlmostEqual(rest["scale_mass_kg"], 1.0, places=12)
         peak = ref.falling_chain_scale(rest["fall_duration_s"], mass_kg=1.0, length_m=1.0)
         self.assertAlmostEqual(peak["scale_mass_kg"], 3.0, places=12)
+        facts = load_illustrative_experiments_reference().video_five_experiments_display_facts()
+        self.assertFalse(facts["animation_is_measurement"])
+        self.assertFalse(facts["waves_that_return"]["wave_speed_printed"])
 
     def test_labels_without_invented_measurements(self) -> None:
         res = observe_five_magic_experiments()

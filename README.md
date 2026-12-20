@@ -258,7 +258,11 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [AFIR 模型の離散降下](docs/afir-model.md) は SSIS の二重井戸に線形バイアスを足し、傾けた障壁と力を外した障壁を静止投影する。DFT は走らせない。動画ラベル 0/96、67/96、2.1 eV、1.2 eV は模型出力ではない。[生成スクリプト](scripts/afir_model.py) ｜ [回帰テスト](tests/test_afir_model.py) ｜ [GIF不要原稿](docs/afir-model-rich.md)。閉形式の正本は SSIS `afir_linear_bias_reference`。
 
-[魔法のように見える五つの実験](docs/five-magic-experiments.md) は戻る波・NaCl 結晶・波打つ裂け目・遅れて弾ける殻の印刷ラベルと、既存落下鎖シムの離散受入を静止投影する。波速・成長速度・波長・遅れは印刷が無いので測ったふりをしない。動画の 1.59 Mg と 1.00 Mg は表示ラベル。[生成スクリプト](scripts/five_magic_experiments.py) ｜ [回帰テスト](tests/test_five_magic_experiments.py) ｜ [GIF不要原稿](docs/five-magic-experiments-rich.md)。落下鎖の閉形式の正本は SSIS `falling_chain_reference`。離散積分は既存 `fluidlib/falling_chain_sim.py`。
+[魔法のように見える五つの実験](docs/five-magic-experiments.md) は戻る波・NaCl 結晶・波打つ裂け目・遅れて弾ける殻の印刷ラベルと、既存落下鎖シムの離散受入を静止投影する。波速・成長速度・波長・遅れは印刷が無いので測ったふりをしない。動画の 1.59 Mg と 1.00 Mg は表示ラベル。[生成スクリプト](scripts/five_magic_experiments.py) ｜ [回帰テスト](tests/test_five_magic_experiments.py) ｜ [GIF不要原稿](docs/five-magic-experiments-rich.md)。ラベルの正本は SSIS `illustrative_experiments_reference`。落下鎖の閉形式は SSIS `falling_chain_reference`。離散積分は既存 `fluidlib/falling_chain_sim.py`。
+
+[球面の面積要素](docs/sphere-area-element.md) は印刷パッチの辺 r dθ と r sin θ dφ、dA = r² sin θ dθ dφ を静止で残し、述べた半径で離散和が 4 π r² へ近づくことを受け入れる。[生成スクリプト](scripts/sphere_area_element.py) ｜ [回帰テスト](tests/test_sphere_area_element.py) ｜ [GIF不要原稿](docs/sphere-area-element-rich.md)。閉形式の正本は SSIS `sphere_surface_element_reference`。
+
+[自由 Schrödinger 波束](docs/schrodinger-packet.md) は ħ=m=1 の自由ガウス波束を印刷窓で離散標本し、ノルムが 1 付近で幅が増えることを受け入れる。0.80 と 1.38 は動画ラベル。Klein-Gordon は使わない。3:2 ポリリズムは入力ではない。[生成スクリプト](scripts/schrodinger_packet.py) ｜ [回帰テスト](tests/test_schrodinger_packet.py) ｜ [GIF不要原稿](docs/schrodinger-packet-rich.md)。閉形式の正本は SSIS `schrodinger_free_packet_reference`。
 
 [ヤコビアン・ヘッセ・Newton](docs/jacobian-hessian.md) は鉢 f(x,y)=x⁴/24 + x² − 2xy + (5/2)y² の有限差分、H=J_∇f、模型始点の Newton 反復と勾配降下を静止投影する。[生成スクリプト](scripts/jacobian_hessian.py) ｜ [回帰テスト](tests/test_jacobian_hessian.py) ｜ [GIF不要原稿](docs/jacobian-hessian-rich.md)。数学命題の正本は Aoi。物理閉形式も SSIS モジュールも置かない。
 

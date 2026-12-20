@@ -13,7 +13,12 @@ from typing import Any
 
 from .falling_chain_sim import simulate_falling_chain
 from .simulation_inputs import validate_finite, validate_positive_int
-from .ssis_fresnel_afir_bind import FALLING_CHAIN_PATH, load_falling_chain_reference
+from .ssis_fresnel_afir_bind import (
+    FALLING_CHAIN_PATH,
+    ILLUSTRATIVE_PATH,
+    load_falling_chain_reference,
+    load_illustrative_experiments_reference,
+)
 
 DEFAULT_CHAIN_STEPS = 2000
 DEFAULT_CHAIN_SAMPLES = 5
@@ -31,6 +36,10 @@ CHAIN_CAPTION = "Stopping the falling links can push the reading above the chain
 
 def _ssis():
     return load_falling_chain_reference()
+
+
+def _facts():
+    return load_illustrative_experiments_reference()
 
 
 def falling_chain_closed_samples(
@@ -85,22 +94,30 @@ def observe_five_magic_experiments(
         mass_kg=mass, length_m=length, gravity=g, sample_count=sample_count)
     rest = samples[-1]
     peak_closed = samples[-2]
+    facts = _facts().video_five_experiments_display_facts()
+    waves = facts["waves_that_return"]
+    crystal = facts["lifting_crystal"]
+    tear = facts["wavy_tear"]
+    snap = facts["delayed_snap"]
+    chain_facts = facts["falling_chain"]
     return {
-        "wave_states": WAVE_STATES,
-        "crystal_label": "NaCl · TIME-LAPSE",
-        "crystal_caption": CRYSTAL_CAPTION,
-        "tear_caption": TEAR_CAPTION,
-        "snap_states": SNAP_STATES,
+        "wave_states": tuple(waves["labels"]),
+        "crystal_label": crystal["label"],
+        "crystal_caption": crystal["caption"],
+        "tear_caption": tear["caption"],
+        "snap_states": tuple(snap["labels"]),
         "chain_caption": CHAIN_CAPTION,
-        "footer_label": FOOTER_LABEL,
-        "printed_wave_speed": False,
-        "printed_crystal_rate": False,
-        "printed_wavelength": False,
-        "printed_snap_delay": False,
+        "footer_label": facts["footer"],
+        "printed_wave_speed": bool(waves["wave_speed_printed"]),
+        "printed_crystal_rate": bool(crystal["growth_rate_printed"]),
+        "printed_wavelength": bool(tear["wavelength_printed"]),
+        "printed_snap_delay": bool(snap["delay_time_printed"]),
         "invented_wave_speed": False,
-        "invented_crystal_growth": False,
-        "invented_wavelength": False,
+        "invented_crystal_growth": bool(crystal["crystallization_kinetics_invented"]),
+        "invented_wavelength": bool(tear["fracture_wavelength_invented"]),
         "invented_snap_delay": False,
+        "animation_is_measurement": bool(facts["animation_is_measurement"]),
+        "illustrative_vendor_path": str(ILLUSTRATIVE_PATH),
         "chain": chain,
         "chain_samples": samples,
         "closed_peak_scale_mass_kg": peak_closed["scale_mass_kg"],
@@ -108,10 +125,10 @@ def observe_five_magic_experiments(
         "closed_max_scale_mass_kg": peak_closed["max_scale_mass_kg"],
         "discrete_peak_scale_mass_kg": chain["peak_scale_mass_kg"],
         "discrete_mean_scale_mass_kg": chain["mean_scale_mass_kg"],
-        "video_falling_mg": VIDEO_CHAIN_FALLING_MG,
-        "video_rest_mg": VIDEO_CHAIN_REST_MG,
-        "video_falling_formula": VIDEO_CHAIN_FALLING_FORMULA,
-        "video_rest_formula": VIDEO_CHAIN_REST_FORMULA,
+        "video_falling_mg": chain_facts["verified_falling_scale_label_mg"],
+        "video_rest_mg": chain_facts["verified_rest_scale_label_mg"],
+        "video_falling_formula": chain_facts["falling_formula"],
+        "video_rest_formula": chain_facts["rest_formula"],
         "model_reproduces_video_1_59": False,
         "vendor_path": str(FALLING_CHAIN_PATH),
         "reused_falling_chain_sim": True,
