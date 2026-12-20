@@ -95,6 +95,29 @@ class TestEtchSketchSim(unittest.TestCase):
         self.assertEqual(prefix["final_trace_visibility"], 0.88)
         self.assertEqual(full["samples"][1]["erase_amount"], 0.12)
 
+    def test_wall_position_alone_does_not_capture_reversal_state(self) -> None:
+        wall = {"dtheta_x": 10.0}
+        slack = {"dtheta_x": -0.03}
+        next_turn = {"dtheta_x": -0.04}
+        self.assertEqual(simulate_etch_sketch([wall])["final_x"], 400.0)
+        self.assertEqual(simulate_etch_sketch([wall, slack])["final_x"], 400.0)
+        self.assertEqual(simulate_etch_sketch([wall, next_turn])["final_x"], 400.0)
+        self.assertEqual(simulate_etch_sketch([wall, slack, next_turn])["final_x"], 399.52)
+
+    def test_fine_substeps_preserve_same_command_draw_then_shake(self) -> None:
+        command = {"dtheta_x": 0.25, "shake_delta": 23.0}
+        full = simulate_etch_sketch([command], max_step_px=1e-6, sample_limit=2)
+        prefix = simulate_etch_sketch([command], max_step_px=1e-6, sample_limit=1)
+        self.assertEqual(full["total_substeps"], 12_000_000)
+        self.assertEqual([event["step"] for event in full["samples"]], [0.0, 0.0])
+        self.assertEqual([event["x"] for event in full["samples"]], [212.0, 212.0])
+        self.assertEqual([event["erase_amount"] for event in full["samples"]], [0.0, 0.12])
+        self.assertEqual(prefix["samples"], full["samples"][:1])
+        self.assertEqual(prefix["samples"][0]["trace_visibility"], 1.0)
+        self.assertEqual(prefix["final_trace_visibility"], 0.88)
+        self.assertFalse(full["samples_truncated"])
+        self.assertTrue(prefix["samples_truncated"])
+
     def test_rejects_invalid_inputs(self) -> None:
         with self.assertRaises(ValueError):
             simulate_etch_sketch([], width=0.0)
