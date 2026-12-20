@@ -368,6 +368,87 @@
             },
             {
               "type": "section",
+              "title": "∿ フレネル回折の離散強度（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "I = 1/2 |chord|² の離散標本を SSIS 閉形式と比べる。影の縁は I=1/4。動画の第一峰 1.37 は表示ラベル。螺旋は動かさない。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、強度曲線は spatial、静止表は state_frames、標本と閉形式は compare。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 フレネル回折の離散強度",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/fresnel-diffraction.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_fresnel_diffraction.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "◇ 負のポアソン比の離散圧縮（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "三つの標識模型格子を同じ圧縮ひずみで押す。菱形は広がり、正方格子は幅がほぼ変わらず、回転正方形は細る。画面の文言は横変化÷縦変化。工学 ν は SSIS。論文値 −2.711 と −1.897、データ数 965,736 は外部ラベル。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、幅は spatial、静止表は state_frames、広がると細るは compare。探索は再実行しない。3D 印刷は動画に無い。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 負のポアソン比の離散圧縮",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/negative-poisson.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_negative_poisson.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "⛰ AFIR 模型の離散降下（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SSIS の二重井戸に線形バイアスを足し、離散降下で傾いた障壁を下る。力を外すと模型障壁が戻る。DFT は走らせない。0/96、67/96、2.1 eV、1.2 eV は動画ラベル。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、二つの障壁は spatial と compare、静止表は state_frames。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 AFIR 模型の離散降下",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/afir-model.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_afir_model.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "Γ ガンマ関数の離散求積（静止）",
               "blocks": [
                 {
