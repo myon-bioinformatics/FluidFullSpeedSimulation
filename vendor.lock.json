@@ -630,6 +630,42 @@
       "destination": "vendor/ssis_schrodinger_free_packet_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "d10db7f4361749db49a5f975baf2ed014559965e",
+      "commit": "d10db7f4361749db49a5f975baf2ed014559965e",
+      "source": "ssislib/golden_spiral_geometry_reference.py",
+      "destination": "vendor/ssis_golden_spiral_geometry_reference.py",
+      "blob_sha": "8d805b5652b9aa316ab41eca1dac8ab138c3ff04",
+      "sha256": "6fc22ac105c7d943d68f9cdc04f994e2c50c855b17c20636380ba4347a58a1ea"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "d10db7f4361749db49a5f975baf2ed014559965e",
+      "commit": "d10db7f4361749db49a5f975baf2ed014559965e",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_golden_spiral_geometry_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "d10db7f4361749db49a5f975baf2ed014559965e",
+      "commit": "d10db7f4361749db49a5f975baf2ed014559965e",
+      "source": "ssislib/rigid_rotor_linear_drag_reference.py",
+      "destination": "vendor/ssis_rigid_rotor_linear_drag_reference.py",
+      "blob_sha": "afc23a43d33e4f3e46f9de0684535ada462215f4",
+      "sha256": "1bdff54b195fdb6e8bb38d96d6fdda0d044243672319855d6bf5c08bb59e4436"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "d10db7f4361749db49a5f975baf2ed014559965e",
+      "commit": "d10db7f4361749db49a5f975baf2ed014559965e",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_rigid_rotor_linear_drag_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }

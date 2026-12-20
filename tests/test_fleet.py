@@ -43,6 +43,8 @@ ACCEPTED = {
     "vendor/ssis_sphere_surface_element_reference.py",
     "vendor/ssis_illustrative_experiments_reference.py",
     "vendor/ssis_schrodinger_free_packet_reference.py",
+    "vendor/ssis_golden_spiral_geometry_reference.py",
+    "vendor/ssis_rigid_rotor_linear_drag_reference.py",
     "vendor/ssis_klein_gordon_reference.py",
     "vendor/ssis_gorkov_acoustic_trap_reference.py",
     "vendor/ssis_pickup_bed_drag_reference.py",
