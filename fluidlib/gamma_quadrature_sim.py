@@ -9,6 +9,7 @@ module is added. Standard library only.
 from __future__ import annotations
 
 import math
+from functools import cache, partial
 from typing import Any
 
 from .simulation_inputs import validate_finite, validate_positive_int
@@ -80,11 +81,14 @@ def simulate_gamma_quadrature(
         raise ValueError("z_values must be a nonempty list or tuple")
     if type(factorial_n) not in (list, tuple) or not factorial_n:
         raise ValueError("factorial_n must be a nonempty list or tuple")
+    # The integration domain and panel count are fixed within one report.
+    # Keep all observation rows, but integrate each normalized z only once.
+    evaluate = cache(partial(quadrature_gamma, u_max=u_max, panels=panels))
     rows = []
     max_quad_error = 0.0
     for raw_z in z_values:
         z = validate_finite(raw_z, "z", positive=True)
-        quad = quadrature_gamma(z, u_max=u_max, panels=panels)
+        quad = evaluate(z)
         reference = math.gamma(z)
         err = abs(quad - reference)
         max_quad_error = max(max_quad_error, err)
@@ -95,7 +99,7 @@ def simulate_gamma_quadrature(
             "abs_error": err,
         })
 
-    half_quad = quadrature_gamma(0.5, u_max=u_max, panels=panels)
+    half_quad = evaluate(0.5)
     sqrt_pi = math.sqrt(math.pi)
     half_error = abs(half_quad - sqrt_pi)
     half_gamma_error = abs(math.gamma(0.5) - sqrt_pi)
@@ -108,7 +112,7 @@ def simulate_gamma_quadrature(
             raise ValueError("factorial_n entries must be integers >= 1")
         gamma_np1 = math.gamma(raw_n + 1)
         fact = float(math.factorial(raw_n))
-        quad = quadrature_gamma(raw_n + 1.0, u_max=u_max, panels=panels)
+        quad = evaluate(raw_n + 1.0)
         id_err = abs(gamma_np1 - fact)
         quad_err = abs(quad - fact)
         max_factorial_error = max(max_factorial_error, id_err)
