@@ -61,15 +61,18 @@ class TTLTest(unittest.TestCase):
     def test_experiment_defaults_roundtrip_and_override(self):
         defaults = experiment_defaults()
         self.assertEqual(set(defaults), set(EXPERIMENTS))
-        self.assertEqual(ttl_model("experiment", export_ttl("experiments")), defaults)
-        self.assertEqual(run_experiment("E01", **ttl_model("experiment", export_ttl("experiments"))["E01"])["checks"],
-                         run_experiment("E01")["checks"])
+        restored = ttl_model("experiment", export_ttl("experiments"))
+        self.assertEqual(restored, defaults)
+        baseline = run_experiment("E01")["checks"]
+        self.assertEqual(run_experiment("E01", **restored["E01"])["checks"], baseline)
         for rate in tries(1, digits=(4, 5)):
             with self.subTest(rate=rate):
                 text = f"@prefix f: <{FIELD}> .\n<urn:ffss:experiment:E01> f:rate {rate!r} .\n"
                 out = run_experiment("E01", **ttl_model("experiment", text)["E01"])
                 self.assertTrue(out["ok"])
-                self.assertNotEqual(out["checks"], run_experiment("E01")["checks"])
+                self.assertNotEqual(out["checks"], baseline)
+        # Keep the independent default replay after all overrides to detect leakage.
+        self.assertEqual(run_experiment("E01")["checks"], baseline)
 
     def test_constants_roundtrip_and_override_only_while_running(self):
         """🔢 実験が使う定数（竹・麺・カム表…）も TTL で。差し替えは回している間だけ、終われば元どおり。"""
