@@ -13,6 +13,7 @@ from fluidlib.golden_spiral_guide import (
     spiral_table_frames,
 )
 from fluidlib.golden_spiral_sim import (
+    DEFAULT_RATIO_TOL,
     radius_spatial_record,
     sample_golden_spiral,
     spiral_spatial_record,
@@ -27,11 +28,15 @@ def observations():
 
 
 def table_rows(res: dict) -> list[str]:
+    # As in the residue-theorem report, do not publish platform-dependent
+    # roundoff as significant digits. Keep the measured error in observations.
+    error = res['max_quarter_ratio_err']
+    display_error = f"`< {DEFAULT_RATIO_TOL:g}`" if 0 <= error < DEFAULT_RATIO_TOL else f"{error:.3e}"
     return [
         f"| 述べた a | {res['a']:.12g} |",
         f"| φ | {res['golden_ratio']:.12g} |",
         f"| k | {res['growth_rate']:.12g} |",
-        f"| 四分の一回転比の最大誤差 | {res['max_quarter_ratio_err']:.3e} |",
+        f"| 四分の一回転比の最大誤差 | {display_error} |",
         f"| 四分の一回転を受け入れ | {str(res['quarter_turn_accepted']).lower()} |",
         f"| 幾何か | {str(res['is_geometry']).lower()} |",
         f"| 減衰則か | {str(res['is_dissipation_law']).lower()} |",
