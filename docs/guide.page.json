@@ -449,6 +449,33 @@
             },
             {
               "type": "section",
+              "title": "✦ 魔法のように見える五つの実験（静止）",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "戻る波、NaCl 結晶、波打つ裂け目、遅れて弾ける殻は印刷ラベルだけを残す。落下鎖は既存 falling_chain_sim と SSIS 閉形式。動画の 1.59 Mg と 1.00 Mg は表示ラベル。"
+                },
+                {
+                  "type": "text",
+                  "text": "GIF 系列は使わない。段階は card-board と guide、落下鎖の閉形式標本は spatial、静止表は state_frames、落下と静止は compare。theme: auto。"
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "📘 魔法のように見える五つの実験",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/five-magic-experiments.md"
+                    },
+                    {
+                      "label": "🧪 回帰テスト",
+                      "href": "https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_five_magic_experiments.py"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
               "title": "Γ ガンマ関数の離散求積（静止）",
               "blocks": [
                 {

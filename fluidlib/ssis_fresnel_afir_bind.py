@@ -1,4 +1,4 @@
-"""Bind flat SSIS vendors used by Fresnel, Poisson-ratio, and AFIR stills.
+"""Bind flat SSIS vendors used by Fresnel, Poisson-ratio, AFIR, and falling-chain stills.
 
 The vendored blobs stay byte-identical to SciSeqInfSuites and still import
 ``ssislib.calculus`` / ``ssislib.vacuum_validation``. Flat FFSS vendors are
@@ -20,6 +20,7 @@ CALCULUS_PATH = ROOT / "vendor/ssis_calculus.py"
 FRESNEL_PATH = ROOT / "vendor/ssis_fresnel_diffraction_reference.py"
 POISSON_PATH = ROOT / "vendor/ssis_poisson_ratio_reference.py"
 AFIR_PATH = ROOT / "vendor/ssis_afir_linear_bias_reference.py"
+FALLING_CHAIN_PATH = ROOT / "vendor/ssis_falling_chain_reference.py"
 
 
 def _finite_ssis(value, name, *, positive=False, nonnegative=False):
@@ -77,3 +78,9 @@ def load_afir_reference():
     bind_ssis_package_imports()
     return load_cli_args().load_vendored(
         "ffss_ssis_afir_linear_bias", AFIR_PATH)
+
+
+def load_falling_chain_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_falling_chain", FALLING_CHAIN_PATH)

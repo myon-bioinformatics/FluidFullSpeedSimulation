@@ -39,6 +39,7 @@ ACCEPTED = {
     "vendor/ssis_fresnel_diffraction_reference.py",
     "vendor/ssis_poisson_ratio_reference.py",
     "vendor/ssis_afir_linear_bias_reference.py",
+    "vendor/ssis_falling_chain_reference.py",
     "vendor/ssis_klein_gordon_reference.py",
     "vendor/ssis_gorkov_acoustic_trap_reference.py",
     "vendor/ssis_pickup_bed_drag_reference.py",
