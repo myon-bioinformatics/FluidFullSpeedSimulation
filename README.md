@@ -243,6 +243,10 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [糸がピンと張った瞬間](docs/taut-string.md) は 2016 東大の m と 3m の二球について、張った瞬間の弾性撃力（e=1）で運動量・KE・重心速度を受け入れ、直後に糸がたるむことを静止投影する。[生成スクリプト](scripts/taut_string.py) ｜ [回帰テスト](tests/test_taut_string.py) ｜ [GIF不要原稿](docs/taut-string-rich.md)。閉形式の正本は [SSIS `taut_string_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/taut_string_reference.py)（弾性衝突は `collide_spheres`）。
 
+[ファラデー誘導](docs/faraday-induction.md) は磁束・Faraday・Lenz・動く棒・自己誘導・交流発電機の六枚を、固定格子の有限差分と静止投影で受け入れる。[生成スクリプト](scripts/faraday_induction.py) ｜ [回帰テスト](tests/test_faraday_induction.py) ｜ [GIF不要原稿](docs/faraday-induction-rich.md)。閉形式の正本は [SSIS `faraday_induction_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/d0a314508ac5340dbad01f4f4c957db2a131b373/ssislib/faraday_induction_reference.py)（μ₀ は Maxwell 真空）。相互インダクタンスの RK4 とは別模型。
+
+[ヤコビアン・ヘッセ・Newton](docs/jacobian-hessian.md) は鉢 f(x,y)=x⁴/24 + x² − 2xy + (5/2)y² の有限差分、H=J_∇f、模型始点の Newton 反復と勾配降下を静止投影する。[生成スクリプト](scripts/jacobian_hessian.py) ｜ [回帰テスト](tests/test_jacobian_hessian.py) ｜ [GIF不要原稿](docs/jacobian-hessian-rich.md)。数学命題の正本は Aoi。物理閉形式も SSIS モジュールも置かない。
+
 [Einstein の予測](docs/einstein-predictions.md) は時間遅れと影/地平線比 √27/2 の離散受入と 6 予測の静止投影。[生成スクリプト](scripts/einstein_predictions.py) ｜ [回帰テスト](tests/test_einstein_predictions.py)。数式は [Aoi `research/einstein-predictions`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/einstein-predictions)、閉形式は [SSIS `einstein_gr_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/einstein_gr_reference.py)。
 
 [Klein-Gordon 波束](docs/klein-gordon-packet.md) は v_p·v_g = c² と m=0 非分散 / m>0 広がりの離散受入と静止投影。[生成スクリプト](scripts/klein_gordon_packet.py) ｜ [回帰テスト](tests/test_klein_gordon_packet.py) ｜ [GIF不要原稿](docs/klein-gordon-packet-rich.md)。閉形式の正本は [SSIS `klein_gordon_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/klein_gordon_reference.py)。
