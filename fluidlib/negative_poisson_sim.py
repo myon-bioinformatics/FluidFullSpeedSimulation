@@ -14,6 +14,7 @@ import math
 from typing import Any
 
 from .simulation_inputs import validate_finite, validate_positive_int
+from .ssis_fresnel_afir_bind import load_poisson_reference
 
 # Documented model geometry. Not a reconstruction of the video lattices.
 DEFAULT_SIDE = 1.0
@@ -76,12 +77,13 @@ def rotating_square_angle(height: float, *, side: float = DEFAULT_SIDE) -> float
 
 
 def printed_poisson_ratio(delta_width: float, delta_height: float) -> float:
-    """Video print: horizontal change divided by vertical change."""
-    delta_width = validate_finite(delta_width, "delta_width")
-    delta_height = validate_finite(delta_height, "delta_height")
-    if delta_height == 0.0:
-        raise ValueError("vertical change must be nonzero")
-    ratio = delta_width / delta_height
+    """Video wording: horizontal change divided by vertical change.
+
+    The signed-length quotient is the SSIS literal helper. Engineering
+    ``ν = −ε_transverse / ε_axial`` is recorded separately.
+    """
+    ref = load_poisson_reference()
+    ratio = ref.video_horizontal_over_vertical(delta_width, delta_height)
     return 0.0 if ratio == 0.0 else ratio
 
 
@@ -134,7 +136,17 @@ def compress_lattice(
             "delta_width": width - rest["width"],
         })
     final = samples[-1]
+    ref = load_poisson_reference()
+    lengths = ref.poisson_from_signed_lengths(
+        transverse_change=final["delta_width"],
+        transverse_original=rest["width"],
+        axial_change=final["delta_height"],
+        axial_original=rest["height"],
+    )
     ratio = printed_poisson_ratio(final["delta_width"], final["delta_height"])
+    engineering = lengths["engineering_poisson_ratio"]
+    if engineering == 0.0:
+        engineering = 0.0
     return {
         "label": label,
         "rest_height": rest["height"],
@@ -144,6 +156,7 @@ def compress_lattice(
         "delta_height": final["delta_height"],
         "delta_width": final["delta_width"],
         "printed_ratio": ratio,
+        "engineering_poisson_ratio": engineering,
         "samples": samples,
     }
 
@@ -161,6 +174,8 @@ def simulate_negative_poisson(
     widen = lattices["widen"]
     barely = lattices["barely"]
     thin = lattices["thin"]
+    ref = load_poisson_reference()
+    facts = ref.video_poisson_display_facts()
     return {
         "strain": float(strain),
         "steps": int(steps),
@@ -168,20 +183,24 @@ def simulate_negative_poisson(
         "widen_ratio": widen["printed_ratio"],
         "barely_ratio": barely["printed_ratio"],
         "thin_ratio": thin["printed_ratio"],
-        "widen_accepted": widen["delta_width"] > 0.0 and widen["printed_ratio"] < 0.0,
+        "widen_engineering": widen["engineering_poisson_ratio"],
+        "barely_engineering": barely["engineering_poisson_ratio"],
+        "thin_engineering": thin["engineering_poisson_ratio"],
+        "widen_accepted": widen["delta_width"] > 0.0 and widen["engineering_poisson_ratio"] > 0.0,
         "barely_accepted": abs(barely["delta_width"]) <= 1e-15,
-        "thin_accepted": thin["delta_width"] < 0.0 and thin["printed_ratio"] > 0.0,
+        "thin_accepted": thin["delta_width"] < 0.0 and thin["engineering_poisson_ratio"] < 0.0,
         "equal_strain": True,
-        "paper_poisson_a": PAPER_POISSON_A,
-        "paper_poisson_b": PAPER_POISSON_B,
-        "paper_dataset_size": PAPER_DATASET_SIZE,
+        "paper_poisson_a": ref.PAPER_OPTIMIZED_NU21,
+        "paper_poisson_b": ref.PAPER_TRAINING_MINIMUM_NU21,
+        "paper_dataset_size": ref.PAPER_DATASET_SIZE,
         "paper_values_are_model_results": False,
         "search_rerun": False,
-        "printing_in_video": PRINTING_IN_VIDEO,
+        "printing_in_video": facts["video_itself_says_3d_printed"],
         "video_deform_magnify": VIDEO_DEFORM_MAGNIFY,
         "video_paper_magnify": VIDEO_PAPER_MAGNIFY,
         "model_matches_paper_a": False,
         "model_matches_paper_b": False,
+        "video_facts": facts,
     }
 
 

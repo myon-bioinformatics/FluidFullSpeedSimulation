@@ -1,0 +1,79 @@
+"""Bind flat SSIS vendors used by Fresnel, Poisson-ratio, and AFIR stills.
+
+The vendored blobs stay byte-identical to SciSeqInfSuites and still import
+``ssislib.calculus`` / ``ssislib.vacuum_validation``. Flat FFSS vendors are
+not a package tree, so those names are registered before ``load_vendored``.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+import types
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+
+from fluidlib import load_cli_args
+
+ROOT = Path(__file__).resolve().parents[1]
+CALCULUS_PATH = ROOT / "vendor/ssis_calculus.py"
+FRESNEL_PATH = ROOT / "vendor/ssis_fresnel_diffraction_reference.py"
+POISSON_PATH = ROOT / "vendor/ssis_poisson_ratio_reference.py"
+AFIR_PATH = ROOT / "vendor/ssis_afir_linear_bias_reference.py"
+
+
+def _finite_ssis(value, name, *, positive=False, nonnegative=False):
+    """Same contract as ``ssislib.vacuum_validation._finite`` (import wiring)."""
+    if type(value) not in (int, float) or not math.isfinite(value):
+        raise ValueError(f"{name} must be a finite number")
+    if positive and value <= 0 or nonnegative and value < 0:
+        raise ValueError(f"{name} is out of range")
+    return float(value)
+
+
+def _load_flat(modname: str, path: Path):
+    spec = spec_from_file_location(modname, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load SSIS vendor: {path}")
+    module = module_from_spec(spec)
+    sys.modules[modname] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def bind_ssis_package_imports() -> None:
+    if "ssislib" not in sys.modules:
+        pkg = types.ModuleType("ssislib")
+        pkg.__path__ = []  # type: ignore[attr-defined]
+        sys.modules["ssislib"] = pkg
+    pkg = sys.modules["ssislib"]
+    if not hasattr(pkg, "load_vendored"):
+        pkg.load_vendored = load_cli_args().load_vendored  # type: ignore[attr-defined]
+
+    vv_name = "ssislib.vacuum_validation"
+    if vv_name not in sys.modules:
+        vv = types.ModuleType(vv_name)
+        vv._finite = _finite_ssis  # type: ignore[attr-defined]
+        sys.modules[vv_name] = vv
+
+    calc_name = "ssislib.calculus"
+    if calc_name not in sys.modules:
+        _load_flat(calc_name, CALCULUS_PATH)
+
+
+def load_fresnel_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_fresnel_diffraction", FRESNEL_PATH)
+
+
+def load_poisson_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_poisson_ratio", POISSON_PATH)
+
+
+def load_afir_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_afir_linear_bias", AFIR_PATH)

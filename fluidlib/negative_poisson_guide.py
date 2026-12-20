@@ -106,7 +106,7 @@ def widen_vs_thin_compare(res: dict | None = None) -> list:
             "metrics": {
                 "ΔW": data["lattices"]["widen"]["delta_width"],
                 "ΔH": data["lattices"]["widen"]["delta_height"],
-                "印刷比": data["widen_ratio"],
+                "工学ν": data["widen_engineering"],
             },
         },
         right={
@@ -116,7 +116,7 @@ def widen_vs_thin_compare(res: dict | None = None) -> list:
             "metrics": {
                 "ΔW": data["lattices"]["thin"]["delta_width"],
                 "ΔH": data["lattices"]["thin"]["delta_height"],
-                "印刷比": data["thin_ratio"],
+                "工学ν": data["thin_engineering"],
             },
         },
     )

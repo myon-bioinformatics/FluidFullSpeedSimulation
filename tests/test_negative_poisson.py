@@ -36,6 +36,9 @@ class NegativePoissonSimTests(unittest.TestCase):
         self.assertEqual(res["barely_ratio"], 0.0)
         self.assertGreater(res["thin_ratio"], 0.0)
         self.assertAlmostEqual(res["thin_ratio"], 1.0, places=12)
+        self.assertGreater(res["widen_engineering"], 0.0)
+        self.assertEqual(res["barely_engineering"], 0.0)
+        self.assertLess(res["thin_engineering"], 0.0)
 
     def test_paper_values_are_external_labels(self) -> None:
         res = simulate_negative_poisson()
