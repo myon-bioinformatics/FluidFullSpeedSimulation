@@ -802,15 +802,24 @@ def pixel_arrivals(res: dict) -> list[int | None]:
     keep = [x for x, ok in enumerate(_reachable_columns(res["grid"])) if ok]
     every = res["frame_every"]
     last = len(res["frames"]) - 1
+    pending = sum(1 << x for x in keep)
+    if not pending:
+        return []
     out = {}
     for i, (water, _f) in enumerate(res["frames"]):
         tick = res["ticks"] if i == last else i * every
         seen = 0
-        for r in water:
-            seen |= r
-        for x in keep:
-            if x not in out and seen >> x & 1:
-                out[x] = tick
+        for row in water:
+            seen |= row & pending
+            if seen == pending:
+                break
+        pending ^= seen
+        while seen:
+            hit = seen & -seen
+            out[hit.bit_length() - 1] = tick
+            seen ^= hit
+        if not pending:
+            break
     return [out.get(x) for x in keep]
 
 

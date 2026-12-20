@@ -217,6 +217,40 @@ class Sections(unittest.TestCase):
         self.assertNotIn(None, arr)
 
 
+    def test_pixel_arrivals_discards_resolved_and_wall_columns(self):
+        class UnreadRows:
+            def __iter__(self):
+                raise AssertionError("already resolved columns need no more frames")
+
+        grid = pw.parse_map([".....", "#.#.#", "#####"])
+        res = {"grid": grid, "frame_every": 3, "ticks": 7,
+               "frames": [([0b10101], []), ([0b01010], []), (UnreadRows(), []), (UnreadRows(), [])]}
+        # The early frame only touches blocked columns. Both reachable
+        # columns arrive on tick 3 and later rows must not be inspected.
+        self.assertEqual(pw.pixel_arrivals(res), [3, 3])
+        res["frames"] = [([0b00010], []), ([0], []), ([0], []), ([0b01000], [])]
+        self.assertEqual(pw.pixel_arrivals(res), [0, 7])  # not the nominal tick 9
+        res["frames"][-1] = ([0], [])
+        self.assertEqual(pw.pixel_arrivals(res), [0, None])
+
+    def test_pixel_arrivals_matches_full_scan_on_builtin_scenes(self):
+        for scene in pw.SCENES:
+            for every in (1, 4, 11):
+                with self.subTest(scene=scene, every=every):
+                    res = pw.run_pixels(scene, "water", ticks=37, frame_every=every, seed=7)
+                    grid = res["grid"]
+                    expected = []
+                    for x in range(grid.width):
+                        bit = 1 << x
+                        if grid.wall[grid.height - 2] & bit:
+                            continue
+                        hits = (res["ticks"] if i == len(res["frames"]) - 1 else i * every
+                                for i, (water, _) in enumerate(res["frames"])
+                                if any(row & bit for row in water))
+                        expected.append(next(hits, None))
+                    self.assertEqual(pw.pixel_arrivals(res), expected)
+
+
 # ──── draw_viscosity ──────────────────────────────────────────────
 
 """File rendering must retain viscosity controls and reproducible receipts."""
