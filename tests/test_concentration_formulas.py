@@ -1,6 +1,6 @@
 """Conserved concentration counts and still-projection checks."""
 
-import unittest
+import json, unittest
 
 from fluidlib.concentration_guide import (
     concentration_lesson_frames,
@@ -10,7 +10,7 @@ from fluidlib.concentration_particles_sim import (
     concentration_from_counts,
     simulate_concentration_cases,
 )
-from scripts.concentration_formulas import DOC, RICH
+from scripts.concentration_formulas import DOC
 
 
 class ConcentrationSimTests(unittest.TestCase):
@@ -43,6 +43,19 @@ class ConcentrationDocsTests(unittest.TestCase):
     def test_published_markdown(self) -> None:
         source = DOC.read_text(encoding="utf-8")
         self.assertIn("四つの濃度", source)
+        self.assertIn("## 静止投影", source)
+        self.assertIn("## 再現手順", source)
+        self.assertIn("```toon", source)
+
+    def test_canonical_export_keeps_reproduction_and_records(self) -> None:
+        from scripts.concentration_formulas import rich_markdown, template
+
+        text = rich_markdown(toon=json)
+        base, reproduction = template().split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
 
     def test_rich_export(self) -> None:
         try:
@@ -54,7 +67,7 @@ class ConcentrationDocsTests(unittest.TestCase):
         from scripts.concentration_formulas import rich_markdown
 
         text = rich_markdown(toon=toon)
-        self.assertEqual(text, RICH.read_text(encoding="utf-8"))
+        self.assertEqual(text, DOC.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

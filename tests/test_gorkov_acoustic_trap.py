@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import unittest
+import json, unittest
 from pathlib import Path
 
 from fluidlib import load_cli_args
@@ -67,8 +67,31 @@ class GorkovTrapDocsTests(unittest.TestCase):
         self.assertIn("Gor'kov", text)
         self.assertIn("SciSeqInfSuites", text)
         self.assertNotIn("gif-series", text)
-        DOC.write_text(text, encoding="utf-8")
-        self.assertTrue(DOC.exists())
+        source = DOC.read_text(encoding="utf-8")
+        self.assertIn("## 静止投影", source)
+        self.assertIn("## 再現手順", source)
+        self.assertIn("```toon", source)
+
+    def test_canonical_export_keeps_reproduction_and_records(self) -> None:
+        from scripts.gorkov_acoustic_trap import rich_markdown, template
+
+        text = rich_markdown(toon=json)
+        base, reproduction = template().split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
+
+    def test_rich_export(self) -> None:
+        try:
+            import toon_format as toon
+        except ModuleNotFoundError as error:
+            if error.name != "toon_format":
+                raise
+            self.skipTest("Portfolio TOON required for export verification")
+        from scripts.gorkov_acoustic_trap import rich_markdown
+
+        self.assertEqual(rich_markdown(toon=toon), DOC.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
