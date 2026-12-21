@@ -13,7 +13,6 @@ from fluidlib.famous_circuits_guide import (
 from fluidlib.famous_circuits_sim import simulate_famous_circuit_cases
 
 DOC = Path(__file__).resolve().parents[1] / "docs/famous-circuits.md"
-RICH = DOC.with_name("famous-circuits-rich.md")
 
 
 def observations():
@@ -31,8 +30,9 @@ def rich_markdown(*, toon) -> str:
     def fence(record):
         return "```toon\n" + toon.dumps(record) + "\n```"
 
+    base, reproduction = template(cases).split("## 再現手順", 1)
     parts = [
-        DOC.read_text(encoding="utf-8").split("## 再現手順", 1)[0].rstrip() + "\n",
+        base.rstrip() + "\n",
         "## 静止投影（アニメーションなし）\n",
         "3D ボードやオシロの再生は書かない。カード・手送りレッスン・端点だけ残す。\n",
     ]
@@ -40,15 +40,16 @@ def rich_markdown(*, toon) -> str:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
 
-def template() -> str:
+def template(cases=None) -> str:
     cards = "\n".join(
         f"- **{card['title']}** (`{card['id']}`): {card['lines'][0]}"
         for card in CIRCUIT_CARDS
     )
-    cases = observations()
+    if cases is None:
+        cases = observations()
     bal = cases["wheatstone"]["平衡"]
     unb = cases["wheatstone"]["不平衡"]
     return f"""# Famous Circuits の静止レッスン
@@ -72,11 +73,10 @@ def template() -> str:
 
 ## 再現手順
 
-[GIF不要の原稿](famous-circuits-rich.md) を Better than Word で開ける。
+この原稿（Markdown + TOON）を Better than Word で開ける。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.famous_circuits --rich-markdown > docs/famous-circuits-rich.md
-python -m scripts.famous_circuits
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.famous_circuits
 python -m unittest discover -s tests -p 'test_famous_circuits.py'
 ```
 
@@ -86,17 +86,13 @@ python -m unittest discover -s tests -p 'test_famous_circuits.py'
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true")
-    mode.add_argument("--init", action="store_true")
+    parser.add_argument("--rich-markdown", action="store_true",
+                        help="Write the canonical Markdown+TOON to stdout instead of the document")
     args = parser.parse_args()
-    if args.init or not DOC.exists():
-        DOC.write_text(template(), encoding="utf-8")
-    if args.rich_markdown:
-        import toon_format as toon
+    import toon_format as toon
 
-        if not DOC.exists():
-            DOC.write_text(template(), encoding="utf-8")
-        print(rich_markdown(toon=toon), end="")
-        raise SystemExit(0)
-    DOC.write_text(template(), encoding="utf-8")
+    document = rich_markdown(toon=toon)
+    if args.rich_markdown:
+        print(document, end="")
+    else:
+        DOC.write_text(document, encoding="utf-8")

@@ -1,6 +1,7 @@
 """Kinematic acceptance and still-projection checks for classical mechanisms."""
 
 import math
+import json
 import unittest
 
 from fluidlib.classical_mechanisms_guide import (
@@ -16,7 +17,7 @@ from fluidlib.classical_mechanisms_sim import (
     simulate_classical_mechanisms,
     treadle_flywheel,
 )
-from scripts.classical_mechanisms import DOC, RICH, observations
+from scripts.classical_mechanisms import DOC, observations
 
 
 class ClassicalMechanismsSimTests(unittest.TestCase):
@@ -88,6 +89,19 @@ class ClassicalMechanismsDocsTests(unittest.TestCase):
         self.assertNotIn("gif-series", source)
         self.assertIn("交叉臂离心调速器", source)
 
+    def test_canonical_export_keeps_reproduction_and_records(self) -> None:
+        from scripts.classical_mechanisms import rich_markdown, template
+
+        text = rich_markdown(toon=json)
+        base, reproduction = template().split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
+        self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
+        self.assertIn("## 再現手順", DOC.read_text(encoding="utf-8"))
+        self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
+
     def test_rich_export(self) -> None:
         try:
             import toon_format as toon
@@ -98,7 +112,7 @@ class ClassicalMechanismsDocsTests(unittest.TestCase):
         from scripts.classical_mechanisms import rich_markdown
 
         text = rich_markdown(toon=toon)
-        self.assertEqual(text, RICH.read_text(encoding="utf-8"))
+        self.assertEqual(text, DOC.read_text(encoding="utf-8"))
         self.assertNotIn(".gif", text)
         self.assertIn("card-board", text)
         self.assertIn("frames", text)

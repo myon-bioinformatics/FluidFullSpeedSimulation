@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 from pathlib import Path
 
@@ -63,9 +64,32 @@ class PickupBedDragDocsTests(unittest.TestCase):
         text = template()
         self.assertIn("ΔCd", text)
         self.assertIn("SciSeqInfSuites", text)
-        DOC.write_text(text, encoding="utf-8")
-        self.assertTrue(DOC.exists())
+        self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
 
+
+    def test_canonical_export_keeps_reproduction_and_records(self) -> None:
+        from scripts.pickup_bed_drag import rich_markdown, template
+
+        text = rich_markdown(toon=json)
+        base, reproduction = template().split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
+        self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
+        self.assertIn("## 再現手順", DOC.read_text(encoding="utf-8"))
+        self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
+
+    def test_rich_export(self) -> None:
+        try:
+            import toon_format as toon
+        except ModuleNotFoundError as error:
+            if error.name != "toon_format":
+                raise
+            self.skipTest("Portfolio TOON required for export verification")
+        from scripts.pickup_bed_drag import rich_markdown
+
+        self.assertEqual(rich_markdown(toon=toon), DOC.read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
     unittest.main()

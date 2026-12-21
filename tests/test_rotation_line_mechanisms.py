@@ -1,6 +1,7 @@
 """Kinematic acceptance and still-projection checks for rotation→line mechanisms."""
 
 import math
+import json
 import unittest
 
 from fluidlib.rotation_line_mechanisms_guide import (
@@ -17,7 +18,7 @@ from fluidlib.rotation_line_mechanisms_sim import (
     scissor_height,
     simulate_rotation_line_mechanisms,
 )
-from scripts.rotation_line_mechanisms import DOC, RICH, observations
+from scripts.rotation_line_mechanisms import DOC, observations
 
 
 class RotationLineSimTests(unittest.TestCase):
@@ -87,6 +88,19 @@ class RotationLineDocsTests(unittest.TestCase):
         self.assertNotIn("gif-series", source)
         self.assertIn("卡丹圆线机构", source)
 
+    def test_canonical_export_keeps_reproduction_and_records(self) -> None:
+        from scripts.rotation_line_mechanisms import rich_markdown, template
+
+        text = rich_markdown(toon=json)
+        base, reproduction = template().split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
+        self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
+        self.assertIn("## 再現手順", DOC.read_text(encoding="utf-8"))
+        self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
+
     def test_rich_export(self) -> None:
         try:
             import toon_format as toon
@@ -97,7 +111,7 @@ class RotationLineDocsTests(unittest.TestCase):
         from scripts.rotation_line_mechanisms import rich_markdown
 
         text = rich_markdown(toon=toon)
-        self.assertEqual(text, RICH.read_text(encoding="utf-8"))
+        self.assertEqual(text, DOC.read_text(encoding="utf-8"))
         self.assertNotIn(".gif", text)
         self.assertIn("card-board", text)
         self.assertIn("frames", text)

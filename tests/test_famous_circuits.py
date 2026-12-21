@@ -1,5 +1,6 @@
 """Famous Circuits discrete acceptance and still-projection checks."""
 
+import json
 import unittest
 
 from fluidlib.famous_circuits_guide import (
@@ -13,7 +14,7 @@ from fluidlib.famous_circuits_sim import (
     simulate_famous_circuit_cases,
     wheatstone_bridge,
 )
-from scripts.famous_circuits import DOC, RICH
+from scripts.famous_circuits import DOC
 
 
 class FamousCircuitsSimTests(unittest.TestCase):
@@ -50,6 +51,19 @@ class FamousCircuitsDocsTests(unittest.TestCase):
         self.assertIn("Famous Circuits", source)
         self.assertNotIn("gif-series", source)
 
+    def test_canonical_export_keeps_reproduction_and_records(self) -> None:
+        from scripts.famous_circuits import rich_markdown, template
+
+        text = rich_markdown(toon=json)
+        base, reproduction = template().split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
+        self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
+        self.assertIn("## 再現手順", DOC.read_text(encoding="utf-8"))
+        self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
+
     def test_rich_export(self) -> None:
         try:
             import toon_format as toon
@@ -60,7 +74,7 @@ class FamousCircuitsDocsTests(unittest.TestCase):
         from scripts.famous_circuits import rich_markdown
 
         text = rich_markdown(toon=toon)
-        self.assertEqual(text, RICH.read_text(encoding="utf-8"))
+        self.assertEqual(text, DOC.read_text(encoding="utf-8"))
         self.assertIn("card-board", text)
 
 

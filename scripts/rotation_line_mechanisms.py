@@ -16,7 +16,6 @@ from fluidlib.rotation_line_mechanisms_sim import (
 )
 
 DOC = Path(__file__).resolve().parents[1] / "docs/rotation-line-mechanisms.md"
-RICH = DOC.with_name("rotation-line-mechanisms-rich.md")
 
 
 def observations():
@@ -34,8 +33,9 @@ def rich_markdown(*, toon) -> str:
     def fence(record):
         return "```toon\n" + toon.dumps(record) + "\n```"
 
+    base, reproduction = template(poses).split("## 再現手順", 1)
     parts = [
-        DOC.read_text(encoding="utf-8").split("## 再現手順", 1)[0].rstrip() + "\n",
+        base.rstrip() + "\n",
         "## 静止投影（アニメーションなし）\n",
         "四機構は番号付き `card-board`、格子／縦並びは `card_board_layout_compare_records`、"
         "端点は手送り `guide` の `state_frames` で残す。同期ハイライトや中割りは書かない。\n",
@@ -44,15 +44,16 @@ def rich_markdown(*, toon) -> str:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
 
-def template() -> str:
+def template(poses=None) -> str:
     cards = "\n".join(
         f"- **{card['title']}** (`{card['id']}`): {card['lines'][0]} — {card['lines'][2]['text']}"
         for card in MECHANISM_CARDS
     )
-    poses = observations()
+    if poses is None:
+        poses = observations()
     cardan_err = cardan_diameter_error()
     left = poses["cardan"]["左端"]
     right = poses["cardan"]["右端"]
@@ -80,11 +81,10 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
 
 ## 再現手順
 
-[GIF不要の原稿](rotation-line-mechanisms-rich.md) を Better than Word で開ける。Portfolio の TOON を隣に置く。
+この原稿（Markdown + TOON）を Better than Word で開ける。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.rotation_line_mechanisms --rich-markdown > docs/rotation-line-mechanisms-rich.md
-python -m scripts.rotation_line_mechanisms
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.rotation_line_mechanisms
 python -m unittest discover -s tests -p 'test_rotation_line_mechanisms.py'
 ```
 
@@ -94,17 +94,13 @@ python -m unittest discover -s tests -p 'test_rotation_line_mechanisms.py'
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
-    mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
+    parser.add_argument("--rich-markdown", action="store_true",
+                        help="Write the canonical Markdown+TOON to stdout instead of the document")
     args = parser.parse_args()
-    if args.init or not DOC.exists():
-        DOC.write_text(template(), encoding="utf-8")
-    if args.rich_markdown:
-        import toon_format as toon
+    import toon_format as toon
 
-        if not DOC.exists():
-            DOC.write_text(template(), encoding="utf-8")
-        print(rich_markdown(toon=toon), end="")
-        raise SystemExit(0)
-    DOC.write_text(template(), encoding="utf-8")
+    document = rich_markdown(toon=toon)
+    if args.rich_markdown:
+        print(document, end="")
+    else:
+        DOC.write_text(document, encoding="utf-8")
