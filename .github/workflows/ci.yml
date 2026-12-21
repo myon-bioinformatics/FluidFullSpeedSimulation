@@ -97,13 +97,18 @@ jobs:
     if: ${{ !cancelled() && (github.event_name != 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false')) && github.event.schedule != '20 0-18,20-23 * * *' }}
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # Two disjoint halves that together discover every tests/test_*.py, on separate runners.
+        pattern: ["test_e*.py", "test_[!e]*.py"]
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-stdlib-runtime.yml@main
     with:
       python-versions: '["3.12"]'
       # Keep macOS portability on the existing daily full run.
       extra-runners: ${{ github.event_name == 'schedule' && github.event.schedule == '20 19 * * *' && '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]' || '[{"os":"windows-latest","python":"3.15"}]' }}
       commands: |
-        python -S -m unittest discover -s tests -v
+        python -S -m unittest discover -s tests -p '${{ matrix.pattern }}' -v
         python -S ffss.py run E01
 
   actionlint:

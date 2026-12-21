@@ -1,5 +1,6 @@
 """🔒 共通の検査（親の vendor/fleet_check.py）: vendor.lock.json と vendor/ のバイト列、親 workflow の固定 commit。"""
 
+import fnmatch
 import subprocess
 import sys
 from pathlib import Path
@@ -121,7 +122,13 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertIn('python-versions: \'["3.12"]\'', runtime)
         self.assertIn('"os":"windows-latest","python":"3.15"', runtime)
         self.assertIn('"os":"macos-latest","python":"3.15"', runtime)
-        self.assertIn("python -S -m unittest discover -s tests -v", runtime)
+        # 🪢 Two runners share the discovery; the halves stay disjoint and complete.
+        self.assertIn("fail-fast: false", runtime)
+        self.assertIn('pattern: ["test_e*.py", "test_[!e]*.py"]', runtime)
+        self.assertIn("python -S -m unittest discover -s tests -p '${{ matrix.pattern }}' -v", runtime)
+        for path in sorted((ROOT / "tests").glob("test_*.py")):
+            lanes = [p for p in ("test_e*.py", "test_[!e]*.py") if fnmatch.fnmatchcase(path.name, p)]
+            self.assertEqual(len(lanes), 1, path.name)
         self.assertIn("python -S ffss.py run E01", runtime)
         test_job = fleet.workflow_job(ROOT, "test", "ci.yml")
         self.assertIn("tested-commit: ${{ steps.source_checkout.outputs.commit }}", test_job)
