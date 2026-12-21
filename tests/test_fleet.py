@@ -81,6 +81,9 @@ class SharedFailureHandoffTests(unittest.TestCase):
             self.assertIn("producer-failed: ${{ contains(needs.*.result, 'failure') }}", collector)
             self.assertIn("reusable-junit-identity.yml@main", collector)
             self.assertIn("commit-sha: ${{ needs.test.outputs.tested-commit }}", collector)
+            self.assertIn("artifact-id: ${{ needs.test.outputs.raw-artifact-id }}", collector)
+            self.assertIn("require-artifact-id: true", collector)
+            self.assertNotIn("artifact-pattern:", collector)
             self.assertNotIn("github.event.pull_request.head.sha", collector)
             self.assertNotIn("github.sha", collector)
             self.assertIn("contents: read", collector)
@@ -132,6 +135,12 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertIn("python -S ffss.py run E01", runtime)
         test_job = fleet.workflow_job(ROOT, "test", "ci.yml")
         self.assertIn("tested-commit: ${{ steps.source_checkout.outputs.commit }}", test_job)
+        self.assertIn("raw-artifact-id: ${{ steps.raw_junit.outputs.artifact-id }}", test_job)
+        upload = test_job.split("- name: Preserve raw JUnit", 1)[1]
+        self.assertIn("id: raw_junit", upload)
+        self.assertIn("if: always()", upload)
+        self.assertIn("name: junit-py3.15", upload)
+        self.assertIn("path: build/test-results/pytest-3.15.xml", upload)
         checkout = test_job.split("- uses: actions/checkout@", 1)[1].split("\n      - ", 1)[0]
         self.assertIn("id: source_checkout", checkout)
         self.assertIn("persist-credentials: false", checkout)
