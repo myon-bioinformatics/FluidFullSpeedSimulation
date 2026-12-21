@@ -67,6 +67,23 @@ class TestEtchSketchSim(unittest.TestCase):
         self.assertGreater(res["final_trace_visibility"], 0.0)
         self.assertLess(res["final_trace_visibility"], 1.0)
 
+    def test_shake_threshold_boundary_and_cap(self) -> None:
+        def shake(delta, **kwargs):
+            return simulate_etch_sketch([{"dtheta_x": 0.5}, {"shake_delta": delta}],
+                                        shake_threshold=10.0, shake_gain=0.02, **kwargs)
+
+        at = shake(10.0)  # 🫨 exactly at the threshold: no erase
+        self.assertEqual((at["shake_erase_events"], at["final_trace_visibility"]), (0, 1.0))
+        above = shake(11.0)
+        self.assertEqual(above["shake_erase_events"], 1)
+        self.assertAlmostEqual(above["samples"][-1]["erase_amount"], 0.02, places=12)
+        self.assertAlmostEqual(above["final_trace_visibility"], 0.98, places=12)
+        capped = shake(1e9, max_erase_per_step=0.35)
+        self.assertEqual(capped["samples"][-1]["erase_amount"], 0.35)
+        self.assertAlmostEqual(capped["final_trace_visibility"], 0.65, places=12)
+        no_gain = simulate_etch_sketch([{"dtheta_x": 0.5}, {"shake_delta": 99.0}], shake_gain=0.0)
+        self.assertEqual((no_gain["shake_erase_events"], no_gain["final_trace_visibility"]), (0, 1.0))
+
     def test_first_motion_has_authoritative_origin(self) -> None:
         res = simulate_etch_sketch([{"dtheta_x": 0.25}], width=80.0, height=60.0, sample_limit=1)
         self.assertEqual(res["initial_sample"], {
