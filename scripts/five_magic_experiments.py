@@ -15,7 +15,6 @@ from fluidlib.five_magic_experiments_guide import (
 from fluidlib.five_magic_experiments_sim import chain_spatial_record, observe_five_magic_experiments
 
 DOC = Path(__file__).resolve().parents[1] / "docs/five-magic-experiments.md"
-RICH = DOC.with_name("five-magic-experiments-rich.md")
 
 
 def observations():
@@ -52,8 +51,9 @@ def report(source: str, res: dict) -> str:
     return before + start + "\n" + body + "\n" + end + after
 
 
-def rich_markdown(source: str, res: dict, *, toon) -> str:
-    text = report(source, res).split("## 再現手順", 1)[0].rstrip() + "\n"
+def rich_markdown(res: dict, *, toon) -> str:
+    base, reproduction = report(template(), res).split("## 再現手順", 1)
+    text = base.rstrip() + "\n"
     blocks = [
         ("落下鎖の閉形式標本", [{"spatial": chain_spatial_record(res)}]),
         ("五枚のカード", five_stages_board()),
@@ -77,7 +77,7 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
 
 def template() -> str:
@@ -121,11 +121,10 @@ def template() -> str:
 
 ## 再現手順
 
-[GIF不要の原稿](five-magic-experiments-rich.md) を Better than Word で開ける。Portfolio の TOON を隣に置く。
+この原稿（Markdown + TOON）を Better than Word で開ける。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.five_magic_experiments --rich-markdown > docs/five-magic-experiments-rich.md
-python -m scripts.five_magic_experiments
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.five_magic_experiments
 python -m unittest discover -s tests -p 'test_five_magic_experiments.py'
 ```
 
@@ -135,16 +134,13 @@ python -m unittest discover -s tests -p 'test_five_magic_experiments.py'
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
-    mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
+    parser.add_argument("--rich-markdown", action="store_true",
+                        help="Write the canonical Markdown+TOON to stdout instead of the document")
     args = parser.parse_args()
-    res = observations()
-    if args.init or not DOC.exists():
-        DOC.write_text(report(template(), res), encoding="utf-8")
-    if args.rich_markdown:
-        import toon_format as toon
+    import toon_format as toon
 
-        print(rich_markdown(DOC.read_text(encoding="utf-8"), res, toon=toon), end="")
-        raise SystemExit(0)
-    DOC.write_text(report(DOC.read_text(encoding="utf-8"), res), encoding="utf-8")
+    document = rich_markdown(observations(), toon=toon)
+    if args.rich_markdown:
+        print(document, end="")
+    else:
+        DOC.write_text(document, encoding="utf-8")

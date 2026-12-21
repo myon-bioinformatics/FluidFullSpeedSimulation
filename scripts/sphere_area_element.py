@@ -15,7 +15,6 @@ from fluidlib.sphere_area_element_guide import (
 from fluidlib.sphere_area_element_sim import discrete_sphere_area, polar_band_spatial_record
 
 DOC = Path(__file__).resolve().parents[1] / "docs/sphere-area-element.md"
-RICH = DOC.with_name("sphere-area-element-rich.md")
 
 
 def observations():
@@ -42,8 +41,9 @@ def report(source: str, res: dict) -> str:
     return before + start + "\n" + body + "\n" + end + after
 
 
-def rich_markdown(source: str, res: dict, *, toon) -> str:
-    text = report(source, res).split("## 再現手順", 1)[0].rstrip() + "\n"
+def rich_markdown(res: dict, *, toon) -> str:
+    base, reproduction = report(template(), res).split("## 再現手順", 1)
+    text = base.rstrip() + "\n"
     blocks = [
         ("極方向の帯面積", [{"spatial": polar_band_spatial_record(res)}]),
         ("四枚のカード", sphere_stages_board()),
@@ -67,7 +67,7 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
 
 def template() -> str:
@@ -108,11 +108,10 @@ dA = r² sin θ dθ dφ。述べた半径で面積要素を離散格子に足し
 
 ## 再現手順
 
-[GIF不要の原稿](sphere-area-element-rich.md) を Better than Word で開ける。Portfolio の TOON を隣に置く。
+この原稿（Markdown + TOON）を Better than Word で開ける。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.sphere_area_element --rich-markdown > docs/sphere-area-element-rich.md
-python -m scripts.sphere_area_element
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.sphere_area_element
 python -m unittest discover -s tests -p 'test_sphere_area_element.py'
 ```
 
@@ -122,16 +121,13 @@ python -m unittest discover -s tests -p 'test_sphere_area_element.py'
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
-    mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
+    parser.add_argument("--rich-markdown", action="store_true",
+                        help="Write the canonical Markdown+TOON to stdout instead of the document")
     args = parser.parse_args()
-    res = observations()
-    if args.init or not DOC.exists():
-        DOC.write_text(report(template(), res), encoding="utf-8")
-    if args.rich_markdown:
-        import toon_format as toon
+    import toon_format as toon
 
-        print(rich_markdown(DOC.read_text(encoding="utf-8"), res, toon=toon), end="")
-        raise SystemExit(0)
-    DOC.write_text(report(DOC.read_text(encoding="utf-8"), res), encoding="utf-8")
+    document = rich_markdown(observations(), toon=toon)
+    if args.rich_markdown:
+        print(document, end="")
+    else:
+        DOC.write_text(document, encoding="utf-8")

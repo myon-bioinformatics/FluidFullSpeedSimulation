@@ -20,7 +20,6 @@ from fluidlib.jacobian_hessian_sim import (
 )
 
 DOC = Path(__file__).resolve().parents[1] / "docs/jacobian-hessian.md"
-RICH = DOC.with_name("jacobian-hessian-rich.md")
 
 
 def observations():
@@ -55,8 +54,9 @@ def report(source: str, res: dict) -> str:
     return before + start + "\n" + body + "\n" + end + after
 
 
-def rich_markdown(source: str, res: dict, *, toon) -> str:
-    text = report(source, res).split("## 再現手順", 1)[0].rstrip() + "\n"
+def rich_markdown(res: dict, *, toon) -> str:
+    base, reproduction = report(template(), res).split("## 再現手順", 1)
+    text = base.rstrip() + "\n"
     blocks = [
         ("Newton の折れ線", [{"spatial": newton_spatial_record(res)}]),
         ("Newton と勾配降下", [{"spatial": descent_spatial_record(res)}]),
@@ -81,7 +81,7 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
 
 def template() -> str:
@@ -137,11 +137,10 @@ H_f(p)=J_∇f(p)=[[0.11, 0.15],[0.15, 0.15]] と鞍点の固有値 −0.03・0.2
 
 ## 再現手順
 
-[GIF不要の原稿](jacobian-hessian-rich.md) を Better than Word で開ける。Portfolio の TOON を隣に置く。
+この原稿（Markdown + TOON）を Better than Word で開ける。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.jacobian_hessian --rich-markdown > docs/jacobian-hessian-rich.md
-python -m scripts.jacobian_hessian
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.jacobian_hessian
 python -m unittest discover -s tests -p 'test_jacobian_hessian.py'
 ```
 
@@ -151,16 +150,13 @@ python -m unittest discover -s tests -p 'test_jacobian_hessian.py'
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
-    mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
+    parser.add_argument("--rich-markdown", action="store_true",
+                        help="Write the canonical Markdown+TOON to stdout instead of the document")
     args = parser.parse_args()
-    res = observations()
-    if args.init or not DOC.exists():
-        DOC.write_text(report(template(), res), encoding="utf-8")
-    if args.rich_markdown:
-        import toon_format as toon
+    import toon_format as toon
 
-        print(rich_markdown(DOC.read_text(encoding="utf-8"), res, toon=toon), end="")
-        raise SystemExit(0)
-    DOC.write_text(report(DOC.read_text(encoding="utf-8"), res), encoding="utf-8")
+    document = rich_markdown(observations(), toon=toon)
+    if args.rich_markdown:
+        print(document, end="")
+    else:
+        DOC.write_text(document, encoding="utf-8")
