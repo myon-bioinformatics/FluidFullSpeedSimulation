@@ -1,5 +1,6 @@
 """Acceptance and still-projection checks for vacuum Maxwell → c."""
 
+import json
 import unittest
 
 from fluidlib.maxwell_vacuum_wave_guide import (
@@ -15,7 +16,7 @@ from fluidlib.maxwell_vacuum_wave_sim import (
     simulate_maxwell_vacuum_wave,
     vacuum_light_speed,
 )
-from scripts.maxwell_vacuum_wave import DOC, RICH, observations, report
+from scripts.maxwell_vacuum_wave import DOC, observations, report, rich_markdown, template
 
 
 class MaxwellVacuumWaveSimTests(unittest.TestCase):
@@ -79,6 +80,20 @@ class MaxwellVacuumWaveDocsTests(unittest.TestCase):
         self.assertNotIn("gif-series", source)
         self.assertIn("`< 1e-12`", source)
 
+    def test_canonical_export_keeps_reproduction_and_history(self) -> None:
+        res = observations()
+        text = rich_markdown(res, toon=json)
+        base, reproduction = report(template(), res).split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertIn("299792458.011", text)
+        self.assertIn("299792458.0", text)
+        self.assertIn("675b263bfc8a5ce004dd716a47ff96375ca2e4e9", text)
+        self.assertIn("dcc254ac9b985339894da7b5218f06c95a7034c4", text)
+        self.assertAlmostEqual(res["c_mps"], 299792458.0, delta=1e-5)
+        self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
+
     def test_rich_export(self) -> None:
         try:
             import toon_format as toon
@@ -88,8 +103,8 @@ class MaxwellVacuumWaveDocsTests(unittest.TestCase):
             self.skipTest("Portfolio TOON required for export verification")
         from scripts.maxwell_vacuum_wave import rich_markdown
 
-        text = rich_markdown(DOC.read_text(encoding="utf-8"), observations(), toon=toon)
-        self.assertEqual(text, RICH.read_text(encoding="utf-8"))
+        text = rich_markdown(observations(), toon=toon)
+        self.assertEqual(text, DOC.read_text(encoding="utf-8"))
         self.assertNotIn(".gif", text)
         self.assertIn("spatial", text)
         self.assertIn("card-board", text)

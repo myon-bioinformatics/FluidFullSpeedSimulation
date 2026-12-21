@@ -238,7 +238,7 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [留数定理のつくりかた](docs/residue-theorem.md) は円周積分の数値受け入れと静止投影の名残。[生成スクリプト](scripts/residue_theorem.py) ｜ [回帰テスト](tests/test_residue_theorem.py)。**数学命題の正本は [Aoi `research/residue-theorem`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/residue-theorem)**。FFSS では数学を拡げない。
 
-[光速は電磁気から出る](docs/maxwell-vacuum-wave.md) は真空定数から c = 1/√(μ₀ε₀) を受け入れ、波長によらない位相速度と E∥ŷ・B∥ẑ の同位相を静止投影する。[生成スクリプト](scripts/maxwell_vacuum_wave.py) ｜ [回帰テスト](tests/test_maxwell_vacuum_wave.py) ｜ [GIF不要原稿](docs/maxwell-vacuum-wave-rich.md)。閉形式の正本は [SSIS `maxwell_vacuum_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/maxwell_vacuum_reference.py)。
+[光速は電磁気から出る](docs/maxwell-vacuum-wave.md) は真空定数から c = 1/√(μ₀ε₀) を受け入れ、波長によらない位相速度と E∥ŷ・B∥ẑ の同位相を静止投影する。[生成スクリプト](scripts/maxwell_vacuum_wave.py) ｜ [回帰テスト](tests/test_maxwell_vacuum_wave.py)。閉形式の正本は [SSIS `maxwell_vacuum_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/maxwell_vacuum_reference.py)。
 
 [The Symbolic Syntax](docs/symbolic-syntax.md) は十記号（L, g, H, γ, ε₀, W/Z, μ₀, u/d, k, Higgs）の離散受入と静止投影（核子電荷、λk=2π、L/H、c、Mexican-hat VEV）。[生成スクリプト](scripts/symbolic_syntax.py) ｜ [回帰テスト](tests/test_symbolic_syntax.py)。閉形式の正本は [SSIS `symbolic_syntax_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/symbolic_syntax_reference.py)（c は Maxwell 正本へ委譲）。
 
