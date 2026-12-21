@@ -1,10 +1,10 @@
 """Discrete LIF acceptance and still-projection checks."""
 
-import unittest
+import json, unittest
 
 from fluidlib.lif_neuron_guide import lif_sample_frames, neuron_lesson_frames
 from fluidlib.lif_neuron_sim import simulate_lif_neuron
-from scripts.lif_neuron import DOC, RICH
+from scripts.lif_neuron import DOC
 
 
 class LifNeuronSimTests(unittest.TestCase):
@@ -35,7 +35,20 @@ class LifNeuronDocsTests(unittest.TestCase):
     def test_published_markdown(self) -> None:
         source = DOC.read_text(encoding="utf-8")
         self.assertIn("漏れ積分発火", source)
+        self.assertIn("## 静止投影", source)
+        self.assertIn("## 再現手順", source)
+        self.assertIn("```toon", source)
         self.assertNotIn("gif-series", source)
+
+    def test_canonical_export_keeps_reproduction_and_records(self) -> None:
+        from scripts.lif_neuron import rich_markdown, template
+
+        text = rich_markdown(toon=json)
+        base, reproduction = template().split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
 
     def test_rich_export(self) -> None:
         try:
@@ -47,7 +60,7 @@ class LifNeuronDocsTests(unittest.TestCase):
         from scripts.lif_neuron import rich_markdown
 
         text = rich_markdown(toon=toon)
-        self.assertEqual(text, RICH.read_text(encoding="utf-8"))
+        self.assertEqual(text, DOC.read_text(encoding="utf-8"))
         self.assertIn("frames", text)
 
 
