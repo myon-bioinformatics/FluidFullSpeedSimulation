@@ -19,7 +19,6 @@ from fluidlib.klein_gordon_packet_sim import (
 )
 
 DOC = Path(__file__).resolve().parents[1] / "docs/klein-gordon-packet.md"
-RICH = DOC.with_name("klein-gordon-packet-rich.md")
 
 
 def observations():
@@ -54,8 +53,9 @@ def report(source: str, res: dict) -> str:
     return before + start + "\n" + body + "\n" + end + after
 
 
-def rich_markdown(source: str, res: dict, *, toon) -> str:
-    text = report(source, res).split("## 再現手順", 1)[0].rstrip() + "\n"
+def rich_markdown(res: dict, *, toon) -> str:
+    base, reproduction = report(template(), res).split("## 再現手順", 1)
+    text = base.rstrip() + "\n"
     spatial = packet_spatial_record(res["massive"])
     blocks = [
         ("空間図（m>0）", [{"spatial": spatial}]),
@@ -79,7 +79,7 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
 
 def template() -> str:
@@ -124,11 +124,10 @@ FFSS はスペクトル位相進化の離散受入と静止投影のみ。
 
 ## 再現手順
 
-[GIF不要の原稿](klein-gordon-packet-rich.md) を Better than Word で開ける。Portfolio の TOON を隣に置く。
+この原稿（Markdown + TOON）を Better than Word で開ける。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.klein_gordon_packet --rich-markdown > docs/klein-gordon-packet-rich.md
-python -m scripts.klein_gordon_packet
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.klein_gordon_packet
 python -m unittest discover -s tests -p 'test_klein_gordon_packet.py'
 ```
 
@@ -138,32 +137,16 @@ python -m unittest discover -s tests -p 'test_klein_gordon_packet.py'
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
-    mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
-    mode.add_argument("--write", action="store_true", help=f"Write {DOC}")
+    parser.add_argument("--rich-markdown", action="store_true",
+                        help="Write the canonical Markdown+TOON to stdout instead of the document")
     args = parser.parse_args(argv)
-    res = observations()
-    source = DOC.read_text(encoding="utf-8") if DOC.is_file() else template()
-    if args.init or not DOC.exists():
-        source = template()
-        DOC.write_text(report(source, res), encoding="utf-8")
-        source = DOC.read_text(encoding="utf-8")
+    import toon_format as toon
+
+    document = rich_markdown(observations(), toon=toon)
     if args.rich_markdown:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError:
-            print(report(source, res), end="")
-            return 0
-        print(rich_markdown(source, res, toon=toon), end="")
-        return 0
-    text = report(source, res)
-    if args.write or args.init:
-        DOC.write_text(text, encoding="utf-8")
-        print(f"wrote {DOC}")
+        print(document, end="")
     else:
-        DOC.write_text(text, encoding="utf-8")
-        print(f"wrote {DOC}")
+        DOC.write_text(document, encoding="utf-8")
     return 0
 
 

@@ -54,15 +54,14 @@ def charts(data):
 
 
 def rich_markdown(source, data, *, toon):
-    """Replace the GIF and its legend with portable plots of the same samples."""
-    text = report(source, data).split("## 再現手順", 1)[0]
-    intro, rest = text.split("![", 1)
-    _, tables = rest.split("## 位相 0.500 の比較", 1)
+    """Refresh the two portable plots without dropping the GIF or reproduction instructions."""
+    text = report(source, data)
+    start, end = "<!-- plots -->", "<!-- /plots -->"
+    before, rest = text.split(start)
+    _, after = rest.split(end)
     plots = ["```toon\n" + toon.dumps({"multi-series": chart}) + "\n```"
              for chart in charts(data)]
-    return (intro + "横軸は半周期の位相。各姿勢の41点を補間せずに示す。"
-            "水平差は正が前方、負が後方である。\n\n"
-            + "\n\n".join(plots) + "\n\n## 位相 0.500 の比較" + tables.rstrip() + "\n")
+    return before + start + "\n" + "\n\n".join(plots) + "\n" + end + after
 
 
 if __name__ == "__main__":
@@ -72,10 +71,11 @@ if __name__ == "__main__":
     mode.add_argument("--font", help="Also regenerate the GIF with this Japanese font")
     args = parser.parse_args()
     data = cycles()
-    if args.rich_markdown:
-        import toon_format as toon
+    import toon_format as toon
 
-        print(rich_markdown(DOC.read_text(encoding="utf-8"), data, toon=toon), end="")
+    document = rich_markdown(DOC.read_text(encoding="utf-8"), data, toon=toon)
+    if args.rich_markdown:
+        print(document, end="")
         raise SystemExit(0)
     if args.font:
         from PIL import Image, ImageDraw, ImageFont
@@ -83,4 +83,4 @@ if __name__ == "__main__":
 
         DOC.with_suffix(".gif").write_bytes(gait_comparison_gif(
             data, args.font, image_modules=(Image, ImageDraw, ImageFont)))
-    DOC.write_text(report(DOC.read_text(encoding="utf-8"), data), encoding="utf-8")
+    DOC.write_text(document, encoding="utf-8")

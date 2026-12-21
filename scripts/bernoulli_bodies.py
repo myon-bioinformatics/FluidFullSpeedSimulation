@@ -13,7 +13,6 @@ from fluidlib.bernoulli_bodies_guide import (
 from fluidlib.bernoulli_bodies_sim import simulate_bernoulli_bodies
 
 DOC = Path(__file__).resolve().parents[1] / "docs/bernoulli-bodies.md"
-RICH = DOC.with_name("bernoulli-bodies-rich.md")
 
 
 def observations():
@@ -44,8 +43,9 @@ def report(source: str, res: dict) -> str:
     return before + start + "\n" + body + "\n" + end + after
 
 
-def rich_markdown(source: str, res: dict, *, toon) -> str:
-    text = report(source, res).split("## 再現手順", 1)[0].rstrip() + "\n"
+def rich_markdown(res: dict, *, toon) -> str:
+    base, reproduction = report(template(), res).split("## 再現手順", 1)
+    text = base.rstrip() + "\n"
     blocks = [
         ("つくりかた", bernoulli_stages_board()),
         ("円柱 vs 翼型", body_compare_records(res)),
@@ -65,7 +65,7 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
 
 def template() -> str:
@@ -100,11 +100,10 @@ def template() -> str:
 
 ## 再現手順
 
-[GIF不要の原稿](bernoulli-bodies-rich.md) を Better than Word で開ける。
+この原稿（Markdown + TOON）を Better than Word で開ける。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.bernoulli_bodies --rich-markdown > docs/bernoulli-bodies-rich.md
-python -m scripts.bernoulli_bodies
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.bernoulli_bodies
 python -m unittest discover -s tests -p 'test_bernoulli_bodies.py'
 ```
 
@@ -114,24 +113,16 @@ python -m unittest discover -s tests -p 'test_bernoulli_bodies.py'
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rich-markdown", action="store_true")
-    parser.add_argument("--write", action="store_true", help="refresh docs/bernoulli-bodies.md")
+    parser.add_argument("--rich-markdown", action="store_true",
+                        help="Write the canonical Markdown+TOON to stdout instead of the document")
     args = parser.parse_args(argv)
-    res = observations()
-    text = report(template() if args.write or not DOC.exists() else DOC.read_text(), res)
-    if args.write:
-        DOC.write_text(text)
+    import toon_format as toon
+
+    document = rich_markdown(observations(), toon=toon)
     if args.rich_markdown:
-        try:
-            from toon import Toon  # type: ignore
-        except ImportError:
-            class Toon:
-                def dumps(self, obj):
-                    import json
-                    return json.dumps(obj, ensure_ascii=False, indent=2)
-        print(rich_markdown(text, res, toon=Toon()), end="")
+        print(document, end="")
     else:
-        print(text, end="")
+        DOC.write_text(document, encoding="utf-8")
     return 0
 
 

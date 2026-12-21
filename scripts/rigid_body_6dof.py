@@ -13,14 +13,12 @@ from fluidlib.rigid_body_6dof_guide import (
     plotly_timeline_payload,
     pose_state_frames,
     residual_bento,
-    residual_summary,
     sixdof_lesson_records,
     sixdof_stages_board,
 )
 from fluidlib.rigid_body_6dof_sim import simulate_rigid_body_6dof
 
 DOC = Path(__file__).resolve().parents[1] / "docs/rigid-body-6dof.md"
-RICH = DOC.with_name("rigid-body-6dof-rich.md")
 PLOTLY_JSON = DOC.with_name("rigid-body-6dof-plotly.json")
 
 
@@ -51,8 +49,9 @@ def report(source: str, res: dict) -> str:
     return before + start + "\n" + body + "\n" + end + after
 
 
-def rich_markdown(source: str, res: dict, *, toon) -> str:
-    text = report(source, res).split("## 再現手順", 1)[0].rstrip() + "\n"
+def rich_markdown(res: dict, *, toon) -> str:
+    base, reproduction = report(template(), res).split("## 再現手順", 1)
+    text = base.rstrip() + "\n"
     blocks = [
         ("独立描写（Translation / Rotation / Combined）", independent_spatial_panels(res)),
         ("つくりかた", sixdof_stages_board()),
@@ -87,7 +86,7 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
         + json.dumps(plotly_timeline_payload(res)["makimono"], ensure_ascii=False, indent=2)
         + "\n```\n"
     )
-    return "\n".join(parts).rstrip() + "\n"
+    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
 
 def template() -> str:
@@ -143,11 +142,10 @@ python -m scripts.rigid_body_6dof --plotly-json
 
 ## 再現手順
 
-[GIF不要の原稿](rigid-body-6dof-rich.md) を Better than Word で開ける。Portfolio の TOON を隣に置く。
+この原稿（Markdown + TOON）を Better than Word で開ける。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.rigid_body_6dof --rich-markdown > docs/rigid-body-6dof-rich.md
-python -m scripts.rigid_body_6dof
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.rigid_body_6dof
 python -m unittest discover -s tests -p 'test_rigid_body_6dof.py'
 ```
 
@@ -158,9 +156,8 @@ python -m unittest discover -s tests -p 'test_rigid_body_6dof.py'
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
-    mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
-    mode.add_argument("--write", action="store_true", help=f"Write {DOC}")
+    mode.add_argument("--rich-markdown", action="store_true",
+                      help="Write the canonical Markdown+TOON to stdout instead of the document")
     mode.add_argument("--plotly-json", action="store_true", help=f"Write {PLOTLY_JSON} only")
     args = parser.parse_args(argv)
     res = observations()
@@ -169,25 +166,17 @@ def main(argv: list[str] | None = None) -> int:
         PLOTLY_JSON.write_text(json.dumps(figure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {PLOTLY_JSON}")
         return 0
-    source = DOC.read_text(encoding="utf-8") if DOC.is_file() else template()
-    if args.init or not DOC.exists():
-        source = template()
-        DOC.write_text(report(source, res), encoding="utf-8")
-        source = DOC.read_text(encoding="utf-8")
+
+    import toon_format as toon
+
+    document = rich_markdown(res, toon=toon)
     if args.rich_markdown:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError:
-            print(report(source, res), end="")
-            return 0
-        print(rich_markdown(source, res, toon=toon), end="")
+        print(document, end="")
         return 0
-    text = report(source, res)
-    DOC.write_text(text, encoding="utf-8")
+    DOC.write_text(document, encoding="utf-8")
     PLOTLY_JSON.write_text(json.dumps(figure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {DOC}")
     print(f"wrote {PLOTLY_JSON}")
-    _ = residual_summary(res)
     return 0
 
 

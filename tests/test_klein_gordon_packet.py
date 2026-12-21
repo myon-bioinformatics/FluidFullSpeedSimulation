@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import json
 import unittest
 from pathlib import Path
 
@@ -22,7 +23,7 @@ from fluidlib.klein_gordon_packet_sim import (
     packet_spatial_record,
     simulate_klein_gordon_packet,
 )
-from scripts.klein_gordon_packet import DOC, RICH, observations, report
+from scripts.klein_gordon_packet import DOC, observations, report
 
 
 class KleinGordonPacketSimTests(unittest.TestCase):
@@ -119,6 +120,20 @@ class KleinGordonPacketDocsTests(unittest.TestCase):
         self.assertNotIn("gif-series", source)
         self.assertIn("<!-- errors -->", source)
 
+    def test_canonical_export_keeps_reproduction_and_records(self):
+        from scripts.klein_gordon_packet import DOC, observations, report, rich_markdown, template
+
+        res = observations()
+        text = rich_markdown(res, toon=json)
+        base, reproduction = report(template(), res).split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
+        self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
+        self.assertIn("## 再現手順", DOC.read_text(encoding="utf-8"))
+        self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
+
     def test_rich_export(self) -> None:
         try:
             import toon_format as toon
@@ -128,8 +143,8 @@ class KleinGordonPacketDocsTests(unittest.TestCase):
             self.skipTest("Portfolio TOON required for export verification")
         from scripts.klein_gordon_packet import rich_markdown
 
-        text = rich_markdown(DOC.read_text(encoding="utf-8"), observations(), toon=toon)
-        self.assertEqual(text, RICH.read_text(encoding="utf-8"))
+        text = rich_markdown(observations(), toon=toon)
+        self.assertEqual(text, DOC.read_text(encoding="utf-8"))
         self.assertNotIn(".gif", text)
         self.assertIn("spatial", text)
         self.assertIn("card-board", text)
