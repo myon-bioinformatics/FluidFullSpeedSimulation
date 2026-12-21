@@ -1,6 +1,7 @@
 """Acceptance and still-projection checks for the golden spiral."""
 
 import math
+import json
 import unittest
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from fluidlib.golden_spiral_sim import (
     spiral_spatial_record,
 )
 from fluidlib.ssis_fresnel_afir_bind import load_golden_spiral_reference
-from scripts.golden_spiral import DOC, RICH, observations, report
+from scripts.golden_spiral import DOC, observations, report
 
 
 class GoldenSpiralSimTests(unittest.TestCase):
@@ -115,6 +116,20 @@ class GoldenSpiralDocsTests(unittest.TestCase):
                 self.assertIn(f"| 四分の一回転比の最大誤差 | {error:.3e} |", rendered)
                 self.assertIn("| 四分の一回転を受け入れ | false |", rendered)
 
+    def test_canonical_export_keeps_reproduction_and_records(self) -> None:
+        from scripts.golden_spiral import rich_markdown, template
+
+        res = observations()
+        text = rich_markdown(res, toon=json)
+        base, reproduction = report(template(), res).split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
+        self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
+        self.assertIn("## 再現手順", DOC.read_text(encoding="utf-8"))
+        self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
+
     def test_rich_export(self) -> None:
         try:
             import toon_format as toon
@@ -124,8 +139,8 @@ class GoldenSpiralDocsTests(unittest.TestCase):
             self.skipTest("Portfolio TOON required for export verification")
         from scripts.golden_spiral import rich_markdown
 
-        text = rich_markdown(DOC.read_text(encoding="utf-8"), observations(), toon=toon)
-        self.assertEqual(text, RICH.read_text(encoding="utf-8"))
+        text = rich_markdown(observations(), toon=toon)
+        self.assertEqual(text, DOC.read_text(encoding="utf-8"))
         self.assertIn("spatial", text)
         self.assertNotIn(".gif", text)
 

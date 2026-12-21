@@ -1,6 +1,7 @@
 """Acceptance and still-projection checks for Gamma quadrature stills."""
 
 import math
+import json
 import unittest
 from unittest.mock import patch
 
@@ -17,7 +18,7 @@ from fluidlib.gamma_quadrature_sim import (
     quadrature_gamma,
     simulate_gamma_quadrature,
 )
-from scripts.gamma_quadrature import DOC, RICH, observations, report
+from scripts.gamma_quadrature import DOC, observations, report
 
 
 class GammaQuadratureSimTests(unittest.TestCase):
@@ -127,6 +128,20 @@ class GammaQuadratureDocsTests(unittest.TestCase):
         self.assertIn("静止表", source)
         self.assertNotIn("SSIS Gamma", source)
 
+    def test_canonical_export_keeps_reproduction_and_records(self) -> None:
+        from scripts.gamma_quadrature import rich_markdown, template
+
+        res = observations()
+        text = rich_markdown(res, toon=json)
+        base, reproduction = report(template(res), res).split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
+        self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
+        self.assertIn("## 再現手順", DOC.read_text(encoding="utf-8"))
+        self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
+
     def test_rich_export(self) -> None:
         try:
             import toon_format as toon
@@ -136,8 +151,8 @@ class GammaQuadratureDocsTests(unittest.TestCase):
             self.skipTest("Portfolio TOON required for export verification")
         from scripts.gamma_quadrature import rich_markdown
 
-        text = rich_markdown(DOC.read_text(encoding="utf-8"), observations(), toon=toon)
-        self.assertEqual(text, RICH.read_text(encoding="utf-8"))
+        text = rich_markdown(observations(), toon=toon)
+        self.assertEqual(text, DOC.read_text(encoding="utf-8"))
         self.assertNotIn(".gif", text)
         self.assertIn("spatial", text)
         self.assertIn("card-board", text)
