@@ -276,9 +276,9 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [剛体 6DOF（並進 | 回転 | 合成）](docs/rigid-body-6dof.md) は本体軸 surge/sway/heave と roll/pitch/yaw の離散受入と三パネル静止投影。[生成スクリプト](scripts/rigid_body_6dof.py) ｜ [回帰テスト](tests/test_rigid_body_6dof.py) ｜ [GIF不要原稿](docs/rigid-body-6dof-rich.md)。数学命題は Aoi、Euler / 運動エネルギー閉形式は SSIS、ここは SO(3) 残差と静止レコードのみ。
 
-[古典機構の四枚](docs/classical-mechanisms.md) は調速器・扇形歯車とラック・踏板クランク・差動秤を番号付き `card-board` と端点コマで残す（同期ループなし）。[生成スクリプト](scripts/classical_mechanisms.py) ｜ [回帰テスト](tests/test_classical_mechanisms.py) ｜ [GIF不要原稿](docs/classical-mechanisms-rich.md)
+[古典機構の四枚](docs/classical-mechanisms.md) は調速器・扇形歯車とラック・踏板クランク・差動秤を番号付き `card-board` と端点コマで残す（同期ループなし）。[生成スクリプト](scripts/classical_mechanisms.py) ｜ [回帰テスト](tests/test_classical_mechanisms.py)
 
-[回転だけで直線を描く](docs/rotation-line-mechanisms.md) は Oldham・剪叉・Hoeken・Cardan の離散幾何受入と静止カード。[生成スクリプト](scripts/rotation_line_mechanisms.py) ｜ [回帰テスト](tests/test_rotation_line_mechanisms.py) ｜ [GIF不要原稿](docs/rotation-line-mechanisms-rich.md)。Cardan 直径の数学命題は Aoi、機構閉形式は SSIS。
+[回転だけで直線を描く](docs/rotation-line-mechanisms.md) は Oldham・剪叉・Hoeken・Cardan の離散幾何受入と静止カード。[生成スクリプト](scripts/rotation_line_mechanisms.py) ｜ [回帰テスト](tests/test_rotation_line_mechanisms.py)。Cardan 直径の数学命題は Aoi、機構閉形式は SSIS。
 
 [漏れ積分発火の離散受入](docs/lif-neuron.md) ｜ [四つの濃度の式](docs/concentration-formulas.md) ｜ [Famous Circuits の静止レッスン](docs/famous-circuits.md)。数学は Aoi、物理閉形式は SSIS、ここは離散受入と静止投影のみ。
 

@@ -13,7 +13,6 @@ from fluidlib.pickup_bed_drag_guide import (
 from fluidlib.pickup_bed_drag_sim import simulate_pickup_bed_drag
 
 DOC = Path(__file__).resolve().parents[1] / "docs/pickup-bed-drag.md"
-RICH = DOC.with_name("pickup-bed-drag-rich.md")
 
 
 def observations():
@@ -32,19 +31,21 @@ def rich_markdown(*, toon) -> str:
     def fence(record):
         return "```toon\n" + toon.dumps(record) + "\n```"
 
+    base, reproduction = template(result).split("## 再現手順", 1)
     parts = [
-        DOC.read_text(encoding="utf-8").split("## 再現手順", 1)[0].rstrip() + "\n",
+        base.rstrip() + "\n",
         "## 静止投影（アニメーションなし）\n",
     ]
     for title, records in blocks:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
 
-def template() -> str:
-    result = observations()
+def template(result=None) -> str:
+    if result is None:
+        result = observations()
     return f"""# テールゲート後流抗力の離散受入（静止投影）
 
 荷台ゲート上げ/下げの粗い後流欠損を格子上で積分し、相対 ΔCd が正であることと SSIS の 2D/3D 帯を受け入れる。
@@ -64,11 +65,10 @@ def template() -> str:
 
 ## 再現手順
 
-[GIF不要の原稿](pickup-bed-drag-rich.md) を Better than Word で開ける。
+この原稿（Markdown + TOON）を Better than Word で開ける。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.pickup_bed_drag --rich-markdown > docs/pickup-bed-drag-rich.md
-python -m scripts.pickup_bed_drag
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.pickup_bed_drag
 python -m unittest discover -s tests -p 'test_pickup_bed_drag.py'
 ```
 
@@ -78,17 +78,13 @@ python -m unittest discover -s tests -p 'test_pickup_bed_drag.py'
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true")
-    mode.add_argument("--init", action="store_true")
+    parser.add_argument("--rich-markdown", action="store_true",
+                        help="Write the canonical Markdown+TOON to stdout instead of the document")
     args = parser.parse_args()
-    if args.init or not DOC.exists():
-        DOC.write_text(template(), encoding="utf-8")
-    if args.rich_markdown:
-        import toon_format as toon
+    import toon_format as toon
 
-        if not DOC.exists():
-            DOC.write_text(template(), encoding="utf-8")
-        print(rich_markdown(toon=toon), end="")
-        raise SystemExit(0)
-    DOC.write_text(template(), encoding="utf-8")
+    document = rich_markdown(toon=toon)
+    if args.rich_markdown:
+        print(document, end="")
+    else:
+        DOC.write_text(document, encoding="utf-8")
