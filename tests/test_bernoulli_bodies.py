@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 from pathlib import Path
 
@@ -64,6 +65,33 @@ class BernoulliBodiesTests(unittest.TestCase):
             simulate_bypass_channel("sphere")
         with self.assertRaises(ValueError):
             body_polyline("sphere")
+
+
+    def test_canonical_export_keeps_reproduction_and_records(self):
+        from scripts.bernoulli_bodies import DOC, observations, report, rich_markdown, template
+
+        res = observations()
+        text = rich_markdown(res, toon=json)
+        base, reproduction = report(template(), res).split("## 再現手順", 1)
+        self.assertTrue(text.startswith(base.rstrip() + "\n"))
+        self.assertTrue(text.endswith("## 再現手順" + reproduction))
+        self.assertIn("```toon\n", text)
+        self.assertNotIn("-rich.md", text)
+        self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
+        self.assertIn("## 再現手順", DOC.read_text(encoding="utf-8"))
+        self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
+
+    def test_rich_export(self):
+        try:
+            import toon_format as toon
+        except ModuleNotFoundError as error:
+            if error.name != "toon_format":
+                raise
+            self.skipTest("Portfolio TOON required for export verification")
+        from scripts.bernoulli_bodies import DOC, observations, rich_markdown
+
+        self.assertEqual(rich_markdown(observations(), toon=toon),
+                         DOC.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

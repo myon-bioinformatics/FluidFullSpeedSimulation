@@ -236,7 +236,7 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [測度空間をつくる（静止ガイド）](docs/measure-space-guide.md)は、素朴な測度から `(X, F, μ)` までの概念ステップを `lesson_frames_records` の手送りコマにする。**数学命題の正本は [Aoi `research/measure-space`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/measure-space)**（外測度は上から）。FFSS のレッスン拡大はしない。
 
-[留数定理のつくりかた](docs/residue-theorem.md) は円周積分の数値受け入れと静止投影の名残。[生成スクリプト](scripts/residue_theorem.py) ｜ [回帰テスト](tests/test_residue_theorem.py) ｜ [GIF不要原稿](docs/residue-theorem-rich.md)。**数学命題の正本は [Aoi `research/residue-theorem`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/residue-theorem)**。FFSS では数学を拡げない。
+[留数定理のつくりかた](docs/residue-theorem.md) は円周積分の数値受け入れと静止投影の名残。[生成スクリプト](scripts/residue_theorem.py) ｜ [回帰テスト](tests/test_residue_theorem.py)。**数学命題の正本は [Aoi `research/residue-theorem`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/residue-theorem)**。FFSS では数学を拡げない。
 
 [光速は電磁気から出る](docs/maxwell-vacuum-wave.md) は真空定数から c = 1/√(μ₀ε₀) を受け入れ、波長によらない位相速度と E∥ŷ・B∥ẑ の同位相を静止投影する。[生成スクリプト](scripts/maxwell_vacuum_wave.py) ｜ [回帰テスト](tests/test_maxwell_vacuum_wave.py) ｜ [GIF不要原稿](docs/maxwell-vacuum-wave-rich.md)。閉形式の正本は [SSIS `maxwell_vacuum_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/maxwell_vacuum_reference.py)。
 
@@ -248,7 +248,7 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [ファラデー誘導](docs/faraday-induction.md) は磁束・Faraday・Lenz・動く棒・自己誘導・交流発電機の六枚を、固定格子の有限差分と静止投影で受け入れる。[生成スクリプト](scripts/faraday_induction.py) ｜ [回帰テスト](tests/test_faraday_induction.py)。閉形式の正本は [SSIS `faraday_induction_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/c85112f08787e801503bde4afd5485b506240596/ssislib/faraday_induction_reference.py)（μ₀ は Maxwell 真空）。相互インダクタンスの RK4 とは別模型。
 
-[テニスラケットの中間軸](docs/tennis-racket.md) は I=(0.42, 0.75, 1.15) と 2 turns/s のトルクなし Euler 積分で |L| と回転エネルギーを受け入れ、軸2 の反転と軸1・軸3 の安定を静止投影する。[生成スクリプト](scripts/tennis_racket.py) ｜ [回帰テスト](tests/test_tennis_racket.py) ｜ [GIF不要原稿](docs/tennis-racket-rich.md)。閉形式の正本は [SSIS `tennis_racket_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/6c779478ede2e193354f17b6e0252b6fe9f60f27/ssislib/tennis_racket_reference.py)（Euler RHS は `rigid_body_6dof_reference`）。`rigid_body_6dof_sim` の姿勢受入とは別模型。1% nudge は模型値。印刷 1.7 s と 6.5 s⁻¹ は照合であり、模型をその値に合わせない。
+[テニスラケットの中間軸](docs/tennis-racket.md) は I=(0.42, 0.75, 1.15) と 2 turns/s のトルクなし Euler 積分で |L| と回転エネルギーを受け入れ、軸2 の反転と軸1・軸3 の安定を静止投影する。[生成スクリプト](scripts/tennis_racket.py) ｜ [回帰テスト](tests/test_tennis_racket.py)。閉形式の正本は [SSIS `tennis_racket_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/6c779478ede2e193354f17b6e0252b6fe9f60f27/ssislib/tennis_racket_reference.py)（Euler RHS は `rigid_body_6dof_reference`）。`rigid_body_6dof_sim` の姿勢受入とは別模型。1% nudge は模型値。印刷 1.7 s と 6.5 s⁻¹ は照合であり、模型をその値に合わせない。
 
 [ガンマ関数の離散求積](docs/gamma-quadrature.md) は ∫ t^(z−1) e^(−t) dt をいくつかの正の実数 z で求積し、`math.gamma`・Γ(n+1)=n!・Γ(1/2)≈√π を静止表で受け入れる。[生成スクリプト](scripts/gamma_quadrature.py) ｜ [回帰テスト](tests/test_gamma_quadrature.py)。数学命題の正本は Aoi。SSIS の Gamma モジュールは置かない。|Γ| の 3D アニメーションは置かない。
 
@@ -262,19 +262,19 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [球面の面積要素](docs/sphere-area-element.md) は印刷パッチの辺 r dθ と r sin θ dφ、dA = r² sin θ dθ dφ を静止で残し、述べた半径で離散和が 4 π r² へ近づくことを受け入れる。[生成スクリプト](scripts/sphere_area_element.py) ｜ [回帰テスト](tests/test_sphere_area_element.py)。閉形式の正本は SSIS `sphere_surface_element_reference`。
 
-[自由 Schrödinger 波束](docs/schrodinger-packet.md) は ħ=m=1 の自由ガウス波束を印刷窓で離散標本し、ノルムが 1 付近で幅が増えることを受け入れる。0.80 と 1.38 は動画ラベル。Klein-Gordon は使わない。3:2 ポリリズムは入力ではない。[生成スクリプト](scripts/schrodinger_packet.py) ｜ [回帰テスト](tests/test_schrodinger_packet.py) ｜ [GIF不要原稿](docs/schrodinger-packet-rich.md)。閉形式の正本は SSIS `schrodinger_free_packet_reference`。
+[自由 Schrödinger 波束](docs/schrodinger-packet.md) は ħ=m=1 の自由ガウス波束を印刷窓で離散標本し、ノルムが 1 付近で幅が増えることを受け入れる。0.80 と 1.38 は動画ラベル。Klein-Gordon は使わない。3:2 ポリリズムは入力ではない。[生成スクリプト](scripts/schrodinger_packet.py) ｜ [回帰テスト](tests/test_schrodinger_packet.py)。閉形式の正本は SSIS `schrodinger_free_packet_reference`。
 
 [黄金螺旋](docs/golden-spiral.md) は r(θ) = a exp(k θ)、k = 2 ln(φ)/π の離散標本を残し、四分の一回転で半径が φ 倍になることを受け入れる。幾何でありエネルギー保存ではない。回転抵抗の減衰は止めない。[生成スクリプト](scripts/golden_spiral.py) ｜ [回帰テスト](tests/test_golden_spiral.py)。閉形式の正本は SSIS `golden_spiral_geometry_reference`。
 
-[回転抵抗](docs/rotational-drag.md) は I dω/dt = -b ω を離散積分し、b = 0 では ω とエネルギーが一定、b > 0 ではエネルギーが減り、閉形式 E0 exp(-2 (b/I) t) に近いことを受け入れる。強い風はゼロ抵抗ではない。黄金螺旋は減衰を止めない。[生成スクリプト](scripts/rotational_drag.py) ｜ [回帰テスト](tests/test_rotational_drag.py) ｜ [GIF不要原稿](docs/rotational-drag-rich.md)。閉形式の正本は SSIS `rigid_rotor_linear_drag_reference`。駆動減衰振動子・スピン歳差・回転直線機構は使わない。
+[回転抵抗](docs/rotational-drag.md) は I dω/dt = -b ω を離散積分し、b = 0 では ω とエネルギーが一定、b > 0 ではエネルギーが減り、閉形式 E0 exp(-2 (b/I) t) に近いことを受け入れる。強い風はゼロ抵抗ではない。黄金螺旋は減衰を止めない。[生成スクリプト](scripts/rotational_drag.py) ｜ [回帰テスト](tests/test_rotational_drag.py)。閉形式の正本は SSIS `rigid_rotor_linear_drag_reference`。駆動減衰振動子・スピン歳差・回転直線機構は使わない。
 
 [ヤコビアン・ヘッセ・Newton](docs/jacobian-hessian.md) は鉢 f(x,y)=x⁴/24 + x² − 2xy + (5/2)y² の有限差分、H=J_∇f、模型始点の Newton 反復と勾配降下を静止投影する。[生成スクリプト](scripts/jacobian_hessian.py) ｜ [回帰テスト](tests/test_jacobian_hessian.py)。数学命題の正本は Aoi。物理閉形式も SSIS モジュールも置かない。
 
 [Einstein の予測](docs/einstein-predictions.md) は時間遅れと影/地平線比 √27/2 の離散受入と 6 予測の静止投影。[生成スクリプト](scripts/einstein_predictions.py) ｜ [回帰テスト](tests/test_einstein_predictions.py)。数式は [Aoi `research/einstein-predictions`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/einstein-predictions)、閉形式は [SSIS `einstein_gr_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/einstein_gr_reference.py)。
 
-[Klein-Gordon 波束](docs/klein-gordon-packet.md) は v_p·v_g = c² と m=0 非分散 / m>0 広がりの離散受入と静止投影。[生成スクリプト](scripts/klein_gordon_packet.py) ｜ [回帰テスト](tests/test_klein_gordon_packet.py) ｜ [GIF不要原稿](docs/klein-gordon-packet-rich.md)。閉形式の正本は [SSIS `klein_gordon_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/klein_gordon_reference.py)。
+[Klein-Gordon 波束](docs/klein-gordon-packet.md) は v_p·v_g = c² と m=0 非分散 / m>0 広がりの離散受入と静止投影。[生成スクリプト](scripts/klein_gordon_packet.py) ｜ [回帰テスト](tests/test_klein_gordon_packet.py)。閉形式の正本は [SSIS `klein_gordon_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/main/ssislib/klein_gordon_reference.py)。
 
-[剛体 6DOF（並進 | 回転 | 合成）](docs/rigid-body-6dof.md) は本体軸 surge/sway/heave と roll/pitch/yaw の離散受入と三パネル静止投影。[生成スクリプト](scripts/rigid_body_6dof.py) ｜ [回帰テスト](tests/test_rigid_body_6dof.py) ｜ [GIF不要原稿](docs/rigid-body-6dof-rich.md)。数学命題は Aoi、Euler / 運動エネルギー閉形式は SSIS、ここは SO(3) 残差と静止レコードのみ。
+[剛体 6DOF（並進 | 回転 | 合成）](docs/rigid-body-6dof.md) は本体軸 surge/sway/heave と roll/pitch/yaw の離散受入と三パネル静止投影。[生成スクリプト](scripts/rigid_body_6dof.py) ｜ [回帰テスト](tests/test_rigid_body_6dof.py)。数学命題は Aoi、Euler / 運動エネルギー閉形式は SSIS、ここは SO(3) 残差と静止レコードのみ。
 
 [古典機構の四枚](docs/classical-mechanisms.md) は調速器・扇形歯車とラック・踏板クランク・差動秤を番号付き `card-board` と端点コマで残す（同期ループなし）。[生成スクリプト](scripts/classical_mechanisms.py) ｜ [回帰テスト](tests/test_classical_mechanisms.py)
 
@@ -832,7 +832,7 @@ atomic_model_lesson_records()  # 模型史の文言コマ
 
 ```sh
 python -S ffss.py run bernoulli-bodies
-python -S -m scripts.bernoulli_bodies --write
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -S -m scripts.bernoulli_bodies
 ```
 
 ## 🔥 火力発電（E31）
