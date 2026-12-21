@@ -20,7 +20,6 @@ from fluidlib.maxwell_vacuum_wave_sim import (
 )
 
 DOC = Path(__file__).resolve().parents[1] / "docs/maxwell-vacuum-wave.md"
-RICH = DOC.with_name("maxwell-vacuum-wave-rich.md")
 
 
 def observations():
@@ -50,8 +49,9 @@ def report(source: str, res: dict) -> str:
     return before + start + "\n" + body + "\n" + end + after
 
 
-def rich_markdown(source: str, res: dict, *, toon) -> str:
-    text = report(source, res).split("## 再現手順", 1)[0].rstrip() + "\n"
+def rich_markdown(res: dict, *, toon) -> str:
+    base, reproduction = report(template(), res).split("## 再現手順", 1)
+    text = base.rstrip() + "\n"
     spatial = em_wave_spatial_record(res, series_index=0)
     blocks = [
         ("空間図", [{"spatial": spatial}]),
@@ -73,7 +73,7 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
 
 def template() -> str:
@@ -117,13 +117,22 @@ c = 1/√(μ₀ε₀) ≈ {c:.6e} m/s を取る。複数波長の平面波標本
 
 [計算コード](../fluidlib/maxwell_vacuum_wave_sim.py)
 
+### 過去の観測と定数の更新
+
+2026-12-18 の初版では歴史的 SI 対 μ₀ = 1.2566370614359173e-06（4π×10⁻⁷）、
+ε₀ = 8.854187817e-12 を使用し、計算値は約 299792458.0105029 m/s（表示 299792458.011 m/s）だった。
+[初版の説明と条件](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/675b263bfc8a5ce004dd716a47ff96375ca2e4e9/docs/maxwell-vacuum-wave.md) と
+[初版の全 TOON 観測値](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/675b263bfc8a5ce004dd716a47ff96375ca2e4e9/docs/maxwell-vacuum-wave-rich.md) は固定コミットを原本とする。
+[SSIS 正本への移行](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/commit/dcc254ac9b985339894da7b5218f06c95a7034c4) の直後の定数での計算値は約 299792458.0000065 m/s（表示 299792458.0 m/s）。
+この移行時の旧観測との差は `spatial` の `c·B_z` の 20 点の丸めと、観測コマ 3 件・波長対比 2 件の速度表示である。
+新しい観測を旧版の実測値として扱わず、過去の値は上記の固定原本で確認する。
+
 ## 再現手順
 
-[GIF不要の原稿](maxwell-vacuum-wave-rich.md) を Better than Word で開ける。Portfolio の TOON を隣に置く。
+この原稿（Markdown + TOON）を Better than Word で開ける。Portfolio の TOON を隣に置く。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.maxwell_vacuum_wave --rich-markdown > docs/maxwell-vacuum-wave-rich.md
-python -m scripts.maxwell_vacuum_wave
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.maxwell_vacuum_wave
 python -m unittest discover -s tests -p 'test_maxwell_vacuum_wave.py'
 ```
 
@@ -131,18 +140,20 @@ python -m unittest discover -s tests -p 'test_maxwell_vacuum_wave.py'
 """
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
-    mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
-    args = parser.parse_args()
-    res = observations()
-    if args.init or not DOC.exists():
-        DOC.write_text(report(template(), res), encoding="utf-8")
-    if args.rich_markdown:
-        import toon_format as toon
+    parser.add_argument("--rich-markdown", action="store_true",
+                        help="Write the canonical Markdown+TOON to stdout instead of the document")
+    args = parser.parse_args(argv)
+    import toon_format as toon
 
-        print(rich_markdown(DOC.read_text(encoding="utf-8"), res, toon=toon), end="")
-        raise SystemExit(0)
-    DOC.write_text(report(DOC.read_text(encoding="utf-8"), res), encoding="utf-8")
+    document = rich_markdown(observations(), toon=toon)
+    if args.rich_markdown:
+        print(document, end="")
+    else:
+        DOC.write_text(document, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
