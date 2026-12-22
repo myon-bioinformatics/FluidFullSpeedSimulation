@@ -165,6 +165,51 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertIn("persist-credentials: false", checkout)
         self.assertIn("python -S ffss.py run E01", test_job)
         self.assertIn("python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml", test_job)
+        # 🐺 Err-o-RoadRunner's sentinel wraps the suite and returns the runner's exit code; the propositions are declared
+        # on the command. 🎭 NagoyAction gates that observation in the next step (PythDRagoras judges each condition).
+        steps = test_job.split("\n      - ")
+        suite = next(step for step in steps if step.startswith("name: Test with JUnit\n"))
+        self.assertEqual(" ".join(suite.partition("run: >-\n")[2].split()), (
+            "python -S build/sentinel-deps/erroroadrunner/erroroadrunner.py run --timeout 600 --summary"
+            " --junit build/test-results/pytest-3.15.xml"
+            " --report-json build/sentinel/sentinel.json --facts-json build/sentinel/sentinel-facts.json"
+            ' --require "finishes=timed_out == false" --require "not_hung=hung == false"'
+            ' --expect "keeps_talking=longest_silence_seconds < 300" --'
+            " python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml"))
+        self.assertNotIn("continue-on-error", suite)
+        self.assertNotIn("\n        if:", suite)
+        observed = "if: ${{ !cancelled() && hashFiles('build/sentinel/sentinel-facts.json') != '' }}\n"
+        gate = steps[steps.index(suite) + 1]
+        self.assertTrue(gate.startswith("name: Gate the suite observation on its declared propositions\n"))
+        self.assertIn(observed, gate)
+        self.assertEqual(" ".join(gate.partition("run: >-\n")[2].split()), (
+            "python -S build/sentinel-deps/nagoyaction/nagoyaction.py role-report build/sentinel/sentinel-facts.json"
+            " --observation run=build/sentinel/sentinel-facts.json"
+            ' --scope "${{ github.run_id }}/attempt-${{ github.run_attempt }}/py3.15"'
+            " --onto-source build/sentinel-deps/onto/onto.py"
+            " --pyth-source build/sentinel-deps/pythdragoras/pythlib/conditions.py"
+            " --saka-source build/sentinel-deps/sakanalytics/sakalib/metrics.py"
+            " --report build/sentinel/role-report.json"))
+        self.assertNotIn("continue-on-error", gate)
+        self.assertNotIn("env:", gate)
+        # Not junit-*: the collector's expected report and the bound raw artifact stay as they are.
+        kept = steps[steps.index(suite) + 2]
+        self.assertTrue(kept.startswith("name: Preserve sentinel observation\n"))
+        self.assertIn(observed, kept)
+        self.assertIn("name: sentinel-py3.15\n", kept)
+        self.assertIn("path: build/sentinel/\n", kept)
+        self.assertIn("if-no-files-found: error", kept)
+        self.assertNotIn("build/sentinel", test_job.split("- name: Preserve raw JUnit", 1)[1])
+        for name, path in (("Fetch the sentinel (Err-o-RoadRunner)", "erroroadrunner"),
+                           ("Fetch the gate (NagoyAction role-report)", "nagoyaction"),
+                           ("Fetch the graph provider (ONTO)", "onto"),
+                           ("Fetch the condition judge (PythDRagoras)", "pythdragoras"),
+                           ("Fetch the proportion provider (SakAnalytics)", "sakanalytics")):
+            fetched = next(step for step in steps if step.startswith(f"name: {name}\n"))
+            self.assertLess(steps.index(fetched), steps.index(suite))
+            self.assertIn(f"path: build/sentinel-deps/{path}\n", fetched)
+            self.assertIn("ref: main\n", fetched)
+            self.assertIn("persist-credentials: false", fetched)
         self.assertNotIn("uv sync", test_job)
         self.assertIn('UV_PYTHON: "3.15"', test_job)
         lint = fleet.workflow_job(ROOT, "actionlint", "ci.yml")
