@@ -140,7 +140,16 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertIn("id: raw_junit", upload)
         self.assertIn("if: always()", upload)
         self.assertIn("name: junit-py3.15", upload)
-        self.assertIn("path: build/test-results/pytest-3.15.xml", upload)
+        self.assertIn("            build/test-results/pytest-3.15.xml\n", upload)
+        # 🧾 The producer's own receipt travels in the same artifact, written before upload.
+        self.assertIn("            build/test-results/producer-receipt.json\n", upload)
+        receipt = test_job.split("- name: Record producer receipt", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn("PRODUCER_JOB_ID: ${{ job.check_run_id }}", receipt)
+        self.assertIn("RECEIPT_DIR: build/test-results", receipt)
+        self.assertIn("run: python -S shared-collector/scripts/ci_failure_handoff.py producer-receipt", receipt)
+        self.assertIn("continue-on-error: true", receipt)
+        self.assertLess(test_job.index("- name: Test with JUnit"), test_job.index("- name: Record producer receipt"))
+        self.assertLess(test_job.index("- name: Record producer receipt"), test_job.index("- name: Preserve raw JUnit"))
         checkout = test_job.split("- uses: actions/checkout@", 1)[1].split("\n      - ", 1)[0]
         self.assertIn("id: source_checkout", checkout)
         self.assertIn("persist-credentials: false", checkout)

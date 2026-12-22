@@ -65,13 +65,38 @@ jobs:
           RUN_ALL: ${{ needs.changes.outputs.run_all }}
           SELECTED_SUITES: ${{ needs.changes.outputs.selected_suites }}
         run: python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml
+      # 🧾 This job records its own attempt/check-run ID and the JUnit digest;
+      # the parent collector verifies it against the jobs API (#715).
+      - name: Checkout parent receipt writer
+        if: always()
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: myon-bioinformatics/myon-bioinformatics
+          ref: main
+          path: shared-collector
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/ci_failure_handoff.py
+            /vendor/gh_identity.py
+          sparse-checkout-cone-mode: false
+      - name: Record producer receipt
+        if: always()
+        continue-on-error: true
+        env:
+          PYTHONPATH: shared-collector/vendor
+          RECEIPT_DIR: build/test-results
+          PRODUCER_JOB_ID: ${{ job.check_run_id }}
+        run: python -S shared-collector/scripts/ci_failure_handoff.py producer-receipt
       - name: Preserve raw JUnit
         id: raw_junit
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: junit-py3.15
-          path: build/test-results/pytest-3.15.xml
+          path: |
+            build/test-results/pytest-3.15.xml
+            build/test-results/producer-receipt.json
           if-no-files-found: warn
           retention-days: 14
 
