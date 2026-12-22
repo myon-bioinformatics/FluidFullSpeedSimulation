@@ -15,6 +15,7 @@ class SevenPostSimTests(unittest.TestCase):
         self.assertEqual(res["quintic"], (0.0, 0.5, 1.0))
         self.assertEqual(res["probability_expectation"], 2.2)
         self.assertAlmostEqual(res["vision_softmax_sum"], 1.0, places=12)
+        self.assertAlmostEqual(res["vision_attention_sum"], 1.0, places=12)
         self.assertEqual(res["synapse_steps"], 5)
         self.assertFalse(res["animation_played"])
 

@@ -51,7 +51,10 @@ def simulate_seven_posts() -> dict[str, Any]:
         "cam_turn_deg": mechanism.mechanism_train_facts()["cam_drive_deg"] + mechanism.mechanism_train_facts()["cam_dwell_deg"],
         "quintic": tuple(quintic),
         "probability_expectation": 2.2,
-        "vision_softmax_sum": 0.61 + 0.05 + 0.23 + 0.11,
+        "vision_softmax_sum": 0.91 + 0.06 + 0.03,
+        "vision_attention_sum": (
+            0.02 + 0.04 + 0.03 + 0.05 + 0.55 + 0.12 + 0.03 + 0.12 + 0.04
+        ),
         "synapse_steps": 5,
         "animation_played": False,
     }

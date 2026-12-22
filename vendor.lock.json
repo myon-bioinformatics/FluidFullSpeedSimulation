@@ -759,17 +759,17 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
-      "commit": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
+      "ref": "dc95fbfc57c84ba32b7c45478d11d2ba8f574412",
+      "commit": "dc95fbfc57c84ba32b7c45478d11d2ba8f574412",
       "source": "ssislib/flux_quantum_reference.py",
       "destination": "vendor/ssis_flux_quantum_reference.py",
-      "blob_sha": "ab0442ff14c1094ce5a07f5fbe974a39ef84c446",
-      "sha256": "1064f3f89285ab5546efa168ecd9950e8915eee3078de1a4272ac10d31263c4e"
+      "blob_sha": "b20a67e61bab8c39b56c4650fff0a9781698cdd5",
+      "sha256": "d041d274bcb958270f4abcfdedf0b474b35c919ba9cef67e20d5c196bc031a64"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
-      "commit": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
+      "ref": "dc95fbfc57c84ba32b7c45478d11d2ba8f574412",
+      "commit": "dc95fbfc57c84ba32b7c45478d11d2ba8f574412",
       "source": "ssislib/LICENSE.ffss-MIT",
       "destination": "vendor/ssis_flux_quantum_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",

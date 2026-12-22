@@ -6,10 +6,12 @@ Each vortex carries one flux quantum
 
     Phi_0 = h / (2 e)
 
-about 2.07e-15 Wb. N pinned vortices carry N Phi_0. The figure prints
-N = 11 and, for one vortex, Phi(R) = 0.97 Phi_0. That 0.97 is a display
-label, not a second quantum. Planck's constant and the elementary charge
-are reused from ``exam_science_common``.
+about 2.07e-15 Wb. N pinned vortices carry N Phi_0. The figure shows
+N = 11 on the opening pose and N = 10 after a hop, each time with
+Phi = N Phi_0. The one-vortex panel prints a changing Phi(R); one frame
+shows 0.97 Phi_0. That fraction is a display sample, not a second
+quantum. Planck's constant and the elementary charge are reused from
+``exam_science_common``.
 
 This module does not solve a Ginzburg-Landau field. Aoi owns the identity
 checks. No levitation animation.
@@ -44,7 +46,7 @@ def pinned_flux_wb(vortex_count) -> float:
     return vortex_count * flux_quantum_wb()
 
 
-def flux_quantum_facts() -> dict[str, str | float | int | bool]:
+def flux_quantum_facts() -> dict[str, str | float | int | bool | tuple[int, int]]:
     """Return the printed flux labels."""
     quantum = flux_quantum_wb()
     return {
@@ -55,7 +57,9 @@ def flux_quantum_facts() -> dict[str, str | float | int | bool]:
         "printed_vortex_count": PRINTED_VORTEX_COUNT,
         "printed_total_flux": "11 Phi = 11 Phi_0",
         "printed_single_vortex_fraction": PRINTED_SINGLE_VORTEX_FRACTION,
+        "single_vortex_fraction_varies": True,
         "single_vortex_fraction_is_exact_quantum": False,
+        "printed_vortex_counts": (10, 11),
         "ginzburg_landau_solver": False,
         "aoi_owns_identity_checks": True,
         "ssis_exposes_closed_form": True,
