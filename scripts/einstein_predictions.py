@@ -115,7 +115,7 @@ python -m unittest discover -s tests -p 'test_einstein_predictions.py'
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help=f"Write {DOC}")
+    parser.add_argument("--write", action="store_true", help="Write docs/einstein-predictions.md")
     parser.add_argument("--rich-markdown", action="store_true")
     args = parser.parse_args(argv)
     res = observations()
