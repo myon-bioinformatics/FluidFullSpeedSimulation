@@ -720,6 +720,42 @@
       "destination": "vendor/ssis_heat_diffusion_1d_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "69d16bf9e093438e657b3e9fd70aa8ac4c6c2c84",
+      "commit": "69d16bf9e093438e657b3e9fd70aa8ac4c6c2c84",
+      "source": "ssislib/joint_step_reference.py",
+      "destination": "vendor/ssis_joint_step_reference.py",
+      "blob_sha": "2af1811489e62688b8394597317c702db3d84eb2",
+      "sha256": "aae26e4d2434ae9775a502dbed2b475d457fdcf0ec60747849932f81946903cf"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "69d16bf9e093438e657b3e9fd70aa8ac4c6c2c84",
+      "commit": "69d16bf9e093438e657b3e9fd70aa8ac4c6c2c84",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_joint_step_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SakAnalytics",
+      "ref": "main",
+      "commit": "88dfb71d4e6b99a64fecaae5f31f0c2cbc18e53a",
+      "source": "sakalib/metrics.py",
+      "destination": "vendor/saka_metrics.py",
+      "blob_sha": "07b32893ed7af1405b0cc889c72c96b91c1c0033",
+      "sha256": "e8779da279f06f9f29d7a3d688a6a20fce1ba5fdb59055dba931d60f64dbc362"
+    },
+    {
+      "repository": "myon-bioinformatics/SakAnalytics",
+      "ref": "main",
+      "commit": "88dfb71d4e6b99a64fecaae5f31f0c2cbc18e53a",
+      "source": "LICENSE",
+      "destination": "vendor/sakanalytics-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }

@@ -32,6 +32,7 @@ RIGID_ROTOR_PATH = ROOT / "vendor/ssis_rigid_rotor_linear_drag_reference.py"
 HYDROGEN_PATH = ROOT / "vendor/ssis_hydrogen_orbital_reference.py"
 RADIATION_PATH = ROOT / "vendor/ssis_radiation_shield_reference.py"
 HEAT_PATH = ROOT / "vendor/ssis_heat_diffusion_1d_reference.py"
+JOINT_PATH = ROOT / "vendor/ssis_joint_step_reference.py"
 
 
 def _finite_ssis(value, name, *, positive=False, nonnegative=False):
@@ -158,3 +159,15 @@ def load_heat_diffusion_reference():
     bind_ssis_package_imports()
     return load_cli_args().load_vendored(
         "ffss_ssis_heat_diffusion_1d", HEAT_PATH)
+
+
+def load_joint_step_reference():
+    bind_ssis_package_imports()
+    # joint_step_reference imports damped_second_order_state from math_primitives.
+    math_name = "ssislib.math_primitives"
+    existing = sys.modules.get(math_name)
+    if existing is None or not hasattr(existing, "damped_second_order_state"):
+        sys.modules.pop(math_name, None)
+        _load_flat(math_name, MATH_PRIMITIVES_PATH)
+    return load_cli_args().load_vendored(
+        "ffss_ssis_joint_step", JOINT_PATH)
