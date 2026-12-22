@@ -5644,7 +5644,7 @@ def build_parser() -> argparse.ArgumentParser:
     drw.add_argument("--out-dir", default="build/pixel", help="書き出し先")
     drw.add_argument("--file-prefix", default="", help="ファイル名の頭に付ける文字列")
     drw.add_argument("--file-suffix", default="", help="ファイル名の末尾（拡張子の前）に付ける文字列")
-    dem = sub.add_parser("demos", help="🎞️ README のデモ GIF（断面図と時空図）を書く・--check で確かめる",
+    dem = sub.add_parser("demos", help="🎞️ README のデモ GIF（断面図・ドット絵・時空図）を書く・--check で確かめる",
                          allow_abbrev=False)
     dem.add_argument("--out-dir", default="docs/demos", help="書き出し先（既定 docs/demos）")
     dem.add_argument("--check", action="store_true", help="書かずに、今の GIF とバイト単位で同じか確かめる（違えば 1）")
