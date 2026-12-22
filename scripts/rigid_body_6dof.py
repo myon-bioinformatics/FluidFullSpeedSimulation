@@ -158,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--rich-markdown", action="store_true",
                       help="Write the canonical Markdown+TOON to stdout instead of the document")
-    mode.add_argument("--plotly-json", action="store_true", help=f"Write {PLOTLY_JSON} only")
+    mode.add_argument("--plotly-json", action="store_true", help="Write docs/rigid-body-6dof-plotly.json only")
     args = parser.parse_args(argv)
     res = observations()
     figure = plotly_timeline_payload(res)

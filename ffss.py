@@ -5616,7 +5616,7 @@ def build_parser() -> argparse.ArgumentParser:
                          allow_abbrev=False)
     scenes = RIG_SCENES + pw.SECTION_CASES + pw.SCENES
     drw.add_argument("scene", type=scene_arg, choices=scenes,
-                     help="場面（名前か 🏛️ 🥢 🍜 🧱 🍽️ 🧊 🪵 🌧️ 🎍 🍷 🫗 🏺 🚧 ⚗️ 👼 🎋 🫙 🌊 🕳️）")
+                     help="場面（名前か 🏛️ 🥢 🍜 🧱 🍽️ 🧊 🪵 🌧️ 🎍 🍷 🫗 🏺 🚧 ⚗️ 👼 💴 🪙 ⛏️ 🚿 🫀 🪨 🌀 ❄️ 🧠 💧 ♨️ 📉 🌅 🌡️ 🫧 🏠 🧬 🧫 🎋 🫙 🌊 🕳️）")
     drw.add_argument("block", nargs="?", type=block_arg,
                      help="流体のブロック・アイコン（🟦 🟨 🟧 🟩 🟪 / 💧 🍶 🧴 🟢 ☠️）か、塗りたい好きな絵文字")
     drw.add_argument("--view", choices=("frames", "frame", "files", "kymo"), default="frames",
@@ -5626,7 +5626,7 @@ def build_parser() -> argparse.ArgumentParser:
                      help="作動流体（キーか絵文字。🏷️ 仮置きも選べる。既定 water）")
     drw.add_argument("--fill", help="水のブロック（色は自由。既定は流体ごと: 🟦 水 🟨 エタノール 🟧 メタノール "
                                     "🟩 Namekian Water 🟪 Poison Water）")
-    drw.add_argument("--temp-c", type=float, help="🧊 水温 °C（🥢 somen-flume・🧊 cold-water・🪵 bamboo-wear。表の範囲内）")
+    drw.add_argument("--temp-c", type=float, help="🧊 水温 °C（🥢 somen-flume・🍜 noodle-length・🧱 noodle-clog・🧊 cold-water・🪵 bamboo-wear。表の範囲内）")
     visc = drw.add_mutually_exclusive_group()
     visc.add_argument("--mu", type=_positive, help="🍯 粘度 mPa·s を直接（水は 1.0016、温度より後に効く）")
     visc.add_argument("--viscosity-scale", type=_positive, help="🍯 粘度を何倍にするか（例 5 でどろっと）")
@@ -5644,7 +5644,7 @@ def build_parser() -> argparse.ArgumentParser:
     drw.add_argument("--out-dir", default="build/pixel", help="書き出し先")
     drw.add_argument("--file-prefix", default="", help="ファイル名の頭に付ける文字列")
     drw.add_argument("--file-suffix", default="", help="ファイル名の末尾（拡張子の前）に付ける文字列")
-    dem = sub.add_parser("demos", help="🎞️ README のデモ GIF（場面ごとに 1 枚）を書く・--check で確かめる",
+    dem = sub.add_parser("demos", help="🎞️ README のデモ GIF（断面図・ドット絵・時空図）を書く・--check で確かめる",
                          allow_abbrev=False)
     dem.add_argument("--out-dir", default="docs/demos", help="書き出し先（既定 docs/demos）")
     dem.add_argument("--check", action="store_true", help="書かずに、今の GIF とバイト単位で同じか確かめる（違えば 1）")
