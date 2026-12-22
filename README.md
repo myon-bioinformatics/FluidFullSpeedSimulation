@@ -264,6 +264,12 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [自由 Schrödinger 波束](docs/schrodinger-packet.md) は ħ=m=1 の自由ガウス波束を印刷窓で離散標本し、ノルムが 1 付近で幅が増えることを受け入れる。0.80 と 1.38 は動画ラベル。Klein-Gordon は使わない。3:2 ポリリズムは入力ではない。[生成スクリプト](scripts/schrodinger_packet.py) ｜ [回帰テスト](tests/test_schrodinger_packet.py)。閉形式の正本は SSIS `schrodinger_free_packet_reference`。
 
+[水素軌道](docs/hydrogen-orbitals.md) は図の 20 実軌道を赤道面で標本し、`l - m` が奇数なら消え、動径節が `n - l - 1` であることを受け入れる。切断平面は動かさない。[生成スクリプト](scripts/hydrogen_orbitals.py) ｜ [回帰テスト](tests/test_hydrogen_orbitals.py)。閉形式の正本は SSIS `hydrogen_orbital_reference`。
+
+[放射線の遮蔽](docs/radiation-shield.md) は鉛の半価層と水素散乱を閉形式で追い、5 cm の透過 3.125% と図の表示 3.3% を分ける。原子炉の模型は置かない。[生成スクリプト](scripts/radiation_shield.py) ｜ [回帰テスト](tests/test_radiation_shield.py)。閉形式の正本は SSIS `radiation_shield_reference`。
+
+[方形波と熱モード](docs/fourier-square.md) は奇数次の部分和を静止で残し、既存の熱差分が正弦級数の閉形式に近いこと、モード 2 の方が速く減ることを受け入れる。円の回転は再生しない。[生成スクリプト](scripts/fourier_square.py) ｜ [回帰テスト](tests/test_fourier_square.py)。閉形式の正本は SSIS `heat_diffusion_1d_reference`。
+
 [黄金螺旋](docs/golden-spiral.md) は r(θ) = a exp(k θ)、k = 2 ln(φ)/π の離散標本を残し、四分の一回転で半径が φ 倍になることを受け入れる。幾何でありエネルギー保存ではない。回転抵抗の減衰は止めない。[生成スクリプト](scripts/golden_spiral.py) ｜ [回帰テスト](tests/test_golden_spiral.py)。閉形式の正本は SSIS `golden_spiral_geometry_reference`。
 
 [回転抵抗](docs/rotational-drag.md) は I dω/dt = -b ω を離散積分し、b = 0 では ω とエネルギーが一定、b > 0 ではエネルギーが減り、閉形式 E0 exp(-2 (b/I) t) に近いことを受け入れる。強い風はゼロ抵抗ではない。黄金螺旋は減衰を止めない。[生成スクリプト](scripts/rotational_drag.py) ｜ [回帰テスト](tests/test_rotational_drag.py)。閉形式の正本は SSIS `rigid_rotor_linear_drag_reference`。駆動減衰振動子・スピン歳差・回転直線機構は使わない。
