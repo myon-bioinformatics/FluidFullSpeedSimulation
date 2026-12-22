@@ -1,4 +1,4 @@
-"""Bind flat SSIS vendors used by Fresnel, Poisson-ratio, AFIR, chain, sphere, packet, golden-spiral, and rigid-rotor stills.
+"""Bind flat SSIS vendors used by Fresnel, Poisson-ratio, AFIR, chain, sphere, packet, golden-spiral, rigid-rotor, hydrogen-orbital, radiation-shield, and heat-series stills.
 
 The vendored blobs stay byte-identical to SciSeqInfSuites and still import
 ``ssislib.calculus`` / ``ssislib.vacuum_validation`` / ``ssislib.math_primitives``
@@ -29,6 +29,14 @@ SCHRODINGER_PATH = ROOT / "vendor/ssis_schrodinger_free_packet_reference.py"
 MATH_PRIMITIVES_PATH = ROOT / "vendor/ssis_math_primitives.py"
 GOLDEN_SPIRAL_PATH = ROOT / "vendor/ssis_golden_spiral_geometry_reference.py"
 RIGID_ROTOR_PATH = ROOT / "vendor/ssis_rigid_rotor_linear_drag_reference.py"
+HYDROGEN_PATH = ROOT / "vendor/ssis_hydrogen_orbital_reference.py"
+RADIATION_PATH = ROOT / "vendor/ssis_radiation_shield_reference.py"
+HEAT_PATH = ROOT / "vendor/ssis_heat_diffusion_1d_reference.py"
+JOINT_PATH = ROOT / "vendor/ssis_joint_step_reference.py"
+FLUX_PATH = ROOT / "vendor/ssis_flux_quantum_reference.py"
+RAY_PATH = ROOT / "vendor/ssis_schwarzschild_ray_reference.py"
+MECHANISM_PATH = ROOT / "vendor/ssis_mechanism_train_reference.py"
+EINSTEIN_PATH = ROOT / "vendor/ssis_einstein_gr_reference.py"
 
 
 def _finite_ssis(value, name, *, positive=False, nonnegative=False):
@@ -137,3 +145,59 @@ def load_rigid_rotor_reference():
     bind_ssis_package_imports()
     return load_cli_args().load_vendored(
         "ffss_ssis_rigid_rotor_linear_drag", RIGID_ROTOR_PATH)
+
+
+def load_hydrogen_orbital_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_hydrogen_orbital", HYDROGEN_PATH)
+
+
+def load_radiation_shield_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_radiation_shield", RADIATION_PATH)
+
+
+def load_heat_diffusion_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_heat_diffusion_1d", HEAT_PATH)
+
+
+def load_joint_step_reference():
+    bind_ssis_package_imports()
+    # joint_step_reference imports damped_second_order_state from math_primitives.
+    math_name = "ssislib.math_primitives"
+    existing = sys.modules.get(math_name)
+    if existing is None or not hasattr(existing, "damped_second_order_state"):
+        sys.modules.pop(math_name, None)
+        _load_flat(math_name, MATH_PRIMITIVES_PATH)
+    return load_cli_args().load_vendored(
+        "ffss_ssis_joint_step", JOINT_PATH)
+
+
+def load_flux_quantum_reference():
+    bind_ssis_package_imports()
+    exam_name = "ssislib.exam_science_common"
+    if exam_name not in sys.modules:
+        exam = sys.modules.get(exam_name)
+        if exam is None:
+            exam = __import__("types").ModuleType(exam_name)
+            exam.E_CHARGE = 1.602176634e-19
+            exam.H_PLANCK = 6.62607015e-34
+            sys.modules[exam_name] = exam
+    return load_cli_args().load_vendored("ffss_ssis_flux_quantum", FLUX_PATH)
+
+
+def load_schwarzschild_ray_reference():
+    bind_ssis_package_imports()
+    einstein_name = "ssislib.einstein_gr_reference"
+    if einstein_name not in sys.modules:
+        _load_flat(einstein_name, EINSTEIN_PATH)
+    return load_cli_args().load_vendored("ffss_ssis_schwarzschild_ray", RAY_PATH)
+
+
+def load_mechanism_train_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored("ffss_ssis_mechanism_train", MECHANISM_PATH)

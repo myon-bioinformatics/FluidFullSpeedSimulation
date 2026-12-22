@@ -666,6 +666,150 @@
       "destination": "vendor/ssis_rigid_rotor_linear_drag_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "commit": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "source": "ssislib/hydrogen_orbital_reference.py",
+      "destination": "vendor/ssis_hydrogen_orbital_reference.py",
+      "blob_sha": "c7190686cc70b18defa8657b0ffc8153c5a8c6b0",
+      "sha256": "006d2c34fac2a7bcf2d14287cd08cb22356178e188ee51f598324b8ca69ff3ee"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "commit": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_hydrogen_orbital_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "commit": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "source": "ssislib/radiation_shield_reference.py",
+      "destination": "vendor/ssis_radiation_shield_reference.py",
+      "blob_sha": "4d9bb7bdb1721e3cc671cf859045acd1cb334a12",
+      "sha256": "1b1066dd2a1dee17582be0c3f88312c2e9638546d2629c074a7d9b3706a7d016"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "commit": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_radiation_shield_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "commit": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "source": "ssislib/heat_diffusion_1d_reference.py",
+      "destination": "vendor/ssis_heat_diffusion_1d_reference.py",
+      "blob_sha": "db6ef76b0f7ad070615bf8d7993b62ccd03da257",
+      "sha256": "665bc4cdae29eb186aa21b9e56bfe5e04741103a700be31495959df750bcffc6"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "commit": "0c0dadda1326e160ee1ad40b16b38e196b0520a9",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_heat_diffusion_1d_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "69d16bf9e093438e657b3e9fd70aa8ac4c6c2c84",
+      "commit": "69d16bf9e093438e657b3e9fd70aa8ac4c6c2c84",
+      "source": "ssislib/joint_step_reference.py",
+      "destination": "vendor/ssis_joint_step_reference.py",
+      "blob_sha": "2af1811489e62688b8394597317c702db3d84eb2",
+      "sha256": "aae26e4d2434ae9775a502dbed2b475d457fdcf0ec60747849932f81946903cf"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "69d16bf9e093438e657b3e9fd70aa8ac4c6c2c84",
+      "commit": "69d16bf9e093438e657b3e9fd70aa8ac4c6c2c84",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_joint_step_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SakAnalytics",
+      "ref": "main",
+      "commit": "88dfb71d4e6b99a64fecaae5f31f0c2cbc18e53a",
+      "source": "sakalib/metrics.py",
+      "destination": "vendor/saka_metrics.py",
+      "blob_sha": "07b32893ed7af1405b0cc889c72c96b91c1c0033",
+      "sha256": "e8779da279f06f9f29d7a3d688a6a20fce1ba5fdb59055dba931d60f64dbc362"
+    },
+    {
+      "repository": "myon-bioinformatics/SakAnalytics",
+      "ref": "main",
+      "commit": "88dfb71d4e6b99a64fecaae5f31f0c2cbc18e53a",
+      "source": "LICENSE",
+      "destination": "vendor/sakanalytics-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "dc95fbfc57c84ba32b7c45478d11d2ba8f574412",
+      "commit": "dc95fbfc57c84ba32b7c45478d11d2ba8f574412",
+      "source": "ssislib/flux_quantum_reference.py",
+      "destination": "vendor/ssis_flux_quantum_reference.py",
+      "blob_sha": "b20a67e61bab8c39b56c4650fff0a9781698cdd5",
+      "sha256": "d041d274bcb958270f4abcfdedf0b474b35c919ba9cef67e20d5c196bc031a64"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "dc95fbfc57c84ba32b7c45478d11d2ba8f574412",
+      "commit": "dc95fbfc57c84ba32b7c45478d11d2ba8f574412",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_flux_quantum_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
+      "commit": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
+      "source": "ssislib/schwarzschild_ray_reference.py",
+      "destination": "vendor/ssis_schwarzschild_ray_reference.py",
+      "blob_sha": "aec717f0dfa21a3ebf693da5a9f13f480e738009",
+      "sha256": "13da5b7ac75e0c6be5ffc0dfb4a2b52aa2f5f946b003e9bd48233904e6f796f9"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
+      "commit": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_schwarzschild_ray_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
+      "commit": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
+      "source": "ssislib/mechanism_train_reference.py",
+      "destination": "vendor/ssis_mechanism_train_reference.py",
+      "blob_sha": "c274852d4818224b723fc4a764b366bd0b257c10",
+      "sha256": "ce41dafbfa96725b3290fa2fe514f74fe879d433c3082aa8d2d5c6f50b8a3f87"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
+      "commit": "9625cd68287afb5df0c496fcf2241c8ee51c9ecf",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_mechanism_train_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }
