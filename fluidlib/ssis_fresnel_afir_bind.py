@@ -178,16 +178,25 @@ def load_joint_step_reference():
         "ffss_ssis_joint_step", JOINT_PATH)
 
 
+def _exam_science_common():
+    """Fill the flat exam-constant stub without dropping constants another loader already set."""
+    exam_name = "ssislib.exam_science_common"
+    exam = sys.modules.get(exam_name)
+    if exam is None:
+        exam = types.ModuleType(exam_name)
+        sys.modules[exam_name] = exam
+    if not hasattr(exam, "E_CHARGE"):
+        exam.E_CHARGE = 1.602176634e-19
+    if not hasattr(exam, "H_PLANCK"):
+        exam.H_PLANCK = 6.62607015e-34
+    if not hasattr(exam, "C_LIGHT"):
+        exam.C_LIGHT = 299792458.0
+    return exam
+
+
 def load_flux_quantum_reference():
     bind_ssis_package_imports()
-    exam_name = "ssislib.exam_science_common"
-    if exam_name not in sys.modules:
-        exam = sys.modules.get(exam_name)
-        if exam is None:
-            exam = __import__("types").ModuleType(exam_name)
-            exam.E_CHARGE = 1.602176634e-19
-            exam.H_PLANCK = 6.62607015e-34
-            sys.modules[exam_name] = exam
+    _exam_science_common()
     return load_cli_args().load_vendored("ffss_ssis_flux_quantum", FLUX_PATH)
 
 
@@ -206,11 +215,5 @@ def load_mechanism_train_reference():
 
 def load_radar_echo_reference():
     bind_ssis_package_imports()
-    exam_name = "ssislib.exam_science_common"
-    exam = sys.modules.get(exam_name)
-    if exam is None:
-        exam = types.ModuleType(exam_name)
-        sys.modules[exam_name] = exam
-    if not hasattr(exam, "C_LIGHT"):
-        exam.C_LIGHT = 299792458.0
+    _exam_science_common()
     return load_cli_args().load_vendored("ffss_ssis_radar_echo", RADAR_PATH)
