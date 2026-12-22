@@ -55,6 +55,7 @@ ACCEPTED = {
     "vendor/ssis_schwarzschild_ray_reference.py",
     "vendor/ssis_mechanism_train_reference.py",
     "vendor/ssis_radar_echo_reference.py",
+    "vendor/ssis_cockcroft_walton_reference.py",
     "vendor/ssis_klein_gordon_reference.py",
     "vendor/ssis_gorkov_acoustic_trap_reference.py",
     "vendor/ssis_pickup_bed_drag_reference.py",
