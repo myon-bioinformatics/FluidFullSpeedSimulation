@@ -36,6 +36,7 @@ JOINT_PATH = ROOT / "vendor/ssis_joint_step_reference.py"
 FLUX_PATH = ROOT / "vendor/ssis_flux_quantum_reference.py"
 RAY_PATH = ROOT / "vendor/ssis_schwarzschild_ray_reference.py"
 MECHANISM_PATH = ROOT / "vendor/ssis_mechanism_train_reference.py"
+RADAR_PATH = ROOT / "vendor/ssis_radar_echo_reference.py"
 EINSTEIN_PATH = ROOT / "vendor/ssis_einstein_gr_reference.py"
 
 
@@ -201,3 +202,15 @@ def load_schwarzschild_ray_reference():
 def load_mechanism_train_reference():
     bind_ssis_package_imports()
     return load_cli_args().load_vendored("ffss_ssis_mechanism_train", MECHANISM_PATH)
+
+
+def load_radar_echo_reference():
+    bind_ssis_package_imports()
+    exam_name = "ssislib.exam_science_common"
+    exam = sys.modules.get(exam_name)
+    if exam is None:
+        exam = types.ModuleType(exam_name)
+        sys.modules[exam_name] = exam
+    if not hasattr(exam, "C_LIGHT"):
+        exam.C_LIGHT = 299792458.0
+    return load_cli_args().load_vendored("ffss_ssis_radar_echo", RADAR_PATH)
