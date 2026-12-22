@@ -37,6 +37,7 @@ FLUX_PATH = ROOT / "vendor/ssis_flux_quantum_reference.py"
 RAY_PATH = ROOT / "vendor/ssis_schwarzschild_ray_reference.py"
 MECHANISM_PATH = ROOT / "vendor/ssis_mechanism_train_reference.py"
 RADAR_PATH = ROOT / "vendor/ssis_radar_echo_reference.py"
+COCKCROFT_PATH = ROOT / "vendor/ssis_cockcroft_walton_reference.py"
 EINSTEIN_PATH = ROOT / "vendor/ssis_einstein_gr_reference.py"
 
 
@@ -217,3 +218,25 @@ def load_radar_echo_reference():
     bind_ssis_package_imports()
     _exam_science_common()
     return load_cli_args().load_vendored("ffss_ssis_radar_echo", RADAR_PATH)
+
+
+def _parallel_plate_capacitor():
+    """Supply the capacitor helpers the flat Cockcroft-Walton vendor imports."""
+    name = "ssislib.parallel_plate_capacitor_reference"
+    module = sys.modules.get(name)
+    if module is None:
+        module = types.ModuleType(name)
+        sys.modules[name] = module
+    if not hasattr(module, "capacitor_charge"):
+        module.capacitor_charge = lambda capacitance_f, voltage_v: float(capacitance_f) * float(voltage_v)
+    if not hasattr(module, "capacitor_energy_from_voltage"):
+        module.capacitor_energy_from_voltage = (
+            lambda capacitance_f, voltage_v: 0.5 * float(capacitance_f) * float(voltage_v) ** 2
+        )
+    return module
+
+
+def load_cockcroft_walton_reference():
+    bind_ssis_package_imports()
+    _parallel_plate_capacitor()
+    return load_cli_args().load_vendored("ffss_ssis_cockcroft_walton", COCKCROFT_PATH)
