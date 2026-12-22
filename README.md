@@ -272,6 +272,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [関節の二次ステップ](docs/joint-step.md) は不足減衰と臨界減衰を RK4 で追い、閉形式に近いこと、不足減衰は先に帯へ入るが整定は遅いことを受け入れる。腕の動画は再生しない。[生成スクリプト](scripts/joint_step.py) ｜ [回帰テスト](tests/test_joint_step.py)。閉形式の正本は SSIS `joint_step_reference`。
 
+[七つの投稿](docs/seven-posts.md) は磁束、光線の曲がり、機構の歯数とカム、五次軌道、確率、視覚モデル、シナプスの段を離散で受け入れる。動画は再生しない。[回帰テスト](tests/test_seven_posts.py)。
+
 [黄金螺旋](docs/golden-spiral.md) は r(θ) = a exp(k θ)、k = 2 ln(φ)/π の離散標本を残し、四分の一回転で半径が φ 倍になることを受け入れる。幾何でありエネルギー保存ではない。回転抵抗の減衰は止めない。[生成スクリプト](scripts/golden_spiral.py) ｜ [回帰テスト](tests/test_golden_spiral.py)。閉形式の正本は SSIS `golden_spiral_geometry_reference`。
 
 [回転抵抗](docs/rotational-drag.md) は I dω/dt = -b ω を離散積分し、b = 0 では ω とエネルギーが一定、b > 0 ではエネルギーが減り、閉形式 E0 exp(-2 (b/I) t) に近いことを受け入れる。強い風はゼロ抵抗ではない。黄金螺旋は減衰を止めない。[生成スクリプト](scripts/rotational_drag.py) ｜ [回帰テスト](tests/test_rotational_drag.py)。閉形式の正本は SSIS `rigid_rotor_linear_drag_reference`。駆動減衰振動子・スピン歳差・回転直線機構は使わない。
