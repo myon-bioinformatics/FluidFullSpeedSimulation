@@ -39,6 +39,7 @@ MECHANISM_PATH = ROOT / "vendor/ssis_mechanism_train_reference.py"
 RADAR_PATH = ROOT / "vendor/ssis_radar_echo_reference.py"
 COCKCROFT_PATH = ROOT / "vendor/ssis_cockcroft_walton_reference.py"
 EINSTEIN_PATH = ROOT / "vendor/ssis_einstein_gr_reference.py"
+DIELECTRIC_PATH = ROOT / "vendor/ssis_dielectric_breakdown_reference.py"
 
 
 def _finite_ssis(value, name, *, positive=False, nonnegative=False):
@@ -123,6 +124,12 @@ def load_sphere_reference():
     bind_ssis_package_imports()
     return load_cli_args().load_vendored(
         "ffss_ssis_sphere_surface_element", SPHERE_PATH)
+
+
+def load_dielectric_breakdown_reference():
+    bind_ssis_package_imports()
+    return load_cli_args().load_vendored(
+        "ffss_ssis_dielectric_breakdown", DIELECTRIC_PATH)
 
 
 def load_illustrative_experiments_reference():

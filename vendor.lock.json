@@ -846,6 +846,24 @@
       "destination": "vendor/ssis_cockcroft_walton_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "4a328dcdce2305d611003e08ed7b2938100c72de",
+      "commit": "4a328dcdce2305d611003e08ed7b2938100c72de",
+      "source": "ssislib/dielectric_breakdown_reference.py",
+      "destination": "vendor/ssis_dielectric_breakdown_reference.py",
+      "blob_sha": "b448e2757257e5a369241993391a6ba14798883c",
+      "sha256": "196ae3e021d4fc25dd4d8cb65c311ac2645e903bd075455d86cbfa62cfc53f50"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "4a328dcdce2305d611003e08ed7b2938100c72de",
+      "commit": "4a328dcdce2305d611003e08ed7b2938100c72de",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_dielectric_breakdown_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }
