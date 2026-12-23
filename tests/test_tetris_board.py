@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 from pathlib import Path
 
@@ -12,8 +13,15 @@ from fluidlib.tetris_board_guide import (
     numeric_frames,
     stages_board,
 )
-from fluidlib.tetris_board_sim import rotate_cw, simulate_tetris_board, SHAPES
+from fluidlib.tetris_board_sim import (
+    PLAYBACK_SCRIPT,
+    record_tetris_playback,
+    rotate_cw,
+    simulate_tetris_board,
+    SHAPES,
+)
 from scripts.tetris_board import DOC, observations, template
+from tetris_board_ffss import record_playback
 
 
 class TetrisBoardSimTests(unittest.TestCase):
@@ -50,6 +58,38 @@ class TetrisBoardSimTests(unittest.TestCase):
             simulate_tetris_board(width=2)
         with self.assertRaises(ValueError):
             simulate_tetris_board(script=("X",))
+
+    def test_playback_record_falls_locks_and_clears(self) -> None:
+        trace = record_tetris_playback()
+        self.assertEqual(trace["schema"], "tetris-board/v1")
+        self.assertTrue(trace["conservation_ok"])
+        self.assertGreaterEqual(trace["lines_cleared"], 1)
+        self.assertEqual(trace["occupied"], trace["cells_placed"] - trace["cells_removed"])
+        phases = [frame["phase"] for frame in trace["frames"]]
+        self.assertEqual(phases[0], "spawn")
+        self.assertIn("fall", phases)
+        self.assertIn("lock", phases)
+        self.assertIn("clear", phases)
+        # The falling piece moves down one row between spawn and the next frame.
+        first, second = trace["frames"][0], trace["frames"][1]
+        self.assertEqual(second["phase"], "fall")
+        self.assertEqual(
+            sorted((r + 1, c) for r, c in first["active"]),
+            sorted((r, c) for r, c in second["active"]),
+        )
+        locked = next(frame for frame in trace["frames"] if frame["phase"] == "lock")
+        self.assertEqual(locked["active"], [])
+        self.assertGreater(locked["t_lock_s"], 0.0)
+        self.assertEqual(record_playback(), trace)
+        saved = json.loads((Path(__file__).resolve().parents[1] / "docs/tetris-board-trace.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved, trace)
+
+    def test_playback_rejects_a_piece_past_the_wall(self) -> None:
+        with self.assertRaises(ValueError):
+            record_tetris_playback(script=(("I", 0, 6),))
+        with self.assertRaises(ValueError):
+            record_tetris_playback(script=())
+        self.assertEqual(len(PLAYBACK_SCRIPT), 8)
 
 
 class TetrisBoardDocsTests(unittest.TestCase):
