@@ -87,6 +87,12 @@ def growth_probabilities(weights: list[float] | tuple[float, ...]) -> tuple[floa
     total = sum(cleaned)
     if total <= 0.0:
         raise ValueError("weights must sum to a positive value")
+    # A finite set of finite weights can overflow when summed. Scale only
+    # in that case, preserving the ordinary normalization path.
+    if not math.isfinite(total):
+        largest = max(cleaned)
+        cleaned = tuple(weight / largest for weight in cleaned)
+        total = sum(cleaned)
     return tuple(weight / total for weight in cleaned)
 
 
