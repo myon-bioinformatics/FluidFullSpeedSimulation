@@ -60,7 +60,7 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | Famous Circuits の 3D レッスン | 番号付き `card-board`＋手送りレッスン（素子閉形式は SSIS、Kirchhoff は Aoi） |
 | Maxwell solver の進行波ループ（光速デモ） | `lesson_frames_records` / 番号付き `card-board` ＋ `spatial` の E/B 断面。波長差は `compare_records`（中割りなし） |
 | Klein-Gordon 波束（位相/群速度・分散） | `lesson_frames` / 番号付き `card-board` ＋ m=0 vs m>0 の `compare`、残差 `bento` / `state_frames`、`spatial`（中割りなし） |
-| 剛体 6DOF（並進 \| 回転 \| 合成） | `lesson_frames` / 番号付き `card-board` ＋三パネル `layout_compare`、手送り `state_frames`（`guide` / `tabs`）、残差 `bento`；3D は Plotly 図形 JSON（MAKIMONO `plotly`）。theme: auto |
+| 剛体 6DOF（並進 \| 回転 \| 合成） | `lesson_frames` / 番号付き `card-board` ＋三パネル `layout_compare`、手送り `state_frames`（`guide` / `tabs`）、残差 `bento`；3D は DRAgoWing `spatial`（dims=3）の図形記録。theme: auto |
 | 糸がピンと張った瞬間（m と 3m） | 番号付き `card-board`＋手送り `guide`、直前／直後の高さは `spatial`、弾性 e=1 と共通速度は `compare`、観測は `state_frames`（中割りなし） |
 | 負のポアソン比の離散圧縮 | 番号付き `card-board`＋手送り `guide`、幅は `spatial`、広がると細るは `compare`、観測は `state_frames`。論文値は外部ラベル |
 | フレネル回折の離散強度 | 番号付き `card-board`＋手送り `guide`、強度曲線は `spatial`、標本と閉形式は `compare`。螺旋は動かさない |

@@ -35,25 +35,25 @@
 - **01 並進 3DOF**: surge / sway / heave — 本体軸の直線矢印 / 位置 3 数。向きは固定（R = I）。
 - **02 回転 3DOF**: roll / pitch / yaw — 本体軸まわりの弧 / 姿勢 3 角。位置は原点固定。
 - **03 合成 6DOF**: Translation + Rotation = 6 独立パラメータ / 離散合成でも RᵀR ≈ I・det R ≈ 1 を受入。
-- **04 3D 静止図**: 飛行機シルエットの三パネル / 描画は MAKIMONO 登録の plotly（自作 3D エンジンは置かない）。
+- **04 3D 静止図**: 飛行機シルエットの三パネル / 描画は DRAgoWing の spatial_figure（自作 3D エンジンは置かない）。
 
 [計算コード](../fluidlib/rigid_body_6dof_sim.py)
 
-## 3D 三パネル（巻物 plotly）
+## 3D 三パネル（DRAgoWing spatial）
 
-自作の 3D タイムラインエンジンは置かない。図形は Plotly schema の `scatter3d` で出し、
-[MAKIMONO の登録モジュール `plotly`](https://github.com/myon-bioinformatics/MAKIMONO/blob/main/docs/browser-modules.md) に渡す。
+自作の 3D タイムラインエンジンは置かない。図形は [DRAgoWing の `spatial_figure`](https://github.com/myon-bioinformatics/DRAgoWing#3d-空間図で複数の軌跡を同時に追う)
+の引数（`dims=3`、名前・色・太さ付き polyline）として出し、描画は DRAgoWing に任せる。
 
 ```sh
-# MAKIMONO 側で plotly を build したうえで newPlot(root, data, layout)
-python -m scripts.rigid_body_6dof --plotly-json
+# DRAgoWing 側で figure_fence_spec(記録) → Plotly ホストへ
+python -m scripts.rigid_body_6dof --spatial-json
 ```
 
-生成物: [rigid-body-6dof-plotly.json](rigid-body-6dof-plotly.json)
+生成物: [rigid-body-6dof-spatial.json](rigid-body-6dof-spatial.json)
 
 ## 静止投影（アニメーションなし）
 
-並進・回転・合成は独立の `spatial` / `card-board`。段階は手送り `guide`、同一時刻の三モードは `tabs`。3D 飛行機シルエットは Plotly 図形 JSON のみ（MAKIMONO `plotly` に渡す）。theme: auto は Pages 側。
+並進・回転・合成は独立の `spatial` / `card-board`。段階は手送り `guide`、同一時刻の三モードは `tabs`。3D 飛行機シルエットは DRAgoWing `spatial`（dims=3）の図形記録のみ。theme: auto は Pages 側。
 
 ### 独立描写（Translation / Rotation / Combined）
 
@@ -213,7 +213,7 @@ spatial:
       badge: 6DOF
       badge_tone: success
   columns: 3
-  caption: "三パネルは独立描写。3D は巻物の plotly に渡す図形だけを持つ。theme: auto は Pages / guide.page.json 側。"
+  caption: "三パネルは独立描写。3D は DRAgoWing に渡す図形記録だけを持つ。theme: auto は Pages / guide.page.json 側。"
   tags[3]: 剛体,6DOF,SE(3)
 ```
 
@@ -252,7 +252,7 @@ frames:
           - heading: 04 3D 静止図
             items[2]{label,state}:
               飛行機シルエットの三パネル,info
-              描画は MAKIMONO 登録の plotly（自作 3D エンジンは置かない）。,info
+              描画は DRAgoWing の spatial_figure（自作 3D エンジンは置かない）。,info
 ```
 
 ### 三パネルの layout compare
@@ -289,7 +289,7 @@ frames:
       badge: 6DOF
       badge_tone: success
   columns: 3
-  caption: samples=5 ortho≤<1e-12（空間図は別 TOON / Plotly）
+  caption: samples=5 ortho≤<1e-12（空間図は別 TOON / DRAgoWing）
   tags[2]: 剛体,6DOF
 ```
 ```toon
@@ -323,7 +323,7 @@ frames:
           tone: tip
       badge: 6DOF
       badge_tone: success
-  caption: samples=5 ortho≤<1e-12（空間図は別 TOON / Plotly）
+  caption: samples=5 ortho≤<1e-12（空間図は別 TOON / DRAgoWing）
   tags[2]: 剛体,6DOF
 ```
 
@@ -485,23 +485,9 @@ bento:
   columns: 2
 ```
 
-### 3D 三パネル（MAKIMONO plotly）
+### 3D 三パネル（DRAgoWing spatial）
 
-図形ペイロードは `docs/rigid-body-6dof-plotly.json`。ブラウザでは巻物の `plotly` を build して `newPlot` に渡す。
-
-```json
-{
-  "browser_module": "plotly",
-  "entry": "newPlot",
-  "note": "Build with MAKIMONO tools/build/browser-modules/build.py plotly and pass this figure to newPlot(root, data, layout).",
-  "panels": [
-    "translation",
-    "rotation",
-    "combined"
-  ],
-  "step": 4
-}
-```
+図形記録は `docs/rigid-body-6dof-spatial.json`（`dragowing-figure` の `{kind, args}`）。描画は DRAgoWing の `spatial_figure(dims=3)` と Plotly ホストが担う。
 
 ## 再現手順
 
