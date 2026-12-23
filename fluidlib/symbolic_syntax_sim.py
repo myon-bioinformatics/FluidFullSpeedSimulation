@@ -9,9 +9,6 @@ only.
 from __future__ import annotations
 
 import math
-import sys
-import types
-from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +19,7 @@ from .simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
+from .ssis_fresnel_afir_bind import bind_ssis_submodule
 
 ROOT = Path(__file__).resolve().parents[1]
 SI_C_MPS = 299792458.0
@@ -36,51 +34,12 @@ DEFAULT_HIGGS_MU2 = 1.0
 DEFAULT_HIGGS_LAM = 1.0
 
 
-def _finite_ssis(value, name, *, positive=False, nonnegative=False):
-    """Same contract as ``ssislib.vacuum_validation._finite`` (import wiring)."""
-    if type(value) not in (int, float) or not math.isfinite(value):
-        raise ValueError(f"{name} must be a finite number")
-    if positive and value <= 0 or nonnegative and value < 0:
-        raise ValueError(f"{name} is out of range")
-    return float(value)
-
-
-def _bind_ssis_package_imports() -> None:
-    """Expose flat vendor files under the ``ssislib.*`` names the SSIS source imports.
-
-    The vendored ``symbolic_syntax_reference.py`` blob is byte-identical to SSIS
-    and still says ``from ssislib.maxwell_vacuum_reference …`` /
-    ``from ssislib.vacuum_validation import _finite``. Flat FFSS vendors are not
-    a package tree, so register those names before ``load_vendored``.
-    """
-    if "ssislib" not in sys.modules:
-        pkg = types.ModuleType("ssislib")
-        pkg.__path__ = []  # type: ignore[attr-defined]
-        sys.modules["ssislib"] = pkg
-
-    maxwell_name = "ssislib.maxwell_vacuum_reference"
-    if maxwell_name not in sys.modules:
-        existing = sys.modules.get("ffss_ssis_maxwell_vacuum")
-        if existing is not None:
-            sys.modules[maxwell_name] = existing
-        else:
-            path = ROOT / "vendor/ssis_maxwell_vacuum_reference.py"
-            spec = spec_from_file_location(maxwell_name, path)
-            if spec is None or spec.loader is None:
-                raise ImportError(f"cannot load Maxwell vendor: {path}")
-            module = module_from_spec(spec)
-            sys.modules[maxwell_name] = module
-            spec.loader.exec_module(module)
-
-    vv_name = "ssislib.vacuum_validation"
-    if vv_name not in sys.modules:
-        vv = types.ModuleType(vv_name)
-        vv._finite = _finite_ssis  # type: ignore[attr-defined]
-        sys.modules[vv_name] = vv
-
-
 def _ssis():
-    _bind_ssis_package_imports()
+    bind_ssis_submodule(
+        "maxwell_vacuum_reference",
+        ROOT / "vendor/ssis_maxwell_vacuum_reference.py",
+        alias="ffss_ssis_maxwell_vacuum",
+    )
     return load_cli_args().load_vendored(
         "ffss_ssis_symbolic_syntax",
         ROOT / "vendor/ssis_symbolic_syntax_reference.py",
