@@ -11,6 +11,7 @@ from typing import Any
 
 from fluidlib import load_cli_args
 from fluidlib.simulation_inputs import validate_positive_int
+from fluidlib.ssis_fresnel_afir_bind import bind_ssis_package_imports
 
 # Seven tetrominoes as (row, col) offsets; colour id is arbitrary.
 SHAPES: dict[str, tuple[tuple[int, int], ...]] = {
@@ -25,6 +26,7 @@ SHAPES: dict[str, tuple[tuple[int, int], ...]] = {
 
 
 def _ssis():
+    bind_ssis_package_imports()
     return load_cli_args().load_vendored(
         "ffss_ssis_tetris_piece_gravity",
         Path(__file__).resolve().parents[1] / "vendor/ssis_tetris_piece_gravity_reference.py",

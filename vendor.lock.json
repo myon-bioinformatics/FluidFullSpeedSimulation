@@ -223,8 +223,8 @@
       "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
       "source": "ssislib/gorkov_acoustic_trap_reference.py",
       "destination": "vendor/ssis_gorkov_acoustic_trap_reference.py",
-      "blob_sha": "80cba7cdeed1ba741c9ce504b6601bb18a1c9f96",
-      "sha256": "d3d0ecc23e922a56a3bc369860aeffb6b9fba61303ef71cd544e67c73ca4a2da"
+      "blob_sha": "09357b982dad242e595cde9901fc7a4c08e698bd",
+      "sha256": "dc3fe33f50d3e83cd68dd29531ae70e74a8e4fbdb322665ea84965f65819b57d"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
@@ -241,8 +241,8 @@
       "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
       "source": "ssislib/pickup_bed_drag_reference.py",
       "destination": "vendor/ssis_pickup_bed_drag_reference.py",
-      "blob_sha": "e71a60b871378f6ba8a6979e0c632d0ba999a415",
-      "sha256": "cd61bd48b8e57a96a07da4553142c8df6d81a80257b848b0ad88431498cd0a2b"
+      "blob_sha": "a2db2201fdb818d086112da2f97f8e91d970a9ba",
+      "sha256": "1a9efc77e2c988e1e8584f26b4e1dcd8bc2dc0e0c3a9587d4ddbaf4b0aa9f8a3"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
@@ -259,8 +259,8 @@
       "commit": "58334b50aad172404bd924b3d452b9babe27f61a",
       "source": "ssislib/lagrangian_disk_bowl_reference.py",
       "destination": "vendor/ssis_lagrangian_disk_bowl_reference.py",
-      "blob_sha": "886dbf30741521a2bd0a173f17ee1749e7573372",
-      "sha256": "a420ee177e03692495a89e73b1e08aea188b10dfb97476d3187c22e33861c6dd"
+      "blob_sha": "6949a931183f4a358bea96ff571e7dba243ae41b",
+      "sha256": "95e8c40614e513aa890b922de784a8166688bf04cdbd1bf37aae758ca6eba0c6"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
@@ -277,8 +277,8 @@
       "commit": "de8f474cbc225d0be5d121b8bf8659ee9ad4fa9f",
       "source": "ssislib/rutherford_scattering_reference.py",
       "destination": "vendor/ssis_rutherford_scattering_reference.py",
-      "blob_sha": "b5bfbc7030a7f7c71cf3bbd711ee7251133c53ab",
-      "sha256": "3d779c9bfe66ed39e9d6d9e4d257aeaff3a30ab21283ff6932e8ef61455ace68"
+      "blob_sha": "97af412d0fd3506584b7c5caf2a9ad5238aaca6a",
+      "sha256": "68e8c74a459e566ba2a71e12c3c2d1b66600026b533d04e20db31fb295766ecb"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
@@ -295,8 +295,8 @@
       "commit": "de8f474cbc225d0be5d121b8bf8659ee9ad4fa9f",
       "source": "ssislib/geared_five_bar_reference.py",
       "destination": "vendor/ssis_geared_five_bar_reference.py",
-      "blob_sha": "47e0caf3bcb4e0eaa0369b9ecd96f3a07c28d2a4",
-      "sha256": "9d258fe0afc25c9be5985d905c81d387364e036a03d3f30913902d97f5a1c8b8"
+      "blob_sha": "112717a5e1317533a9f576ad7dd71f3e54696649",
+      "sha256": "90921bb9a44bf3f71993ed377853b8214bf7b37978cf2b285961d1e2e0e16970"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
@@ -313,8 +313,8 @@
       "commit": "de8f474cbc225d0be5d121b8bf8659ee9ad4fa9f",
       "source": "ssislib/tetris_piece_gravity_reference.py",
       "destination": "vendor/ssis_tetris_piece_gravity_reference.py",
-      "blob_sha": "443687e17e0aae14d2c199a7486922be6d52d4fa",
-      "sha256": "e42438961d849eb8035c55875c60792bb6e76e809cfbeb325d70586d52a6106e"
+      "blob_sha": "65c6faaefafcd87e96a9c468bb6607d9ec66f122",
+      "sha256": "a938aa6b4cee24af6812a4a1ae4220786607823fe849c46e5a2af072e3cb17ac"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
