@@ -1,6 +1,4 @@
-"""Canonical owner: SciSeqInfSuites ``ssislib/tetris_piece_gravity_reference.py`` (vendored with local ``_finite`` for FFSS; pin de8f474cbc22).
-
-Thin Tetris-style free-fall closed form for a piece center (stdlib only).
+"""Thin Tetris-style free-fall closed form for a piece center (stdlib only).
 
 y(t) = y0 + v0 t + ½ g t² until lock height. Discrete board / line-clear
 belongs in FluidFullSpeedSimulation; tetromino C₄ geometry belongs in Aoi.
@@ -8,38 +6,8 @@ belongs in FluidFullSpeedSimulation; tetromino C₄ geometry belongs in Aoi.
 
 from __future__ import annotations
 
-import math
-
-
-def _finite(value, name, *, positive=False, nonnegative=False):
-    if type(value) not in (int, float):
-        raise ValueError(f"{name} must be a finite real number")
-    try:
-        value = float(value)
-    except OverflowError as error:
-        raise ValueError(f"{name} must be a finite real number") from error
-    if not math.isfinite(value):
-        raise ValueError(f"{name} must be a finite real number")
-    if (positive and value <= 0) or (nonnegative and value < 0):
-        raise ValueError(f"{name} is out of range")
-    return value
-
-
-def quadratic_largest_nonneg_root(a: float, b: float, c: float) -> float:
-    """Stable non-negative root of ``a*x^2 + b*x + c = 0`` for ``a > 0, c <= 0``."""
-    a = _finite(a, "a", positive=True)
-    b = _finite(b, "b")
-    c = _finite(c, "c")
-    if c > 0.0:
-        raise ValueError("c must be <= 0")
-    if c == 0.0:
-        return max(0.0, -b / a)
-    disc = math.sqrt(max(0.0, b * b - 4.0 * a * c))
-    if b >= 0.0:
-        return (-2.0 * c) / (b + disc)
-    return (-b + disc) / (2.0 * a)
-
-
+from ssislib.math_primitives import quadratic_largest_nonneg_root
+from ssislib.vacuum_validation import _finite
 
 # Screen-style defaults: +y downward, g > 0, lock on a lower shelf.
 DEFAULT_Y0_M = 0.0

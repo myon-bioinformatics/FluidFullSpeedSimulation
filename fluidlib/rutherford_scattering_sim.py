@@ -18,6 +18,7 @@ from fluidlib.simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
+from fluidlib.ssis_fresnel_afir_bind import bind_ssis_package_imports
 
 
 def simulate_rutherford_scattering(
@@ -130,6 +131,7 @@ def simulate_rutherford_scattering(
 
 
 def _ssis():
+    bind_ssis_package_imports()
     return load_cli_args().load_vendored(
         "ffss_ssis_rutherford_scattering",
         Path(__file__).resolve().parents[1] / "vendor/ssis_rutherford_scattering_reference.py",

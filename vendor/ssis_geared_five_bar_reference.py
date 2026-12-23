@@ -1,6 +1,4 @@
-"""Canonical owner: SciSeqInfSuites ``ssislib/geared_five_bar_reference.py`` (vendored with local ``_finite`` for FFSS; pin de8f474cbc22).
-
-Independent geared five-bar pen kinematics (stdlib only).
+"""Independent geared five-bar pen kinematics (stdlib only).
 
 Equal gears meshed 1:1 opposite; two equal cranks and two equal coupler bars;
 pen at the coupler joint. Phase offset Δφ = 2π · slipped_teeth / N.
@@ -13,21 +11,7 @@ from __future__ import annotations
 
 import math
 
-
-def _finite(value, name, *, positive=False, nonnegative=False):
-    if type(value) not in (int, float):
-        raise ValueError(f"{name} must be a finite real number")
-    try:
-        value = float(value)
-    except OverflowError as error:
-        raise ValueError(f"{name} must be a finite real number") from error
-    if not math.isfinite(value):
-        raise ValueError(f"{name} must be a finite real number")
-    if (positive and value <= 0) or (nonnegative and value < 0):
-        raise ValueError(f"{name} is out of range")
-    return value
-
-
+from ssislib.vacuum_validation import _finite
 
 DEFAULT_TEETH = 16
 DEFAULT_PIVOT_SEPARATION_M = 1.0
