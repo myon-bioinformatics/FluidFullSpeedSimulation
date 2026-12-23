@@ -60,6 +60,16 @@ jobs:
           prune-cache: true
       - name: Exercise dependency-free CLI
         run: python -S ffss.py run E01
+      # ♻️ The previous experiment results; test_experiments reuses only those whose read files, Python and uv.lock all match.
+      # The daily full run starts empty so every experiment really runs at least once a day.
+      - name: Restore reusable experiment results
+        id: experiments
+        if: github.event_name != 'schedule'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/experiment-results.json
+          key: ffss-experiments-${{ github.sha }}
+          restore-keys: ffss-experiments-
       # 🐺 Err-o-RoadRunner's sentinel watches the suite, 🎭 NagoyAction gates its observation and PythDRagoras judges
       # each condition (ONTO: graph, SakAnalytics: proportions). Own sources follow main, as the parent tools do.
       - name: Fetch the sentinel and its gate providers
@@ -85,6 +95,14 @@ jobs:
           stage: gate
           scope: ${{ github.run_id }}/attempt-${{ github.run_attempt }}/py3.15
           artifact: sentinel-py3.15
+      - name: Save reusable experiment results
+        if: >-
+          success() && github.event_name != 'pull_request' && hashFiles('build/experiment-results.json') != ''
+          && steps.experiments.outputs.cache-matched-key != format('ffss-experiments-{0}', hashFiles('build/experiment-results.json'))
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/experiment-results.json
+          key: ffss-experiments-${{ hashFiles('build/experiment-results.json') }}
       # 🧾 This job records its own attempt/check-run ID and the JUnit digest;
       # the parent collector verifies it against the jobs API (#715).
       - name: Checkout parent receipt writer
