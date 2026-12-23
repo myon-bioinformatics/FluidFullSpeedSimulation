@@ -139,23 +139,18 @@ jobs:
         run: uv run --no-project --managed-python --python 3.12 -- python -B -S -m unittest discover -s tests -p 'test_*exam*.py' -v
 
   runtime:
-    # Linux 3.15 CLI already runs in test. Preserve floor and desktop runtime checks.
+    # 🗓 Daily only: pushes and PRs rely on pytest 3.15 (test) and the 3.12 CLI comparison (python-result-parity).
+    # The daily full run keeps the 3.12 floor and the Windows/macOS stdlib runtime.
     needs: changes
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.product_changed != 'false')) && github.event.schedule != '20 0-18,20-23 * * *' }}
+    if: ${{ !cancelled() && github.event.schedule == '20 19 * * *' }}
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        # Two disjoint halves that together discover every tests/test_*.py, on separate runners.
-        pattern: ["test_e*.py", "test_[!e]*.py"]
     uses: myon-bioinformatics/myon-bioinformatics/.github/workflows/reusable-stdlib-runtime.yml@main
     with:
       python-versions: '["3.12"]'
-      # Keep macOS portability on the existing daily full run.
-      extra-runners: ${{ github.event_name == 'schedule' && github.event.schedule == '20 19 * * *' && '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]' || '[{"os":"windows-latest","python":"3.15"}]' }}
+      extra-runners: '[{"os":"windows-latest","python":"3.15"},{"os":"macos-latest","python":"3.15"}]'
       commands: |
-        python -S -m unittest discover -s tests -p '${{ matrix.pattern }}' -v
+        python -S -m unittest discover -s tests -p 'test_*.py' -v
         python -S ffss.py run E01
 
   actionlint:
