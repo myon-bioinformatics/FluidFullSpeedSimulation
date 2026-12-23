@@ -49,6 +49,7 @@ def template() -> str:
 
 出現・C4回転・自由落下固定・ライン消去の機能部だけを受け入れる。色は任意。
 重力閉形式は SciSeqInfSuites、テトロミノ群は Aoi。
+同じ規則で、落下の各行・固定・消去の盤面を `tetris-board/v1` として記録する（`tetris_board_ffss.record_playback`）。再生の時刻と描画はここには置かない。
 
 ## 数値受け入れ
 
