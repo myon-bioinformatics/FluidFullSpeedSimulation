@@ -178,38 +178,28 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
             " python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml"))
         self.assertNotIn("continue-on-error", suite)
         self.assertNotIn("\n        if:", suite)
-        observed = "if: ${{ !cancelled() && hashFiles('build/sentinel/sentinel-facts.json') != '' }}\n"
+        # 🤝 The parent's shared action holds the provider fetch, the role-report arguments and the artifact upload (its
+        # own test pins them); this caller pins the action, the stage, its identity and the order around the suite.
+        shared = "uses: myon-bioinformatics/myon-bioinformatics/.github/actions/sentinel@main\n"
         gate = steps[steps.index(suite) + 1]
-        self.assertTrue(gate.startswith("name: Gate the suite observation on its declared propositions\n"))
-        self.assertIn(observed, gate)
-        self.assertEqual(" ".join(gate.partition("run: >-\n")[2].split()), (
-            "python -S build/sentinel-deps/nagoyaction/nagoyaction.py role-report build/sentinel/sentinel-facts.json"
-            " --observation run=build/sentinel/sentinel-facts.json"
-            ' --scope "${{ github.run_id }}/attempt-${{ github.run_attempt }}/py3.15"'
-            " --onto-source build/sentinel-deps/onto/onto.py"
-            " --pyth-source build/sentinel-deps/pythdragoras/pythlib/conditions.py"
-            " --saka-source build/sentinel-deps/sakanalytics/sakalib/metrics.py"
-            " --report build/sentinel/role-report.json"))
-        self.assertNotIn("continue-on-error", gate)
-        self.assertNotIn("env:", gate)
-        # Not junit-*: the collector's expected report and the bound raw artifact stay as they are.
-        kept = steps[steps.index(suite) + 2]
-        self.assertTrue(kept.startswith("name: Preserve sentinel observation\n"))
-        self.assertIn(observed, kept)
-        self.assertIn("name: sentinel-py3.15\n", kept)
-        self.assertIn("path: build/sentinel/\n", kept)
-        self.assertIn("if-no-files-found: error", kept)
+        self.assertEqual(gate.split("\n      #", 1)[0].rstrip("\n"), (
+            "name: Gate and preserve the suite observation\n"
+            "        if: ${{ !cancelled() && hashFiles('build/sentinel/sentinel-facts.json') != '' }}\n"
+            "        " + shared +
+            "        with:\n"
+            "          stage: gate\n"
+            "          scope: ${{ github.run_id }}/attempt-${{ github.run_attempt }}/py3.15\n"
+            # Not junit-*: the collector's expected report and the bound raw artifact stay as they are.
+            "          artifact: sentinel-py3.15"))
         self.assertNotIn("build/sentinel", test_job.split("- name: Preserve raw JUnit", 1)[1])
-        for name, path in (("Fetch the sentinel (Err-o-RoadRunner)", "erroroadrunner"),
-                           ("Fetch the gate (NagoyAction role-report)", "nagoyaction"),
-                           ("Fetch the graph provider (ONTO)", "onto"),
-                           ("Fetch the condition judge (PythDRagoras)", "pythdragoras"),
-                           ("Fetch the proportion provider (SakAnalytics)", "sakanalytics")):
-            fetched = next(step for step in steps if step.startswith(f"name: {name}\n"))
-            self.assertLess(steps.index(fetched), steps.index(suite))
-            self.assertIn(f"path: build/sentinel-deps/{path}\n", fetched)
-            self.assertIn("ref: main\n", fetched)
-            self.assertIn("persist-credentials: false", fetched)
+        # The action's default path and observation (build/sentinel-deps, build/sentinel) are the ones the suite uses.
+        fetched = steps[steps.index(suite) - 1]
+        self.assertEqual(fetched.rstrip("\n"), (
+            "name: Fetch the sentinel and its gate providers\n"
+            "        " + shared +
+            "        with:\n"
+            "          stage: fetch"))
+        self.assertEqual(test_job.count(shared), 2)
         self.assertNotIn("uv sync", test_job)
         self.assertIn('UV_PYTHON: "3.15"', test_job)
         lint = fleet.workflow_job(ROOT, "actionlint", "ci.yml")
