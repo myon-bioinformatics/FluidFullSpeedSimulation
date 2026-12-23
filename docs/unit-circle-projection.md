@@ -4,7 +4,7 @@
 独立して描き分ける。θ を第 3 軸に伸ばすと螺旋になり、床と壁への影がそれぞれ cos / sin。
 
 数学恒等式の正本は [Aoi `research/euler-formula`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/euler-formula)（E1–E5）。
-物理閉形式は置かない。FFSS は離散標本の受入と静止投影、および 3D 用 Plotly 図形 JSON。
+物理閉形式は置かない。FFSS は離散標本の受入と静止投影、および 3D 用 DRAgoWing 図形記録。
 
 ## 数値受け入れ
 
@@ -31,21 +31,21 @@
 - **01 単位円**: 半径 1 の円上の点 (cos θ, sin θ) / ※半径を1としたとき。
 - **02 コサイン = 横**: x(θ) = cos θ を θ 軸に独立描画 / 床面への影（横方向）。
 - **03 サイン = 高さ**: y(θ) = sin θ を θ 軸に独立描画 / 壁面への影（高さ方向）。
-- **04 3D タイムライン**: 螺旋 (cos θ, sin θ, θ) / 描画は MAKIMONO 登録の plotly（自作 3D エンジンは置かない）。
+- **04 3D タイムライン**: 螺旋 (cos θ, sin θ, θ) / 描画は DRAgoWing の spatial_figure（自作 3D エンジンは置かない）。
 
 [計算コード](../fluidlib/unit_circle_projection_sim.py)
 
-## 3D タイムライン（巻物 plotly）
+## 3D タイムライン（DRAgoWing spatial）
 
-自作の 3D タイムラインエンジンは置かない。図形は Plotly schema の `scatter3d` で出し、
-[MAKIMONO の登録モジュール `plotly`](https://github.com/myon-bioinformatics/MAKIMONO/blob/main/docs/browser-modules.md) に渡す。
+自作の 3D タイムラインエンジンは置かない。図形は [DRAgoWing の `spatial_figure`](https://github.com/myon-bioinformatics/DRAgoWing#3d-空間図で複数の軌跡を同時に追う)
+の引数（`dims=3`、名前・色・太さ付き polyline、箱の比 x:y:z = 1:1:1.6）として出し、描画は DRAgoWing に任せる。
 
 ```sh
-# MAKIMONO 側で plotly を build したうえで newPlot(root, data, layout)
-python -m scripts.unit_circle_projection --plotly-json
+# DRAgoWing 側で figure_fence_spec(記録) → Plotly ホストへ
+python -m scripts.unit_circle_projection --spatial-json
 ```
 
-生成物: [unit-circle-projection-plotly.json](unit-circle-projection-plotly.json)
+生成物: [unit-circle-projection-spatial.json](unit-circle-projection-spatial.json)
 
 ## 再現手順
 

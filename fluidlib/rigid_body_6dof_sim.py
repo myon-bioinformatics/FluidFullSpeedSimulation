@@ -487,6 +487,7 @@ def sixdof_spatial_record(res: dict[str, Any] | None = None, *, step: int | None
         "x_title": "x (surge)",
         "y_title": "y (sway)",
         "z_title": "z (heave)",
+        "legend_orientation": "h",
         "margin": {"l": 0, "r": 0, "t": 48, "b": 0},
         "elements": elements,
     }

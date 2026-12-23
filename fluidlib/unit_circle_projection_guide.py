@@ -2,8 +2,8 @@
 
 Independent panels for the circle, cos(θ), and sin(θ); hand-stepped θ frames;
 card-board construction; layout compare of the three views. 3D helix timeline
-is a Plotly figure payload for MAKIMONO's registered ``plotly`` module — not a
-custom WebGL player.
+is a DRAgoWing ``spatial`` figure record (``dims=3``) — not a custom WebGL
+player.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from fluidlib.timeline import (
 from fluidlib.unit_circle_projection_sim import (
     circle_spatial_record,
     cos_spatial_record,
-    helix_plotly_figure,
+    helix_spatial_record,
     sin_spatial_record,
     simulate_unit_circle_projection,
 )
@@ -39,7 +39,7 @@ UC_STEPS = {
     ),
     "04 3D タイムライン": (
         "螺旋 (cos θ, sin θ, θ)",
-        "描画は MAKIMONO 登録の plotly（自作 3D エンジンは置かない）。",
+        "描画は DRAgoWing の spatial_figure（自作 3D エンジンは置かない）。",
     ),
 }
 
@@ -88,8 +88,8 @@ def uc_stages_board() -> list:
             "badge_tone": "success",
             "lines": [
                 "(cos, sin, θ)",
-                "Plotly scatter3d",
-                {"text": "MAKIMONO plotly", "tone": "tip"},
+                "x:y:z = 1:1:1.6",
+                {"text": "DRAgoWing spatial", "tone": "tip"},
             ],
         },
     )
@@ -98,7 +98,7 @@ def uc_stages_board() -> list:
         cards=cards,
         columns=4,
         numbered=True,
-        caption="円・cos・sin は独立描写。3D は巻物の plotly に渡す図形だけを持つ。",
+        caption="円・cos・sin は独立描写。3D は DRAgoWing に渡す図形記録だけを持つ。",
         tags=("三角関数", "単位円"),
     )
 
@@ -184,6 +184,6 @@ def residual_summary(res: dict | None = None) -> dict:
     }
 
 
-def plotly_timeline_payload(res: dict | None = None) -> dict:
-    """MAKIMONO plotly-ready figure (not a still spatial)."""
-    return helix_plotly_figure(res)
+def helix_figure_record(res: dict | None = None) -> dict:
+    """DRAgoWing ``dragowing-figure`` record ``{kind, args}`` of the 3D helix timeline."""
+    return {"kind": "spatial", "args": helix_spatial_record(res)}

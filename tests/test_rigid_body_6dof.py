@@ -101,6 +101,7 @@ class RigidBody6DofGuideTests(unittest.TestCase):
         self.assertEqual(rec["dims"], 3)
         self.assertEqual(rec["x_title"], "x (surge)")
         self.assertEqual(rec["z_title"], "z (heave)")
+        self.assertEqual(rec["legend_orientation"], "h")
         self.assertNotIn("makimono", fig)
         self.assertEqual({el["type"] for el in rec["elements"]}, {"polyline"})
         names = [el["name"] for el in rec["elements"]]
