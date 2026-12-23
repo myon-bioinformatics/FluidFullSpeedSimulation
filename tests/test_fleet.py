@@ -198,6 +198,12 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertEqual(test_job.count(shared), 2)
         self.assertNotIn("uv sync", test_job)
         self.assertIn('UV_PYTHON: "3.15"', test_job)
+        # ♻️ Experiment results come back only outside the daily full run and are saved only from main, after a green suite.
+        restore = test_job.split("- name: Restore reusable experiment results", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn("if: github.event_name != 'schedule'", restore)
+        self.assertLess(test_job.index("- name: Restore reusable experiment results"), test_job.index("- name: Test with JUnit"))
+        reuse = test_job.split("- name: Save reusable experiment results", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn("success() && github.event_name != 'pull_request'", reuse)
         lint = fleet.workflow_job(ROOT, "actionlint", "ci.yml")
         self.assertIn("reusable-actionlint.yml@main", lint)
         self.assertIn("enforce-rfp: true", lint)

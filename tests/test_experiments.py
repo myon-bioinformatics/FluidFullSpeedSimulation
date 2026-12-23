@@ -12,10 +12,13 @@
 """
 
 import contextlib
+import hashlib
 import io
 import json
 import math
 import os
+import platform
+import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -39,6 +42,48 @@ from fluidlib.transit_response import simulate_transit_response
 
 # ⚡ 既定の引数で回した結果は同じなので 1 回だけ回して使い回す（E27 は 1 回 30 秒）
 _RESULTS: dict[str, dict] = {}
+# ♻️ 前の回の結果（CI は actions/cache で build/ を持ち越す）。実験ごとに、回したプロセスが開いたファイルと読み込んだ
+# モジュールのうちリポジトリ内のもの（deps）の SHA-256 と、Python・uv.lock を残す。全部が今と同じ実験だけ回さずに使う。
+_ROOT = Path(ffs.__file__).resolve().parent
+_REUSE = _ROOT / "build/experiment-results.json"
+_OPENED: set[str] = set()
+
+
+def _sha(path: Path) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+def _runtime() -> str:
+    return f"{sys.version} {sys.platform} {platform.machine()} uv.lock={_sha(_ROOT / 'uv.lock')}"
+
+
+def _traced(eid: str) -> tuple[dict, dict[str, str]]:
+    """既定の引数で 1 本回し、このプロセスがそれまでに開いた・読み込んだリポジトリ内のファイルを deps として添える。
+
+    プロセスは使い回されるので deps は前の実験の分も含む（多めに取るぶんには、使い回しが減るだけで見逃さない）。"""
+    if "" not in _OPENED:
+        _OPENED.add("")
+        sys.addaudithook(lambda event, args: event == "open" and isinstance(args[0], str) and _OPENED.add(args[0]))
+    result = ffs.run_experiment(eid)
+    deps = set()
+    for name in _OPENED | {getattr(m, "__file__", None) or "" for m in list(sys.modules.values())}:
+        path = Path(name).resolve() if name else None
+        if path and path.is_file() and path.is_relative_to(_ROOT):
+            rel = path.relative_to(_ROOT)
+            if not {".venv", "site-packages", "__pycache__", "build"} & set(rel.parts):
+                deps.add(rel.as_posix())
+    return result, {rel: _sha(_ROOT / rel) for rel in sorted(deps)}
+
+
+def _reusable() -> dict[str, dict]:
+    try:
+        saved = json.loads(_REUSE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    runtime, now = _runtime(), {}
+    same = lambda rel, digest: now.setdefault(rel, _sha(_ROOT / rel)) == digest
+    return {eid: e["result"] for eid, e in saved.items()
+            if eid in ffs.EXPERIMENTS and e["runtime"] == runtime and all(same(r, d) for r, d in e["deps"].items())}
 
 
 def _ran(eid: str) -> dict:
@@ -51,11 +96,23 @@ def _ran_all() -> dict[str, dict]:
     """⚡ 実験は互いに独立（別プロセスなので状態を共有せず、ファイルも書かない）。まだ回していない分を同時に回す。
 
     プロセス数は 4 と論理コア数の小さい方まで。結果は直列に回したときと同じ（JSON を越えても変わらない形）。
-    いちばん長い E27 を先頭で投入する（番号順だと、ほかが終わった後に E27 を 1 本で待つ）。返す並びは番号順のまま。"""
+    いちばん長い E27 を先頭で投入する（番号順だと、ほかが終わった後に E27 を 1 本で待つ）。返す並びは番号順のまま。
+    ♻️ deps も Python も uv.lock も同じ前の回の結果は回さずに使い、回した分は deps を添えて書き戻す。"""
+    _RESULTS.update({eid: r for eid, r in _reusable().items() if eid not in _RESULTS})
     missing = sorted((eid for eid in ffs.EXPERIMENTS if eid not in _RESULTS), key=lambda eid: eid != "E27")
     if missing:
         with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
-            _RESULTS.update(zip(missing, pool.map(ffs.run_experiment, missing)))
+            traced = dict(zip(missing, pool.map(_traced, missing)))
+        _RESULTS.update({eid: result for eid, (result, _) in traced.items()})
+        try:
+            saved = json.loads(_REUSE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            saved = {}
+        runtime = _runtime()
+        saved = {eid: e for eid, e in saved.items() if eid in ffs.EXPERIMENTS and eid not in traced}
+        saved.update({eid: {"runtime": runtime, "deps": deps, "result": result} for eid, (result, deps) in traced.items()})
+        _REUSE.parent.mkdir(parents=True, exist_ok=True)
+        _REUSE.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
     return {eid: _RESULTS[eid] for eid in ffs.EXPERIMENTS}
 
 
