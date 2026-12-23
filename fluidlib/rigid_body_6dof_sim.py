@@ -10,8 +10,8 @@ Accepts:
   - 6-parameter pose round-trip
   - pure-translation / pure-rotation / combined mode masks
 
-3D figure JSON follows the Plotly schema so MAKIMONO's registered ``plotly``
-browser module can render it; this module does not embed Three.js or a custom
+The 3D still is a DRAgoWing ``spatial_figure`` record (``dims=3``); DRAgoWing
+draws it, and this module does not embed Three.js, Plotly JSON or a custom
 WebGL player. Math propositions (DOF / SO(3) / SE(3)) live in Aoi; Euler /
 kinetic closed forms live in SciSeqInfSuites.
 """
@@ -39,7 +39,7 @@ AXIS_LEN = 1.35
 ARC_RADIUS = 0.85
 ARC_SAMPLES = 24
 
-# Panel offsets for the three still-comparable Plotly views.
+# Panel offsets for the three still-comparable 3D views.
 PANEL_GAP = 5.5
 
 
@@ -415,27 +415,7 @@ def panel_spatial_record(
     }
 
 
-def _scatter3d_line(
-    name: str,
-    xs: list[float],
-    ys: list[float],
-    zs: list[float],
-    *,
-    color: str,
-    width: int = 4,
-) -> dict[str, Any]:
-    return {
-        "type": "scatter3d",
-        "name": name,
-        "mode": "lines",
-        "x": xs,
-        "y": ys,
-        "z": zs,
-        "line": {"width": width, "color": color},
-    }
-
-
-def _panel_traces(
+def _panel_elements(
     pose: dict[str, Any],
     *,
     panel_name: str,
@@ -443,9 +423,7 @@ def _panel_traces(
     show_translation: bool,
     show_rotation: bool,
 ) -> list[dict[str, Any]]:
-    position = pose["position"]
-    rotation = pose["rotation"]
-    traces: list[dict[str, Any]] = []
+    """Named, coloured 3D polylines of one panel (DRAgoWing ``spatial_figure`` elements)."""
     colors = {
         "fuselage": "#444444",
         "wing": "#666666",
@@ -457,89 +435,58 @@ def _panel_traces(
         "pitch": "#e67e22",
         "yaw": "#8e44ad",
     }
-    for name, pts in airplane_body_polylines().items():
-        xs, ys, zs = _world_points(pts, position=position, rotation=rotation, offset=offset)
-        traces.append(_scatter3d_line(f"{panel_name}/{name}", xs, ys, zs, color=colors[name], width=5))
+
+    def line(name: str, body_pts: list[tuple[float, float, float]], width: int) -> dict[str, Any]:
+        xs, ys, zs = _world_points(body_pts, position=pose["position"], rotation=pose["rotation"], offset=offset)
+        return {
+            "type": "polyline",
+            "name": f"{panel_name}/{name}",
+            "color": colors[name],
+            "width": width,
+            "points": [list(p) for p in zip(xs, ys, zs, strict=True)],
+        }
+
+    elements = [line(name, pts, 5) for name, pts in airplane_body_polylines().items()]
     if show_translation:
-        for axis in ("surge", "sway", "heave"):
-            xs, ys, zs = _world_points(
-                _axis_arrow(axis), position=position, rotation=rotation, offset=offset
-            )
-            traces.append(_scatter3d_line(f"{panel_name}/{axis}", xs, ys, zs, color=colors[axis], width=6))
+        elements.extend(line(axis, _axis_arrow(axis), 6) for axis in ("surge", "sway", "heave"))
     if show_rotation:
-        for axis in ("roll", "pitch", "yaw"):
-            xs, ys, zs = _world_points(
-                _arc_points(axis), position=position, rotation=rotation, offset=offset
-            )
-            traces.append(_scatter3d_line(f"{panel_name}/{axis}", xs, ys, zs, color=colors[axis], width=5))
-    return traces
+        elements.extend(line(axis, _arc_points(axis), 5) for axis in ("roll", "pitch", "yaw"))
+    return elements
 
 
-def sixdof_plotly_figure(res: dict[str, Any] | None = None, *, step: int | None = None) -> dict[str, Any]:
-    """Plotly figure: Translation | Rotation | Combined stills side by side.
+def sixdof_spatial_record(res: dict[str, Any] | None = None, *, step: int | None = None) -> dict[str, Any]:
+    """3D still spatial: Translation | Rotation | Combined airplane silhouettes side by side.
 
-    Intended consumer: MAKIMONO browser recipe ``plotly`` (``newPlot``).
-    FFSS does not ship a custom 3D engine; this is the figure payload only.
+    Returns DRAgoWing ``spatial_figure`` arguments (``dims=3``); DRAgoWing owns
+    the Plotly drawing. FFSS keeps only the accepted pose geometry.
     """
     pack = res if res is not None else simulate_rigid_body_6dof()
     n = pack["samples"]
     k = n - 1 if step is None else validate_nonnegative_int(step, "step")
     if k >= n:
         raise ValueError("step out of range")
-    poses = {
-        "translation": pack["modes"]["translation"]["frames"][k],
-        "rotation": pack["modes"]["rotation"]["frames"][k],
-        "combined": pack["modes"]["combined"]["frames"][k],
-    }
-    traces: list[dict[str, Any]] = []
-    traces.extend(
-        _panel_traces(
-            poses["translation"],
-            panel_name="Translation",
-            offset=(-PANEL_GAP, 0.0, 0.0),
-            show_translation=True,
-            show_rotation=False,
-        )
+    panels = (
+        ("translation", "Translation", -PANEL_GAP, True, False),
+        ("rotation", "Rotation", 0.0, False, True),
+        ("combined", "Translation+Rotation", PANEL_GAP, True, True),
     )
-    traces.extend(
-        _panel_traces(
-            poses["rotation"],
-            panel_name="Rotation",
-            offset=(0.0, 0.0, 0.0),
-            show_translation=False,
-            show_rotation=True,
+    elements: list[dict[str, Any]] = []
+    for mode, panel_name, dx, show_translation, show_rotation in panels:
+        elements.extend(
+            _panel_elements(
+                pack["modes"][mode]["frames"][k],
+                panel_name=panel_name,
+                offset=(dx, 0.0, 0.0),
+                show_translation=show_translation,
+                show_rotation=show_rotation,
+            )
         )
-    )
-    traces.extend(
-        _panel_traces(
-            poses["combined"],
-            panel_name="Translation+Rotation",
-            offset=(PANEL_GAP, 0.0, 0.0),
-            show_translation=True,
-            show_rotation=True,
-        )
-    )
     return {
-        "data": traces,
-        "layout": {
-            "title": "6DOF: Translation | Rotation | Translation+Rotation（静止）",
-            "scene": {
-                "xaxis": {"title": "x (surge)"},
-                "yaxis": {"title": "y (sway)"},
-                "zaxis": {"title": "z (heave)"},
-                "aspectmode": "data",
-            },
-            "legend": {"orientation": "h"},
-            "margin": {"l": 0, "r": 0, "t": 48, "b": 0},
-        },
-        "makimono": {
-            "browser_module": "plotly",
-            "entry": "newPlot",
-            "note": (
-                "Build with MAKIMONO tools/build/browser-modules/build.py plotly "
-                "and pass this figure to newPlot(root, data, layout)."
-            ),
-            "panels": ("translation", "rotation", "combined"),
-            "step": k,
-        },
+        "dims": 3,
+        "title": f"6DOF: Translation | Rotation | Translation+Rotation（静止・step={k}）",
+        "x_title": "x (surge)",
+        "y_title": "y (sway)",
+        "z_title": "z (heave)",
+        "margin": {"l": 0, "r": 0, "t": 48, "b": 0},
+        "elements": elements,
     }

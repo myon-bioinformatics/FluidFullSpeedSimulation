@@ -1,8 +1,8 @@
 """Still projections for 6DOF rigid-body Translation | Rotation | Combined.
 
 Hand-stepped pose frames; card-board construction; layout compare of the three
-panels; optional residual bento. 3D airplane silhouette is a Plotly figure
-payload for MAKIMONO's registered ``plotly`` module — not a custom WebGL player.
+panels; optional residual bento. 3D airplane silhouette is a DRAgoWing
+``spatial`` figure record (``dims=3``) — not a custom WebGL player.
 Theme follows Pages ``theme: auto`` (no flip UI here).
 """
 
@@ -11,8 +11,8 @@ from __future__ import annotations
 from fluidlib.rigid_body_6dof_sim import (
     MODES,
     panel_spatial_record,
-    sixdof_plotly_figure,
     simulate_rigid_body_6dof,
+    sixdof_spatial_record,
 )
 from fluidlib.timeline import (
     bento_records,
@@ -37,7 +37,7 @@ SIXDOF_STEPS = {
     ),
     "04 3D 静止図": (
         "飛行機シルエットの三パネル",
-        "描画は MAKIMONO 登録の plotly（自作 3D エンジンは置かない）。",
+        "描画は DRAgoWing の spatial_figure（自作 3D エンジンは置かない）。",
     ),
 }
 
@@ -92,7 +92,7 @@ def sixdof_stages_board() -> list:
         columns=3,
         numbered=True,
         caption=(
-            "三パネルは独立描写。3D は巻物の plotly に渡す図形だけを持つ。"
+            "三パネルは独立描写。3D は DRAgoWing に渡す図形記録だけを持つ。"
             "theme: auto は Pages / guide.page.json 側。"
         ),
         tags=("剛体", "6DOF", "SE(3)"),
@@ -111,7 +111,7 @@ def mode_layout_compare(res: dict | None = None) -> list:
         numbered=True,
         caption=(
             f"samples={pack['samples']} "
-            f"ortho≤{_fmt(pack['max_orthonormal_residual'])}（空間図は別 TOON / Plotly）"
+            f"ortho≤{_fmt(pack['max_orthonormal_residual'])}（空間図は別 TOON / DRAgoWing）"
         ),
         tags=("剛体", "6DOF"),
     )
@@ -230,9 +230,9 @@ def residual_summary(res: dict | None = None) -> dict:
     }
 
 
-def plotly_timeline_payload(res: dict | None = None, *, step: int | None = None) -> dict:
-    """MAKIMONO plotly-ready figure (not a still spatial)."""
-    return sixdof_plotly_figure(res, step=step)
+def sixdof_figure_record(res: dict | None = None, *, step: int | None = None) -> dict:
+    """DRAgoWing ``dragowing-figure`` record ``{kind, args}`` of the 3D three-panel still."""
+    return {"kind": "spatial", "args": sixdof_spatial_record(res, step=step)}
 
 
 def _fmt(value: float) -> str:

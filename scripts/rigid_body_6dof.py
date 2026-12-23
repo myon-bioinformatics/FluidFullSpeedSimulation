@@ -10,16 +10,16 @@ from fluidlib.rigid_body_6dof_guide import (
     independent_spatial_panels,
     mode_layout_compare,
     mode_mask_state_frames,
-    plotly_timeline_payload,
     pose_state_frames,
     residual_bento,
+    sixdof_figure_record,
     sixdof_lesson_records,
     sixdof_stages_board,
 )
 from fluidlib.rigid_body_6dof_sim import simulate_rigid_body_6dof
 
 DOC = Path(__file__).resolve().parents[1] / "docs/rigid-body-6dof.md"
-PLOTLY_JSON = DOC.with_name("rigid-body-6dof-plotly.json")
+SPATIAL_JSON = DOC.with_name("rigid-body-6dof-spatial.json")
 
 
 def observations():
@@ -69,22 +69,17 @@ def rich_markdown(res: dict, *, toon) -> str:
     parts.append(
         "並進・回転・合成は独立の `spatial` / `card-board`。"
         "段階は手送り `guide`、同一時刻の三モードは `tabs`。"
-        "3D 飛行機シルエットは Plotly 図形 JSON のみ（MAKIMONO `plotly` に渡す）。"
+        "3D 飛行機シルエットは DRAgoWing `spatial`（dims=3）の図形記録のみ。"
         "theme: auto は Pages 側。\n"
     )
     for title, records in blocks:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    parts.append("### 3D 三パネル（MAKIMONO plotly）\n")
+    parts.append("### 3D 三パネル（DRAgoWing spatial）\n")
     parts.append(
-        "図形ペイロードは `docs/rigid-body-6dof-plotly.json`。"
-        "ブラウザでは巻物の `plotly` を build して `newPlot` に渡す。\n"
-    )
-    parts.append(
-        "```json\n"
-        + json.dumps(plotly_timeline_payload(res)["makimono"], ensure_ascii=False, indent=2)
-        + "\n```\n"
+        "図形記録は `docs/rigid-body-6dof-spatial.json`（`dragowing-figure` の `{kind, args}`）。"
+        "描画は DRAgoWing の `spatial_figure(dims=3)` と Plotly ホストが担う。\n"
     )
     return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
 
@@ -128,17 +123,17 @@ def template() -> str:
 
 [計算コード](../fluidlib/rigid_body_6dof_sim.py)
 
-## 3D 三パネル（巻物 plotly）
+## 3D 三パネル（DRAgoWing spatial）
 
-自作の 3D タイムラインエンジンは置かない。図形は Plotly schema の `scatter3d` で出し、
-[MAKIMONO の登録モジュール `plotly`](https://github.com/myon-bioinformatics/MAKIMONO/blob/main/docs/browser-modules.md) に渡す。
+自作の 3D タイムラインエンジンは置かない。図形は [DRAgoWing の `spatial_figure`](https://github.com/myon-bioinformatics/DRAgoWing#3d-空間図で複数の軌跡を同時に追う)
+の引数（`dims=3`、名前・色・太さ付き polyline）として出し、描画は DRAgoWing に任せる。
 
 ```sh
-# MAKIMONO 側で plotly を build したうえで newPlot(root, data, layout)
-python -m scripts.rigid_body_6dof --plotly-json
+# DRAgoWing 側で figure_fence_spec(記録) → Plotly ホストへ
+python -m scripts.rigid_body_6dof --spatial-json
 ```
 
-生成物: [rigid-body-6dof-plotly.json](rigid-body-6dof-plotly.json)
+生成物: [rigid-body-6dof-spatial.json](rigid-body-6dof-spatial.json)
 
 ## 再現手順
 
@@ -158,13 +153,13 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--rich-markdown", action="store_true",
                       help="Write the canonical Markdown+TOON to stdout instead of the document")
-    mode.add_argument("--plotly-json", action="store_true", help="Write docs/rigid-body-6dof-plotly.json only")
+    mode.add_argument("--spatial-json", action="store_true", help="Write docs/rigid-body-6dof-spatial.json only")
     args = parser.parse_args(argv)
     res = observations()
-    figure = plotly_timeline_payload(res)
-    if args.plotly_json:
-        PLOTLY_JSON.write_text(json.dumps(figure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"wrote {PLOTLY_JSON}")
+    figure = sixdof_figure_record(res)
+    if args.spatial_json:
+        SPATIAL_JSON.write_text(json.dumps(figure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {SPATIAL_JSON}")
         return 0
 
     import toon_format as toon
@@ -174,9 +169,9 @@ def main(argv: list[str] | None = None) -> int:
         print(document, end="")
         return 0
     DOC.write_text(document, encoding="utf-8")
-    PLOTLY_JSON.write_text(json.dumps(figure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    SPATIAL_JSON.write_text(json.dumps(figure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {DOC}")
-    print(f"wrote {PLOTLY_JSON}")
+    print(f"wrote {SPATIAL_JSON}")
     return 0
 
 

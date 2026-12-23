@@ -4,16 +4,15 @@ from __future__ import annotations
 
 import json
 import unittest
-from pathlib import Path
 
 from fluidlib.rigid_body_6dof_guide import (
     SIXDOF_STEPS,
     independent_spatial_panels,
     mode_layout_compare,
     mode_mask_state_frames,
-    plotly_timeline_payload,
     pose_state_frames,
     residual_bento,
+    sixdof_figure_record,
     sixdof_lesson_records,
     sixdof_stages_board,
 )
@@ -23,8 +22,8 @@ from fluidlib.rigid_body_6dof_sim import (
     orthonormal_residual,
     pose_from_params,
     rotation_from_rpy,
-    sixdof_plotly_figure,
     simulate_rigid_body_6dof,
+    sixdof_spatial_record,
 )
 from scripts.rigid_body_6dof import DOC, observations, report
 
@@ -86,7 +85,7 @@ class RigidBody6DofGuideTests(unittest.TestCase):
         self.assertIn("Rotation", titles[1])
         self.assertIn("Translation + Rotation", titles[2])
 
-    def test_still_records_and_plotly_payload(self) -> None:
+    def test_still_records_and_spatial_record(self) -> None:
         self.assertGreaterEqual(len(SIXDOF_STEPS), 4)
         self.assertTrue(sixdof_lesson_records())
         self.assertTrue(sixdof_lesson_records(tabs=True, guide=False))
@@ -95,22 +94,32 @@ class RigidBody6DofGuideTests(unittest.TestCase):
         self.assertTrue(pose_state_frames())
         self.assertTrue(mode_mask_state_frames())
         self.assertTrue(residual_bento())
-        fig = plotly_timeline_payload()
-        self.assertEqual(fig["makimono"]["browser_module"], "plotly")
-        self.assertEqual(fig["makimono"]["entry"], "newPlot")
-        self.assertEqual(tuple(fig["makimono"]["panels"]), ("translation", "rotation", "combined"))
-        types = {trace["type"] for trace in fig["data"]}
-        self.assertEqual(types, {"scatter3d"})
-        names = " ".join(trace["name"] for trace in fig["data"])
-        self.assertIn("Translation", names)
-        self.assertIn("Rotation", names)
-        self.assertIn("Translation+Rotation", names)
-        self.assertIn("surge", names)
-        self.assertIn("roll", names)
+        fig = sixdof_figure_record()
+        self.assertEqual(set(fig), {"kind", "args"})
+        self.assertEqual(fig["kind"], "spatial")
+        rec = fig["args"]
+        self.assertEqual(rec["dims"], 3)
+        self.assertEqual(rec["x_title"], "x (surge)")
+        self.assertEqual(rec["z_title"], "z (heave)")
+        self.assertNotIn("makimono", fig)
+        self.assertEqual({el["type"] for el in rec["elements"]}, {"polyline"})
+        names = [el["name"] for el in rec["elements"]]
+        self.assertEqual(len(names), len(set(names)))
         self.assertEqual(
-            sixdof_plotly_figure()["layout"]["scene"]["xaxis"]["title"],
-            "x (surge)",
+            {name.split("/")[0] for name in names}, {"Translation", "Rotation", "Translation+Rotation"}
         )
+        self.assertIn("Translation/surge", names)
+        self.assertIn("Rotation/roll", names)
+        self.assertNotIn("Rotation/surge", names)
+        self.assertNotIn("Translation/roll", names)
+        for el in rec["elements"]:
+            self.assertRegex(el["color"], r"^#[0-9a-f]{6}$")
+            self.assertIn(el["width"], (5, 6))
+            self.assertTrue(all(len(p) == 3 for p in el["points"]))
+        self.assertIn("step=4", rec["title"])
+        self.assertIn("step=0", sixdof_spatial_record(step=0)["title"])
+        with self.assertRaises(ValueError):
+            sixdof_spatial_record(step=5)
 
     def test_doc_report_roundtrip(self) -> None:
         res = observations()
@@ -127,14 +136,11 @@ class RigidBody6DofGuideTests(unittest.TestCase):
 
 
 class RigidBody6DofArtifactTests(unittest.TestCase):
-    def test_plotly_json_is_valid_when_present(self) -> None:
-        path = Path(__file__).resolve().parents[1] / "docs/rigid-body-6dof-plotly.json"
-        if not path.is_file():
-            self.skipTest("plotly json not generated yet")
-        data = json.loads(path.read_text(encoding="utf-8"))
-        self.assertIn("data", data)
-        self.assertIn("layout", data)
-        self.assertEqual(data["makimono"]["browser_module"], "plotly")
+    def test_spatial_json_matches_record(self) -> None:
+        from scripts.rigid_body_6dof import SPATIAL_JSON
+
+        data = json.loads(SPATIAL_JSON.read_text(encoding="utf-8"))
+        self.assertEqual(data, json.loads(json.dumps(sixdof_figure_record(observations()))))
 
 
     def test_canonical_export_keeps_reproduction_and_records(self):
