@@ -5,9 +5,9 @@ Samples θ on the unit circle and accepts:
   - independent series: x(θ)=cosθ, y(θ)=sinθ
   - helix (cosθ, sinθ, θ) projects to those series
 
-3D timeline figure JSON follows the Plotly schema so MAKIMONO's registered
-``plotly`` browser module can render it; this module does not embed Three.js
-or a custom WebGL timeline.
+The 3D timeline is a DRAgoWing ``spatial_figure`` record (``dims=3``);
+DRAgoWing draws it, and this module does not embed Three.js, Plotly JSON or a
+custom WebGL timeline.
 """
 
 from __future__ import annotations
@@ -167,86 +167,40 @@ def sin_spatial_record(res: dict[str, Any] | None = None) -> dict[str, Any]:
     }
 
 
-def helix_plotly_figure(res: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Plotly figure JSON for the 3D timeline (helix + wall/floor shadows).
+def helix_spatial_record(res: dict[str, Any] | None = None) -> dict[str, Any]:
+    """3D timeline spatial: helix (cos θ, sin θ, θ) with floor/wall shadows and the unit circle.
 
-    Intended consumer: MAKIMONO browser recipe ``plotly`` (``plotly.min.mjs`` /
-    ``newPlot``). FFSS does not ship a custom 3D engine; this is the figure
-    payload only. Radius note matches the short: ※半径を1としたとき.
+    Returns DRAgoWing ``spatial_figure`` arguments (``dims=3``); DRAgoWing owns
+    the Plotly drawing. The box is x:y:z = 1:1:1.6 because θ (0..4π) on z would
+    otherwise draw about 6.3× taller than the radius-1 circle. ※半径を1としたとき.
     """
     pack = res if res is not None else simulate_unit_circle_projection()
-    xs = [p[0] for p in pack["helix"]]
-    ys = [p[1] for p in pack["helix"]]
-    zs = [p[2] for p in pack["helix"]]
+    helix = [list(p) for p in pack["helix"]]
     # Floor (cos): y=0 plane as (cos, 0, θ); back wall (sin): x=0 as (0, sin, θ).
-    floor_x, floor_y, floor_z = xs, [0.0] * len(xs), zs
-    wall_x, wall_y, wall_z = [0.0] * len(xs), ys, zs
-    # Front circle at θ≈0 plane for the first-turn ring (z = first theta).
-    # Use a full closed circle at z=0 for the "円" face.
+    floor = [[x, 0.0, z] for x, _, z in helix]
+    wall = [[0.0, y, z] for _, y, z in helix]
+    # Closed circle at z=0 for the "円" face.
     n_ring = max(32, pack["samples"] // max(1, int(pack["turns"])))
-    ring_th = [TWO_PI * k / n_ring for k in range(n_ring + 1)]
     r = pack["radius"]
-    ring_x = [r * math.cos(th) for th in ring_th]
-    ring_y = [r * math.sin(th) for th in ring_th]
-    ring_z = [0.0] * len(ring_th)
-
+    ring = [[r * math.cos(TWO_PI * k / n_ring), r * math.sin(TWO_PI * k / n_ring), 0.0]
+            for k in range(n_ring + 1)]
+    lines = (
+        ("螺旋 (cos, sin, θ)", helix, "#c9a227", 4),
+        ("コサイン = 横", floor, "#3b6fd8", 3),
+        ("サイン = 高さ", wall, "#d97a2b", 3),
+        ("円", ring, "#444444", 3),
+    )
     return {
-        "data": [
-            {
-                "type": "scatter3d",
-                "name": "螺旋 (cos, sin, θ)",
-                "mode": "lines",
-                "x": xs,
-                "y": ys,
-                "z": zs,
-                "line": {"width": 4, "color": "#c9a227"},
-            },
-            {
-                "type": "scatter3d",
-                "name": "コサイン = 横",
-                "mode": "lines",
-                "x": floor_x,
-                "y": floor_y,
-                "z": floor_z,
-                "line": {"width": 3, "color": "#3b6fd8"},
-            },
-            {
-                "type": "scatter3d",
-                "name": "サイン = 高さ",
-                "mode": "lines",
-                "x": wall_x,
-                "y": wall_y,
-                "z": wall_z,
-                "line": {"width": 3, "color": "#d97a2b"},
-            },
-            {
-                "type": "scatter3d",
-                "name": "円",
-                "mode": "lines",
-                "x": ring_x,
-                "y": ring_y,
-                "z": ring_z,
-                "line": {"width": 3, "color": "#444444"},
-            },
+        "dims": 3,
+        "title": "単位円の 3D タイムライン（θ 軸）※半径を1としたとき",
+        "x_title": "x = cos θ",
+        "y_title": "y = sin θ",
+        "z_title": "θ",
+        "aspect": {"x": 1, "y": 1, "z": 1.6},
+        "legend_orientation": "h",
+        "margin": {"l": 0, "r": 0, "t": 48, "b": 0},
+        "elements": [
+            {"type": "polyline", "name": name, "color": color, "width": width, "points": points}
+            for name, points, color, width in lines
         ],
-        "layout": {
-            "title": "単位円の 3D タイムライン（θ 軸）※半径を1としたとき",
-            "scene": {
-                "xaxis": {"title": "x = cos θ"},
-                "yaxis": {"title": "y = sin θ"},
-                "zaxis": {"title": "θ"},
-                "aspectmode": "manual",
-                "aspectratio": {"x": 1, "y": 1, "z": 1.6},
-            },
-            "legend": {"orientation": "h"},
-            "margin": {"l": 0, "r": 0, "t": 48, "b": 0},
-        },
-        "makimono": {
-            "browser_module": "plotly",
-            "entry": "newPlot",
-            "note": (
-                "Build with MAKIMONO tools/build/browser-modules/build.py plotly "
-                "and pass this figure to newPlot(root, data, layout)."
-            ),
-        },
     }

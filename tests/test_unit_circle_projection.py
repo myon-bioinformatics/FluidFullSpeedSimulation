@@ -5,13 +5,12 @@ from __future__ import annotations
 import json
 import math
 import unittest
-from pathlib import Path
 
 from fluidlib.unit_circle_projection_guide import (
     UC_STEPS,
     independent_layout_compare,
+    helix_figure_record,
     independent_spatial_panels,
-    plotly_timeline_payload,
     theta_state_frames,
     uc_lesson_records,
     uc_stages_board,
@@ -19,11 +18,11 @@ from fluidlib.unit_circle_projection_guide import (
 from fluidlib.unit_circle_projection_sim import (
     circle_spatial_record,
     cos_spatial_record,
-    helix_plotly_figure,
+    helix_spatial_record,
     sin_spatial_record,
     simulate_unit_circle_projection,
 )
-from scripts.unit_circle_projection import DOC, observations, report
+from scripts.unit_circle_projection import DOC, SPATIAL_JSON, observations, report
 
 
 class UnitCircleProjectionSimTests(unittest.TestCase):
@@ -66,26 +65,41 @@ class UnitCircleProjectionGuideTests(unittest.TestCase):
         self.assertEqual(cos_spatial_record(res)["elements"][0]["name"], "cos")
         self.assertEqual(sin_spatial_record(res)["elements"][0]["name"], "sin")
 
-    def test_still_records_and_plotly_payload(self) -> None:
+    def test_still_records_and_spatial_record(self) -> None:
         self.assertGreaterEqual(len(UC_STEPS), 4)
         self.assertTrue(uc_lesson_records())
         self.assertTrue(uc_stages_board())
         self.assertTrue(independent_layout_compare())
         self.assertTrue(theta_state_frames())
-        fig = plotly_timeline_payload()
-        self.assertEqual(fig["makimono"]["browser_module"], "plotly")
-        self.assertEqual(fig["makimono"]["entry"], "newPlot")
-        types = {trace["type"] for trace in fig["data"]}
-        self.assertEqual(types, {"scatter3d"})
-        names = {trace["name"] for trace in fig["data"]}
-        self.assertIn("円", names)
-        self.assertIn("コサイン = 横", names)
-        self.assertIn("サイン = 高さ", names)
-        # Helix length matches sample grid.
-        helix = next(t for t in fig["data"] if "螺旋" in t["name"])
-        self.assertEqual(len(helix["x"]), simulate_unit_circle_projection()["samples"])
-        # Same helper used by the sim module.
-        self.assertEqual(helix_plotly_figure()["layout"]["scene"]["xaxis"]["title"], "x = cos θ")
+        fig = helix_figure_record()
+        self.assertEqual(set(fig), {"kind", "args"})
+        self.assertEqual(fig["kind"], "spatial")
+        rec = fig["args"]
+        self.assertEqual(rec["dims"], 3)
+        self.assertEqual((rec["x_title"], rec["y_title"], rec["z_title"]), ("x = cos θ", "y = sin θ", "θ"))
+        # θ spans 0..4π against radius 1: the box keeps x:y:z = 1:1:1.6, not the data's ~1:1:6.3.
+        self.assertEqual(rec["aspect"], {"x": 1, "y": 1, "z": 1.6})
+        self.assertEqual(rec["legend_orientation"], "h")
+        self.assertNotIn("makimono", fig)
+        self.assertEqual({el["type"] for el in rec["elements"]}, {"polyline"})
+        names = [el["name"] for el in rec["elements"]]
+        self.assertEqual(names, ["螺旋 (cos, sin, θ)", "コサイン = 横", "サイン = 高さ", "円"])
+        for el in rec["elements"]:
+            self.assertRegex(el["color"], r"^#[0-9a-f]{6}$")
+            self.assertIn(el["width"], (3, 4))
+            self.assertTrue(all(len(p) == 3 for p in el["points"]))
+        pack = simulate_unit_circle_projection()
+        helix, floor, wall, ring = (el["points"] for el in helix_spatial_record(pack)["elements"])
+        self.assertEqual(helix, [list(p) for p in pack["helix"]])
+        self.assertEqual(len(helix), pack["samples"])
+        # Floor and wall are the helix's shadows: (cos, 0, θ) and (0, sin, θ).
+        self.assertEqual(floor, [[x, 0.0, z] for x, _, z in helix])
+        self.assertEqual(wall, [[0.0, y, z] for _, y, z in helix])
+        for start, end in zip(ring[0], ring[-1], strict=True):  # closed up to rounding of cos/sin(2π)
+            self.assertAlmostEqual(start, end)
+        for x, y, z in ring:
+            self.assertAlmostEqual(math.hypot(x, y), pack["radius"])
+            self.assertEqual(z, 0.0)
 
     def test_doc_report_roundtrip(self) -> None:
         res = observations()
@@ -98,14 +112,9 @@ class UnitCircleProjectionGuideTests(unittest.TestCase):
 
 
 class UnitCircleProjectionArtifactTests(unittest.TestCase):
-    def test_plotly_json_is_valid_when_present(self) -> None:
-        path = Path(__file__).resolve().parents[1] / "docs/unit-circle-projection-plotly.json"
-        if not path.is_file():
-            self.skipTest("plotly json not generated yet")
-        data = json.loads(path.read_text(encoding="utf-8"))
-        self.assertIn("data", data)
-        self.assertIn("layout", data)
-        self.assertEqual(data["makimono"]["browser_module"], "plotly")
+    def test_spatial_json_matches_record(self) -> None:
+        data = json.loads(SPATIAL_JSON.read_text(encoding="utf-8"))
+        self.assertEqual(data, json.loads(json.dumps(helix_figure_record(observations()))))
 
 
 if __name__ == "__main__":

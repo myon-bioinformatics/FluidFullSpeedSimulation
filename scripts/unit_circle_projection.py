@@ -9,7 +9,7 @@ from fluidlib.unit_circle_projection_guide import (
     UC_STEPS,
     independent_layout_compare,
     independent_spatial_panels,
-    plotly_timeline_payload,
+    helix_figure_record,
     residual_summary,
     theta_state_frames,
     uc_lesson_records,
@@ -19,7 +19,7 @@ from fluidlib.unit_circle_projection_sim import simulate_unit_circle_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/unit-circle-projection.md"
 RICH = DOC.with_name("unit-circle-projection-rich.md")
-PLOTLY_JSON = DOC.with_name("unit-circle-projection-plotly.json")
+SPATIAL_JSON = DOC.with_name("unit-circle-projection-spatial.json")
 
 
 def observations():
@@ -65,18 +65,17 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
     parts = [text, "## 静止投影（アニメーションなし）\n"]
     parts.append(
         "円・コサイン・サインは独立の `spatial`。段階は `card-board` と手送り `guide`。"
-        "3D 螺旋は Plotly 図形 JSON のみ（MAKIMONO `plotly` に渡す）。\n"
+        "3D 螺旋は DRAgoWing `spatial`（dims=3）の図形記録のみ。\n"
     )
     for title, records in blocks:
         parts.append(f"### {title}\n")
         parts.extend(fence(record) for record in records)
         parts.append("")
-    parts.append("### 3D タイムライン（MAKIMONO plotly）\n")
+    parts.append("### 3D タイムライン（DRAgoWing spatial）\n")
     parts.append(
-        "図形ペイロードは `docs/unit-circle-projection-plotly.json`。"
-        "ブラウザでは巻物の `plotly` を build して `newPlot` に渡す。\n"
+        "図形記録は `docs/unit-circle-projection-spatial.json`（`dragowing-figure` の `{kind, args}`）。"
+        "描画は DRAgoWing の `spatial_figure(dims=3)` と Plotly ホストが担う。\n"
     )
-    parts.append("```json\n" + json.dumps(plotly_timeline_payload(res)["makimono"], ensure_ascii=False, indent=2) + "\n```\n")
     return "\n".join(parts).rstrip() + "\n"
 
 
@@ -91,7 +90,7 @@ def template() -> str:
 独立して描き分ける。θ を第 3 軸に伸ばすと螺旋になり、床と壁への影がそれぞれ cos / sin。
 
 数学恒等式の正本は [Aoi `research/euler-formula`](https://github.com/myon-bioinformatics/Aoi/tree/main/research/euler-formula)（E1–E5）。
-物理閉形式は置かない。FFSS は離散標本の受入と静止投影、および 3D 用 Plotly 図形 JSON。
+物理閉形式は置かない。FFSS は離散標本の受入と静止投影、および 3D 用 DRAgoWing 図形記録。
 
 ## 数値受け入れ
 
@@ -115,17 +114,17 @@ def template() -> str:
 
 [計算コード](../fluidlib/unit_circle_projection_sim.py)
 
-## 3D タイムライン（巻物 plotly）
+## 3D タイムライン（DRAgoWing spatial）
 
-自作の 3D タイムラインエンジンは置かない。図形は Plotly schema の `scatter3d` で出し、
-[MAKIMONO の登録モジュール `plotly`](https://github.com/myon-bioinformatics/MAKIMONO/blob/main/docs/browser-modules.md) に渡す。
+自作の 3D タイムラインエンジンは置かない。図形は [DRAgoWing の `spatial_figure`](https://github.com/myon-bioinformatics/DRAgoWing#3d-空間図で複数の軌跡を同時に追う)
+の引数（`dims=3`、名前・色・太さ付き polyline、箱の比 x:y:z = 1:1:1.6）として出し、描画は DRAgoWing に任せる。
 
 ```sh
-# MAKIMONO 側で plotly を build したうえで newPlot(root, data, layout)
-python -m scripts.unit_circle_projection --plotly-json
+# DRAgoWing 側で figure_fence_spec(記録) → Plotly ホストへ
+python -m scripts.unit_circle_projection --spatial-json
 ```
 
-生成物: [unit-circle-projection-plotly.json](unit-circle-projection-plotly.json)
+生成物: [unit-circle-projection-spatial.json](unit-circle-projection-spatial.json)
 
 ## 再現手順
 
@@ -147,13 +146,13 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
     mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
     mode.add_argument("--write", action="store_true", help="Write docs/unit-circle-projection.md")
-    mode.add_argument("--plotly-json", action="store_true", help="Write docs/unit-circle-projection-plotly.json only")
+    mode.add_argument("--spatial-json", action="store_true", help="Write docs/unit-circle-projection-spatial.json only")
     args = parser.parse_args(argv)
     res = observations()
-    figure = plotly_timeline_payload(res)
-    if args.plotly_json:
-        PLOTLY_JSON.write_text(json.dumps(figure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"wrote {PLOTLY_JSON}")
+    figure = helix_figure_record(res)
+    if args.spatial_json:
+        SPATIAL_JSON.write_text(json.dumps(figure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {SPATIAL_JSON}")
         return 0
     source = DOC.read_text(encoding="utf-8") if DOC.is_file() else template()
     if args.init or not DOC.exists():
@@ -170,9 +169,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     text = report(source, res)
     DOC.write_text(text, encoding="utf-8")
-    PLOTLY_JSON.write_text(json.dumps(figure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    SPATIAL_JSON.write_text(json.dumps(figure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {DOC}")
-    print(f"wrote {PLOTLY_JSON}")
+    print(f"wrote {SPATIAL_JSON}")
     _ = residual_summary(res)
     return 0
 

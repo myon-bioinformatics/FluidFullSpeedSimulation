@@ -156,7 +156,7 @@
               "blocks": [
                 {
                   "type": "text",
-                  "text": "単位円・コサイン（横）・サイン（高さ）を独立描写。θ を第3軸にした螺旋は Plotly 図形 JSON として出し、描画は MAKIMONO 登録の plotly に任せる。"
+                  "text": "単位円・コサイン（横）・サイン（高さ）を独立描写。θ を第3軸にした螺旋は DRAgoWing spatial（dims=3、箱の比 1:1:1.6）の図形記録として出し、描画は DRAgoWing に任せる。"
                 },
                 {
                   "type": "text",
@@ -187,7 +187,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "数学命題は Aoi、Euler / 運動エネルギー閉形式は SSIS。自作 WebGL や再生ループは置かない。3D は Plotly 図形 JSON。theme: auto。"
+                  "text": "数学命題は Aoi、Euler / 運動エネルギー閉形式は SSIS。自作 WebGL や再生ループは置かない。3D は DRAgoWing spatial の図形記録。theme: auto。"
                 },
                 {
                   "type": "links",
