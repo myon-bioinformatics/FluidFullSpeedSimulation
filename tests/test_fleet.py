@@ -238,7 +238,7 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
                     self.assertEqual(result, 1 if returncode is None else returncode)
                     run.assert_called_once()
                     self.assertEqual(run.call_args.args[0].argv, cli.uv_python_command(
-                        version, "-m", "pytest", "-q", "tests/test_cli.py",
+                        version, "-m", "pytest", "-q", "-n", "auto", "--dist", "loadfile", "tests/test_cli.py",
                         f"--junitxml={report}", locked=True).argv)
                     self.assertEqual(run.call_args.kwargs, {"cwd": ROOT, "capture": False})
             with patch.object(cli, "run_command", return_value=cli.CommandResult(
