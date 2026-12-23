@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     junit_path.parent.mkdir(parents=True, exist_ok=True)
     # 🧵 pytest-xdist: whole files per worker (class fixtures such as test_experiments' run-all stay shared).
     result = cli_args.run_command(
-        cli_args.uv_python_command(version, "-m", "pytest", "-q", "-n", "auto", "--dist", "loadfile", "--durations=25", *targets,
+        cli_args.uv_python_command(version, "-m", "pytest", "-q", "-n", "auto", "--dist", "loadfile", *targets,
                                    f"--junitxml={args.junitxml}", locked=True),
         cwd=ROOT,
         capture=False,
