@@ -11,9 +11,6 @@ rewind animation. Standard library only.
 from __future__ import annotations
 
 import math
-import sys
-import types
-from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +22,7 @@ from .simulation_inputs import (
     validate_positive_int,
 )
 from .spring_launch_verlet import simulate_spring_launch
+from .ssis_fresnel_afir_bind import bind_ssis_submodule
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR_PATH = ROOT / "vendor/ssis_belt_launcher_reference.py"
@@ -43,85 +41,12 @@ CLAIMED_INFINITE_EXTRA = 8
 JAM_FEED_ANGLE_DEG = 55.0
 
 
-def _finite_ssis(value, name, *, positive=False, nonnegative=False):
-    """Same contract as ``ssislib.vacuum_validation._finite`` (import wiring)."""
-    if type(value) not in (int, float) or not math.isfinite(value):
-        raise ValueError(f"{name} must be a finite number")
-    if positive and value <= 0 or nonnegative and value < 0:
-        raise ValueError(f"{name} is out of range")
-    return float(value)
-
-
-def _quadratic_largest_nonneg_root(a: float, b: float, c: float) -> float:
-    """Same identity as ``ssislib.math_primitives.quadratic_largest_nonneg_root``."""
-    a = _finite_ssis(a, "a", positive=True)
-    b = _finite_ssis(b, "b")
-    c = _finite_ssis(c, "c")
-    if c > 0.0:
-        raise ValueError("c must be <= 0")
-    if c == 0.0:
-        return max(0.0, -b / a)
-    disc = math.sqrt(max(0.0, b * b - 4.0 * a * c))
-    if b >= 0.0:
-        return (-2.0 * c) / (b + disc)
-    return (-b + disc) / (2.0 * a)
-
-
-def _load_vendor_as(module_name: str, path: Path):
-    existing = sys.modules.get(module_name)
-    if existing is not None:
-        origin = getattr(existing, "__file__", None)
-        if origin is not None and Path(origin).resolve() == path.resolve():
-            return existing
-    spec = spec_from_file_location(module_name, path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"cannot load vendor: {path}")
-    module = module_from_spec(spec)
-    sys.modules[module_name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-def _bind_ssis_package_imports() -> None:
-    """Expose flat vendor files under the ``ssislib.*`` names the SSIS source imports.
-
-    The vendored ``belt_launcher_reference.py`` blob is byte-identical to SSIS
-    and still says ``from ssislib.spring_launch_reference …`` /
-    ``from ssislib.vacuum_validation import _finite``. Spring launch itself
-    imports ``quadratic_largest_nonneg_root``. Flat FFSS vendors are not a
-    package tree, so register those names before ``load_vendored``.
-    """
-    if "ssislib" not in sys.modules:
-        pkg = types.ModuleType("ssislib")
-        pkg.__path__ = []  # type: ignore[attr-defined]
-        sys.modules["ssislib"] = pkg
-
-    vv_name = "ssislib.vacuum_validation"
-    if vv_name not in sys.modules:
-        vv = types.ModuleType(vv_name)
-        vv._finite = _finite_ssis  # type: ignore[attr-defined]
-        sys.modules[vv_name] = vv
-
-    mp_name = "ssislib.math_primitives"
-    if mp_name not in sys.modules:
-        mp = types.ModuleType(mp_name)
-        mp.quadratic_largest_nonneg_root = (  # type: ignore[attr-defined]
-            _quadratic_largest_nonneg_root
-        )
-        sys.modules[mp_name] = mp
-
-    spring_name = "ssislib.spring_launch_reference"
-    if spring_name not in sys.modules:
-        existing = sys.modules.get("ffss_ssis_spring_launch")
-        if existing is not None:
-            sys.modules[spring_name] = existing
-        else:
-            module = _load_vendor_as(spring_name, SPRING_VENDOR_PATH)
-            sys.modules["ffss_ssis_spring_launch"] = module
-
-
 def _ssis():
-    _bind_ssis_package_imports()
+    bind_ssis_submodule(
+        "spring_launch_reference",
+        SPRING_VENDOR_PATH,
+        alias="ffss_ssis_spring_launch",
+    )
     return load_cli_args().load_vendored(
         "ffss_ssis_belt_launcher",
         VENDOR_PATH,

@@ -11,8 +11,6 @@ no animation.
 from __future__ import annotations
 
 import math
-import sys
-import types
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +22,7 @@ from .simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
+from .ssis_fresnel_afir_bind import bind_ssis_submodule
 
 ROOT = Path(__file__).resolve().parents[1]
 TENNIS_VENDOR_PATH = ROOT / "vendor/ssis_tennis_racket_reference.py"
@@ -45,43 +44,12 @@ AXIS_MAP = {
 }
 
 
-def _finite_ssis(value, name, *, positive=False, nonnegative=False):
-    """Same contract as ``ssislib.vacuum_validation._finite`` (import wiring)."""
-    if type(value) not in (int, float) or not math.isfinite(value):
-        raise ValueError(f"{name} must be a finite number")
-    if positive and value <= 0 or nonnegative and value < 0:
-        raise ValueError(f"{name} is out of range")
-    return float(value)
-
-
-def _bind_ssis_package_imports() -> None:
-    """Expose flat vendor files under the ``ssislib.*`` names the SSIS source imports."""
-    if "ssislib" not in sys.modules:
-        pkg = types.ModuleType("ssislib")
-        pkg.__path__ = []  # type: ignore[attr-defined]
-        sys.modules["ssislib"] = pkg
-
-    vv_name = "ssislib.vacuum_validation"
-    if vv_name not in sys.modules:
-        vv = types.ModuleType(vv_name)
-        vv._finite = _finite_ssis  # type: ignore[attr-defined]
-        sys.modules[vv_name] = vv
-
-    rigid_name = "ssislib.rigid_body_6dof_reference"
-    if rigid_name not in sys.modules:
-        existing = sys.modules.get("ffss_ssis_rigid_body_6dof")
-        if existing is not None:
-            sys.modules[rigid_name] = existing
-        else:
-            module = load_cli_args().load_vendored(
-                "ffss_ssis_rigid_body_6dof",
-                RIGID_VENDOR_PATH,
-            )
-            sys.modules[rigid_name] = module
-
-
 def _ssis():
-    _bind_ssis_package_imports()
+    bind_ssis_submodule(
+        "rigid_body_6dof_reference",
+        RIGID_VENDOR_PATH,
+        alias="ffss_ssis_rigid_body_6dof",
+    )
     return load_cli_args().load_vendored(
         "ffss_ssis_tennis_racket",
         TENNIS_VENDOR_PATH,

@@ -10,9 +10,6 @@ is coupled LC RK4 and is not this demo. Standard library only; no animation.
 from __future__ import annotations
 
 import math
-import sys
-import types
-from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +20,7 @@ from .simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
+from .ssis_fresnel_afir_bind import bind_ssis_submodule
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR_PATH = ROOT / "vendor/ssis_faraday_induction_reference.py"
@@ -48,52 +46,12 @@ DISPLAY_FLUX_TOL = 0.01
 DISPLAY_GENERATOR_TOL = 0.01
 
 
-def _finite_ssis(value, name, *, positive=False, nonnegative=False):
-    """Same contract as ``ssislib.vacuum_validation._finite`` (import wiring)."""
-    if type(value) not in (int, float) or not math.isfinite(value):
-        raise ValueError(f"{name} must be a finite number")
-    if positive and value <= 0 or nonnegative and value < 0:
-        raise ValueError(f"{name} is out of range")
-    return float(value)
-
-
-def _bind_ssis_package_imports() -> None:
-    """Expose flat vendor files under the ``ssislib.*`` names the SSIS source imports.
-
-    The vendored Faraday blob is byte-identical to SSIS and still says
-    ``from ssislib.maxwell_vacuum_reference import MU_0`` /
-    ``from ssislib.vacuum_validation import _finite``. Flat FFSS vendors are
-    not a package tree, so register those names before ``load_vendored``.
-    The full ``vacuum_validation`` force-field module is not a Faraday closed
-    form; only the ``_finite`` contract is bound, matching other SSIS vendors.
-    """
-    if "ssislib" not in sys.modules:
-        pkg = types.ModuleType("ssislib")
-        pkg.__path__ = []  # type: ignore[attr-defined]
-        sys.modules["ssislib"] = pkg
-
-    maxwell_name = "ssislib.maxwell_vacuum_reference"
-    if maxwell_name not in sys.modules:
-        existing = sys.modules.get("ffss_ssis_maxwell_vacuum")
-        if existing is not None:
-            sys.modules[maxwell_name] = existing
-        else:
-            spec = spec_from_file_location(maxwell_name, MAXWELL_VENDOR_PATH)
-            if spec is None or spec.loader is None:
-                raise ImportError(f"cannot load Maxwell vendor: {MAXWELL_VENDOR_PATH}")
-            module = module_from_spec(spec)
-            sys.modules[maxwell_name] = module
-            spec.loader.exec_module(module)
-
-    vv_name = "ssislib.vacuum_validation"
-    if vv_name not in sys.modules:
-        vv = types.ModuleType(vv_name)
-        vv._finite = _finite_ssis  # type: ignore[attr-defined]
-        sys.modules[vv_name] = vv
-
-
 def _ssis():
-    _bind_ssis_package_imports()
+    bind_ssis_submodule(
+        "maxwell_vacuum_reference",
+        MAXWELL_VENDOR_PATH,
+        alias="ffss_ssis_maxwell_vacuum",
+    )
     return load_cli_args().load_vendored(
         "ffss_ssis_faraday_induction",
         VENDOR_PATH,

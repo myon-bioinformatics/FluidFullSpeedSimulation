@@ -89,11 +89,25 @@ def bind_ssis_package_imports() -> None:
         _load_flat(chain_name, FALLING_CHAIN_PATH)
 
     math_name = "ssislib.math_primitives"
-    existing_math = sys.modules.get(math_name)
-    # Other stills may register a stub with only one helper.
-    if existing_math is None or not hasattr(existing_math, "from_polar"):
-        sys.modules.pop(math_name, None)
+    if math_name not in sys.modules:
         _load_flat(math_name, MATH_PRIMITIVES_PATH)
+
+
+def bind_ssis_submodule(subname: str, path: Path, *, alias: str | None = None):
+    """Expose one flat SSIS vendor under ``ssislib.<subname>`` (reusing ``alias`` if already loaded)."""
+    bind_ssis_package_imports()
+    full = f"ssislib.{subname}"
+    existing = sys.modules.get(full)
+    if existing is not None:
+        return existing
+    if alias is not None and alias in sys.modules:
+        module = sys.modules[alias]
+        sys.modules[full] = module
+        return module
+    module = _load_flat(full, path)
+    if alias is not None:
+        sys.modules[alias] = module
+    return module
 
 
 def load_fresnel_reference():
@@ -176,12 +190,6 @@ def load_heat_diffusion_reference():
 
 def load_joint_step_reference():
     bind_ssis_package_imports()
-    # joint_step_reference imports damped_second_order_state from math_primitives.
-    math_name = "ssislib.math_primitives"
-    existing = sys.modules.get(math_name)
-    if existing is None or not hasattr(existing, "damped_second_order_state"):
-        sys.modules.pop(math_name, None)
-        _load_flat(math_name, MATH_PRIMITIVES_PATH)
     return load_cli_args().load_vendored(
         "ffss_ssis_joint_step", JOINT_PATH)
 
@@ -209,10 +217,7 @@ def load_flux_quantum_reference():
 
 
 def load_schwarzschild_ray_reference():
-    bind_ssis_package_imports()
-    einstein_name = "ssislib.einstein_gr_reference"
-    if einstein_name not in sys.modules:
-        _load_flat(einstein_name, EINSTEIN_PATH)
+    bind_ssis_submodule("einstein_gr_reference", EINSTEIN_PATH)
     return load_cli_args().load_vendored("ffss_ssis_schwarzschild_ray", RAY_PATH)
 
 
