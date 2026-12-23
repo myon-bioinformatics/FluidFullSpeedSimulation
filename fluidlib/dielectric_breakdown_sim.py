@@ -52,13 +52,19 @@ def solve_potential(
     """Jacobi solve of ``∇²φ = 0`` with Neumann side walls.
 
     Row 0 is the ground. Row ``ny - 1`` is the cloud. Channel cells, if any,
-    stay at the cloud potential.
+    stay at the cloud potential. The physical domain is square, so horizontal
+    and vertical spacings differ when nx != ny.
     """
     nx, ny = _grid_shape(nx, ny)
     ground = validate_finite(phi_ground, "phi_ground")
     cloud = validate_finite(phi_cloud, "phi_cloud")
     iterations = validate_positive_int(iterations, "iterations")
     held = set(channel or ())
+    # The field uses dx = height / (nx - 1) and dy = height / (ny - 1).
+    # Height cancels in the normalized Jacobi coefficients.
+    wx = (nx - 1) ** 2
+    wy = (ny - 1) ** 2
+    denominator = 2 * (wx + wy)
     phi = [[ground + (cloud - ground) * y / (ny - 1) for _x in range(nx)] for y in range(ny)]
     for _ in range(iterations):
         nxt = [row[:] for row in phi]
@@ -69,7 +75,7 @@ def solve_potential(
                     continue
                 left = phi[y][x + 1] if x == 0 else phi[y][x - 1]
                 right = phi[y][x - 1] if x == nx - 1 else phi[y][x + 1]
-                nxt[y][x] = 0.25 * (left + right + phi[y - 1][x] + phi[y + 1][x])
+                nxt[y][x] = (wx * (left + right) + wy * (phi[y - 1][x] + phi[y + 1][x])) / denominator
         for x in range(nx):
             nxt[0][x] = ground
             nxt[ny - 1][x] = cloud

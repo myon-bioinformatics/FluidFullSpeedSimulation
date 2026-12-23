@@ -15,7 +15,7 @@ dependencies = []
 ffss = "ffss:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pytest-xdist>=3.8"]  # 🧵 CI spreads the suite over the runner's cores (ci/run_tests.py)
 
 [tool.uv]
 package = false
