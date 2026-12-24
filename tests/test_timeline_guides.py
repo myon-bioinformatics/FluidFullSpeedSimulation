@@ -74,10 +74,10 @@ class TimelineGuideTests(unittest.TestCase):
         self.assertEqual(records[5], blocks["cell-catalog"][1][0])
         self.assertEqual(records[6], blocks["cell-compare"][1][0])
 
-    @unittest.skipUnless(find_spec("toon_format") and find_spec("draglib"), "publication checkouts")
+    @unittest.skipUnless(find_spec("toon_format") and find_spec("dragolib"), "publication checkouts")
     def test_published_figures(self):
         import toon_format
-        from draglib.gif import chain_gif_bytes, series_gif_bytes
+        from dragolib.gif import chain_gif_bytes, series_gif_bytes
 
         chain, cases = observations()
         blocks, chart = sections(chain, cases)

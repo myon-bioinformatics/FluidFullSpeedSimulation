@@ -160,7 +160,7 @@ if __name__ == "__main__":
     area_leads = None
     if args.publish:
         import toon_format as toon
-        from draglib.gif import chain_gif_bytes, series_gif_bytes
+        from dragolib.gif import chain_gif_bytes, series_gif_bytes
 
         DOC.with_name("chain-return.gif").write_bytes(chain_gif_bytes(chain, delay_cs=18))
         DOC.with_name("cell-transfer.gif").write_bytes(series_gif_bytes(
