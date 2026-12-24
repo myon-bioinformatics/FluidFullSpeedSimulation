@@ -347,7 +347,7 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 - 🟦 1 段 = 縦いっぱい / 16。縦いっぱいは走らせた中の最大（樋は全区間で共通、水槽はそれぞれ）。いちばん上の段は明るい色（水面）。💴 は中央銀行を除く槽、🪙 ⛏️ は全槽で縦いっぱいを揃えてあるので、その範囲内で列をまたいで量を比べられる。💴 の中央銀行は別スケールで、他の槽と高さを比較できない。🫀 は槽ごと（脳 52.5 mL も静脈 3.2 L も、満ちれば縦いっぱい）。🪨 🌀 は出口 4 つ（送電・所内・煙突・海）を揃え、燃料と段は槽ごと。❄️ は 電気・外気・部屋 を揃える。🧠 はくも膜下腔 2 つを揃え、脳室は槽ごと。💧 ♨️ は比エンタルピーをいちばん熱い槽の値で揃える。📉 🌅 は 🪨 と同じ。🌡️ は 2 つとも動いているときの温度（外気 + 575 K）を縦いっぱいにする。🫧 は 💧 と同じ。🏠 は 2 部屋とも 20 °C を縦いっぱいにする
 - 🟨 は運ばれる物（🍜）、灰色の帯は遅れのある管、下の帯は時刻（最初 → 最後）。色は Ironmate の色 ID と派生規則
 - 🕰️ 時空図: 1 行 = 1 時刻（下へ進む）、濃さ = 水深の段（空 → 流体の shadow を 16 段）。同じ組の列は継ぎ目なしの面。斜めの境目・線が遅れと速さ、縦にまっすぐな線は溜まって待っている所。`draw 🎋 --view kymo` で 1 場面だけ（GIF + PNG + 🧾）
-- 🖼️ 描き分け: 🌊 ここは流量・流体が時間で動く GIF まで。サンキー図・T–Q 線図・トルネード図のような静止の図は [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing) が `--jsonl` の 📒 記録から描く（SVG は親の [`plotly_min`](https://github.com/myon-bioinformatics/myon-bioinformatics/blob/main/docs/plotly-min.md)）
+- 🖼️ 描き分け: 🌊 ここは流量・流体が時間で動く GIF まで。サンキー図・T–Q 線図・トルネード図のような静止の図は [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing) が `--jsonl` の 📒 記録から描く（SVG は DRAgoWing の [`static_svg`](https://github.com/myon-bioinformatics/DRAgoWing/blob/main/docs/static-svg.md)、Chrome なし）
 - 🔁 作り直す: `uv run python ffss.py demos`（`docs/demos/` の GIF と `demos.json` に bytes・sha256）。`demos --check` は書かずにバイト単位で比べ、違えば終了コード 1（CI で確かめる）。`--only 🏛️ D03` で一部だけ
 - 🖼️ 1 場面だけ好きな引数で: `draw 🥢 --view files --frames 60 --rows 24 --fill 🟥`（GIF + PNG + 🧾 受領記録 JSON）
 

@@ -102,7 +102,7 @@ PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.gait_center
 python -m unittest discover -s tests -p 'test_gait_center_report.py'
 ```
 
-GIFの描画は [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing/blob/20d7f11515c198ca9826f13eb6a6773da202de22/draglib/gait.py) が担当する。GIFも作り直す場合のみ、隣に同リポジトリを置き、Pillow と日本語フォントを使う。掲載版は Pillow 13.0.0 と Noto Sans CJK で生成した。環境に合わせてフォントのパスを指定する。
+GIFの描画は [DRAgoWing](https://github.com/myon-bioinformatics/DRAgoWing/blob/bf94e12d67bb5c53d21285b0cee531e462d0f2f0/dragolib/gait.py) が担当する。GIFも作り直す場合のみ、隣に同リポジトリを置き、Pillow と日本語フォントを使う。掲載版は Pillow 13.0.0 と Noto Sans CJK で生成した。環境に合わせてフォントのパスを指定する。
 
 ```sh
 PYTHONPATH=../DRAgoWing:../myon-bioinformatics.github.io/vendor python -m scripts.gait_center --font /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc

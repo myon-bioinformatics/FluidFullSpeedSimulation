@@ -79,7 +79,7 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if args.font:
         from PIL import Image, ImageDraw, ImageFont
-        from draglib.gait import gait_comparison_gif
+        from dragolib.gait import gait_comparison_gif
 
         DOC.with_suffix(".gif").write_bytes(gait_comparison_gif(
             data, args.font, image_modules=(Image, ImageDraw, ImageFont)))
