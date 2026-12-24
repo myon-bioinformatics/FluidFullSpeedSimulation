@@ -8,19 +8,7 @@ from __future__ import annotations
 
 import math
 
-
-def _finite(value: object, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if type(value) not in (int, float):
-        raise ValueError(f"{name} must be a finite real number")
-    try:
-        out = float(value)
-    except OverflowError as error:
-        raise ValueError(f"{name} must be a finite real number") from error
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be a finite real number")
-    if (positive and out <= 0.0) or (nonnegative and out < 0.0):
-        raise ValueError(f"{name} is out of range")
-    return out
+from .simulation_inputs import validate_finite
 
 
 def simulate_spring_launch(
@@ -42,15 +30,15 @@ def simulate_spring_launch(
     time steps outside the spring oscillator's stability interval. A stable
     step may still be too coarse to resolve release; reduce dt in that case.
     """
-    angle = _finite(theta_deg, "theta_deg", positive=True)
+    angle = validate_finite(theta_deg, "theta_deg", positive=True)
     if angle >= 90.0:
         raise ValueError("theta_deg must be strictly between 0 and 90")
-    mass = _finite(mass_kg, "mass_kg", positive=True)
-    k = _finite(spring_k, "spring_k", positive=True)
-    d = _finite(compression_m, "compression_m", positive=True)
-    l0 = _finite(natural_length_m, "natural_length_m", nonnegative=True)
-    g = _finite(gravity, "gravity", positive=True)
-    step_dt = _finite(dt, "dt", positive=True)
+    mass = validate_finite(mass_kg, "mass_kg", positive=True)
+    k = validate_finite(spring_k, "spring_k", positive=True)
+    d = validate_finite(compression_m, "compression_m", positive=True)
+    l0 = validate_finite(natural_length_m, "natural_length_m", nonnegative=True)
+    g = validate_finite(gravity, "gravity", positive=True)
+    step_dt = validate_finite(dt, "dt", positive=True)
     if type(sample_stride) is not int or sample_stride <= 0:
         raise ValueError("sample_stride must be a positive integer")
 

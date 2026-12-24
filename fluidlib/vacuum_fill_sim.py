@@ -7,14 +7,9 @@ tracking tank temperature T(t) = U(t) / (C_v * n(t)) and enthalpy conservation.
 
 from __future__ import annotations
 
-import math
 from typing import Any, Dict
 
-
-def _finite_pos(value: Any, name: str) -> float:
-    if type(value) not in (int, float) or not math.isfinite(float(value)) or float(value) <= 0.0:
-        raise ValueError(f"{name} must be a finite positive number")
-    return float(value)
+from .simulation_inputs import validate_finite
 
 
 def simulate_vacuum_fill(
@@ -26,12 +21,12 @@ def simulate_vacuum_fill(
     steps: int = 120,
 ) -> Dict[str, Any]:
     """Simulate unsteady filling of a unit-volume evacuated adiabatic tank."""
-    t_in = _finite_pos(temp_in_k, "temp_in_k")
-    gam = _finite_pos(gamma, "gamma")
+    t_in = validate_finite(temp_in_k, "temp_in_k", positive=True)
+    gam = validate_finite(gamma, "gamma", positive=True)
     if gam <= 1.0:
         raise ValueError("gamma must be strictly greater than 1.0")
-    tau = _finite_pos(tau_s, "tau_s")
-    dt = _finite_pos(dt_s, "dt_s")
+    tau = validate_finite(tau_s, "tau_s", positive=True)
+    dt = validate_finite(dt_s, "dt_s", positive=True)
     if type(steps) is not int or steps < 1:
         raise ValueError("steps must be a positive integer")
 

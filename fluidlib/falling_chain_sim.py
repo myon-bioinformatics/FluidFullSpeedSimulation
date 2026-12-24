@@ -10,11 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict
 
-
-def _finite_pos(value: Any, name: str) -> float:
-    if type(value) not in (int, float) or not math.isfinite(float(value)) or float(value) <= 0.0:
-        raise ValueError(f"{name} must be a finite positive number")
-    return float(value)
+from .simulation_inputs import validate_finite
 
 
 def simulate_falling_chain(
@@ -25,9 +21,9 @@ def simulate_falling_chain(
     steps: int = 2000,
 ) -> Dict[str, Any]:
     """Integrate falling-chain scale force over ``steps`` uniform time intervals."""
-    m = _finite_pos(mass_kg, "mass_kg")
-    length = _finite_pos(length_m, "length_m")
-    g = _finite_pos(gravity, "gravity")
+    m = validate_finite(mass_kg, "mass_kg", positive=True)
+    length = validate_finite(length_m, "length_m", positive=True)
+    g = validate_finite(gravity, "gravity", positive=True)
     if type(steps) is not int or steps < 10:
         raise ValueError("steps must be an integer >= 10")
 

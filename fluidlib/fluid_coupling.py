@@ -12,14 +12,9 @@ No rigid-body kinematics, 3D geometry or animation engine lives here.
 from __future__ import annotations
 
 from fluidlib.ion_transport import transfer_packets
+from .simulation_inputs import validate_nonnegative_int
 
 MODES = ("empty", "filled", "locked", "magnetic")
-
-
-def _count(value, name):
-    if type(value) is not int or value < 0:
-        raise ValueError(f"{name} must be a nonnegative integer")
-    return value
 
 
 def simulate_fluid_coupling(
@@ -45,12 +40,12 @@ def simulate_fluid_coupling(
         raise ValueError(f"unknown mode: {mode!r}")
     if type(steps) is not int or steps < 1:
         raise ValueError("steps must be a positive integer")
-    initial_drive = _count(initial_drive, "initial_drive")
-    chamber_capacity = _count(chamber_capacity, "chamber_capacity")
-    pump_rate = _count(pump_rate, "pump_rate")
-    turbine_rate = _count(turbine_rate, "turbine_rate")
-    load_rate = _count(load_rate, "load_rate")
-    soft_rate = _count(soft_rate, "soft_rate")
+    initial_drive = validate_nonnegative_int(initial_drive, "initial_drive")
+    chamber_capacity = validate_nonnegative_int(chamber_capacity, "chamber_capacity")
+    pump_rate = validate_nonnegative_int(pump_rate, "pump_rate")
+    turbine_rate = validate_nonnegative_int(turbine_rate, "turbine_rate")
+    load_rate = validate_nonnegative_int(load_rate, "load_rate")
+    soft_rate = validate_nonnegative_int(soft_rate, "soft_rate")
     if mode == "filled" and chamber_capacity < 1:
         raise ValueError("chamber_capacity must be a positive integer for filled mode")
 

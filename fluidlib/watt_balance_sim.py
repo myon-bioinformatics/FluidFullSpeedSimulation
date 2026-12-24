@@ -10,11 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict
 
-
-def _finite_pos(value: Any, name: str) -> float:
-    if type(value) not in (int, float) or not math.isfinite(float(value)) or float(value) <= 0.0:
-        raise ValueError(f"{name} must be a finite positive number")
-    return float(value)
+from .simulation_inputs import validate_finite
 
 
 def simulate_watt_balance_sweep(
@@ -27,11 +23,11 @@ def simulate_watt_balance_sweep(
     gravity: float = 9.80665,
 ) -> Dict[str, Any]:
     """Integrate a smooth sinusoidal velocity sweep v(t) = v_peak * sin^2(pi*t/T)."""
-    m = _finite_pos(mass_kg, "mass_kg")
-    bl = _finite_pos(bl_factor, "bl_factor")
-    vp = _finite_pos(v_peak_mps, "v_peak_mps")
-    dur = _finite_pos(duration_s, "duration_s")
-    g = _finite_pos(gravity, "gravity")
+    m = validate_finite(mass_kg, "mass_kg", positive=True)
+    bl = validate_finite(bl_factor, "bl_factor", positive=True)
+    vp = validate_finite(v_peak_mps, "v_peak_mps", positive=True)
+    dur = validate_finite(duration_s, "duration_s", positive=True)
+    g = validate_finite(gravity, "gravity", positive=True)
     if type(steps) is not int or steps < 2:
         raise ValueError("steps must be an integer >= 2")
 
