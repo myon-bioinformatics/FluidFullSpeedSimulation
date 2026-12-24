@@ -9,6 +9,8 @@ SciSeqInfSuites. The quarter-turn identity lives in Aoi.
 
 from __future__ import annotations
 
+import json
+
 from fluidlib.simulation_inputs import validate_positive_int
 
 
@@ -60,3 +62,22 @@ def type_text(text: str = "TEAM", *, columns: int = 8, magazine: int = 8) -> dic
         "advance_ok": len(letters) == frames[-1]["column"],
         "frames": frames,
     }
+
+
+def validate_typewriter_result(result: dict) -> None:
+    """Reject a damaged v1 record, including a forged success flag or missing middle state.
+
+    The feed is deterministic: replay its small discrete input through its
+    owner, then compare the whole JSON record (not Python's bool/int equality).
+    Do not repair the supplied record or invent missing observations.
+    """
+    if not isinstance(result, dict) or not isinstance(result.get("frames"), list) or not isinstance(result.get("board"), list):
+        raise ValueError("typewriter result must contain its complete board and frames")
+    try:
+        expected = type_text(result["text"], columns=result["columns"], magazine=result["magazine_start"])
+        actual = json.dumps(result, sort_keys=True, allow_nan=False)
+        canonical = json.dumps(expected, sort_keys=True, allow_nan=False)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("invalid typewriter result") from exc
+    if actual != canonical:
+        raise ValueError("typewriter result differs from the discrete feed")
