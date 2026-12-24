@@ -6,11 +6,7 @@ model or transport scheduler is supplied here. SSIS owns analytic chemistry
 and the independent element/charge-balance check of reaction declarations.
 """
 
-
-def _count(value, name):
-    if type(value) is not int or value < 0:
-        raise ValueError(f"{name} must be a nonnegative integer")
-    return value
+from .simulation_inputs import validate_nonnegative_int
 
 
 def reaction_step(inventory, stoichiometry, max_extent):
@@ -21,7 +17,7 @@ def reaction_step(inventory, stoichiometry, max_extent):
     Validate all participants before changing any inventory. The caller owns
     chemical balance and the requested step limit; no kinetics are inferred.
     """
-    limit = _count(max_extent, "max_extent")
+    limit = validate_nonnegative_int(max_extent, "max_extent")
     if not isinstance(inventory, dict) or not isinstance(stoichiometry, dict) or not stoichiometry:
         raise ValueError("expected inventory and nonempty stoichiometry mappings")
     if any(type(name) is not str or not name.strip() or type(nu) is not int or nu == 0
@@ -33,7 +29,7 @@ def reaction_step(inventory, stoichiometry, max_extent):
     for name in stoichiometry:
         if name not in inventory:
             raise ValueError(f"missing inventory: {name}")
-        before[name] = _count(inventory[name], name)
+        before[name] = validate_nonnegative_int(inventory[name], name)
     extent = min(limit, *(before[name] // -nu for name, nu in stoichiometry.items() if nu < 0))
     for name, nu in stoichiometry.items():
         inventory[name] = before[name] + nu * extent
@@ -59,5 +55,5 @@ def packet_charge(inventory, charge_numbers):
     for name, z in charge_numbers.items():
         if type(name) is not str or not name.strip() or type(z) is not int or name not in inventory:
             raise ValueError(f"invalid charge species: {name}")
-        total += _count(inventory[name], name) * z
+        total += validate_nonnegative_int(inventory[name], name) * z
     return total

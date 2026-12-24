@@ -9,19 +9,7 @@ from __future__ import annotations
 
 import math
 
-
-def _finite(value: object, name: str, *, positive: bool = False, nonnegative: bool = False) -> float:
-    if type(value) not in (int, float):
-        raise ValueError(f"{name} must be a finite real number")
-    try:
-        out = float(value)
-    except OverflowError as error:
-        raise ValueError(f"{name} must be a finite real number") from error
-    if not math.isfinite(out):
-        raise ValueError(f"{name} must be a finite real number")
-    if (positive and out <= 0.0) or (nonnegative and out < 0.0):
-        raise ValueError(f"{name} is out of range")
-    return out
+from .simulation_inputs import validate_finite
 
 
 def simulate_loop(
@@ -39,11 +27,11 @@ def simulate_loop(
     0.05 in oscillator-scaled time, and budgets above one million steps.
     Event locations are numerical estimates; refine dt near critical speeds.
     """
-    v0 = _finite(v_launch_mps, "v_launch_mps", positive=True)
-    r = _finite(radius_m, "radius_m", positive=True)
-    g = _finite(gravity, "gravity", positive=True)
-    step_dt = _finite(dt, "dt", positive=True)
-    t_limit = _finite(max_time_s, "max_time_s", positive=True)
+    v0 = validate_finite(v_launch_mps, "v_launch_mps", positive=True)
+    r = validate_finite(radius_m, "radius_m", positive=True)
+    g = validate_finite(gravity, "gravity", positive=True)
+    step_dt = validate_finite(dt, "dt", positive=True)
+    t_limit = validate_finite(max_time_s, "max_time_s", positive=True)
     if type(sample_stride) is not int or sample_stride <= 0:
         raise ValueError("sample_stride must be a positive integer")
 

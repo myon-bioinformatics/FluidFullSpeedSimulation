@@ -14,6 +14,7 @@ text only — no orbital animation or Schrödinger solver lives here.
 from __future__ import annotations
 
 from fluidlib.ion_transport import transfer_packets
+from .simulation_inputs import validate_nonnegative_int
 
 SHELL_CAPS = {"K": 2, "L": 8, "M": 8}
 SHELLS = ("K", "L", "M")
@@ -26,12 +27,6 @@ _PRESETS = {
     # ⁷Li excited: one hole in K, two electrons parked in M.
     "lithium-excited": {"protons": 3, "neutrons": 4, "free": 0, "K": 1, "L": 0, "M": 2},
 }
-
-
-def _count(value, name):
-    if type(value) is not int or value < 0:
-        raise ValueError(f"{name} must be a nonnegative integer")
-    return value
 
 
 def _free_slots(state, shell):
@@ -117,7 +112,7 @@ def simulate_atom_fluid(
         raise ValueError(f"unknown scenario: {scenario!r}")
     if type(steps) is not int or steps < 1:
         raise ValueError("steps must be a positive integer")
-    cascade_rate = _count(cascade_rate, "cascade_rate")
+    cascade_rate = validate_nonnegative_int(cascade_rate, "cascade_rate")
     if cascade_rate < 1:
         raise ValueError("cascade_rate must be a positive integer")
 
