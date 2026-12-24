@@ -11,6 +11,15 @@ def load_cli_args():
     load = getattr(sys.modules.get("fluidfullspeedsimulation_cli_args"), "load_vendored", None) or runpy.run_path(str(source))["load_vendored"]
     return load("fluidfullspeedsimulation_cli_args", source)
 
+def load_json_structure():
+    """📜 Ironmate's ironlib/json_structure.py (parse_toon / dump_toon; its pinned TOON codec sits beside it)."""
+    from pathlib import Path
+
+    return load_cli_args().load_vendored(
+        "fluidfullspeedsimulation_json_structure",
+        Path(__file__).resolve().parents[1] / "vendor/ironmate/ironlib/json_structure.py",
+    )
+
 def load_thermal_reference():
     """Load the exact SSIS scientific reference via the existing path loader."""
     from pathlib import Path
