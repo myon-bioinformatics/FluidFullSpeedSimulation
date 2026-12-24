@@ -270,6 +270,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [方形波と熱モード](docs/fourier-square.md) は奇数次の部分和を静止で残し、既存の熱差分が正弦級数の閉形式に近いこと、モード 2 の方が速く減ることを受け入れる。円の回転は再生しない。[生成スクリプト](scripts/fourier_square.py) ｜ [回帰テスト](tests/test_fourier_square.py)。閉形式の正本は SSIS `heat_diffusion_1d_reference`。
 
+[周転円と星の再現](docs/epicycle-fourier.md) は星を大きい係数の円から足し、円 2、8、32 で平均のずれが減ること、円軌道の火星が衝で経度を戻すことを静止で受け入れる。円の回転は再生しない。火星の数字は円軌道の模型で、暦ではない。[生成スクリプト](scripts/epicycle_fourier.py) ｜ [回帰テスト](tests/test_epicycle_fourier.py)。恒等式の正本は Aoi `research/epicycle-fourier`。閉形式の正本は SSIS `geocentric_epicycle_reference`。
+
 [関節の二次ステップ](docs/joint-step.md) は不足減衰と臨界減衰を RK4 で追い、閉形式に近いこと、不足減衰は先に帯へ入るが整定は遅いことを受け入れる。腕の動画は再生しない。[生成スクリプト](scripts/joint_step.py) ｜ [回帰テスト](tests/test_joint_step.py)。閉形式の正本は SSIS `joint_step_reference`。
 
 [七つの投稿](docs/seven-posts.md) は磁束、光線の曲がり、機構の歯数とカム、五次軌道、確率、視覚モデル、シナプスの段を離散で受け入れる。動画は再生しない。[回帰テスト](tests/test_seven_posts.py)。
