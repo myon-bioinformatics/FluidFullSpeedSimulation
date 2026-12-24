@@ -68,11 +68,6 @@ ACCEPTED = {
     "vendor/observation_panels.py",
     "vendor/ssislib/LICENSE.signal-MIT",
     "formal/lean-toolchain",  # 🔁 the parent's shared Lean CI pins the toolchain
-    # 📜 Ironmate's parse_toon / dump_toon and the pinned TOON codec beside it (fluidlib/experiments.toon)
-    "vendor/ironmate/LICENSE",
-    "vendor/ironmate/ironlib/json_structure.py",
-    *(f"vendor/ironmate/toon_format/{name}" for name in
-      ("__init__.py", "_api.py", "_decoder.py", "_encoder.py", "_errors.py", "_text.py", "LICENSE")),
 }  # 🔁 locked destinations; they follow main
 
 
