@@ -11,6 +11,6 @@
 | [favicon.ico](favicon.ico) | 同上 ICO（16 / 32 / 64 を格納）。Pages ではサイト根の `/favicon.ico` にも複製する | ICO | ファビコンと同じ切り出し | `2d74bca3c1e68964efe0907649ef58859196331506c2c57e481b4b424a5d46eb` |
 | [repository-concept.png](repository-concept.png) | 概念図パネル。README の概要でクリック拡大する | 1076×1010 | (454, 6)–(1529, 1015)（パネル枠 (456, 8)–(1527, 1013) に 2 px の余白） | `b8d0517a027004d0e97e30c5fd28b2ec139e3a32ff44d7140c588694bd52b3a6` |
 
-利用ガイドの `docs/guide.page.json` には `favicon` だけを渡す。`icon` を渡すとページ本文先頭に alt のない 80×80 画像が出るため、入れていない。
+利用ガイドの `docs/guide.page.toon` には `favicon` だけを渡す。`icon` を渡すとページ本文先頭に alt のない 80×80 画像が出るため、入れていない。
 
 ♻️ icon.png と favicon.png の本体は [CaChereCyCle](https://github.com/myon-bioinformatics/CaChereCyCle) の `FluidFullSpeedSimulation.icon` / `.favicon`（表の sha256 と同じバイト）。Pages がサイト根に `icon.png` / `favicon.png` として置く（`guide_brand`）。
