@@ -93,7 +93,7 @@ def sixdof_stages_board() -> list:
         numbered=True,
         caption=(
             "三パネルは独立描写。3D は DRAgoWing に渡す図形記録だけを持つ。"
-            "theme: auto は Pages / guide.page.json 側。"
+            "theme: auto は Pages / guide.page.toon 側。"
         ),
         tags=("剛体", "6DOF", "SE(3)"),
     )
