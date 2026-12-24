@@ -6,6 +6,8 @@ import json
 import math
 import unittest
 
+from spatial_assertions import assert_spatial_record
+
 from fluidlib.unit_circle_projection_guide import (
     UC_STEPS,
     independent_layout_compare,
@@ -114,7 +116,38 @@ class UnitCircleProjectionGuideTests(unittest.TestCase):
 class UnitCircleProjectionArtifactTests(unittest.TestCase):
     def test_spatial_json_matches_record(self) -> None:
         data = json.loads(SPATIAL_JSON.read_text(encoding="utf-8"))
-        self.assertEqual(data, json.loads(json.dumps(helix_figure_record(observations()))))
+        assert_spatial_record(self, data, json.loads(json.dumps(helix_figure_record(observations()))))
+
+
+    def test_spatial_record_tolerance_rejects_corruption(self) -> None:
+        from copy import deepcopy
+
+        expected = json.loads(json.dumps(helix_figure_record(observations())))
+        close = deepcopy(expected)
+        close["args"]["elements"][0]["points"][0][0] = math.nextafter(1.0, 2.0)
+        assert_spatial_record(self, expected, close)
+        for corruption in ("coordinate", "nonfinite", "type", "missing", "dimension",
+                           "element_order", "metadata"):
+            with self.subTest(corruption=corruption):
+                candidate = deepcopy(expected)
+                elements = candidate["args"]["elements"]
+                point = elements[0]["points"][0]
+                if corruption == "coordinate":
+                    point[0] += 1e-9
+                elif corruption == "nonfinite":
+                    point[0] = math.nan
+                elif corruption == "type":
+                    point[0] = True
+                elif corruption == "missing":
+                    elements[0]["points"].pop()
+                elif corruption == "dimension":
+                    point.pop()
+                elif corruption == "element_order":
+                    elements[0], elements[1] = elements[1], elements[0]
+                elif corruption == "metadata":
+                    elements[0]["color"] = "#000000"
+                with self.assertRaises(AssertionError):
+                    assert_spatial_record(self, expected, candidate)
 
 
 if __name__ == "__main__":

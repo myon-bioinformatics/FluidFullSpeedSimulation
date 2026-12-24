@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import unittest
 
+from spatial_assertions import assert_spatial_record
+
 from fluidlib.rigid_body_6dof_guide import (
     SIXDOF_STEPS,
     independent_spatial_panels,
@@ -141,7 +143,7 @@ class RigidBody6DofArtifactTests(unittest.TestCase):
         from scripts.rigid_body_6dof import SPATIAL_JSON
 
         data = json.loads(SPATIAL_JSON.read_text(encoding="utf-8"))
-        self.assertEqual(data, json.loads(json.dumps(sixdof_figure_record(observations()))))
+        assert_spatial_record(self, data, json.loads(json.dumps(sixdof_figure_record(observations()))))
 
 
     def test_canonical_export_keeps_reproduction_and_records(self):
