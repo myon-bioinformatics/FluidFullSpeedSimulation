@@ -5139,8 +5139,8 @@ def balance_rows() -> list[dict]:
                                                                       "iso": True}]
 
 
-def rna_turnover_scene():
-    """同じ量の RNA から、合成速度と半減期を個別に変える。単位は任意量と時間。"""
+def rna_turnover_network():
+    """RNA の合成と分解の槽と管。場面の計算はこの回路を回す。"""
     net = Network(dt=1 / 32)
     initial = 10.0
     base_rate = initial * math.log(2) / 2
@@ -5154,6 +5154,13 @@ def rna_turnover_scene():
         net.tank(name, 1.0, volume=initial)
         net.pump("supply", name, rate=synthesis, until=4)
         net.valve(name, "degraded", tau=half_life / math.log(2))
+    return net, columns
+
+
+def rna_turnover_scene():
+    """同じ量の RNA から、合成速度と半減期を個別に変える。単位は任意量と時間。"""
+    net, columns = rna_turnover_network()
+    initial = 10.0
     result = net.run(8, sample_every=4)
     result["series"].insert(0, {"t": 0.0, **{f"h:{name}": initial for name in columns}})
     result["caps"] = dict.fromkeys(columns, 20.0)
@@ -5168,8 +5175,8 @@ def _law_mirna_turnover(net, link, step):
     return qmul(link["capacity_per_step_q"], share)
 
 
-def rna_competition_scene(added_percent: float = 10.0):
-    """血漿中のAとBをcopies/µLで追跡する。投入直後の B/(A+B) を条件とする。"""
+def rna_competition_network(added_percent: float = 10.0):
+    """共有と非共有の RNA 回路。投入槽まで載せ、場面の計算はこの回路を回す。"""
     if not 0 <= added_percent < 100:
         raise ValueError("added_percent must be in [0, 100)")
     net = Network(dt=1 / 64, inflows="end")
@@ -5194,6 +5201,13 @@ def rna_competition_scene(added_percent: float = 10.0):
         supply = f"{condition}-supply"
         net.tank(supply, 1.0, volume=pulse)
         net.pump(supply, f"{condition}-B", rate=pulse / net.dt, start=2 - net.dt, until=2)
+    return net, columns, pulse
+
+
+def rna_competition_scene(added_percent: float = 10.0):
+    """血漿中のAとBをcopies/µLで追跡する。投入直後の B/(A+B) を条件とする。"""
+    net, columns, pulse = rna_competition_network(added_percent)
+    initial = 10.0
     start = {"t": 0.0, **{f"h:{name}": net.head(name) for name in net.nodes}}
     result = net.run(8, sample_every=8)
     result["series"].insert(0, start)

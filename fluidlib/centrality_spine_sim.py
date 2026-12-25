@@ -10,6 +10,8 @@ cannot reach each other.
 
 from __future__ import annotations
 
+import math
+
 import ffss
 
 
@@ -95,6 +97,225 @@ def _outlets() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
         dt=outlets["dt"],
     )
     return _network(network)
+
+
+DANIELL_NODES = (
+    "zn_metal", "cu_metal", "cu_on_zn", "zn2_anode", "so4_anode",
+    "cu2_anode", "cu2_cathode", "so4_cathode", "zn2_cathode",
+)
+DANIELL_TOP = (
+    "cu2_anode", "cu2_cathode", "cu_metal", "cu_on_zn", "so4_anode",
+    "so4_cathode", "zn2_anode", "zn2_cathode", "zn_metal",
+)
+
+
+def _packet(nodes, edges, name, spine, path):
+    return {"name": name, "nodes": nodes, "edges": edges, "spine": spine, "path": path}
+
+
+def _speed() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    net = ffss._sea(ffss.Network(0.5)).tank("t1", 0.01).tank("t2", 0.01)
+    net.pump("sea", "t1", rate=2e-6)
+    net.pipe("t1", "t2", radius=1.2e-3, length=0.5)
+    net.pipe("t2", "sea", radius=1.2e-3, length=0.5)
+    return _network(net)
+
+
+def _flume() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    net = ffss._sea(ffss.Network(0.05))
+    net.channel(
+        "flume", "sea", length=2.0, cells=20, slope=0.05,
+        section={"shape": "rect", "size": 0.05}, law="laminar",
+        n_manning=0.010, max_depth=0.005,
+    )
+    net.pump("sea", "flume:0", rate=2e-6)
+    return _network(net)
+
+
+def _flume_hopper() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    net = ffss.Network(0.05).tank("sea", 1.0, volume=1.0)
+    net.channel(
+        "flume", "sea", length=2.0, cells=20, slope=0.05,
+        section={"shape": "rect", "size": 0.05}, law="laminar", max_depth=0.005,
+    )
+    net.tank("hopper", 1e-4)
+    net.pump("sea", "hopper", rate=2e-6)
+    net.pipe("hopper", "flume:0", radius=1e-3, length=0.5, delay=3.0)
+    return _network(net)
+
+
+def _clock_shapes() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    h0, r_top = ffss.CLOCK["h0"], ffss.CLOCK["r_top"]
+    area = math.pi * (ffss.CLOCK["orifice_d"] / 2) ** 2
+    rate = ffss.clock_rate(h0, r_top, ffss.CLOCK["orifice_d"], ffss.CLOCK["cd"])
+    net = ffss.Network((h0 / rate) / 400.0).tank("sea", 1.0)
+    net.tank("clepsydra", h0, head=h0, profile=ffss.clepsydra_area(h0, r_top))
+    net.tank("cylinder", math.pi * r_top * r_top, head=h0)
+    net.tank("cone", h0, head=h0, profile=ffss.cone_area(h0, r_top, 0.5 * r_top))
+    for name in ("clepsydra", "cylinder", "cone"):
+        net.orifice(name, "sea", area=area, cd=ffss.CLOCK["cd"])
+    return _network(net)
+
+
+def extra_cases() -> list[dict]:
+    dam_nodes, dam_edges = _network(ffss.dam_break()[0])
+    turnover_nodes, turnover_edges = _network(ffss.rna_turnover_network()[0])
+    competition_nodes, competition_edges = _network(ffss.rna_competition_network()[0])
+    speed_nodes, speed_edges = _speed()
+    flume_nodes, flume_edges = _flume()
+    hopper_nodes, hopper_edges = _flume_hopper()
+    shapes_nodes, shapes_edges = _clock_shapes()
+    coupling = ("drive", "chamber", "turbine", "load")
+    return [
+        _packet(dam_nodes, dam_edges, "ffss-dam", ("bed:15", "bed:14", "bed:16"), ("bed:14", "bed:15", "bed:16")),
+        _packet(
+            turnover_nodes, turnover_edges, "ffss-rna-turnover",
+            ("degraded", "supply", "baseline", "double-half-life", "double-synthesis"),
+            ("degraded", "baseline", "supply"),
+        ),
+        _packet(
+            competition_nodes, competition_edges, "ffss-rna-competition",
+            ("shared-B", "shared-A", "unshared-A", "unshared-B"),
+            None,
+        ),
+        _packet(
+            coupling, (("drive", "chamber"), ("chamber", "turbine"), ("turbine", "load")),
+            "ffss-coupling-filled", ("chamber", "turbine", "drive", "load"),
+            ("drive", "chamber", "turbine", "load"),
+        ),
+        _packet(
+            coupling, (("drive", "load"),),
+            "ffss-coupling-locked", ("chamber", "drive", "load", "turbine"), ("drive", "load"),
+        ),
+        _packet(coupling, (), "ffss-coupling-empty", ("chamber", "drive", "load", "turbine"), None),
+        _packet(
+            DANIELL_NODES, (("cu2_cathode", "cu2_anode"), ("so4_cathode", "so4_anode")),
+            "ffss-daniell-none", DANIELL_TOP, ("cu2_anode", "cu2_cathode"),
+        ),
+        _packet(
+            DANIELL_NODES, (("so4_cathode", "so4_anode"), ("zn2_anode", "zn2_cathode")),
+            "ffss-daniell-porous", DANIELL_TOP, ("so4_anode", "so4_cathode"),
+        ),
+        _packet(DANIELL_NODES, (), "ffss-daniell-wall", DANIELL_TOP, None),
+        _packet(
+            ("free", "K", "L", "M"),
+            (("M", "L"), ("L", "K"), ("free", "K"), ("free", "L"), ("free", "M")),
+            "ffss-atom", ("L", "free", "K", "M"), ("K", "L", "M"),
+        ),
+        _packet(("S", "I", "R"), (("S", "I"), ("I", "R")), "ffss-sir", ("I", "R", "S"), ("R", "I", "S")),
+        _packet(
+            ("vin", "v1", "v2", "gnd"),
+            (("vin", "v1"), ("v1", "v2"), ("v1", "gnd"), ("v2", "gnd")),
+            "ffss-rc2", ("v1", "gnd", "v2", "vin"), ("gnd", "v1", "vin"),
+        ),
+        _packet(
+            ("in", "queue", "out"), (("in", "queue"), ("queue", "out")),
+            "ffss-traffic", ("queue", "in", "out"), ("in", "queue", "out"),
+        ),
+        _packet(
+            ("in", "buffer", "out", "drop"),
+            (("in", "buffer"), ("buffer", "out"), ("buffer", "drop")),
+            "ffss-packet", ("buffer", "drop", "in", "out"), ("drop", "buffer", "in"),
+        ),
+        _packet(("factory", "store"), (("factory", "store"),), "ffss-supply", ("factory", "store"), ("factory", "store")),
+        _packet(
+            ("bank-a", "bank-b"), (("bank-a", "bank-b"), ("bank-b", "bank-a")),
+            "ffss-settlement", ("bank-a", "bank-b"), ("bank-a", "bank-b"),
+        ),
+        _packet(speed_nodes, speed_edges, "ffss-speed", ("sea", "t1", "t2"), ("sea", "t1")),
+        _packet(
+            flume_nodes, flume_edges, "ffss-flume",
+            (
+                "flume:0", "flume:1", "flume:10", "flume:11", "flume:12", "flume:13",
+                "flume:14", "flume:15", "flume:16", "flume:17", "flume:18", "flume:19",
+                "flume:2", "flume:3", "flume:4", "flume:5", "flume:6", "flume:7",
+                "flume:8", "flume:9", "sea",
+            ),
+            (
+                "flume:0", "flume:1", "flume:2", "flume:3", "flume:4", "flume:5",
+                "flume:6", "flume:7", "flume:8", "flume:9", "flume:10",
+            ),
+        ),
+        _packet(
+            hopper_nodes, hopper_edges, "ffss-flume-hopper",
+            (
+                "flume:0", "flume:1", "flume:10", "flume:11", "flume:12", "flume:13",
+                "flume:14", "flume:15", "flume:16", "flume:17", "flume:18", "flume:19",
+                "flume:2", "flume:3", "flume:4", "flume:5", "flume:6", "flume:7",
+                "flume:8", "flume:9", "hopper", "sea",
+            ),
+            (
+                "flume:0", "flume:1", "flume:2", "flume:3", "flume:4", "flume:5",
+                "flume:6", "flume:7", "flume:8", "flume:9", "flume:10", "flume:11",
+            ),
+        ),
+        _packet(
+            shapes_nodes, shapes_edges, "ffss-clock-shapes",
+            ("sea", "clepsydra", "cone", "cylinder"),
+            ("clepsydra", "sea", "cone"),
+        ),
+        _packet(
+            ("upstream", "upper", "lower", "downstream"),
+            (("upstream", "upper"), ("upstream", "lower"), ("upper", "downstream"), ("lower", "downstream")),
+            "ffss-bernoulli",
+            ("downstream", "lower", "upper", "upstream"),
+            ("downstream", "upper", "upstream"),
+        ),
+        _packet(
+            ("supply", "gap", "ambient"),
+            (("supply", "gap"), ("gap", "ambient")),
+            "ffss-gripper",
+            ("gap", "ambient", "supply"),
+            ("ambient", "gap", "supply"),
+        ),
+        *_offline_cases(),
+    ]
+
+
+def _offline_cases() -> list[dict]:
+    coal_nodes, coal_edges = _network(ffss.thermal_network("coal", willans=True))
+    lng_nodes, lng_edges = _network(ffss.thermal_network("lng", willans=True))
+    return [
+        _packet(coal_nodes, coal_edges, "ffss-willans-coal", ("steam", "boiler", "fuel", "sea"), ("steam", "boiler", "fuel")),
+        _packet(lng_nodes, lng_edges, "ffss-willans-lng", ("gt", "steam", "fuel"), ("gt", "grid", "steam")),
+        _packet(("prey", "predator"), (("prey", "predator"), ("predator", "prey")), "ffss-predator", ("predator", "prey"), ("predator", "prey")),
+        _packet(("n1", "n2"), (("n1", "n2"), ("n2", "n1")), "ffss-compete", ("n1", "n2"), ("n1", "n2")),
+        _packet(("u", "v"), (("u", "v"), ("v", "u")), "ffss-toggle", ("u", "v"), ("u", "v")),
+        _packet(
+            ("central", "peripheral", "eliminated"),
+            (("central", "peripheral"), ("peripheral", "central"), ("central", "eliminated")),
+            "ffss-pk", ("central", "eliminated", "peripheral"), ("eliminated", "central", "peripheral"),
+        ),
+        _packet(("A", "B", "C"), (("A", "B"), ("B", "C")), "ffss-bateman", ("B", "A", "C"), ("A", "B", "C")),
+        _packet(("A", "B", "C"), (("A", "B"), ("B", "C")), "ffss-consecutive", ("B", "A", "C"), ("A", "B", "C")),
+        _packet(("A", "B"), (("A", "B"), ("B", "A")), "ffss-reversible", ("A", "B"), ("A", "B")),
+        _packet(("body1", "body2"), (("body1", "body2"), ("body2", "body1")), "ffss-thermal2", ("body1", "body2"), ("body1", "body2")),
+        _packet(("mrna", "protein"), (("mrna", "protein"),), "ffss-gene", ("mrna", "protein"), ("mrna", "protein")),
+        _packet(
+            ("plasma", "medulla", "urine"),
+            (("plasma", "medulla"), ("medulla", "plasma"), ("plasma", "urine")),
+            "ffss-nephron", ("plasma", "medulla", "urine"), ("medulla", "plasma", "urine"),
+        ),
+        _packet(
+            ("feed", "substrate", "biomass"),
+            (("feed", "substrate"), ("substrate", "biomass")),
+            "ffss-chemostat", ("substrate", "biomass", "feed"), ("biomass", "substrate", "feed"),
+        ),
+        _packet(
+            ("A", "B", "X", "Y"),
+            (("A", "X"), ("B", "Y"), ("X", "Y"), ("Y", "X")),
+            "ffss-brusselator", ("X", "Y", "A", "B"), ("A", "X", "Y", "B"),
+        ),
+        _packet(("outside", "inside"), (("outside", "inside"), ("inside", "outside")), "ffss-facilitated", ("inside", "outside"), ("inside", "outside")),
+        _packet(("gas", "liquid"), (("gas", "liquid"), ("liquid", "gas")), "ffss-henry", ("gas", "liquid"), ("gas", "liquid")),
+        _packet(("outside", "inside"), (("outside", "inside"), ("inside", "outside")), "ffss-donnan", ("inside", "outside"), ("inside", "outside")),
+        _packet(("effector", "cytokine"), (("effector", "cytokine"), ("cytokine", "effector")), "ffss-immune", ("cytokine", "effector"), ("cytokine", "effector")),
+        _packet(
+            ("vs", "va", "vb", "gnd"),
+            (("vs", "va"), ("va", "gnd"), ("vs", "vb"), ("vb", "gnd"), ("va", "vb")),
+            "ffss-wheatstone-bridge", ("va", "vb", "gnd", "vs"), ("gnd", "va", "vs"),
+        ),
+    ]
 
 
 def cases() -> list[dict]:
@@ -387,6 +608,7 @@ def cases() -> list[dict]:
             "spine": ("blood", "ventricles-2", "subarachnoid-1", "subarachnoid-2", "ventricles-1"),
             "path": ("subarachnoid-1", "blood", "ventricles-2", "subarachnoid-2"),
         },
+        *extra_cases(),
     ]
 
 
@@ -416,5 +638,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 33 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 74 and all(row["path_ok"] for row in rows),
     }
