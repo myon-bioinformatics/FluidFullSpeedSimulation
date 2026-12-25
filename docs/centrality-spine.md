@@ -10,7 +10,7 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| グラフ | 74 |
+| グラフ | 129 |
 | 経路が辺だけか | true |
 | 受け入れ | true |
 | アニメーションしたか | false |
@@ -88,6 +88,61 @@
 | ffss-donnan の経路 | inside outside |
 | ffss-immune の経路 | cytokine effector |
 | ffss-wheatstone-bridge の経路 | gnd va vs |
+| ffss-fill の経路 | sea tank |
+| ffss-drain の経路 | sea tank |
+| ffss-orifice の経路 | sea tank |
+| ffss-delay の経路 | A B |
+| ffss-weir の経路 | sea tank |
+| ffss-valve の経路 | sea tank |
+| ffss-loop の経路 | A B |
+| ffss-hammer の経路 | down up |
+| ffss-energy-coal の経路 | ボイラ 蒸気 発電端 |
+| ffss-energy-lng の経路 | ガスタービン 発電端 蒸気 |
+| ffss-blood-links の経路 | 静脈 脳 心臓（左） |
+| ffss-heat の経路 | heat:14 heat:15 heat:16 |
+| ffss-acoustic の経路 | pipe:19 pipe:20 pipe:21 |
+| ffss-shallow の経路 | eta:39 eta:40 eta:41 |
+| ffss-poiseuille の経路 | shell:38 shell:39 shell:40 shell:41 |
+| ffss-string の経路 | bead:6 bead:7 bead:8 bead:9 |
+| ffss-link-chain の経路 | link:1 link:2 link:3 link:4 |
+| ffss-cockcroft の経路 | cw:2 cw:3 cw:4 |
+| ffss-lead の経路 | lead:1 lead:2 lead:3 lead:4 |
+| ffss-neutron の経路 | scatter:1 scatter:2 scatter:3 |
+| ffss-gait の経路 | stance_knee hip swing_knee |
+| ffss-governor の経路 | left-ball pivot right-ball |
+| ffss-rack の経路 | crank arm sector rack |
+| ffss-treadle の経路 | flywheel crank rod treadle |
+| ffss-balance の経路 | load beam rider |
+| ffss-five-bar の経路 | left-coupler pen right-coupler right-crank |
+| ffss-pendulum2 の経路 | bob2 bob1 pivot |
+| ffss-rail の経路 | capacitor resistor rail |
+| ffss-mm の経路 | product substrate |
+| ffss-hill の経路 | product substrate |
+| ffss-substrate-inhibition の経路 | product substrate |
+| ffss-competitive の経路 | inhibitor substrate product |
+| ffss-second-order の経路 | A C B |
+| ffss-autocatalytic の経路 | A B |
+| ffss-weak-acid の経路 | A- HA H+ |
+| ffss-nernst の経路 | anode cathode |
+| ffss-cytokine の経路 | cytokine complex internalized |
+| ffss-nephron-urea の経路 | excreted plasma medulla |
+| ffss-langmuir の経路 | adsorbed vacant |
+| ffss-harvest の経路 | harvested population |
+| ffss-mutual の経路 | loop1 loop2 |
+| ffss-coupled の経路 | left mass1 mass2 right |
+| ffss-spring2 の経路 | mass1 mass2 |
+| ffss-rlc の経路 | capacitor inductor resistor |
+| ffss-rl の経路 | emf inductor |
+| ffss-lorenz の経路 | x y |
+| ffss-fitzhugh の経路 | v w |
+| ffss-hemoglobin の経路 | arterial tissue |
+| ffss-rabi の経路 | u v w |
+| ffss-vacuum の経路 | ambient tank |
+| ffss-joule の経路 | ambient filament |
+| ffss-radiative の経路 | body environment |
+| ffss-planet の経路 | space surface sun |
+| ffss-runaway の経路 | ambient vessel |
+| ffss-titration の経路 | acid vessel base |
 <!-- /errors -->
 
 ## 計算条件
@@ -98,6 +153,10 @@
 - ダム決壊、RNA、流体継手、ダニエル電池、原子の殻、SIR、二段 RC、待ち行列、決済
 - 作動流体の速さ、傾いた樋、じょうごつきの樋、三つの水時計、ベルヌーイの物体、ベルヌーイのつかみ
 - Willans の火力、捕食、競争、相互抑制、薬物動態、崩壊、反応、熱、遺伝子、ネフロン、ケモスタット、振動子、膜、免疫、橋回路
+- 水槽の積分と排水、オリフィス、輸送遅れ、堰、浮き弁、連結の環、水撃、燃料と血流の行き先
+- 熱拡散、音響管、浅水、ポアズイユの殻、弦、リンク鎖、コッククロフト・ウォルトン、鉛の層、中性子、歩行
+- 調速機、ラック、踏み板、天秤、五節、二重振り子、導体レール、酵素、電離、電池、サイトカイン、尿素、吸着、収穫
+- 相互誘導、連成、二体ばね、RLC、RL、ローレンツ、フィッツヒュー・南雲、ヘモグロビン、ラビ、真空、発熱、放射、惑星、熱暴走、滴定
 - 読む順は ONTO の媒介中心性で、同点を残した上位
 
 ### 四枚

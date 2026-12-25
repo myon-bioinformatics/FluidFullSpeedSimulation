@@ -13,7 +13,7 @@ class CentralitySpineSimTests(unittest.TestCase):
     def test_path_uses_model_edges_and_spine_is_not_an_edge(self) -> None:
         result = simulate_centrality_spine()
         self.assertEqual(result["schema"], "centrality-spine/v1")
-        self.assertEqual(result["graphs"], 74)
+        self.assertEqual(result["graphs"], 129)
         self.assertTrue(result["path_ok"])
         self.assertTrue(result["accepted"])
         self.assertEqual(
@@ -39,11 +39,22 @@ class CentralitySpineSimTests(unittest.TestCase):
                 "ffss-thermal2", "ffss-gene", "ffss-nephron", "ffss-chemostat", "ffss-brusselator",
                 "ffss-facilitated", "ffss-henry", "ffss-donnan", "ffss-immune",
                 "ffss-wheatstone-bridge",
+                "ffss-fill", "ffss-drain", "ffss-orifice", "ffss-delay", "ffss-weir", "ffss-valve",
+                "ffss-loop", "ffss-hammer", "ffss-energy-coal", "ffss-energy-lng", "ffss-blood-links",
+                "ffss-heat", "ffss-acoustic", "ffss-shallow", "ffss-poiseuille", "ffss-string",
+                "ffss-link-chain", "ffss-cockcroft", "ffss-lead", "ffss-neutron", "ffss-gait",
+                "ffss-governor", "ffss-rack", "ffss-treadle", "ffss-balance", "ffss-five-bar",
+                "ffss-pendulum2", "ffss-rail", "ffss-mm", "ffss-hill", "ffss-substrate-inhibition",
+                "ffss-competitive", "ffss-second-order", "ffss-autocatalytic", "ffss-weak-acid",
+                "ffss-nernst", "ffss-cytokine", "ffss-nephron-urea", "ffss-langmuir", "ffss-harvest",
+                "ffss-mutual", "ffss-coupled", "ffss-spring2", "ffss-rlc", "ffss-rl", "ffss-lorenz",
+                "ffss-fitzhugh", "ffss-hemoglobin", "ffss-rabi", "ffss-vacuum", "ffss-joule",
+                "ffss-radiative", "ffss-planet", "ffss-runaway", "ffss-titration",
             ],
         )
         outlets = next(row for row in result["cases"] if row["name"] == "ffss-outlets")
         self.assertEqual(outlets["path"], [])
-        self.assertEqual(result["cases"][-1]["path"], ["gnd", "va", "vs"])
+        self.assertEqual(result["cases"][-1]["path"], ["acid", "vessel", "base"])
         empty = next(row for row in result["cases"] if row["name"] == "ffss-coupling-empty")
         self.assertEqual(empty["path"], [])
         self.assertFalse(result["animation_played"])
