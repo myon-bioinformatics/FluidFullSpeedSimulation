@@ -10,6 +10,8 @@ cannot reach each other.
 
 from __future__ import annotations
 
+import math
+
 import ffss
 
 
@@ -111,10 +113,58 @@ def _packet(nodes, edges, name, spine, path):
     return {"name": name, "nodes": nodes, "edges": edges, "spine": spine, "path": path}
 
 
+def _speed() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    net = ffss._sea(ffss.Network(0.5)).tank("t1", 0.01).tank("t2", 0.01)
+    net.pump("sea", "t1", rate=2e-6)
+    net.pipe("t1", "t2", radius=1.2e-3, length=0.5)
+    net.pipe("t2", "sea", radius=1.2e-3, length=0.5)
+    return _network(net)
+
+
+def _flume() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    net = ffss._sea(ffss.Network(0.05))
+    net.channel(
+        "flume", "sea", length=2.0, cells=20, slope=0.05,
+        section={"shape": "rect", "size": 0.05}, law="laminar",
+        n_manning=0.010, max_depth=0.005,
+    )
+    net.pump("sea", "flume:0", rate=2e-6)
+    return _network(net)
+
+
+def _flume_hopper() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    net = ffss.Network(0.05).tank("sea", 1.0, volume=1.0)
+    net.channel(
+        "flume", "sea", length=2.0, cells=20, slope=0.05,
+        section={"shape": "rect", "size": 0.05}, law="laminar", max_depth=0.005,
+    )
+    net.tank("hopper", 1e-4)
+    net.pump("sea", "hopper", rate=2e-6)
+    net.pipe("hopper", "flume:0", radius=1e-3, length=0.5, delay=3.0)
+    return _network(net)
+
+
+def _clock_shapes() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    h0, r_top = ffss.CLOCK["h0"], ffss.CLOCK["r_top"]
+    area = math.pi * (ffss.CLOCK["orifice_d"] / 2) ** 2
+    rate = ffss.clock_rate(h0, r_top, ffss.CLOCK["orifice_d"], ffss.CLOCK["cd"])
+    net = ffss.Network((h0 / rate) / 400.0).tank("sea", 1.0)
+    net.tank("clepsydra", h0, head=h0, profile=ffss.clepsydra_area(h0, r_top))
+    net.tank("cylinder", math.pi * r_top * r_top, head=h0)
+    net.tank("cone", h0, head=h0, profile=ffss.cone_area(h0, r_top, 0.5 * r_top))
+    for name in ("clepsydra", "cylinder", "cone"):
+        net.orifice(name, "sea", area=area, cd=ffss.CLOCK["cd"])
+    return _network(net)
+
+
 def extra_cases() -> list[dict]:
     dam_nodes, dam_edges = _network(ffss.dam_break()[0])
     turnover_nodes, turnover_edges = _network(ffss.rna_turnover_network()[0])
     competition_nodes, competition_edges = _network(ffss.rna_competition_network()[0])
+    speed_nodes, speed_edges = _speed()
+    flume_nodes, flume_edges = _flume()
+    hopper_nodes, hopper_edges = _flume_hopper()
+    shapes_nodes, shapes_edges = _clock_shapes()
     coupling = ("drive", "chamber", "turbine", "load")
     return [
         _packet(dam_nodes, dam_edges, "ffss-dam", ("bed:15", "bed:14", "bed:16"), ("bed:14", "bed:15", "bed:16")),
@@ -171,6 +221,52 @@ def extra_cases() -> list[dict]:
         _packet(
             ("bank-a", "bank-b"), (("bank-a", "bank-b"), ("bank-b", "bank-a")),
             "ffss-settlement", ("bank-a", "bank-b"), ("bank-a", "bank-b"),
+        ),
+        _packet(speed_nodes, speed_edges, "ffss-speed", ("sea", "t1", "t2"), ("sea", "t1")),
+        _packet(
+            flume_nodes, flume_edges, "ffss-flume",
+            (
+                "flume:0", "flume:1", "flume:10", "flume:11", "flume:12", "flume:13",
+                "flume:14", "flume:15", "flume:16", "flume:17", "flume:18", "flume:19",
+                "flume:2", "flume:3", "flume:4", "flume:5", "flume:6", "flume:7",
+                "flume:8", "flume:9", "sea",
+            ),
+            (
+                "flume:0", "flume:1", "flume:2", "flume:3", "flume:4", "flume:5",
+                "flume:6", "flume:7", "flume:8", "flume:9", "flume:10",
+            ),
+        ),
+        _packet(
+            hopper_nodes, hopper_edges, "ffss-flume-hopper",
+            (
+                "flume:0", "flume:1", "flume:10", "flume:11", "flume:12", "flume:13",
+                "flume:14", "flume:15", "flume:16", "flume:17", "flume:18", "flume:19",
+                "flume:2", "flume:3", "flume:4", "flume:5", "flume:6", "flume:7",
+                "flume:8", "flume:9", "hopper", "sea",
+            ),
+            (
+                "flume:0", "flume:1", "flume:2", "flume:3", "flume:4", "flume:5",
+                "flume:6", "flume:7", "flume:8", "flume:9", "flume:10", "flume:11",
+            ),
+        ),
+        _packet(
+            shapes_nodes, shapes_edges, "ffss-clock-shapes",
+            ("sea", "clepsydra", "cone", "cylinder"),
+            ("clepsydra", "sea", "cone"),
+        ),
+        _packet(
+            ("upstream", "upper", "lower", "downstream"),
+            (("upstream", "upper"), ("upstream", "lower"), ("upper", "downstream"), ("lower", "downstream")),
+            "ffss-bernoulli",
+            ("downstream", "lower", "upper", "upstream"),
+            ("downstream", "upper", "upstream"),
+        ),
+        _packet(
+            ("supply", "gap", "ambient"),
+            (("supply", "gap"), ("gap", "ambient")),
+            "ffss-gripper",
+            ("gap", "ambient", "supply"),
+            ("ambient", "gap", "supply"),
         ),
     ]
 
@@ -495,5 +591,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 49 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 55 and all(row["path_ok"] for row in rows),
     }

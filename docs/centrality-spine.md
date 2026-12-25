@@ -10,7 +10,7 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| グラフ | 49 |
+| グラフ | 55 |
 | 経路が辺だけか | true |
 | 受け入れ | true |
 | アニメーションしたか | false |
@@ -63,6 +63,12 @@
 | ffss-packet の経路 | drop buffer in |
 | ffss-supply の経路 | factory store |
 | ffss-settlement の経路 | bank-a bank-b |
+| ffss-speed の経路 | sea t1 |
+| ffss-flume の経路 | flume:0 flume:1 flume:2 flume:3 flume:4 flume:5 flume:6 flume:7 flume:8 flume:9 flume:10 |
+| ffss-flume-hopper の経路 | flume:0 flume:1 flume:2 flume:3 flume:4 flume:5 flume:6 flume:7 flume:8 flume:9 flume:10 flume:11 |
+| ffss-clock-shapes の経路 | clepsydra sea cone |
+| ffss-bernoulli の経路 | downstream upper upstream |
+| ffss-gripper の経路 | ambient gap supply |
 <!-- /errors -->
 
 ## 計算条件
@@ -71,6 +77,7 @@
 - MONIAC、樽、初留、本留、ししおどし、杯、U 字管、びん、臓器、そうめん、竹、垂らし
 - LNG の水の輪、水時計、雨の流出、吸収の止まった脳脊髄液、木が吸う樽、開いた経路と止まった経路の対
 - ダム決壊、RNA、流体継手、ダニエル電池、原子の殻、SIR、二段 RC、待ち行列、決済
+- 作動流体の速さ、傾いた樋、じょうごつきの樋、三つの水時計、ベルヌーイの物体、ベルヌーイのつかみ
 - 読む順は ONTO の媒介中心性で、同点を残した上位
 
 ### 四枚
