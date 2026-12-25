@@ -58,6 +58,7 @@ ACCEPTED = {
     "vendor/ssis_radar_echo_reference.py",
     "vendor/ssis_cockcroft_walton_reference.py",
     "vendor/ssis_dielectric_breakdown_reference.py",
+    "vendor/ssis_fiber_propagation_reference.py",
     "vendor/json_structure.py",  # 📜 Ironmate parse_toon for fluidlib/guide_tables.toon
     "vendor/toon_format/__init__.py",
     "vendor/toon_format/_api.py",
