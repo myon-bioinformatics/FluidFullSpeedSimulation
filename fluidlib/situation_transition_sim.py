@@ -113,27 +113,30 @@ def _walk(order: tuple[str, ...], delays: dict[str, float]) -> list[dict[str, An
     """Advance one declared successor per step. Step is the axis when no clock is printed."""
     state = order[0]
     last = len(order) - 1
-    time_s = 0.0
+    elapsed = 0.0
     frames = [{
         "step": 0,
         "progress": 0.0,
         "state": state,
         "delay_s": 0.0,
         "rate_per_s": None,
-        "time_s": time_s,
+        "elapsed_delay_s": elapsed,
     }]
     for step, nxt in enumerate(order[1:], start=1):
         state = _advance(order, state, nxt)
         delay = validate_finite(delays.get(state, 0.0), f"delay:{state}", nonnegative=True)
-        time_s += delay
+        elapsed += delay
         frames.append({
             "step": step,
             "progress": step / last,
             "state": state,
             "delay_s": delay,
             "rate_per_s": _rate(delay),
-            "time_s": time_s,
+            "elapsed_delay_s": elapsed,
         })
+    steps = [frame["step"] for frame in frames]
+    if steps != list(range(len(order))):
+        raise ValueError("walk stopped before the last declared step")
     return frames
 
 
@@ -157,6 +160,8 @@ def simulate_pc_boot(
         "copy_s": copy_s,
         "logo_before_copy": states.index("logo") < states.index("ssd_to_memory"),
         "desktop_after_sign_in": states.index("signed_in") < states.index("desktop"),
+        "axis": "step",
+        "timeline_printed": False,
         "animation_played": False,
         "video_prints_timings": False,
     }
@@ -200,7 +205,9 @@ def simulate_line_message(
             fiber.propagation_delay_s(fiber.MODEL_FIBER_LENGTH_M, fiber.MODEL_FIBER_INDEX)
         ),
         "serialize_s": serialize_s,
-        "arrival_s": frames[-1]["time_s"],
+        "arrival_s": frames[-1]["elapsed_delay_s"],
+        "axis": "step",
+        "timeline_printed": False,
         "shown_text": opened,
         "relay_sees_plaintext": relay_view == payload,
         "round_trip": opened == text,
@@ -265,6 +272,8 @@ def simulate_ic_card(
         "fare": fare,
         "remaining": remaining,
         "printed_remaining_matches": remaining == PRINTED_REMAINING and balance == PRINTED_BALANCE,
+        "axis": "step",
+        "timeline_printed": False,
         "animation_played": False,
         "video_prints_coil_voltage": False,
     }

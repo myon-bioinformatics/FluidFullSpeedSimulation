@@ -35,6 +35,14 @@ class SituationTransitionSimTests(unittest.TestCase):
         self.assertEqual(boot["states"][0], "off")
         self.assertEqual(boot["states"][-1], "desktop")
         self.assertFalse(boot["animation_played"])
+        self.assertEqual(boot["axis"], "step")
+        self.assertFalse(boot["timeline_printed"])
+        self.assertEqual([frame["step"] for frame in boot["frames"]], list(range(len(boot["frames"]))))
+        self.assertEqual(boot["frames"][-1]["progress"], 1.0)
+        self.assertFalse(all(
+            later["elapsed_delay_s"] > earlier["elapsed_delay_s"]
+            for earlier, later in zip(boot["frames"], boot["frames"][1:])
+        ))
 
         line = simulate_line_message()
         self.assertTrue(line["round_trip"])
@@ -59,6 +67,10 @@ class SituationTransitionSimTests(unittest.TestCase):
         self.assertEqual(card["powered_at_m"], 0.01)
         self.assertEqual(card["states"][-1], "settled")
         self.assertFalse(card["video_prints_coil_voltage"])
+        self.assertEqual(card["axis"], "step")
+        self.assertEqual([frame["step"] for frame in card["frames"]], list(range(len(card["frames"]))))
+        self.assertEqual(card["frames"][-1]["progress"], 1.0)
+        self.assertEqual(line["axis"], "step")
 
         again = simulate_situations()
         self.assertEqual(again["line"]["fiber_delay_s"], line["fiber_delay_s"])
