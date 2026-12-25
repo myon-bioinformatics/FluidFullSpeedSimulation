@@ -10,7 +10,7 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| グラフ | 55 |
+| グラフ | 74 |
 | 経路が辺だけか | true |
 | 受け入れ | true |
 | アニメーションしたか | false |
@@ -69,6 +69,25 @@
 | ffss-clock-shapes の経路 | clepsydra sea cone |
 | ffss-bernoulli の経路 | downstream upper upstream |
 | ffss-gripper の経路 | ambient gap supply |
+| ffss-willans-coal の経路 | steam boiler fuel |
+| ffss-willans-lng の経路 | gt grid steam |
+| ffss-predator の経路 | predator prey |
+| ffss-compete の経路 | n1 n2 |
+| ffss-toggle の経路 | u v |
+| ffss-pk の経路 | eliminated central peripheral |
+| ffss-bateman の経路 | A B C |
+| ffss-consecutive の経路 | A B C |
+| ffss-reversible の経路 | A B |
+| ffss-thermal2 の経路 | body1 body2 |
+| ffss-gene の経路 | mrna protein |
+| ffss-nephron の経路 | medulla plasma urine |
+| ffss-chemostat の経路 | biomass substrate feed |
+| ffss-brusselator の経路 | A X Y B |
+| ffss-facilitated の経路 | inside outside |
+| ffss-henry の経路 | gas liquid |
+| ffss-donnan の経路 | inside outside |
+| ffss-immune の経路 | cytokine effector |
+| ffss-wheatstone-bridge の経路 | gnd va vs |
 <!-- /errors -->
 
 ## 計算条件
@@ -78,6 +97,7 @@
 - LNG の水の輪、水時計、雨の流出、吸収の止まった脳脊髄液、木が吸う樽、開いた経路と止まった経路の対
 - ダム決壊、RNA、流体継手、ダニエル電池、原子の殻、SIR、二段 RC、待ち行列、決済
 - 作動流体の速さ、傾いた樋、じょうごつきの樋、三つの水時計、ベルヌーイの物体、ベルヌーイのつかみ
+- Willans の火力、捕食、競争、相互抑制、薬物動態、崩壊、反応、熱、遺伝子、ネフロン、ケモスタット、振動子、膜、免疫、橋回路
 - 読む順は ONTO の媒介中心性で、同点を残した上位
 
 ### 四枚
