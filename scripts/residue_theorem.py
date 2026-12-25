@@ -1,7 +1,6 @@
 """Publish still-projection docs for the residue theorem (no animation)."""
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 from fluidlib.residue_theorem_sim import (
@@ -11,10 +10,11 @@ from fluidlib.residue_theorem_sim import (
     simulate_residue_theorem,
 )
 from fluidlib.timeline import (
-    display_error,
     card_board_records,
     compare_records,
+    display_error,
     errors_report,
+    rich_doc_main,
     state_frames_records,
     still_projection,
 )
@@ -249,14 +249,6 @@ python -m unittest discover -s tests -p 'test_residue_theorem.py'
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rich-markdown", action="store_true",
-                        help="Write the canonical Markdown+TOON to stdout instead of the document")
-    args = parser.parse_args()
     import toon_format as toon
 
-    document = rich_markdown(observations(), toon=toon)
-    if args.rich_markdown:
-        print(document, end="")
-    else:
-        DOC.write_text(document, encoding="utf-8")
+    raise SystemExit(rich_doc_main(DOC, lambda: rich_markdown(observations(), toon=toon), __doc__))

@@ -11,10 +11,8 @@ no animation.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from fluidlib.rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
@@ -22,11 +20,9 @@ from .simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
-from .ssis_fresnel_afir_bind import bind_ssis_submodule
+from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
 
-ROOT = Path(__file__).resolve().parents[1]
-TENNIS_VENDOR_PATH = ROOT / "vendor/ssis_tennis_racket_reference.py"
-RIGID_VENDOR_PATH = ROOT / "vendor/ssis_rigid_body_6dof_reference.py"
+RIGID_VENDOR_PATH = ssis_vendor_path("rigid_body_6dof_reference")
 
 # Documented model values. I1,I2,I3 and 2 turns/s are on-screen labels.
 # The 1% nudge is a model parameter; the caption value is not printed.
@@ -50,10 +46,7 @@ def _ssis():
         RIGID_VENDOR_PATH,
         alias="ffss_ssis_rigid_body_6dof",
     )
-    return load_cli_args().load_vendored(
-        "ffss_ssis_tennis_racket",
-        TENNIS_VENDOR_PATH,
-    )
+    return load_ssis_reference("tennis_racket")
 
 
 def _quat_normalize(q: tuple[float, float, float, float]) -> tuple[float, float, float, float]:

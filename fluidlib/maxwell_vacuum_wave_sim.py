@@ -8,25 +8,21 @@ library only; no animation or field solvers.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
     validate_nonnegative_int,
     validate_positive_int,
 )
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 DEFAULT_WAVELENGTHS_M = (4.0e-7, 8.0e-7, 3.0e-2)
 
 
 def _ssis():
-    return load_cli_args().load_vendored(
-        "ffss_ssis_maxwell_vacuum",
-        Path(__file__).resolve().parents[1] / "vendor/ssis_maxwell_vacuum_reference.py",
-    )
+    return load_ssis_reference("maxwell_vacuum")
 
 
 # SSIS CODATA-style vacuum defaults (canonical closed form).

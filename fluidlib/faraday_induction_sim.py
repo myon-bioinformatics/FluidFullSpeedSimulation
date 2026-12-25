@@ -10,21 +10,16 @@ is coupled LC RK4 and is not this demo. Standard library only; no animation.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
     validate_nonnegative_int,
     validate_positive_int,
 )
-from .ssis_fresnel_afir_bind import bind_ssis_submodule
+from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
 
-ROOT = Path(__file__).resolve().parents[1]
-VENDOR_PATH = ROOT / "vendor/ssis_faraday_induction_reference.py"
-MAXWELL_VENDOR_PATH = ROOT / "vendor/ssis_maxwell_vacuum_reference.py"
 
 # Documented model values. Video B, L, N are infographic labels; A, ω and
 # the 2.20 m/s bar speed are FFSS demonstration choices, not lab measurements.
@@ -49,13 +44,10 @@ DISPLAY_GENERATOR_TOL = 0.01
 def _ssis():
     bind_ssis_submodule(
         "maxwell_vacuum_reference",
-        MAXWELL_VENDOR_PATH,
+        ssis_vendor_path("maxwell_vacuum_reference"),
         alias="ffss_ssis_maxwell_vacuum",
     )
-    return load_cli_args().load_vendored(
-        "ffss_ssis_faraday_induction",
-        VENDOR_PATH,
-    )
+    return load_ssis_reference("faraday_induction")
 
 
 def simulate_faraday_induction(

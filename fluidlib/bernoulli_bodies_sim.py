@@ -9,10 +9,8 @@ Bernoulli head constancy. Integer packet conservation is checked on a
 from __future__ import annotations
 
 import math
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from fluidlib.ion_transport import transfer_packets
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -20,15 +18,13 @@ from fluidlib.simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 
 BODIES = ("capsule", "circle", "airfoil")
 
 
 def _ssis():
-    return load_cli_args().load_vendored(
-        "ffss_ssis_bernoulli_potential_flow",
-        Path(__file__).resolve().parents[1] / "vendor/ssis_bernoulli_potential_flow_reference.py",
-    )
+    return load_ssis_reference("bernoulli_potential_flow")
 
 
 def body_polyline(kind: str, *, samples: int = 48) -> list[tuple[float, float]]:

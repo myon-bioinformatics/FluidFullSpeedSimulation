@@ -1,7 +1,6 @@
 """Publish still-projection docs for Lagrangian disk-in-bowl acceptance."""
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 from fluidlib.lagrangian_disk_bowl_guide import (
@@ -10,7 +9,7 @@ from fluidlib.lagrangian_disk_bowl_guide import (
     disk_stages_board,
 )
 from fluidlib.lagrangian_disk_bowl_sim import simulate_lagrangian_disk_bowl
-from fluidlib.timeline import still_projection
+from fluidlib.timeline import rich_doc_main, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/lagrangian-disk-bowl.md"
 
@@ -65,14 +64,6 @@ python -m unittest discover -s tests -p 'test_lagrangian_disk_bowl.py'
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rich-markdown", action="store_true",
-                        help="Write the canonical Markdown+TOON to stdout instead of the document")
-    args = parser.parse_args()
     import toon_format as toon
 
-    document = rich_markdown(toon=toon)
-    if args.rich_markdown:
-        print(document, end="")
-    else:
-        DOC.write_text(document, encoding="utf-8")
+    raise SystemExit(rich_doc_main(DOC, lambda: rich_markdown(toon=toon), __doc__))

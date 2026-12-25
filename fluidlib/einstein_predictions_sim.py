@@ -8,22 +8,18 @@ state rows. Does not solve Einstein's field equations.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
     validate_nonnegative_int,
 )
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def _ssis():
-    return load_cli_args().load_vendored(
-        "ffss_ssis_einstein_gr",
-        Path(__file__).resolve().parents[1] / "vendor/ssis_einstein_gr_reference.py",
-    )
+    return load_ssis_reference("einstein_gr")
 
 
 def simulate_einstein_predictions(

@@ -1,7 +1,6 @@
 """Publish still-projection docs for Jacobian / Hessian / Newton (no animation)."""
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 from fluidlib.jacobian_hessian_guide import (
@@ -18,7 +17,7 @@ from fluidlib.jacobian_hessian_sim import (
     newton_spatial_record,
     simulate_jacobian_hessian,
 )
-from fluidlib.timeline import display_error, errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, rich_doc_main, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/jacobian-hessian.md"
 
@@ -132,14 +131,6 @@ python -m unittest discover -s tests -p 'test_jacobian_hessian.py'
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rich-markdown", action="store_true",
-                        help="Write the canonical Markdown+TOON to stdout instead of the document")
-    args = parser.parse_args()
     import toon_format as toon
 
-    document = rich_markdown(observations(), toon=toon)
-    if args.rich_markdown:
-        print(document, end="")
-    else:
-        DOC.write_text(document, encoding="utf-8")
+    raise SystemExit(rich_doc_main(DOC, lambda: rich_markdown(observations(), toon=toon), __doc__))
