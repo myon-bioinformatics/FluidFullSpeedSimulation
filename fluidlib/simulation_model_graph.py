@@ -204,6 +204,9 @@ def _new_graphs():
         ("ffss-boot", "situation_transition_sim", ("power", "cpu", "memory", "desktop"), (("power", "cpu"), ("cpu", "memory"), ("memory", "desktop"))),
         ("ffss-line-hop", "situation_transition_sim", ("phone", "wifi", "fiber", "server", "screen"), (("phone", "wifi"), ("wifi", "fiber"), ("fiber", "server"), ("server", "screen"))),
         ("ffss-ic-card", "situation_transition_sim", ("approach", "flux", "gate", "fare"), (("approach", "flux"), ("flux", "gate"), ("gate", "fare"))),
+        ("ffss-stave-frame", "stave_church_sim", ("stone", "beam", "post"), (("stone", "beam"), ("beam", "post"))),
+        ("ffss-stave-wall", "stave_church_sim", ("board", "seam", "scale"), (("board", "seam"), ("scale", "seam"))),
+        ("ffss-stave-roof", "stave_church_sim", ("snow", "pitch", "friction"), (("snow", "pitch"), ("pitch", "friction"))),
     )
     return [
         {"name": name, "module": module, "nodes": nodes, "edges": edges, "source": "simulation"}
