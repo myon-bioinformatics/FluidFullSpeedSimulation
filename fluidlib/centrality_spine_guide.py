@@ -34,8 +34,8 @@ def numeric_frames(result: dict | None = None) -> list:
     data = result if result is not None else simulate_centrality_spine()
     return state_frames_records(
         {
-            "読む順": {"件数": len(data["spine"]), "辺": data["edges"]},
-            "最短経路": {"件数": data["path_length"], "辺": data["edges"]},
+            "読む順": {"件数": data["graphs"], "辺": data["cases"][0]["edges"]},
+            "最短経路": {"件数": data["cases"][-1]["path_length"], "辺": data["cases"][-1]["edges"]},
         },
         title="上位の読む順と経路",
         unit="",
@@ -49,12 +49,12 @@ def compare(result: dict | None = None) -> list:
         title="直線と経路",
         left={
             "label": "読む順",
-            "metrics": {"上位": len(data["spine"])},
-            "verdict": "accept" if not data["spine_steps_are_edges"] else "reject",
+            "metrics": {"上位": data["graphs"]},
+            "verdict": "accept" if data["accepted"] else "reject",
         },
         right={
             "label": "最短経路",
-            "metrics": {"歩数": data["path_length"]},
+            "metrics": {"歩数": data["cases"][-1]["path_length"]},
             "verdict": "accept" if data["path_ok"] else "reject",
         },
         caption="読む順の直線は辺にしない。経路の各歩だけを模型の辺として受け入れる。",

@@ -1,8 +1,8 @@
 # 中心性の上位と最短経路（静止投影）
 
-模型グラフで、媒介中心性の上位を読む順に並べ、上位のあいだは最短経路で結ぶ。
+既存の回路と橋の模型で、媒介中心性の上位を読む順に並べ、上位のあいだは最短経路で結ぶ。
 読む順の直線は辺ではない。中心性の計算は ONTO、図の正本は Aoi
-`research/centrality-spine`。ここは経路の各歩が模型の辺であることだけを受け入れる。
+`research/centrality-spine`。ここは経路の各歩が回路の辺であることだけを受け入れる。
 模型の順位は現場の重要度ではない。図は再生しない。
 
 ## 数値受け入れ
@@ -10,20 +10,20 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| 節点 | 11 |
-| 辺 | 11 |
-| 読む順 | c a d |
-| 最短経路 | a c d |
-| 経路の歩数 | 2 |
+| グラフ | 5 |
 | 経路が辺だけか | true |
-| 直線を辺にしたか | false |
 | 受け入れ | true |
 | アニメーションしたか | false |
+| bridge の経路 | a c d |
+| ffss-money の経路 | bank-a central-bank bank-b |
+| ffss-gold の経路 | bank-a vault bank-b |
+| ffss-rare-metal の経路 | market maker-a refiner-a mine |
+| ffss-circulation の経路 | artery brain vein |
 <!-- /errors -->
 
 ## 計算条件
 
-- 節点は `a` から `j` と孤立点 `z`
+- 橋の模型、お金、金、レアメタル、血液循環
 - 読む順は ONTO の媒介中心性で、同点を残した上位
 
 ### 四枚
