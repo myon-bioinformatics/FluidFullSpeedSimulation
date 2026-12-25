@@ -4,6 +4,7 @@ from typing import Any
 
 STEFAN_BOLTZMANN = 5.670374419e-8
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -88,5 +89,5 @@ def simulate_radiative_cooling(
         "initial_energy_j": e0,
         "energy_balance_j": c_th * temp + q_rad,
         "max_energy_error_j": max_energy_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

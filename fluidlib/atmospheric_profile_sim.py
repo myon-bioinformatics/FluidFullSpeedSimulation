@@ -5,6 +5,7 @@ from typing import Any
 from . import R_GAS
 
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -94,5 +95,5 @@ def simulate_atmospheric_profile(
         "density_kg_per_m3": _rho(z_end, p),
         "column_mass_kg_per_m2": col_mass,
         "max_hydrostatic_error_pa": max_hydrostatic_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -58,5 +59,5 @@ def simulate_hawk_dove_replicator(
         "dove_freq": 1.0 - p,
         "min_hawk_freq": min_p,
         "max_hawk_freq": max_p,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

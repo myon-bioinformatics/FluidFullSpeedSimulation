@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -201,12 +202,12 @@ def simulate_faraday_induction(
         "still_lenz_sign": still_lenz,
         "rising_lenz_sign": rising_lenz,
         "falling_lenz_sign": falling_lenz,
-        "path": path,
-        "samples": samples,
+        "path": numbered_observations(path),
+        "samples": numbered_observations(samples),
         "max_fd_emf_error_v": max_fd_error,
         "max_generator_sample_error_v": max(generator_errors) if generator_errors else 0.0,
         "fd_accepted": max_fd_error <= DEFAULT_FD_TOL_V,
-        "bar_path": bar_path,
+        "bar_path": numbered_observations(bar_path),
         "max_bar_speed_error_mps": max(bar_speed_errors) if bar_speed_errors else 0.0,
         "max_bar_emf_error_v": max(bar_emf_errors) if bar_emf_errors else 0.0,
         "motional_example_v": example_motional,

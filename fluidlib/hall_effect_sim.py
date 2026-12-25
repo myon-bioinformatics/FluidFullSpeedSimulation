@@ -3,7 +3,7 @@
 from typing import Any
 
 from . import E_CHARGE
-
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -78,5 +78,5 @@ def simulate_hall_charge_buildup(
         "hall_field_v_per_m": ey,
         "hall_voltage_v": ey * w,
         "equilibrium_voltage_v": e_target * w,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

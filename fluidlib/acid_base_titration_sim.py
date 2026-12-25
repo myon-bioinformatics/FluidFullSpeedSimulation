@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -76,5 +77,5 @@ def simulate_acid_base_titration(
         "steepest_v_base_ml": steepest_v,
         "max_slope_ph_per_ml": max_slope,
         "max_charge_residual": max_res,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

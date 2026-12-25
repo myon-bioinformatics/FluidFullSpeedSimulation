@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -80,5 +81,5 @@ def simulate_stokes_settling(
         "velocity_mps": v,
         "drag_work_j": w_drag,
         "max_energy_error_j": max_energy_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -70,5 +71,5 @@ def simulate_two_compartment_pk(
         "eliminated_mg": a_elim,
         "auc_mg_h": auc,
         "max_mass_balance_error": max_err,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

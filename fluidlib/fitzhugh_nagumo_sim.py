@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -67,5 +68,5 @@ def simulate_fitzhugh_nagumo(
         "v": v,
         "w": w,
         "spike_count": spike_count,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

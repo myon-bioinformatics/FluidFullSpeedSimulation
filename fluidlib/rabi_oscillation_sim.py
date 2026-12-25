@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -71,5 +72,5 @@ def simulate_rabi_bloch_vector(
         "w": w,
         "p_excited": 0.5 * (1.0 + w),
         "max_norm_error": max_norm_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

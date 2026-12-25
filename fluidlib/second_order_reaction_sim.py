@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -73,5 +74,5 @@ def simulate_second_order_reaction(
         "b": b_conc,
         "c": c_conc,
         "max_stoichiometric_error": max_stoich_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

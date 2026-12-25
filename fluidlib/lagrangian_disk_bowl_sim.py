@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -191,6 +192,6 @@ def simulate_lagrangian_disk_bowl(
         "modal_phi_error": abs(phi - modal_end["phi_rad"]),
         "el_x_residual_ref": abs(modal_end["el_x_residual"]),
         "el_phi_residual_ref": abs(modal_end["el_phi_residual"]),
-        "samples": samples,
+        "samples": numbered_observations(samples),
         "x_eq_m": x_eq,
     }

@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -74,5 +75,5 @@ def simulate_bateman_decay(
         "max_n_b": max_n_b,
         "t_peak_b_s": t_peak_b,
         "max_conservation_error": max_err,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

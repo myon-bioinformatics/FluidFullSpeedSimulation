@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -71,5 +72,5 @@ def simulate_fermat_ray_descent(
         "x_interface_m": x,
         "optical_path_m": opl_f,
         "snell_residual": abs(grad_f),
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

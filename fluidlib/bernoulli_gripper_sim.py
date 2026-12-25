@@ -12,6 +12,7 @@ import math
 from typing import Any
 
 from fluidlib.ion_transport import transfer_packets
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -105,7 +106,7 @@ def simulate_radial_channel(
         "initial_packets": total,
         "conserved": conserved,
         "final_ambient": state["ambient"],
-        "history": history,
+        "history": numbered_observations(history),
     }
 
 
@@ -178,7 +179,7 @@ def simulate_bernoulli_gripper(
         "lift_n": lift,
         "head_residual_pa": head_residual,
         "profile": profile,
-        "samples": samples,
+        "samples": numbered_observations(samples),
         "channel": channel,
         "channel_conserved": channel["conserved"],
     }

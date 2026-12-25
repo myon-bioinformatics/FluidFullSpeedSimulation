@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -79,5 +80,5 @@ def simulate_nonlinear_pendulum(
         "initial_energy_j": e0,
         "max_energy_error_j": max_err,
         "measured_period_s": measured_period,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

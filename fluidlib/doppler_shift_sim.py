@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -63,5 +64,5 @@ def simulate_doppler_wavefronts(
         "observed_freq_hz": f_obs,
         "first_arrival_s": arrivals[0],
         "last_arrival_s": arrivals[-1],
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

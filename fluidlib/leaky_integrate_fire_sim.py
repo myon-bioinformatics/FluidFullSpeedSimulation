@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -79,5 +80,5 @@ def simulate_lif_neuron(
         "spike_count": len(spike_times),
         "spike_times_s": spike_times,
         "firing_rate_hz": firing_rate,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

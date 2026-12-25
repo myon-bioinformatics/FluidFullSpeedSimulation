@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -139,7 +140,7 @@ def simulate_rotational_drag(
         "steps": n_steps,
         "dt": dt,
         "energy0_j": energy0,
-        "samples": samples,
+        "samples": numbered_observations(samples),
         "final_omega_rad_s": samples[-1]["omega_rad_s"],
         "final_energy_j": samples[-1]["kinetic_energy_j"],
         "max_omega_abs_err": max_omega_abs_err,

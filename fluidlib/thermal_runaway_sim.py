@@ -6,6 +6,7 @@ from typing import Any
 from . import R_GAS
 
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -93,5 +94,5 @@ def simulate_thermal_runaway(
         "heat_generated_j": q_gen,
         "heat_removed_j": q_rem,
         "max_energy_error_j": max_energy_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

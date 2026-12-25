@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -74,5 +75,5 @@ def simulate_lif_neuron(
         "spike_count": spikes,
         "final_voltage_v": v,
         "v_inf_v": v_r + r * i,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

@@ -21,6 +21,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -294,7 +295,7 @@ def simulate_rigid_body_6dof(
         "max_orthonormal_residual": max_ortho,
         "mode_mask_error": mask_error,
         "dof": 6,
-        "samples_rows": rows,
+        "samples_rows": numbered_observations(rows),
     }
 
 

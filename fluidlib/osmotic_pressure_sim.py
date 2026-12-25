@@ -3,7 +3,7 @@
 from typing import Any
 
 from . import R_GAS
-
+from .observation_axis import numbered_observations
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -66,5 +66,5 @@ def simulate_osmotic_rise(
         "height_m": h,
         "osmotic_pressure_pa": pi_pa,
         "net_pressure_pa": pi_pa - rho * g * h,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

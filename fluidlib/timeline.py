@@ -12,6 +12,42 @@ from fluidlib import load_cli_args
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int
 
 
+def transition_rows(rows, *, time_key: str = "time_s") -> dict:
+    """Give an observation walk an axis that still advances.
+
+    When the recorded time strictly increases, that time stays the axis.
+    A missing clock, or a slice whose time does not advance, uses the
+    step count. A hop with a positive duration also records ``1/t``.
+    """
+    if not isinstance(rows, (list, tuple)) or not rows:
+        raise ValueError("transition rows must be a nonempty sequence")
+    prepared = []
+    previous = None
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise ValueError("each transition row must be an observation")
+        item = dict(row)
+        item["step"] = index
+        moment = item.get(time_key)
+        rate = None
+        if (
+            isinstance(moment, (int, float)) and not isinstance(moment, bool)
+            and isinstance(previous, (int, float)) and not isinstance(previous, bool)
+            and moment > previous
+        ):
+            rate = 1.0 / (moment - previous)
+        item["rate_per_s"] = rate
+        prepared.append(item)
+        if isinstance(moment, (int, float)) and not isinstance(moment, bool):
+            previous = moment
+    times = [row.get(time_key) for row in prepared]
+    timed = (
+        all(isinstance(moment, (int, float)) and not isinstance(moment, bool) for moment in times)
+        and all(later > earlier for earlier, later in zip(times, times[1:]))
+    )
+    return {"axis": time_key if timed else "step", "rows": prepared}
+
+
 def timeline_chart(cases: dict, *, y: str | tuple[str, ...], label: str, unit: str,
                    x: str = "step", x_label: str | None = None, x_unit: str = "",
                    decrease: bool = False, reference: str | None = None) -> dict:

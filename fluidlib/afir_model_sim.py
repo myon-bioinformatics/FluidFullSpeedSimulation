@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import validate_finite, validate_positive_int
 from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
@@ -62,7 +63,7 @@ def descend_linear_bias(
         "linear_bias": alpha,
         "eta": eta,
         "steps": steps,
-        "samples": samples,
+        "samples": numbered_observations(samples),
         "terminal_x": samples[-1]["x"],
         "min_x": min(row["x"] for row in samples),
         "crossed_barrier": min(row["x"] for row in samples) < 0.0,

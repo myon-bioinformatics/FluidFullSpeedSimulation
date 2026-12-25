@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import validate_finite, validate_positive_int
 from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
@@ -71,7 +72,7 @@ def sample_golden_spiral(
         "theta_max": span,
         "golden_ratio": phi,
         "growth_rate": growth,
-        "samples": rows,
+        "samples": numbered_observations(rows),
         "quarter_checks": quarter_checks,
         "max_quarter_ratio_err": max_ratio_err,
         "quarter_turn_accepted": max_ratio_err < DEFAULT_RATIO_TOL,

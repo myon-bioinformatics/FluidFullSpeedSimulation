@@ -8,6 +8,7 @@ from . import E_CHARGE as E_CHARGE_C
 HC_EV_NM = 1239.8419843320026
 M_ELECTRON_KG = 9.1093837015e-31
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -93,5 +94,5 @@ def simulate_photoelectric_retarding_flight(
         "max_x_m": max_x,
         "initial_energy_j": e0,
         "max_energy_error_j": max_energy_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -61,5 +62,5 @@ def simulate_langmuir_adsorption(
         "theta": th,
         "theta_eq": theta_eq,
         "max_analytic_error": max_analytic_err,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

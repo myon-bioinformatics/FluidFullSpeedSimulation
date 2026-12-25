@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -76,5 +77,5 @@ def simulate_heat_diffusion_1d(
         "cfl": cfl,
         "peak_temperature_k": max(abs(v) for v in temp),
         "mean_temperature_k": sum(temp) / n_nodes,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

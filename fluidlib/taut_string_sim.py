@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -169,8 +170,8 @@ def simulate_taut_string(
         "via_collision": via,
         "before": before,
         "after": after,
-        "path": path,
-        "samples": samples,
+        "path": numbered_observations(path),
+        "samples": numbered_observations(samples),
         "u1_error": abs(u1 - elastic["u1"]),
         "u2_error": abs(u2 - elastic["u2"]),
         "momentum_error": abs(after["momentum_kg_mps"] - before["momentum_kg_mps"]),

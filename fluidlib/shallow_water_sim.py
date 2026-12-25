@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -79,5 +80,5 @@ def simulate_shallow_water_1d(
         "initial_energy": e0,
         "final_energy": _energy(eta, u),
         "max_energy_error": max_err,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

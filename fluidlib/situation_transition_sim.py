@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import validate_finite, validate_positive_int
 from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
 
@@ -267,7 +268,7 @@ def simulate_ic_card(
     return {
         "states": [frame["state"] for frame in frames],
         "frames": frames,
-        "samples": samples,
+        "samples": numbered_observations(samples),
         "peak_emf_v": peak_emf,
         "powered_at_m": powered_sample["distance_m"],
         "balance": balance,

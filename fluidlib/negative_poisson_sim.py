@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import validate_finite, validate_positive_int
 from .ssis_fresnel_afir_bind import load_ssis_reference
 
@@ -157,7 +158,7 @@ def compress_lattice(
         "delta_width": final["delta_width"],
         "printed_ratio": ratio,
         "engineering_poisson_ratio": engineering,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }
 
 

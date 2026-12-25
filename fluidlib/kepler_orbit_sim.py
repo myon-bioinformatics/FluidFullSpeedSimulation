@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -108,5 +109,5 @@ def simulate_kepler_orbit(
         "initial_angular_momentum_m2_s": h0,
         "specific_angular_momentum_m2_s": h_f,
         "max_angular_momentum_error_m2_s": max_ang_mom_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }
