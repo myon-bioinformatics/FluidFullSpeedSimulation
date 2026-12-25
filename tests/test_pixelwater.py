@@ -110,7 +110,7 @@ class Images(unittest.TestCase):
     def test_gif_every_frame_round_trips(self):
         res = pw.run_pixels("dam-break", "methanol", ticks=60, frame_every=3)
         for scale in (1, 2, 8):
-            gif = pw.read_gif(pw.gif_bytes(res, scale=scale))
+            gif = pw.dragowing_gif().read_gif(pw.gif_bytes(res, scale=scale))
             self.assertEqual(len(gif["frames"]), len(res["frames"]))
             for i, frame in enumerate(gif["frames"]):
                 idx = pw.indices(res, i)
@@ -119,12 +119,13 @@ class Images(unittest.TestCase):
 
     def test_lzw_round_trip_through_table_resets(self):
         rng = random.Random(9)
-        data = bytes(rng.randrange(4) for _ in range(30000))
-        self.assertEqual(pw._unlzw(pw._lzw(data, 2), 2, len(data)), data)
-        flat = bytes(40000)
-        self.assertEqual(pw._unlzw(pw._lzw(flat, 2), 2, len(flat)), flat)
+        gif = pw.dragowing_gif()
+        for data in (bytes(rng.randrange(4) for _ in range(30000)), bytes(40000)):
+            grid = [data[i:i + 200] for i in range(0, len(data), 200)]
+            self.assertEqual(gif.read_gif(pw._gif([grid], [(0, 0, 0), (1, 1, 1), (2, 2, 2), (3, 3, 3)]))["frames"],
+                             [data])
         with self.assertRaises(ValueError):
-            pw.read_gif(b"GIF87a" + bytes(10))
+            gif.read_gif(b"GIF87a" + bytes(10))
 
 
 class Files(unittest.TestCase):
@@ -292,7 +293,11 @@ class DrawViscosity(unittest.TestCase):
             self.assertEqual(receipt["plan"], {"scene": "dam-break", "fluid": "water", "ticks": 60,
                 "seed": 0, "scale": 8, "frame_every": 2, "base_rate": 0.5})
             self.assertEqual(receipt["files"]["gif"]["sha256"],
-                "6e7c35b98e1ee9f58fac531ebe62a5496d9d88b7b98e135cf4913301bc0835b4")
+                "aceb0dd688f4f2298559b650d341e171794de94d1abf094790cbcaf92a0b842e")
+            # 🎞️ The picture itself: every frame read back (unchanged when the writer moved to DRAgoWing).
+            gif = pw.dragowing_gif().read_gif(Path(result["paths"]["gif"]).read_bytes())
+            self.assertEqual(hashlib.sha256(b"".join(gif["frames"])).hexdigest(),
+                "f3949792f71823e51034286b34c27aa9fbf5958b2c4e184bda7856f655dab55f")
             # zlib streams may differ across platforms; pin decoded pixels instead.
             # The test above also checks exact PNG bytes and receipt replay locally.
             png = pw.read_png(Path(result["paths"]["png"]).read_bytes())
@@ -325,7 +330,7 @@ class SectionImages(unittest.TestCase):
     def test_every_gif_frame_is_the_section_pixels(self):
         for scale, gap in ((8, 1), (4, 0), (16, 2)):
             with self.subTest(scale=scale, gap=gap):
-                gif = pw.read_gif(pw.section_gif_bytes(self.view, scale=scale, gap=gap))
+                gif = pw.dragowing_gif().read_gif(pw.section_gif_bytes(self.view, scale=scale, gap=gap))
                 self.assertEqual(len(gif["frames"]), len(self.view["frames"]))
                 for i, frame in enumerate(gif["frames"]):
                     self.assertEqual(frame, flat(pw.section_pixels(self.view, i, scale=scale, gap=gap)), i)
@@ -453,7 +458,7 @@ class KymoImages(unittest.TestCase):
     def test_every_gif_frame_is_the_kymo_pixels(self):
         for scale, gap in ((8, 0), (4, 1), (16, 2)):
             with self.subTest(scale=scale, gap=gap):
-                gif = pw.read_gif(pw.kymo_gif_bytes(self.view, scale=scale, gap=gap))
+                gif = pw.dragowing_gif().read_gif(pw.kymo_gif_bytes(self.view, scale=scale, gap=gap))
                 self.assertEqual(len(gif["frames"]), len(self.view["frames"]))
                 for i, frame in enumerate(gif["frames"]):
                     self.assertEqual(frame, flat(pw.kymo_pixels(self.view, i, scale=scale, gap=gap)), i)
@@ -548,7 +553,7 @@ class Demos(unittest.TestCase):
                 self.assertEqual((d["scene"], d["fluid"], d["fill"], d["kind"] == "kymo"), (scene, fluid, fill, bool(how)))
                 data = (DEMO_DIR / d["file"]).read_bytes()
                 self.assertEqual(hashlib.sha256(data).hexdigest(), d["sha256"])
-                gif = pw.read_gif(data)
+                gif = pw.dragowing_gif().read_gif(data)
                 self.assertEqual(len(gif["frames"]), d["frames"])
                 self.assertEqual(f"{gif['width']}x{gif['height']}", d["canvas"])
                 self.assertLess(len(data), 128 * 1024)

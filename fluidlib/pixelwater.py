@@ -25,8 +25,10 @@ import math
 import random
 import struct
 import zlib
+from functools import cache
 from pathlib import Path
 
+from fluidlib import load_cli_args
 from fluidlib.fixedq import ONE, to_q
 from fluidlib.fluids import get_fluid
 from fluidlib.simulation_inputs import sample_indices
@@ -382,51 +384,10 @@ def _png(rows: list[bytes], pal) -> bytes:
             + chunk(b"IEND", b""))
 
 
-def _lzw(data: bytes, min_size: int) -> bytes:
-    """GIF の LZW 符号化（可変長コード、LSB から詰める、表が満ちたら clear）。"""
-    clear, eoi = 1 << min_size, (1 << min_size) + 1
-    size = min_size + 1
-    table: dict[tuple[int, int], int] = {}
-    nxt = eoi + 1
-    acc = nbits = 0
-    out = bytearray()
-
-    def emit(code: int) -> None:
-        nonlocal acc, nbits
-        acc |= code << nbits
-        nbits += size
-        while nbits >= 8:
-            out.append(acc & 0xFF)
-            acc >>= 8
-            nbits -= 8
-
-    emit(clear)
-    prefix = data[0]
-    for k in data[1:]:
-        key = (prefix, k)
-        code = table.get(key)
-        if code is not None:
-            prefix = code
-            continue
-        emit(prefix)
-        table[key] = nxt
-        nxt += 1
-        if nxt > (1 << size) and size < 12:
-            size += 1
-        if nxt == 4096:
-            emit(clear)
-            table.clear()
-            nxt, size = eoi + 1, min_size + 1
-        prefix = k
-    emit(prefix)
-    emit(eoi)
-    if nbits:
-        out.append(acc & 0xFF)
-    return bytes(out)
-
-
-def _blocks(data: bytes) -> bytes:
-    return b"".join(bytes([len(data[i:i + 255])]) + data[i:i + 255] for i in range(0, len(data), 255)) + b"\x00"
+@cache
+def dragowing_gif():
+    """🎞️ DRAgoWing の GIF の書き手・読み手（vendor/dragowing_gif.py、vendor.lock.json で固定）。"""
+    return load_cli_args().load_vendored("ffss_dragowing_gif", Path(__file__).resolve().parents[1] / "vendor/dragowing_gif.py")
 
 
 def gif_bytes(res: dict, scale: int = 8, delay_cs: int = 4, frames=None) -> bytes:
@@ -439,40 +400,14 @@ def gif_bytes(res: dict, scale: int = 8, delay_cs: int = 4, frames=None) -> byte
 
 
 def _gif(grids, pal, *, scale: int = 1, delays=4) -> bytes:
-    """色番号の格子（行 = list[int] か bytes）を重ねていく GIF（ドット絵・断面図で共通）。
+    """色番号の格子（行 = list[int] か bytes）を重ねていく GIF（ドット絵・断面図で共通）。DRAgoWing の encode_gif が書く。
 
-    全体の色表は 2^bits 色（bits = max(2, 色数の bit 長)。足りない分は黒で埋める）、LZW の最小符号長も bits。
-    delays は全フレーム共通の 1 つか、フレームごとの列（1/100 秒）。差分矩形は行ごとに最初と最後の違いで取る。
+    全体の色表は 2^bits 色（bits = max(2, 色数の bit 長)。足りない分は黒で埋める）。delays は全フレーム共通の 1 つか、
+    フレームごとの列（1/100 秒）。2 枚目からは前のフレームと違う矩形だけを重ねる（diff）。
     """
-    bits = max(2, (len(pal) - 1).bit_length())
-    table = [tuple(c[:3]) for c in pal] + [(0, 0, 0)] * ((1 << bits) - len(pal))
-    h, w = len(grids[0]) * scale, len(grids[0][0]) * scale
-    out = bytearray(b"GIF89a" + struct.pack("<HHBBB", w, h, 0xF0 | (bits - 1), 0, 0))  # 全体の色表
-    out += b"".join(bytes(c) for c in table)
-    out += b"\x21\xff\x0bNETSCAPE2.0\x03\x01\x00\x00\x00"  # 無限ループ
-    delays = [delays] * len(grids) if isinstance(delays, int) else list(delays)
-    if len(delays) != len(grids):
-        raise ValueError("one delay per frame")
-    prev = None
-    for grid, delay in zip(grids, delays):
-        if prev is None:
-            x0, y0, x1, y1 = 0, 0, len(grid[0]), len(grid)
-        else:
-            ys = [y for y, (a, b) in enumerate(zip(grid, prev)) if a != b]
-            if ys:
-                firsts = [next(x for x, (p, q) in enumerate(zip(grid[y], prev[y])) if p != q) for y in ys]
-                lasts = [max(x for x, (p, q) in enumerate(zip(grid[y], prev[y])) if p != q) for y in ys]
-                x0, y0, x1, y1 = min(firsts), ys[0], max(lasts) + 1, ys[-1] + 1
-            else:
-                x0, y0, x1, y1 = 0, 0, 1, 1
-        sub = [row[x0:x1] for row in grid[y0:y1]]
-        pix = b"".join(bytes(r) for r in sub) if scale == 1 else b"".join(_scale(sub, scale))
-        out += b"\x21\xf9\x04" + struct.pack("<BHBB", 0x04, delay, 0, 0)  # 処分しない（重ねる）
-        out += b"\x2c" + struct.pack("<HHHHB", x0 * scale, y0 * scale, (x1 - x0) * scale, (y1 - y0) * scale, 0)
-        out += bytes([bits]) + _blocks(_lzw(pix, bits))
-        prev = grid
-    out += b"\x3b"
-    return bytes(out)
+    return dragowing_gif().encode_gif([b"".join(bytes(r) for r in grid) for grid in grids], width=len(grids[0][0]),
+                                      height=len(grids[0]), palette=[tuple(c[:3]) for c in pal], scale=scale,
+                                      diff=True, delay_cs=delays)
 
 
 # --- 読み戻し（検証用の最小デコーダ） ----------------------------------------
@@ -499,81 +434,6 @@ def read_png(data: bytes) -> dict:
         raise ValueError("PNG data length mismatch")
     rows = [raw[y * (width + 1) + 1:(y + 1) * (width + 1)] for y in range(height)]
     return {"width": width, "height": height, "chunks": [k.decode() for k in kinds], "rows": rows}
-
-
-def _unlzw(data: bytes, min_size: int, count: int) -> bytes:
-    clear, eoi = 1 << min_size, (1 << min_size) + 1
-    size, pos, out = min_size + 1, 0, bytearray()
-    table: list[bytes] = []
-    prev = None
-    bits = int.from_bytes(data, "little")
-    total = len(data) * 8
-
-    def reset():
-        nonlocal table, size, prev
-        table = [bytes([i]) for i in range(clear)] + [b"", b""]
-        size, prev = min_size + 1, None
-
-    reset()
-    while pos + size <= total and len(out) < count:
-        code = (bits >> pos) & ((1 << size) - 1)
-        pos += size
-        if code == clear:
-            reset()
-            continue
-        if code == eoi:
-            break
-        if code < len(table):
-            entry = table[code]
-            if prev is not None:
-                table.append(prev + entry[:1])
-        elif prev is not None and code == len(table):
-            entry = prev + prev[:1]
-            table.append(entry)
-        else:
-            raise ValueError("bad LZW code")
-        out += entry
-        prev = entry
-        if len(table) == (1 << size) and size < 12:
-            size += 1
-    return bytes(out)
-
-
-def read_gif(data: bytes) -> dict:
-    """GIF を読み、各フレームを重ねた後の色番号（全画面）を返す。"""
-    if data[:6] != b"GIF89a":
-        raise ValueError("bad GIF signature")
-    w, h, flags = struct.unpack("<HHB", data[6:11])
-    pos = 13 + (3 * (2 << (flags & 7)) if flags & 0x80 else 0)
-    canvas = bytearray(w * h)
-    frames = []
-    while pos < len(data):
-        b = data[pos]
-        if b == 0x3B:
-            break
-        if b == 0x21:  # 拡張
-            pos += 2
-            while data[pos]:
-                pos += data[pos] + 1
-            pos += 1
-            continue
-        if b != 0x2C:
-            raise ValueError(f"unexpected block 0x{b:02x}")
-        x, y, fw, fh, _ = struct.unpack("<HHHHB", data[pos + 1:pos + 10])
-        min_size = data[pos + 10]
-        pos += 11
-        body = bytearray()
-        while data[pos]:
-            body += data[pos + 1:pos + 1 + data[pos]]
-            pos += data[pos] + 1
-        pos += 1
-        pix = _unlzw(bytes(body), min_size, fw * fh)
-        if len(pix) != fw * fh:
-            raise ValueError("GIF frame size mismatch")
-        for r in range(fh):
-            canvas[(y + r) * w + x:(y + r) * w + x + fw] = pix[r * fw:(r + 1) * fw]
-        frames.append(bytes(canvas))
-    return {"width": w, "height": h, "frames": frames}
 
 
 # --- ファイルへ ---------------------------------------------------------------

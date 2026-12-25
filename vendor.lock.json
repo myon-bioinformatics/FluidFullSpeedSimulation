@@ -1035,6 +1035,24 @@
       "destination": "vendor/ssis_stave_roof_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/DRAgoWing",
+      "ref": "main",
+      "commit": "a9087e26a96664cc70d278d115b3b9c8eee2d1b5",
+      "source": "dragolib/gif.py",
+      "destination": "vendor/dragowing_gif.py",
+      "blob_sha": "edae1196a8393e03602821d31720b095b224f795",
+      "sha256": "42f5d6ef6ed22f7e725ca4490a01c8331c16e218612da1aa013f84384014e5e3"
+    },
+    {
+      "repository": "myon-bioinformatics/DRAgoWing",
+      "ref": "main",
+      "commit": "dda08cd9fdb06c54582c34b3ac19c2ef26db844f",
+      "source": "LICENSE",
+      "destination": "vendor/DRAgoWing-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }
