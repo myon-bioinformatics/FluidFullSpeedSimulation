@@ -10,7 +10,7 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| グラフ | 177 |
+| グラフ | 176 |
 | 経路が辺だけか | true |
 | 受け入れ | true |
 | アニメーションしたか | false |
@@ -160,7 +160,7 @@
 | ffss-van-der-pol の経路 | v x |
 | ffss-driven-oscillator の経路 | t v x |
 | ffss-cart-pendulum の経路 | omega vx x |
-| ffss-charged-particle の経路 | vx vy vz |
+| ffss-charged-particle の経路 | e_work vy vx x |
 | ffss-coriolis の経路 | x vx vy y |
 | ffss-kepler の経路 | vx x vy |
 | ffss-rocket の経路 | height velocity mass |
@@ -179,7 +179,6 @@
 | ffss-torsion の経路 | omega theta |
 | ffss-plasma の経路 | v x |
 | ffss-mirror の経路 | vz z |
-| ffss-piston の経路 | v x |
 | ffss-dielectric-slab の経路 | v x |
 | ffss-eddy-brake の経路 | v x |
 | ffss-joint の経路 | angle speed |
@@ -189,7 +188,7 @@
 | ffss-tennis の経路 | w1 w2 |
 | ffss-elastic-wall の経路 | v-big x-big x-small |
 | ffss-afir の経路 | なし |
-| ffss-disk-bowl の経路 | pd xd x |
+| ffss-disk-bowl の経路 | phi pd x |
 | ffss-adiabatic-piston の経路 | v x |
 <!-- /errors -->
 

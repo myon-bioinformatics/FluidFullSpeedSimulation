@@ -184,7 +184,6 @@ def _new_graphs():
         ("ffss-higgs", "symbolic_syntax_sim", ("minus-vev", "origin", "plus-vev"), (("minus-vev", "origin"), ("origin", "plus-vev"))),
         ("ffss-taut-string", "taut_string_sim", ("left", "ball", "right"), _both((("left", "ball"), ("ball", "right")))),
         ("ffss-tetris", "tetris_board_sim", ("board", "piece"), (("piece", "board"),)),
-        ("ffss-ultracentrifuge", "ultracentrifuge_sim", ("axis", "particle", "wall"), (("axis", "particle"), ("particle", "wall"))),
         ("ffss-unit-circle", "unit_circle_projection_sim", ("angle", "cosine", "sine"), (("angle", "cosine"), ("angle", "sine"))),
         ("ffss-van-der-waals", "van_der_waals_sim", ("piston", "gas"), _both((("piston", "gas"),))),
         ("ffss-vicsek", "vicsek_flocking_sim", ("particle", "neighbors"), _both((("particle", "neighbors"),))),

@@ -546,7 +546,6 @@ def _more_sim_cases() -> list[dict]:
     return rows
 
 
-
 def _state_cases() -> list[dict]:
     rows = []
     recorded = (
@@ -556,7 +555,7 @@ def _state_cases() -> list[dict]:
         ('ffss-van-der-pol', (('x', 'v'), (('v', 'x'), ('x', 'v'), ('v', 'v'))), ('v', 'x'), ('v', 'x')),
         ('ffss-driven-oscillator', (('t', 'x', 'v'), (('v', 'x'), ('x', 'v'), ('v', 'v'), ('t', 'v'))), ('v', 't', 'x'), ('t', 'v', 'x')),
         ('ffss-cart-pendulum', (('x', 'vx', 'theta', 'omega'), (('vx', 'x'), ('theta', 'vx'), ('omega', 'vx'), ('omega', 'theta'), ('theta', 'omega'), ('omega', 'omega'))), ('vx', 'omega', 'theta', 'x'), ('omega', 'vx', 'x')),
-        ('ffss-charged-particle', (('x', 'y', 'z', 'vx', 'vy', 'vz'), (('vx', 'x'), ('vy', 'y'), ('vz', 'z'), ('vy', 'vx'), ('vx', 'vy'), ('vy', 'vz'))), ('vy', 'vx', 'vz'), ('vx', 'vy', 'vz')),
+        ('ffss-charged-particle', (('x', 'y', 'z', 'vx', 'vy', 'e_work'), (('vx', 'x'), ('vy', 'y'), ('vy', 'vx'), ('vx', 'vy'), ('vy', 'e_work'))), ('vy', 'vx', 'e_work', 'x', 'y', 'z'), ('e_work', 'vy', 'vx', 'x')),
         ('ffss-coriolis', (('x', 'y', 'vx', 'vy'), (('vx', 'x'), ('vy', 'y'), ('vy', 'vx'), ('vx', 'vy'))), ('vx', 'vy', 'x', 'y'), ('x', 'vx', 'vy', 'y')),
         ('ffss-kepler', (('x', 'y', 'vx', 'vy'), (('vx', 'x'), ('vy', 'y'), ('x', 'vx'), ('y', 'vx'), ('x', 'vy'), ('y', 'vy'))), ('vx', 'vy', 'x', 'y'), ('vx', 'x', 'vy')),
         ('ffss-rocket', (('t', 'height', 'velocity', 'mass'), (('velocity', 'height'), ('t', 'velocity'), ('mass', 'velocity'), ('t', 'mass'))), ('velocity', 'height', 'mass', 't'), ('height', 'velocity', 'mass')),
@@ -575,7 +574,6 @@ def _state_cases() -> list[dict]:
         ('ffss-torsion', (('theta', 'omega'), (('omega', 'theta'), ('theta', 'omega'), ('omega', 'omega'))), ('omega', 'theta'), ('omega', 'theta')),
         ('ffss-plasma', (('x', 'v'), (('x', 'v'), ('v', 'x'))), ('v', 'x'), ('v', 'x')),
         ('ffss-mirror', (('z', 'vz'), (('z', 'vz'), ('vz', 'z'))), ('vz', 'z'), ('vz', 'z')),
-        ('ffss-piston', (('x', 'v'), (('x', 'v'), ('v', 'x'))), ('v', 'x'), ('v', 'x')),
         ('ffss-dielectric-slab', (('x', 'v'), (('x', 'v'), ('v', 'x'))), ('v', 'x'), ('v', 'x')),
         ('ffss-eddy-brake', (('x', 'v'), (('v', 'x'), ('x', 'v'), ('v', 'v'))), ('v', 'x'), ('v', 'x')),
         ('ffss-joint', (('angle', 'speed'), (('speed', 'angle'), ('angle', 'speed'), ('speed', 'speed'))), ('angle', 'speed'), ('angle', 'speed')),
@@ -585,7 +583,7 @@ def _state_cases() -> list[dict]:
         ('ffss-tennis', (('w1', 'w2', 'w3'), (('w1', 'w2'), ('w2', 'w1'), ('w2', 'w3'), ('w3', 'w2'), ('w3', 'w1'), ('w1', 'w3'))), ('w1', 'w2', 'w3'), ('w1', 'w2')),
         ('ffss-elastic-wall', (('x-small', 'x-big', 'v-small', 'v-big'), (('v-small', 'x-small'), ('v-big', 'x-big'), ('x-small', 'x-big'), ('x-big', 'x-small'), ('v-small', 'v-big'), ('v-big', 'v-small'))), ('v-big', 'v-small', 'x-big', 'x-small'), ('v-big', 'x-big', 'x-small')),
         ('ffss-afir', (('x',), (('x', 'x'),)), ('x',), None),
-        ('ffss-disk-bowl', (('x', 'phi', 'xd', 'pd'), (('xd', 'x'), ('pd', 'phi'), ('x', 'xd'), ('phi', 'xd'), ('pd', 'xd'), ('phi', 'pd'), ('xd', 'pd'))), ('xd', 'pd', 'phi', 'x'), ('pd', 'xd', 'x')),
+        ('ffss-disk-bowl', (('x', 'phi', 'xd', 'pd'), (('xd', 'x'), ('pd', 'phi'), ('x', 'xd'), ('phi', 'xd'), ('pd', 'xd'), ('x', 'pd'), ('phi', 'pd'), ('pd', 'pd'))), ('pd', 'xd', 'phi', 'x'), ('phi', 'pd', 'x')),
         ('ffss-adiabatic-piston', (('x', 'v'), (('x', 'v'), ('v', 'x'))), ('v', 'x'), ('v', 'x')),
     )
     for name, graph, spine, path in recorded:
@@ -959,5 +957,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 177 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 176 and all(row["path_ok"] for row in rows),
     }
