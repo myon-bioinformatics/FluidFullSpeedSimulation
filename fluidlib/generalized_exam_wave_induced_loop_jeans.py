@@ -145,7 +145,7 @@ def _sim_jeans_escape_temp_sweep(duration_s: float = 2000.0, steps: int = 200, s
     r_p = validate_finite(params.get("planet_radius_m", 6.371e6), "planet_radius_m", positive=True)
     m_mol = validate_finite(params.get("molar_mass_kg_mol", 0.00201588), "molar_mass_kg_mol", positive=True)
     g_grav = 6.67430e-11
-    r_gas = 8.314462618
+    r_gas = 8.31446261815324
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []

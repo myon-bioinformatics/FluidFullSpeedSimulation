@@ -44,6 +44,11 @@ def _load_flat(modname: str, path: Path):
     return module
 
 
+def _load_ssis_vendored(name: str, path: str | Path):
+    """Resolve SSIS's repository-relative vendor paths at FFSS's flat-package boundary."""
+    return load_cli_args().load_vendored(name, ROOT / path)
+
+
 def bind_ssis_package_imports() -> None:
     if "ssislib" not in sys.modules:
         pkg = types.ModuleType("ssislib")
@@ -51,7 +56,7 @@ def bind_ssis_package_imports() -> None:
         sys.modules["ssislib"] = pkg
     pkg = sys.modules["ssislib"]
     if not hasattr(pkg, "load_vendored"):
-        pkg.load_vendored = load_cli_args().load_vendored  # type: ignore[attr-defined]
+        pkg.load_vendored = _load_ssis_vendored  # type: ignore[attr-defined]
 
     vv_name = "ssislib.vacuum_validation"
     if vv_name not in sys.modules:

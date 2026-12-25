@@ -142,7 +142,7 @@ def _sim_arrhenius_ramp(duration_s: float = 100.0, steps: int = 1000, sample_cou
     def rhs(t: float, s: tuple[float, ...]) -> tuple[float, ...]:
         conc, prod = s
         temp = t0 + ramp * t
-        rate = a_pre * math.exp(-ea / (8.314462618 * temp)) * conc
+        rate = a_pre * math.exp(-ea / (8.31446261815324 * temp)) * conc
         return (-rate, rate)
 
     return run_generalized_rk4(
@@ -431,7 +431,7 @@ def _sim_otto_cycle(duration_s: float = 4.0, steps: int = 400, sample_count: int
         raise ValueError("gamma must be > 1.0")
     n_mol = validate_finite(params.get("moles", 0.04), "moles", positive=True)
 
-    r_gas = 8.314462618
+    r_gas = 8.31446261815324
     c_v = n_mol * r_gas / (gamma - 1.0)
     v_min = v_max / r_comp
 
@@ -555,7 +555,7 @@ def _sim_faraday_electrolysis(duration_s: float = 964.8533212, steps: int = 1000
     omega = validate_finite(params.get("ripple_omega_rad_s", 0.05), "ripple_omega_rad_s", nonnegative=True)
     mm = validate_finite(params.get("molar_mass_g_per_mol", 63.546), "molar_mass_g_per_mol", positive=True)
     z = validate_positive_int(params.get("valence", 2), "valence")
-    faraday = 96485.33212
+    faraday = 96485.33212331001
 
     return run_generalized_rk4(
         duration_s=duration_s,
@@ -576,7 +576,7 @@ def _sim_clausius_heating(duration_s: float = 50.0, steps: int = 500, sample_cou
     p1 = validate_finite(params.get("p1_pa", 3536.0), "p1_pa", positive=True)
     dh = validate_finite(params.get("delta_h_vap_j_per_mol", 40650.0), "delta_h_vap_j_per_mol", positive=True)
     ramp = validate_finite(params.get("ramp_k_per_s", 1.5), "ramp_k_per_s", nonnegative=True)
-    r_gas = 8.314462618
+    r_gas = 8.31446261815324
 
     def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
         temp, pres = s
@@ -603,7 +603,7 @@ def _sim_dna_melting(duration_s: float = 60.0, steps: int = 300, sample_count: i
     ds = validate_finite(params.get("delta_s_j_per_mol_k", -800.0), "delta_s_j_per_mol_k")
     if dh >= 0.0 or ds >= 0.0:
         raise ValueError("delta_h_j_per_mol and delta_s_j_per_mol_k must be < 0")
-    r_gas = 8.314462618
+    r_gas = 8.31446261815324
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
@@ -792,7 +792,7 @@ def _sim_ghk_relaxation(duration_s: float = 0.02, steps: int = 500, sample_count
 
     num = p_k * 5.0 + p_na * 145.0 + p_cl * 10.0
     den = p_k * 140.0 + p_na * 15.0 + p_cl * 110.0
-    v_ghk = (8.314462618 * temp / 96485.33212) * math.log(num / den)
+    v_ghk = (8.31446261815324 * temp / 96485.33212331001) * math.log(num / den)
 
     return run_generalized_rk4(
         duration_s=duration_s,
@@ -1904,7 +1904,7 @@ def _sim_hydrostatic_atmosphere(duration_s: float = 5000.0, steps: int = 250, sa
     if t0 - gamma * z_max <= 0.0:
         raise ValueError("altitude exceeds polytropic atmosphere top (T <= 0 K)")
 
-    r_gas = 8.314462618
+    r_gas = 8.31446261815324
     dz = z_max / n_steps if n_steps > 0 else 0.0
     p_cur = p0
     max_err = 0.0
@@ -2039,7 +2039,7 @@ def _sim_butler_volmer_sweep(duration_s: float = 0.25, steps: int = 200, sample_
         raise ValueError("alpha_transfer must be < 1.0")
     n_e = validate_positive_int(params.get("n_electrons", 1), "n_electrons")
     temp = validate_finite(params.get("temperature_k", 298.15), "temperature_k", positive=True)
-    f_rt = (n_e * 96485.33212) / (8.314462618 * temp)
+    f_rt = (n_e * 96485.33212331001) / (8.31446261815324 * temp)
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
@@ -2358,7 +2358,7 @@ def _sim_vant_hoff_temp_sweep(duration_s: float = 200.0, steps: int = 200, sampl
     t_min = validate_finite(params.get("t_min_k", 250.0), "t_min_k", positive=True)
     dh = validate_finite(params.get("delta_h_j_mol", -45000.0), "delta_h_j_mol")
     ds = validate_finite(params.get("delta_s_j_mol_k", -120.0), "delta_s_j_mol_k")
-    r_gas = 8.314462618
+    r_gas = 8.31446261815324
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
