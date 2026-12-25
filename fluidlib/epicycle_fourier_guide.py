@@ -17,7 +17,7 @@ LESSON_STEPS = {
     ),
     "03 星の再現": (
         "係数の大きい円から足す",
-        "円を足すほど平均のずれが減る",
+        "円を足すほどRMS誤差が減る",
     ),
     "04 静止": (
         "円の回転は再生しない",
@@ -34,11 +34,11 @@ def numeric_frames(result: dict | None = None) -> list:
     data = result if result is not None else simulate_epicycle_fourier()
     return state_frames_records(
         {
-            "円 2": {"ずれ": data["rms_two"]},
-            "円 8": {"ずれ": data["rms_eight"]},
-            "円 32": {"ずれ": data["rms_thirty_two"]},
+            "円 2": {"RMS誤差": data["rms_two"]},
+            "円 8": {"RMS誤差": data["rms_eight"]},
+            "円 32": {"RMS誤差": data["rms_thirty_two"]},
         },
-        title="星の平均二乗のずれ",
+        title="星の二乗平均平方根誤差（RMS）",
         unit="",
         guide=True,
     )
@@ -50,13 +50,13 @@ def compare(result: dict | None = None) -> list:
         title="円を足した星",
         left={
             "label": "円 2",
-            "metrics": {"ずれ": data["rms_two"]},
+            "metrics": {"RMS誤差": data["rms_two"]},
             "verdict": "accept" if data["error_falls"] else "reject",
         },
         right={
             "label": "円 32",
-            "metrics": {"ずれ": data["rms_thirty_two"]},
+            "metrics": {"RMS誤差": data["rms_thirty_two"]},
             "verdict": "accept" if data["error_falls"] else "reject",
         },
-        caption="円を足すと星の平均二乗のずれが減ることを受け入れる。",
+        caption="円を足すと星の二乗平均平方根誤差（RMS）が減ることを受け入れる。",
     )

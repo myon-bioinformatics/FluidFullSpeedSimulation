@@ -15,10 +15,10 @@ def observations():
 
 def table_rows(res: dict) -> list[str]:
     return [
-        f"| 円 2 のずれ | {res['rms_two']:.12g} |",
-        f"| 円 8 のずれ | {res['rms_eight']:.12g} |",
-        f"| 円 32 のずれ | {res['rms_thirty_two']:.12g} |",
-        f"| ずれが減ったか | {str(res['error_falls']).lower()} |",
+        f"| 円 2 のRMS誤差 | {res['rms_two']:.12g} |",
+        f"| 円 8 のRMS誤差 | {res['rms_eight']:.12g} |",
+        f"| 円 32 のRMS誤差 | {res['rms_thirty_two']:.12g} |",
+        f"| RMS誤差が減ったか | {str(res['error_falls']).lower()} |",
         f"| 会合周期 | {res['synodic_years']:.12g} 年 |",
         f"| 逆行の標本 | {res['retrograde_samples']} |",
         f"| 衝の経度差 | {res['opposition_step_rad']:.12g} |",
@@ -61,7 +61,7 @@ def document(res: dict) -> str:
 
 ## 計算条件
 
-- 星は 256 標本。係数の大きい順に円を 2、8、32 個足す
+- 星は 256 標本。係数の大きい順に円を 2、8、32 個足す。値は二乗平均平方根誤差（RMS）であり、二乗平均そのものではない。
 - 火星と地球は円軌道。会合周期を {res['mars_samples']} 標本する
 
 ### 四枚

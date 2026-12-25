@@ -1,7 +1,7 @@
 """Discrete epicycle reconstruction and Mars retrograde samples (stdlib, no animation).
 
 A five-point star is sampled and rebuilt from the largest Fourier circles.
-The mean-square miss is accepted only when adding circles lowers it.
+The root-mean-square miss is accepted only when adding circles lowers it.
 Circular Earth and Mars are sampled over one synodic turn, and the
 opposition samples are accepted only when the geocentric longitude steps
 backward. The Fourier identities live in Aoi. The two-circle closed forms
