@@ -108,6 +108,32 @@ from fluidlib.generalized_exam_suite import (
 
 
 class TestExamScienceSims(unittest.TestCase):
+    def test_si_gas_and_faraday_constants_use_nearest_binary64(self) -> None:
+        from decimal import Decimal
+        from fluidlib import (atmospheric_profile_sim, nernst_cell_sim, osmotic_pressure_sim,
+                              thermal_runaway_sim, van_der_waals_sim)
+
+        # Products of the exact SI defining constants, rounded to binary64 only once.
+        avogadro = Decimal("6.02214076e23")
+        gas = float(avogadro * Decimal("1.380649e-23"))
+        faraday = float(avogadro * Decimal("1.602176634e-19"))
+        for model in (atmospheric_profile_sim, nernst_cell_sim, osmotic_pressure_sim,
+                      thermal_runaway_sim, van_der_waals_sim):
+            with self.subTest(model=model.__name__):
+                self.assertEqual(model.R_GAS, gas)
+        self.assertEqual(nernst_cell_sim.FARADAY, faraday)
+        # Exercise the actual public still-model entries, including inline R/F consumers.
+        nernst = simulate_nernst_cell_discharge(duration_s=0.0, steps=1)
+        self.assertEqual(nernst["e_cell_v"], gas * 298.15 / (2 * faraday) * math.log(100.0))
+        osmotic = simulate_osmotic_rise(duration_s=0.0, steps=1)
+        self.assertEqual(osmotic["osmotic_pressure_pa"], 2.0 * 100.0 * gas * 298.15)
+        electrolysis = simulate_exam_system("faraday_electrolysis_pulse", duration_s=1.0,
+                                            steps=1, current_a=1.0, ripple_a=0.0)
+        self.assertEqual(electrolysis["charge_c"], 1.0)
+        self.assertEqual(electrolysis["deposited_mass_g"], (1.0 / (2 * faraday)) * 63.546)
+        chemiosmotic = simulate_exam_system("chemiosmotic_ph_gradient_sweep", steps=1)
+        self.assertEqual(chemiosmotic["nernst_slope_mv"], 1000.0 * math.log(10.0) * gas * 310.15 / faraday)
+
     def test_shared_sample_indices_preserve_grid_and_bound_oversampling(self) -> None:
         for steps in range(65):
             for count in range(2 * steps + 3):
