@@ -1,5 +1,6 @@
 import json
 import unittest
+from importlib.machinery import PathFinder
 from importlib.util import find_spec
 
 from scripts.timeline_guides import DOC, observations, report, rich_markdown, sections
@@ -74,7 +75,7 @@ class TimelineGuideTests(unittest.TestCase):
         self.assertEqual(records[5], blocks["cell-catalog"][1][0])
         self.assertEqual(records[6], blocks["cell-compare"][1][0])
 
-    @unittest.skipUnless(find_spec("toon_format") and find_spec("dragolib"), "publication checkouts")
+    @unittest.skipUnless(PathFinder.find_spec("toon_format") and find_spec("dragolib"), "publication checkouts")
     def test_published_figures(self):
         import toon_format
         from dragolib.gif import chain_gif_bytes, series_gif_bytes

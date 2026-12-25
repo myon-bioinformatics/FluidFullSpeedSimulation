@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from spatial_assertions import assert_spatial_record
+from spatial_assertions import assert_spatial_record, portfolio_toon
 
 from fluidlib.rigid_body_6dof_guide import (
     SIXDOF_STEPS,
@@ -161,12 +161,7 @@ class RigidBody6DofArtifactTests(unittest.TestCase):
         self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
 
     def test_rich_export(self):
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.rigid_body_6dof import DOC, observations, rich_markdown
 
         self.assertEqual(rich_markdown(observations(), toon=toon),

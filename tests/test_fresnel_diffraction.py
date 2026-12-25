@@ -4,6 +4,8 @@ import json
 import unittest
 from pathlib import Path
 
+from spatial_assertions import portfolio_toon
+
 from fluidlib.fresnel_diffraction_guide import (
     LESSON_STEPS,
     fresnel_lesson_records,
@@ -101,12 +103,7 @@ class FresnelDiffractionDocsTests(unittest.TestCase):
         self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
 
     def test_rich_export(self) -> None:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.fresnel_diffraction import rich_markdown
 
         text = rich_markdown(observations(), toon=toon)

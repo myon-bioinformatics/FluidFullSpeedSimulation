@@ -4,6 +4,8 @@ import math
 import json
 import unittest
 
+from spatial_assertions import portfolio_toon
+
 from fluidlib.classical_mechanisms_guide import (
     MECHANISM_CARDS,
     mechanism_phase_frames,
@@ -103,12 +105,7 @@ class ClassicalMechanismsDocsTests(unittest.TestCase):
         self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
 
     def test_rich_export(self) -> None:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.classical_mechanisms import rich_markdown
 
         text = rich_markdown(toon=toon)

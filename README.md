@@ -68,7 +68,7 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 
 ### 変化を読む実験室（E01〜E38）
 
-[原稿の生成](scripts/experiment_guides.py) は、各実験の読みどころ、観測点の図、比較表、手動のコマ送りを一つの Markdown にまとめる。Better than Word で開ける。GIF や通信は不要。既存の Portfolio を隣に置き、そこに固定された TOON を使う。
+[原稿の生成](scripts/experiment_guides.py) は、各実験の読みどころ（📜 原本は [guide_tables.toon](fluidlib/guide_tables.toon)）、観測点の図、比較表、手動のコマ送りを一つの Markdown にまとめる。Better than Word で開ける。GIF や通信は不要。既存の Portfolio を隣に置き、そこに固定された TOON を使う。
 
 ```sh
 PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.experiment_guides E03 E13 E19 E37 > guide.md

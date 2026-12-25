@@ -7,6 +7,7 @@ Maps a synchronised 2×2 mechanism gallery to ``card-board``, phase
 
 from __future__ import annotations
 
+from . import guide_tables
 from .classical_mechanisms_sim import simulate_classical_mechanisms
 from .timeline import (
     card_board_layout_compare_records,
@@ -14,48 +15,7 @@ from .timeline import (
     state_frames_records,
 )
 
-MECHANISM_CARDS = (
-    {
-        "id": "governor",
-        "title": "交叉臂离心调速器",
-        "badge": "調速",
-        "lines": [
-            "Crossed-arm centrifugal governor",
-            "ボールが外へ → スリーブが上がる",
-            {"text": "蒸気機関・旧い原動機の定速", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "sector",
-        "title": "扇形齿轮齿条曲柄盘",
-        "badge": "往復",
-        "lines": [
-            "Crank-disk with toothed sector and rack",
-            "回転 → 長い直線の往復",
-            {"text": "旋盤送り・昇降送り", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "treadle",
-        "title": "脚踏曲柄飞轮",
-        "badge": "踏板",
-        "lines": [
-            "Crank with treadle",
-            "上下の踏み → フライホイール回転",
-            {"text": "ミシン・足踏み砥石", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "balance",
-        "title": "差动称重梁",
-        "badge": "てこ",
-        "lines": [
-            "Differential weighing beam",
-            "滑りおもりでモーメントを合わせる",
-            {"text": "てこ秤・配合秤", "tone": "tip"},
-        ],
-    },
-)
+MECHANISM_CARDS = guide_tables()["cards"]["classical_mechanisms"]  # 📜 fluidlib/guide_tables.toon
 
 
 def mechanisms_board(*, columns: int = 2) -> list:

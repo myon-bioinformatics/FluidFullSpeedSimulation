@@ -3,6 +3,8 @@
 import json
 import unittest
 
+from spatial_assertions import portfolio_toon
+
 from fluidlib.maxwell_vacuum_wave_guide import (
     MAXWELL_C_STEPS,
     maxwell_c_lesson_records,
@@ -95,12 +97,7 @@ class MaxwellVacuumWaveDocsTests(unittest.TestCase):
         self.assertIn("## 静止投影", DOC.read_text(encoding="utf-8"))
 
     def test_rich_export(self) -> None:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.maxwell_vacuum_wave import rich_markdown
 
         text = rich_markdown(observations(), toon=toon)

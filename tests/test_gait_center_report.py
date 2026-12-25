@@ -2,6 +2,8 @@
 import json
 import unittest
 
+from spatial_assertions import portfolio_toon
+
 from scripts.gait_center import DOC, cycles, report
 
 
@@ -45,12 +47,7 @@ class GaitReportTests(unittest.TestCase):
         self.assertIn("<!-- /plots -->", text)
 
     def test_rich_export(self):
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.gait_center import charts, rich_markdown
 
         data = cycles()

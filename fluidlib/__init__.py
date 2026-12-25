@@ -11,6 +11,14 @@ def load_cli_args():
     load = getattr(sys.modules.get("fluidfullspeedsimulation_cli_args"), "load_vendored", None) or runpy.run_path(str(source))["load_vendored"]
     return load("fluidfullspeedsimulation_cli_args", source)
 
+def guide_tables():
+    """📜 fluidlib/guide_tables.toon (hand-edited guide tables) read with Ironmate's parse_toon (vendor/json_structure.py)."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    reader = load_cli_args().load_vendored("fluidfullspeedsimulation_json_structure", root / "vendor/json_structure.py")
+    return reader.parse_toon((root / "fluidlib/guide_tables.toon").read_bytes())
+
 def load_thermal_reference():
     """Load the exact SSIS scientific reference via the existing path loader."""
     from pathlib import Path
