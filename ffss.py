@@ -28,7 +28,7 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 
-from fluidlib import load_cli_args, load_thermal_reference
+from fluidlib import guide_tables, load_cli_args, load_thermal_reference
 from fluidlib.atom_fluid import SCENARIOS as ATOM_FLUID_SCENARIOS, simulate_atom_fluid
 from fluidlib.bernoulli_bodies_sim import BODIES as BERNOULLI_BODIES, simulate_bernoulli_bodies
 from fluidlib.bernoulli_gripper_sim import simulate_bernoulli_gripper
@@ -4822,13 +4822,7 @@ def fluid_aliases() -> dict[str, str]:
     return out
 
 
-SCENE_ICONS = {"🏛": "moniac-rig", "🥢": "somen-flume", "🎋": "flume", "🫙": "flume-hopper", "🌊": "dam-break",
-               "🕳": "moniac-drain", "🧊": "cold-water", "🪵": "bamboo-wear", "🍜": "noodle-length",
-               "🧱": "noodle-clog", "🍽": "chopsticks", "🌧": "rain-runoff", "🎍": "shishi-odoshi",
-               "🍷": "pythagorean-cup", "🫗": "mariotte", "🏺": "water-clock", "🚧": "inertia-limits",
-               "⚗": "distillation", "👼": "angels-share", "💴": "money-flow", "🪙": "gold-flow", "⛏": "rare-metal",
-               "🚿": "outlet-count", "🫀": "circulation",
-               "🪨": "coal-power", "🌀": "combined-cycle", "❄": "heat-pump", "🧠": "csf", "💧": "steam-loop", "♨": "hrsg-loop", "📉": "part-load", "🌅": "startup", "🌡": "metal", "🫧": "r32-loop", "🏠": "house", "🧬": "rna-turnover", "🧫": "rna-competition"}
+SCENE_ICONS = guide_tables()["scene_icons"]  # 📜 fluidlib/guide_tables.toon
 
 
 def fluid_arg(text: str) -> str:
@@ -5466,21 +5460,7 @@ def _formats(args) -> tuple[str, ...]:
 
 # (場面, 流体, 塗り[, 見せ方])。塗りは色だけ（物理は流体で決まる）。⚗️ はエタノールの 🟨、👼 は琥珀の 🟧、🫀 は血の 🟥、
 # 🪨 🌀 は熱の 🟧 で塗る。見せ方 "kymo" は 🕰️ 時空図（同じ場面を、横 = 列・縦 = 時刻で。既定は断面図）
-DEMOS = (("moniac-rig", "water", None), ("moniac-drain", "water", None), ("flume", "water", None),
-         ("flume-hopper", "water", None), ("somen-flume", "water", None), ("noodle-length", "water", None),
-         ("noodle-clog", "water", None), ("chopsticks", "water", None), ("cold-water", "water", None),
-         ("bamboo-wear", "water", None), ("rain-runoff", "water", None), ("shishi-odoshi", "water", None),
-         ("pythagorean-cup", "poison-water", None), ("mariotte", "water", None), ("water-clock", "water", None),
-         ("dam-break", "namekian-water", None), ("inertia-limits", "water", None), ("distillation", "water", "🟨"),
-         ("angels-share", "water", "🟧"), ("money-flow", "water", "🟩"), ("gold-flow", "water", "🟨"),
-         ("rare-metal", "water", "🟫"), ("outlet-count", "water", None), ("circulation", "water", "🟥"),
-         ("coal-power", "water", "🟧"), ("combined-cycle", "water", "🟧"),
-         ("heat-pump", "water", "🟧"), ("csf", "water", None),
-         ("steam-loop", "water", "🟧"), ("hrsg-loop", "water", "🟧"),
-         ("part-load", "water", "🟧"), ("startup", "water", "🟧"),
-         ("metal", "water", "🟥"), ("r32-loop", "water", "🟧"), ("house", "water", "🟥"),
-         ("flume", "water", None, "kymo"), ("rain-runoff", "water", None, "kymo"),
-         ("rna-turnover", "water", None), ("rna-competition", "water", None))
+DEMOS = guide_tables()["demos"]  # 📜 fluidlib/guide_tables.toon
 DEMOS_SCHEMA = "fluidfullspeedsimulation-demos/1"
 _NEEDS_VS16 = set("🏛🕳🍽🌧⚗⛏❄♨🌡")  # 絵文字で出すには U+FE0F が要るもの
 

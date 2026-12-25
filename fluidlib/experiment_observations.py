@@ -5,16 +5,7 @@ from fluidlib import guide_tables
 # 📜 fluidlib/guide_tables.toon: quantity, unit and (legend, run, field[, spatial cell or component]).
 MEASUREMENTS = guide_tables()["measurements"]
 
-AXES = {
-    "E14": ("q", "流量", "m³/s"), "E17": ("scale", "粘度倍率", "倍"),
-    "E25": ("year", "経過年数", "年"), "E33": ("t", "経過時間", "min"),
-    "E34": ("step", "計算ステップ", ""),
-    "E36": ("step", "計算ステップ", ""),
-    "E37": ("step", "計算ステップ", ""),
-    "E38": ("step", "計算ステップ", ""),
-    "E39": ("step", "計算ステップ", ""),
-    **{k: ("t", "経過日数", "日") for k in ("E26", "E27", "E28")},
-}
+AXES = guide_tables()["axes"]  # 📜 fluidlib/guide_tables.toon
 
 
 def observations(key):

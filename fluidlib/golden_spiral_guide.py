@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+from . import guide_tables
 from .golden_spiral_sim import sample_golden_spiral
 from .timeline import (
     bento_records,
@@ -13,24 +14,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 閉形式": (
-        "r(θ) = a exp(k θ)、k = 2 ln(φ)/π",
-        "φ = (1+√5)/2。これは幾何であり減衰則ではない。",
-    ),
-    "02 四分の一回転": (
-        "Δθ = π/2 で半径は φ 倍",
-        "離散標本でその比を受け入れる。",
-    ),
-    "03 標本": (
-        "述べた a と θ 格子で SSIS 閉形式を標本する",
-        "螺旋は動かさない。",
-    ),
-    "04 減衰ではない": (
-        "黄金比の自己相似性はエネルギー保存ではない",
-        "回転抵抗の減衰を止める、とは言わない。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["golden_spiral"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def spiral_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

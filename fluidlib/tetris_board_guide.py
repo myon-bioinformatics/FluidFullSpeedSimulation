@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.tetris_board_sim import simulate_tetris_board
 from fluidlib.timeline import (
     card_board_records,
@@ -10,24 +11,7 @@ from fluidlib.timeline import (
     state_frames_records,
 )
 
-STEPS = {
-    "01 出現": (
-        "七種のテトロミノを盤上に出現",
-        "色は任意の整数ラベル",
-    ),
-    "02 回転": (
-        "C4 回転 (r,c)→(c,−r)（数学は Aoi）",
-        "セル数 4 を保つ",
-    ),
-    "03 落下・固定": (
-        "閉形式の自由落下で lock 時刻（SSIS）",
-        "固定後は非弾性 vy=0",
-    ),
-    "04 ライン消去": (
-        "満行を消し、占有セル保存 occupied = placed − removed",
-        "再生ループは置かない",
-    ),
-}
+STEPS = guide_tables()["steps"]["tetris_board"]["STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def lesson_records() -> list:

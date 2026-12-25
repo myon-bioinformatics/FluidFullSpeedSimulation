@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
+from . import guide_tables
 from .timeline import lesson_frames_records, state_frames_records
 
-LESSON_STEPS = {
-    "01 状態": ("図の実軌道は m >= 0 の 20 個", "n が大きさ、l と m が形。"),
-    "02 動径節": ("節の数は n - l - 1", "(4,1,0) は 2、(4,3,3) は 0。"),
-    "03 赤道": ("l - m が奇数なら赤道で消える", "偶数なら赤道に密度が残る。"),
-    "04 静止": ("切断平面は動かさない", "各タイルの色は |psi|^2。"),
-}
+LESSON_STEPS = guide_tables()["steps"]["hydrogen_orbital"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def hydrogen_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.bernoulli_bodies_sim import BODIES, body_spatial_record, simulate_bernoulli_bodies
 from fluidlib.timeline import (
     card_board_records,
@@ -10,14 +11,7 @@ from fluidlib.timeline import (
 )
 
 
-BERNOULLI_STEPS = (
-    ("streamline", "流線", "同じ流線上で H が一定"),
-    ("speed", "速さ", "狭い所ほど速い（連続の式）"),
-    ("pressure", "圧力", "速い所は静圧が低い（Bernoulli）"),
-    ("cylinder", "円柱", "表面 Cp = 1 − 4 sin²θ（ポテンシャル）"),
-    ("dalembert", "抗力0", "非粘性では閉曲線の Cd = 0"),
-    ("circulation", "循環", "Γ があると揚力 ρUΓ（KJ）"),
-)
+BERNOULLI_STEPS = guide_tables()["steps"]["bernoulli_bodies"]["BERNOULLI_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def bernoulli_stages_board():

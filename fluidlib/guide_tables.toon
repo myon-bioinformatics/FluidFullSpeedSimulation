@@ -225,6 +225,19 @@ measurements:
     - パケット
     - [1]:
       - [3]: 放射流路,radial,ambient
+axes:
+  E14[3]: q,流量,m³/s
+  E17[3]: scale,粘度倍率,倍
+  E25[3]: year,経過年数,年
+  E33[3]: t,経過時間,min
+  E34[3]: step,計算ステップ,""
+  E36[3]: step,計算ステップ,""
+  E37[3]: step,計算ステップ,""
+  E38[3]: step,計算ステップ,""
+  E39[3]: step,計算ステップ,""
+  E26[3]: t,経過日数,日
+  E27[3]: t,経過日数,日
+  E28[3]: t,経過日数,日
 exhibits:
   E01[2]:
     - 水槽は何を足し合わせるか
@@ -343,6 +356,19 @@ exhibits:
   E39[2]:
     - 隙間を流しても総量は減らない
     - 供給 → 隙間 → 周囲の整数パケット。吸着力と放射流速は SSIS の非粘性参照の受入。機械チャックのカタログや再生ループは足さない。
+focus:
+  E03[5]: 0,59,60,61,249
+  E12[7]: 0,148,149,150,151,152,174
+  E13[7]: 0,181,182,183,266,267,309
+  E19[6]: 0,46,47,48,49,205
+  E20[7]: 0,41,42,43,44,57,200
+  E28[6]: 0,28,29,30,60,239
+  E34[4]: 0,1,9,19
+  E35[8]: 0,9,10,11,14,17,40,240
+  E36[5]: 0,1,4,9,19
+  E37[5]: 0,1,2,4,19
+  E38[6]: 0,1,4,8,12,24
+  E39[6]: 0,1,4,8,12,24
 cards:
   classical_mechanisms[4]:
     - id: governor
@@ -469,3 +495,884 @@ cards:
         - 純回転 → 直径上の完全な直線
         - text: 数学命題は Aoi Cardan
           tone: tip
+steps:
+  afir_model:
+    LESSON_STEPS:
+      "01 模型"[2]:
+        - SSIS の二重井戸 E(x)=B(x²−1)² に線形バイアス αx を足す
+        - DFT は走らせない。動画の eV は表示ラベル。
+      "02 傾ける"[2]:
+        - 人工の力は地形を傾けるのと同じ
+        - α が臨界を超えると反応物側から下りられる。
+      "03 降下"[2]:
+        - 離散の勾配降下で傾いた障壁を下る
+        - 弱いバイアスでは反応物側に戻る。
+      "04 力を外す"[2]:
+        - バイアスを外すと模型の峠 B が戻る
+        - 2.1 eV と 1.2 eV は動画ラベルであり模型障壁ではない。
+  apollonius:
+    STEPS:
+      "01 比"[2]:
+        - 2 点からの距離の比を一定にする
+        - 比 1 は垂直二等分線
+      "02 円"[2]:
+        - 比が 1 でなければ軌跡は円
+        - 比を変えると中心と半径が変わる
+      "03 直交"[2]:
+        - 2 点を通る円は軌跡と直交する
+        - 再生ループは置かない
+      "04 標本"[2]:
+        - 円周上の標本で比の幅を測る
+        - 幅が残らなければ受け入れる
+  belt_launcher:
+    STAGE_STEPS:
+      "01 装填"[2]:
+        - 傾斜マガジンに有限個の弾を載せる
+        - タイトルの無限連射ではなく、載った数だけ撃てる。
+      "02 モータ"[2]:
+        - 手回し不要。ベルトが等間隔で発射機を運ぶ
+        - 隣り合う発射の遅れは一定の T。
+      "03 逆勾配トリガ"[2]:
+        - 逆さの斜面が各発射機のばねを外す
+        - 1 発のエネルギーと飛距離はばね発射の離散受入を使う。
+      "04 空倉"[2]:
+        - マガジンが空になると以後の発射は増えない
+        - fired + remaining = magazine が格子上で残る。
+      "05 詰まり"[2]:
+        - 急な送りは給弾を止めるか飛ばす
+        - 巻き戻しの散乱は静止の詰まりゲートとして残す。
+    LESSON_STEPS:
+      "01 有限弾倉"[2]:
+        - 傾斜レールの灰色弾は数えられる
+        - 無限連射の主張を、空倉後の fired 頭打ちで否定する。
+      "02 モータ送り"[2]:
+        - ベルト速さ v = ω r
+        - 周期 T = pitch / v。手回しは要らない。
+      "03 等遅延"[2]:
+        - 発射時刻 t_k = t0 + k T
+        - 既存格子点だけで遅れ T を受入。中割はしない。
+      "04 保存"[2]:
+        - fired + remaining + jammed = magazine
+        - 空倉では remaining=0、fired=magazine。
+      "05 詰まり"[2]:
+        - 送り角が許容より急なら給弾しない
+        - fired は増えず、残弾はマガジンに残る。
+  bernoulli_bodies:
+    BERNOULLI_STEPS[6]:
+      - [3]:
+        - streamline
+        - 流線
+        - 同じ流線上で H が一定
+      - [3]:
+        - speed
+        - 速さ
+        - 狭い所ほど速い（連続の式）
+      - [3]:
+        - pressure
+        - 圧力
+        - 速い所は静圧が低い（Bernoulli）
+      - [3]:
+        - cylinder
+        - 円柱
+        - 表面 Cp = 1 − 4 sin²θ（ポテンシャル）
+      - [3]:
+        - dalembert
+        - 抗力0
+        - 非粘性では閉曲線の Cd = 0
+      - [3]:
+        - circulation
+        - 循環
+        - Γ があると揚力 ρUΓ（KJ）
+  bernoulli_gripper:
+    GRIPPER_STEPS[5]:
+      - [3]:
+        - jet
+        - 噴流
+        - ノズルから隙間へ空気を押し出す
+      - [3]:
+        - radial
+        - 放射流
+        - v_r = Q/(2π r h)（連続の式）
+      - [3]:
+        - suction
+        - 負圧
+        - 速い所は静圧が低い（Bernoulli）
+      - [3]:
+        - lift
+        - 吸着力
+        - F = (ρ Q²/(4π h²)) ln(R/r₀)
+      - [3]:
+        - exhaust
+        - 排出
+        - 外縁から周囲へ排気（質量保存）
+  centrality_spine:
+    LESSON_STEPS:
+      "01 模型"[2]:
+        - 二つの三角を橋でつなぐ
+        - ハブと孤立点も置く
+      "02 評価"[2]:
+        - 媒介中心性は ONTO が計算する
+        - 次数の上位とは一致しない
+      "03 読む順"[2]:
+        - 上位を同点ごと直線に並べる
+        - その直線は辺ではない
+      "04 経路"[2]:
+        - 上位のあいだは模型の最短経路
+        - 図は再生しない
+  einstein_predictions:
+    EINSTEIN_STEPS[6]:
+      - [3]:
+        - lensing
+        - 重力レンズ
+        - 質量が光を曲げる（確認済）
+      - [3]:
+        - waves
+        - 重力波
+        - 連星が Chirp で放射（確認済）
+      - [3]:
+        - dilation
+        - 時間遅れ
+        - dτ = dt √(1−v²/c²)
+      - [3]:
+        - shadow
+        - ブラックホール影
+        - 影 ≈ 2.6 × 地平線
+      - [3]:
+        - white
+        - ホワイトホール
+        - 解としては妥当・未観測
+      - [3]:
+        - worm
+        - ワームホール
+        - 解としては妥当・未観測
+  epicycle_fourier:
+    LESSON_STEPS:
+      "01 二つの円"[2]:
+        - 地心から見た火星は、地球の円と火星の円の差
+        - 衝の近くでは経度が戻る
+      "02 等速円運動"[2]:
+        - 一つの円は半径と角速度が一定
+        - 重ねた円は有限のフーリエ和
+      "03 星の再現"[2]:
+        - 係数の大きい円から足す
+        - 円を足すほどRMS誤差が減る
+      "04 静止"[2]:
+        - 円の回転は再生しない
+        - 残すのはずれと逆行の標本
+  faraday_induction:
+    LESSON_STEPS:
+      "01 磁束"[2]:
+        - Φ = BA cos θ
+        - θ=40° の表示は 0.76 BA。格子上で θ を標本する。
+      "02 Faraday"[2]:
+        - ε = −N dΦ/dt、N=8
+        - 有限差分の dΦ/dt を閉形式の起電力と比べる。
+      "03 Lenz"[2]:
+        - dΦ/dt > 0 なら ε < 0
+        - 符号はレンツ。静止磁石では ε=0。
+      "04 動く棒"[2]:
+        - ε = B L v、B=0.5 T、L=0.2 m
+        - 離散 Δx/Δt を BLv と比べる。例は 2.20 m/s で 0.22 V。
+      "05 自己誘導"[2]:
+        - ε = −L dI/dt、L = μ₀ N² A / ℓ
+        - μ₀ は Maxwell 真空の正本。
+      "06 交流発電機"[2]:
+        - ε = NBA ω sin(ωt)
+        - ωt=72° の表示は 0.95 ε_max。
+  five_magic_experiments:
+    LESSON_STEPS:
+      "01 戻る波"[2]:
+        - OUTWARD、VERTICAL JOLT、REFOCUSING
+        - 縦の衝撃が波の一部を源へ戻す。波速は印刷されていない。
+      "02 持ち上がる結晶"[2]:
+        - NaCl · TIME-LAPSE
+        - 塩水が蒸発すると小さな結晶が下に育ち立方体を持ち上げる。成長速度は印刷されていない。
+      "03 波打つ裂け目"[2]:
+        - 道具は真っすぐ進む
+        - 裂け目は左右に蛇行する。波長は印刷されていない。
+      "04 落下鎖"[2]:
+        - 落下中 F = 3Mg·x/L、静止 F = Mg
+        - 既存の falling_chain_sim を再利用する。1.59 Mg と 1.00 Mg は動画ラベル。
+      "05 遅れて弾ける"[2]:
+        - RELAXING のあと RELEASED
+        - ゴム殻がゆっくり緩み、突然戻る。遅れの数値は印刷されていない。
+  fourier_square:
+    LESSON_STEPS:
+      "01 奇数次"[2]:
+        - 方形波は奇数次だけ
+        - 第 1 項は (4/pi) sin theta。
+      "02 部分和"[2]:
+        - 項を足すと中央が 1 に近づく
+        - 40 項の値を静止で残す。
+      "03 熱"[2]:
+        - 同じ正弦モードが熱方程式を解く
+        - モード 2 はモード 1 より速く減る。
+      "04 静止"[2]:
+        - 円の回転は再生しない
+        - 既存の熱の差分と閉形式を比べる。
+  fresnel_diffraction:
+    LESSON_STEPS:
+      "01 螺旋"[2]:
+        - C(t)+iS(t) = ∫_0^t exp(i π u² / 2) du
+        - 極限は (1+i)/2。螺旋そのものは動かさない。
+      "02 強度"[2]:
+        - 画面の約束は I = 1/2 |chord|²
+        - "弦は反対側の眼 (−1/2, −1/2) へ結ぶ。"
+      "03 影の縁"[2]:
+        - 幾何学的な影の縁 t=0 では I=1/4
+        - 離散標本を SSIS 閉形式と比べる。
+      "04 第一峰"[2]:
+        - 照明側の最初の峰はおよそ 1.370
+        - 動画の印刷 1.37 は表示ラベルであり、模型をその桁に合わせていない。
+  gamma_quadrature:
+    LESSON_STEPS:
+      "01 積分"[2]:
+        - Γ(z) = ∫_0^∞ t^(z−1) e^(−t) dt （z>0）
+        - 数学の定義は Aoi。ここは離散求積だけ。
+      "02 求積"[2]:
+        - t = u² のあと複合 Simpson
+        - 文書化した分割数で math.gamma と比べる。
+      "03 半整数"[2]:
+        - Γ(1/2) ≈ √π
+        - 求積値と math.gamma(0.5) を同じ表に残す。
+      "04 階乗"[2]:
+        - Γ(n+1) = n!
+        - n=1..5 を記録する。
+  geared_five_bar:
+    STEPS:
+      "01 同位相"[2]:
+        - 歯車ずれ 0 歯 → ペンはほぼ直線
+        - 左右対称で x≈0
+      "02 2〜6 歯"[2]:
+        - 位相をずらすと葉・小さな輪・歪んだ8の字
+        - 同じ五節・同じ歯車
+      "03 半周"[2]:
+        - 8 歯 = 半回転 → きれいな8の字
+        - 反対称が戻る
+      "04 役割分担"[2]:
+        - 数学 → Aoi / 閉形式 → SSIS / 離散姿勢 → FFSS
+        - GIF 再生は置かない
+  golden_spiral:
+    LESSON_STEPS:
+      "01 閉形式"[2]:
+        - r(θ) = a exp(k θ)、k = 2 ln(φ)/π
+        - φ = (1+√5)/2。これは幾何であり減衰則ではない。
+      "02 四分の一回転"[2]:
+        - Δθ = π/2 で半径は φ 倍
+        - 離散標本でその比を受け入れる。
+      "03 標本"[2]:
+        - 述べた a と θ 格子で SSIS 閉形式を標本する
+        - 螺旋は動かさない。
+      "04 減衰ではない"[2]:
+        - 黄金比の自己相似性はエネルギー保存ではない
+        - 回転抵抗の減衰を止める、とは言わない。
+  gorkov_acoustic_trap:
+    TRAP_STEPS:
+      "01 定在波"[2]:
+        - p ∝ cos(kz)、v ∝ sin(kz)（40 kHz）
+        - 閉形式の振幅は SSIS gorkov_acoustic_trap_reference
+      "02 Gor'kov ポテンシャル"[2]:
+        - "U = 2π R³ [(f₁/3) κ₀⟨|p|²⟩ − (f₂/2) ρ₀⟨|v|²⟩]"
+        - 微小粒子の時間平均力は −∇U
+      "03 ツインローブの罠"[2]:
+        - 圧力ノード付近が U の極小（Marzo 流トラクター）
+        - 離散格子で曲率と復元力を受け入れる
+      "04 役割分担"[2]:
+        - 数学 → Aoi / 閉形式 → SSIS / 離散受入 → FFSS
+        - フェーズドアレイの動画再生は置かない
+  harmonic_addition:
+    LESSON_STEPS:
+      "01 高さ"[2]:
+        - 赤の高さはサイン、90 度先の青の高さはコサイン
+        - 二つは同時にてっぺんに来ない
+      "02 和"[2]:
+        - 足した高さの山は 2 ではなく √2
+        - グラフは 45 度ずれた一つの波
+      "03 対角線"[2]:
+        - 直角の棒の先の高さは足し算
+        - 対角線は形を変えずに一緒に回る
+      "04 打ち消し"[2]:
+        - 半周ずれた同じ波を足すと 0
+        - 観覧車は再生しない
+  hydrogen_orbital:
+    LESSON_STEPS:
+      "01 状態"[2]:
+        - 図の実軌道は m >= 0 の 20 個
+        - n が大きさ、l と m が形。
+      "02 動径節"[2]:
+        - 節の数は n - l - 1
+        - "(4,1,0) は 2、(4,3,3) は 0。"
+      "03 赤道"[2]:
+        - l - m が奇数なら赤道で消える
+        - 偶数なら赤道に密度が残る。
+      "04 静止"[2]:
+        - 切断平面は動かさない
+        - 各タイルの色は |psi|^2。
+  jacobian_hessian:
+    LESSON_STEPS:
+      "01 鉢"[2]:
+        - "f(x,y)=x⁴/24 + x² − 2xy + (5/2)y²"
+        - 一本の関数が勾配・ヤコビアン・ヘッセを載せる。
+      "02 勾配"[2]:
+        - ∇f は等高線に直交して上る向き
+        - 有限差分と解析勾配を文書化した点で比べる。
+      "03 ヤコビアン"[2]:
+        - J_F は微小円を楕円へ写す一次近似
+        - 勾配のヤコビアン J_∇f を同じ格子で取る。
+      "04 ヘッセ"[2]:
+        - H_f = J_∇f（f が C²）
+        - 印刷された一組の行列は静止観測として残す。
+      "05 Newton"[2]:
+        - x ← x − H⁻¹ ∇f
+        - 動画は座標を出さない。模型の始点だけを使う。
+  joint_step:
+    LESSON_STEPS:
+      "01 指令"[2]:
+        - どちらも 0 度から 90 度
+        - 許容は ±2 度。自然振動数は 10 rad/s。
+      "02 不足減衰"[2]:
+        - ζ = 0.3
+        - 帯へは早い。山は 123.5 度。整定は遅い。
+      "03 臨界減衰"[2]:
+        - ζ = 1
+        - 行き過ぎはない。整定は 0.57 s。
+      "04 静止"[2]:
+        - 腕は動かさない
+        - 早く着くことと早く終わることは別。
+  klein_gordon_packet:
+    KG_STEPS:
+      "01 分散関係"[2]:
+        - ω² = c² k² + (m c² / ℏ)²
+        - 閉形式の正本は SSIS klein_gordon_reference。
+      "02 位相速度"[2]:
+        - v_p = ω / k
+        - 質量ありでは |v_p| > c になり得る（超光速情報ではない）。
+      "03 群速度"[2]:
+        - v_g = dω/dk = c² k / ω
+        - 包絡の重心はこの速さで動く。
+      "04 積の恒等式"[2]:
+        - v_p · v_g = c²
+        - ツイート例では ≈0.71c と ≈1.41c（積は c²）。
+      "05 分散の有無"[2]:
+        - m=0 は光円錐・形が保たれる / m>0 は広がる
+        - 離散受入はスペクトル位相進化のみ（PDE ソルバなし）。
+  lagrangian_disk_bowl:
+    DISK_STEPS:
+      "01 ラグランジアン"[2]:
+        - L = T − V（ばねの縦揺れ x とリム角 φ）
+        - "閉形式の T,V,EL は SSIS lagrangian_disk_bowl_reference"
+      "02 オイラー・ラグランジュ"[2]:
+        - d/dt(∂L/∂q̇) = ∂L/∂q が連成2式を与える
+        - 離散は RK4 で積分する
+      "03 エネルギー"[2]:
+        - E = T + V が軌道上でほぼ一定
+        - 作用の停留は Aoi の数学命題
+      "04 小振動"[2]:
+        - "線形の解析参照: ω_x = √(k/M)、ω_φ = √(g/R)"
+        - 微小振幅の参照であり、非線形軌道からの周波数計測ではない
+  lattice_walk:
+    STEPS:
+      "01 格子"[2]:
+        - 原点から 2d 方向へ一歩
+        - 歩幅は 1
+      "02 距離"[2]:
+        - 各歩のあと原点からの距離を測る
+        - 距離 0 が回帰
+      "03 除去"[2]:
+        - 一度戻った粒子は残数から外す
+        - 残数 + 回帰数 = 粒子数
+      "04 次元"[2]:
+        - 同じ粒子数と歩数で 2 次元と 3 次元を比べる
+        - 再生ループは置かない
+  maxwell_vacuum_wave:
+    MAXWELL_C_STEPS:
+      "01 Faraday"[2]:
+        - ∇×E = −∂B/∂t
+        - 変わるする B は E を巻く（ファラデーの法則）。
+      "02 Ampère–Maxwell"[2]:
+        - ∇×B = μ₀ε₀ ∂E/∂t（真空・電流なし）
+        - 変化する E は B を巻く。変位電流が閉じた系を作る。
+      "03 回転を取る"[2]:
+        - ∇×(∇×E) に Faraday と Ampère–Maxwell を代入
+        - ∇·E = 0（電荷なし）を使い、∇²E = μ₀ε₀ ∂²E/∂t² を得る。
+      "04 波動方程式"[2]:
+        - ∇²E⃗ = μ₀ε₀ ∂²E⃗/∂t²
+        - 真空中の電場は波として伝わる。磁場も同じ速度。
+      "05 光速"[2]:
+        - c = 1/√(μ₀ε₀) ≈ 3.00×10⁸ m/s
+        - 波長によらず位相速度は c。E と B は同位相・直交。
+  measure_space:
+    MEASURE_SPACE_STEPS:
+      "01 素朴な測度"[2]:
+        - μ(A) ≥ 0
+        - 対象に 0 以上の数を割り当てれば、それはもう「測度」です。
+      "02 有限加法性"[2]:
+        - A ∩ B = ∅ のとき μ(A ∪ B) = μ(A) + μ(B)
+        - 重ならない集合を合わせたとき、大きさが足し算になるルールを入れます。
+      "03 完全加法性"[2]:
+        - μ(⋃ A_n) = Σ μ(A_n)（交わらない可算個）
+        - 可算無限個に分けても合計が一致する「完全加法性」を考えます。
+      "04 選択公理のパラドックス"[2]:
+        - すべての集合に完全加法性を押し付けると破綻しうる（1 = 2）
+        - そこで、測れる対象を制限します。
+      "05 σ-加法族"[2]:
+        - X ∈ F / A ∈ F ⇒ Aᶜ ∈ F / 可算和で閉じる
+        - 測れる集合のリストが「σ-加法族」です。
+      "06 外測度"[4]:
+        - "μ*(A) = inf { Σ |I_k| : A ⊆ ⋃ I_k }"
+        - どんな図形も外から箱で覆い、被覆和の下限で上から評価します。
+        - 被覆は常に集合を含むので上界側。inf は上からの最良評価です。
+        - 足し算の「＝」を「≤」（劣加法性）に緩めます。
+      "07 カラテオドリ可測"[3]:
+        - μ*(E) = μ*(E ∩ A) + μ*(E ∩ Aᶜ)
+        - どんな集合も誤差なく真っ二つに切れる集合だけを選抜します。
+        - 選ばれた集合は σ-加法族になり、完全加法性が復活します。
+      "完了 測度空間"[2]:
+        - "(X, F, μ)"
+        - 現代の積分論と確率論を支える「測度空間」です。
+  negative_poisson:
+    LESSON_STEPS:
+      "01 定義"[2]:
+        - 印刷するポアソン比は横の変化 ÷ 縦の変化
+        - 同じ圧縮ひずみで三つの標識模型を押す。
+      "02 広がる"[2]:
+        - 菱形格子は縦を縮めると横が広がる
+        - 印刷比は負。論文値の再現ではない。
+      "03 ほぼ不変"[2]:
+        - 正方格子は幅を固定した模型
+        - 横変化は文書化した格子では 0。
+      "04 細る"[2]:
+        - 回転する正方形は縦と横が一緒に縮む
+        - 広がる格子と細る格子を静止で比べる。
+      "05 外部ラベル"[2]:
+        - "論文値 −2.711 と −1.897、データ数 965,736 は外部ラベル"
+        - 探索は再実行しない。3D 印刷は動画に無い。
+  pickup_bed_drag:
+    BED_STEPS:
+      "01 閉じた荷台"[2]:
+        - テールゲート上げ → 荷台内に遅い渦、屋根流れが滑る
+        - 後流コアが細い
+      "02 開けた荷台"[2]:
+        - テールゲート下げ → 流れが荷台へ潜り、後流が太い
+        - 運動量欠損が増える
+      "03 2D と実車"[2]:
+        - 2D 制御体積は ΔCd を過大評価しがち（〜数十%）
+        - SSIS の有限幅補正 3D は参照帯 1–8%（実車測定ではない）
+      "04 離散受入"[2]:
+        - 格子上の u(y) 欠損で符号だけを照合する
+        - CFD アニメや動画再生は置かない
+  radiation_shield:
+    LESSON_STEPS:
+      "01 アルファ"[2]:
+        - 紙で止まる
+        - 娘核は質量数 -4、原子番号 -2。
+      "02 ベータ"[2]:
+        - 数 mm のアルミニウム
+        - 図の説明であり、飛程の新しい式は置かない。
+      "03 ガンマ"[2]:
+        - I = I0 exp(-mu x)
+        - 鉛 5 cm の閉形式は 3.125%。表示は 3.3%。
+      "04 中性子"[2]:
+        - 水素で平均エネルギーが半分
+        - 原子炉の模型は置かない。
+  rigid_body_6dof:
+    SIXDOF_STEPS:
+      "01 並進 3DOF"[2]:
+        - surge / sway / heave — 本体軸の直線矢印
+        - 位置 3 数。向きは固定（R = I）。
+      "02 回転 3DOF"[2]:
+        - roll / pitch / yaw — 本体軸まわりの弧
+        - 姿勢 3 角。位置は原点固定。
+      "03 合成 6DOF"[2]:
+        - Translation + Rotation = 6 独立パラメータ
+        - 離散合成でも RᵀR ≈ I・det R ≈ 1 を受入。
+      "04 3D 静止図"[2]:
+        - 飛行機シルエットの三パネル
+        - 描画は DRAgoWing の spatial_figure（自作 3D エンジンは置かない）。
+  rotational_drag:
+    LESSON_STEPS:
+      "01 方程式"[2]:
+        - I dω/dt = -b ω
+        - 線形の回転抵抗。駆動振動子・スピン歳差・回転直線機構とは別。
+      "02 真空"[2]:
+        - b = 0 なら ω とエネルギーは一定
+        - 述べた許容内で受け入れる。
+      "03 正の抵抗"[2]:
+        - b > 0 ならエネルギーは減る
+        - 離散エネルギーは E0 exp(-2 (b/I) t) に近い。
+      "04 非主張"[2]:
+        - 強い風は真空極限ではない
+        - 黄金螺旋は減衰を止めない。
+  rutherford_scattering:
+    STEPS:
+      "01 衝突径数"[2]:
+        - b を対数格子で標本
+        - tan(θ/2)=κ/(2 b KE) は SSIS
+      "02 Rutherford 則"[2]:
+        - N(θ) ∝ 1/sin⁴(θ/2)
+        - 前方散乱が優勢であることを受け入れる
+      "03 結論"[2]:
+        - ほとんどが直進、ごく一部が大角
+        - 空疎な原子＋微小な核
+      "04 役割分担"[2]:
+        - 数学 → Aoi / 閉形式 → SSIS / 離散受入 → FFSS
+        - 粒子動画の再生は置かない
+  schrodinger_packet:
+    LESSON_STEPS:
+      "01 方程式"[2]:
+        - iħ ∂Ψ/∂t = -(ħ²/2m) ∂²Ψ/∂x²
+        - 自由粒子。Klein-Gordon とは別の分散。
+      "02 確率密度"[2]:
+        - "ρ(x,t)=|Ψ|²、∫ρ dx = 1"
+        - 位相は回る。全確率は 1 のまま。
+      "03 広がり"[2]:
+        - σ(t)=σ0 √(1+(t/(2 σ0²))²)、ħ=m=1
+        - 開始ラベル 0.80、遅いコマのラベル 1.38。模型をその桁に合わせない。
+      "04 窓"[2]:
+        - x は -10.5 から 10.5
+        - "3:2 ポリリズムは表示であり、シミュレーション入力ではない。"
+  sphere_area_element:
+    LESSON_STEPS:
+      "01 辺"[2]:
+        - 極方向の辺は r dθ、方位方向の辺は r sin θ dφ
+        - 印刷されたパッチの二辺。球は回さない。
+      "02 面積要素"[2]:
+        - dA = (r dθ)(r sin θ dφ) = r² sin θ dθ dφ
+        - 閉形式の正本は SSIS sphere_surface_element_reference。
+      "03 離散和"[2]:
+        - "述べた半径で dA を (θ, φ) 格子に足す"
+        - 和は 4 π r² に近づく。連続極限の証明ではない。
+      "04 表面積分"[2]:
+        - 定数 f なら ∫∫ f dA = 4 π r² f
+        - 印刷の積分表示はラベル。アニメーションはしない。
+  symbolic_syntax:
+    SYMBOLIC_SYNTAX_STEPS:
+      "01 L"[2]:
+        - L = T − V
+        - ラグランジアンは運動とポテンシャルの差。
+      "02 g"[2]:
+        - グルーオン 8 色・質量 0・スピン 1
+        - 強い力のゲージ粒子。色の状態は 8。
+      "03 H"[2]:
+        - H = T + V
+        - ハミルトニアンは運動とポテンシャルの和。
+      "04 γ"[2]:
+        - c = 1/√(μ₀ε₀)
+        - 光子の速さは真空定数から出る（Maxwell 正本）。
+      "05 ε₀"[2]:
+        - ε₀ ≈ 8.85×10⁻¹² F/m
+        - 真空の誘電率。μ₀ と組んで光速を決める。
+      "06 W/Z"[2]:
+        - m_W ≈ 80.4 GeV、m_Z ≈ 91.2 GeV
+        - 弱い力のゲージボソン。質量はレール表記。
+      "07 μ₀"[2]:
+        - μ₀ ≈ 1.26×10⁻⁶ N/A²
+        - 真空の透磁率。ε₀ と組んで光速を決める。
+      "08 u/d"[2]:
+        - 陽子 uud = +1、中性子 udd = 0
+        - クォーク電荷 2/3 と −1/3 の離散和。
+      "09 k"[2]:
+        - λ = 2π / k
+        - 波数と波長は格子点上で互いに逆。
+      "10 Higgs"[2]:
+        - V(φ)=−½μ²φ²+¼λφ⁴、|φ|=√(μ²/λ)
+        - Mexican-hat の真空期待値を静止曲線で残す。
+    LESSON_STEPS:
+      "01 十記号"[2]:
+        - "L, g, H, γ, ε₀, W/Z, μ₀, u/d, k, Higgs"
+        - リールの十記号を静止カードに並べる（再生ループなし）。
+      "02 力学 L/H"[2]:
+        - L = T − V、H = T + V
+        - "同じ (T,V) 標本で差と和を数値バーとして残す。"
+      "03 光速"[2]:
+        - c = 1/√(μ₀ε₀)
+        - 光子の速さは Maxwell 正本へ委譲。|c−299792458| を受入。
+      "04 核子電荷"[2]:
+        - 陽子 uud=+1、中性子 udd=0
+        - u=+2/3・d=−1/3 の離散和。電荷保存を compare で対比。
+      "05 波数"[2]:
+        - λ = 2π / k
+        - 既存格子点だけで λk=2π。中割はしない。
+      "06 Higgs"[2]:
+        - V(φ)=−½μ²φ²+¼λφ⁴、VEV=√(μ²/λ)
+        - Mexican-hat を spatial 折れ線と ±VEV マーカーで残す。
+  taut_string:
+    TAUT_STRING_STEPS:
+      "01 たるんだ糸"[2]:
+        - 上球 m が速さ v1 で上昇、下球 3m は静止
+        - 糸はまだ張っておらず、間隔は自然長より短い。
+      "02 ピンと張る"[2]:
+        - 間隔が自然長に達した瞬間を弾性撃力（跳ね返り定数 1）
+        - 運動量と力学的エネルギーを保存する撃力として扱う。
+      "03 直後の速さ"[2]:
+        - u1 = −v1/2、u2 = v1/2
+        - 重心速度 v1/4 は変わらない。
+      "04 再びたるむ"[2]:
+        - 直後は上球が下向き、下球が上向き
+        - 間隔が縮むので糸は再びたるむ。
+  tennis_racket:
+    LESSON_STEPS:
+      "01 軸写像"[2]:
+        - "動画の軸1/2/3 は SSIS の (p,q,r) と (Ix,Iy,Iz)"
+        - 軸1 は横棒で安定、軸2 は中間で不安定、軸3 は柄で安定。
+      "02 保存"[2]:
+        - トルクなしでは |L| と回転エネルギーが残る
+        - 文書化した許容で離散軌道を受け入れる。
+      "03 中間軸"[2]:
+        - 軸2 まわりの自転は模型の小さな nudge で ω2 が反転する
+        - 1% nudge は動画に印刷されない模型値。
+      "04 安定軸"[2]:
+        - 軸1 と軸3 の自転は初期軸の近くに留まる
+        - 傾きは保存された L 方向との角。
+      "05 反転間隔"[2]:
+        - 測定した反転間隔を印刷 1.7 s と比べる
+        - 模型を 1.7 s に合わせていない。λ の印刷 6.5 も照合だけ。
+  tetris_board:
+    STEPS:
+      "01 出現"[2]:
+        - 七種のテトロミノを盤上に出現
+        - 色は任意の整数ラベル
+      "02 回転"[2]:
+        - "C4 回転 (r,c)→(c,−r)（数学は Aoi）"
+        - セル数 4 を保つ
+      "03 落下・固定"[2]:
+        - 閉形式の自由落下で lock 時刻（SSIS）
+        - 固定後は非弾性 vy=0
+      "04 ライン消去"[2]:
+        - 満行を消し、占有セル保存 occupied = placed − removed
+        - 再生ループは置かない
+  typewriter:
+    STEPS:
+      "01 落下"[2]:
+        - キーを押すと文字タイルが落ちる
+        - 時間は閉形式の自由落下
+      "02 回転"[2]:
+        - 部品を通ると 90 度回る
+        - 数学は辺の入れ替え
+      "03 装着"[2]:
+        - キーを離すとゴムがタイルを盤へ押す
+        - 再生ループは置かない
+      "04 送り"[2]:
+        - 1 文字ごとに盤が 1 マス進む
+        - 残りのタイルと装着数の和は一定
+  unit_circle_projection:
+    UC_STEPS:
+      "01 単位円"[2]:
+        - "半径 1 の円上の点 (cos θ, sin θ)"
+        - ※半径を1としたとき。
+      "02 コサイン = 横"[2]:
+        - x(θ) = cos θ を θ 軸に独立描画
+        - 床面への影（横方向）。
+      "03 サイン = 高さ"[2]:
+        - y(θ) = sin θ を θ 軸に独立描画
+        - 壁面への影（高さ方向）。
+      "04 3D タイムライン"[2]:
+        - "螺旋 (cos θ, sin θ, θ)"
+        - 描画は DRAgoWing の spatial_figure（自作 3D エンジンは置かない）。
+gait_axis_presets:
+  walk:
+    trunk_lean_deg: 6.0
+    hip_height: 0.92
+    stride: 0.45
+    swing_clearance: 0.06
+    toe_rise: 0.0
+    asymmetry: 0.0
+    knee_outward: 1.0
+  march:
+    trunk_lean_deg: 0.0
+    hip_height: 0.95
+    stride: 0.32
+    swing_clearance: 0.48
+    toe_rise: 0.0
+    asymmetry: 0.0
+    knee_outward: 1.0
+  stride:
+    trunk_lean_deg: 14.0
+    hip_height: 0.9
+    stride: 0.72
+    swing_clearance: 0.04
+    toe_rise: 0.0
+    asymmetry: 0.0
+    knee_outward: 1.0
+  shuffle:
+    trunk_lean_deg: 12.0
+    hip_height: 0.84
+    stride: 0.14
+    swing_clearance: 0.0
+    toe_rise: 0.0
+    asymmetry: 0.0
+    knee_outward: 0.6
+  stroll:
+    trunk_lean_deg: 2.0
+    hip_height: 0.93
+    stride: 0.38
+    swing_clearance: 0.08
+    toe_rise: 0.0
+    asymmetry: 0.0
+    knee_outward: 1.0
+  wander:
+    trunk_lean_deg: -4.0
+    hip_height: 0.92
+    stride: 0.34
+    swing_clearance: 0.16
+    toe_rise: 0.0
+    asymmetry: 0.0
+    knee_outward: 1.0
+  limp:
+    trunk_lean_deg: -8.0
+    hip_height: 0.86
+    stride: 0.4
+    swing_clearance: 0.1
+    toe_rise: 0.0
+    asymmetry: 0.35
+    knee_outward: 0.8
+  sidle:
+    trunk_lean_deg: 0.0
+    hip_height: 0.78
+    stride: 0.1
+    swing_clearance: 0.02
+    toe_rise: 0.0
+    asymmetry: 0.15
+    knee_outward: -1.0
+  slink:
+    trunk_lean_deg: 36.0
+    hip_height: 0.52
+    stride: 0.58
+    swing_clearance: 0.05
+    toe_rise: 0.0
+    asymmetry: 0.0
+    knee_outward: 1.0
+  skip:
+    trunk_lean_deg: 0.0
+    hip_height: 0.98
+    stride: 0.28
+    swing_clearance: 0.52
+    toe_rise: 0.04
+    asymmetry: 0.0
+    knee_outward: 1.0
+  tiptoe:
+    trunk_lean_deg: 0.0
+    hip_height: 0.96
+    stride: 0.24
+    swing_clearance: 0.05
+    toe_rise: 0.1
+    asymmetry: 0.0
+    knee_outward: 1.0
+  flounce:
+    trunk_lean_deg: -10.0
+    hip_height: 0.91
+    stride: 0.5
+    swing_clearance: 0.42
+    toe_rise: 0.0
+    asymmetry: 0.0
+    knee_outward: 1.0
+  jog:
+    trunk_lean_deg: 12.0
+    hip_height: 0.88
+    stride: 0.5
+    swing_clearance: 0.18
+    toe_rise: 0.02
+    asymmetry: 0.0
+    knee_outward: 1.0
+  run:
+    trunk_lean_deg: 26.0
+    hip_height: 0.8
+    stride: 0.66
+    swing_clearance: 0.24
+    toe_rise: 0.02
+    asymmetry: 0.0
+    knee_outward: 1.0
+  dash:
+    trunk_lean_deg: 42.0
+    hip_height: 0.68
+    stride: 0.54
+    swing_clearance: 0.14
+    toe_rise: 0.0
+    asymmetry: 0.0
+    knee_outward: 1.0
+  sprint:
+    trunk_lean_deg: 58.0
+    hip_height: 0.62
+    stride: 0.82
+    swing_clearance: 0.2
+    toe_rise: 0.0
+    asymmetry: 0.0
+    knee_outward: 1.0
+demos[39]:
+  - [3]: moniac-rig,water,null
+  - [3]: moniac-drain,water,null
+  - [3]: flume,water,null
+  - [3]: flume-hopper,water,null
+  - [3]: somen-flume,water,null
+  - [3]: noodle-length,water,null
+  - [3]: noodle-clog,water,null
+  - [3]: chopsticks,water,null
+  - [3]: cold-water,water,null
+  - [3]: bamboo-wear,water,null
+  - [3]: rain-runoff,water,null
+  - [3]: shishi-odoshi,water,null
+  - [3]: pythagorean-cup,poison-water,null
+  - [3]: mariotte,water,null
+  - [3]: water-clock,water,null
+  - [3]: dam-break,namekian-water,null
+  - [3]: inertia-limits,water,null
+  - [3]: distillation,water,🟨
+  - [3]: angels-share,water,🟧
+  - [3]: money-flow,water,🟩
+  - [3]: gold-flow,water,🟨
+  - [3]: rare-metal,water,🟫
+  - [3]: outlet-count,water,null
+  - [3]: circulation,water,🟥
+  - [3]: coal-power,water,🟧
+  - [3]: combined-cycle,water,🟧
+  - [3]: heat-pump,water,🟧
+  - [3]: csf,water,null
+  - [3]: steam-loop,water,🟧
+  - [3]: hrsg-loop,water,🟧
+  - [3]: part-load,water,🟧
+  - [3]: startup,water,🟧
+  - [3]: metal,water,🟥
+  - [3]: r32-loop,water,🟧
+  - [3]: house,water,🟥
+  - [4]: flume,water,null,kymo
+  - [4]: rain-runoff,water,null,kymo
+  - [3]: rna-turnover,water,null
+  - [3]: rna-competition,water,null
+scene_icons:
+  "🏛": moniac-rig
+  "🥢": somen-flume
+  "🎋": flume
+  "🫙": flume-hopper
+  "🌊": dam-break
+  "🕳": moniac-drain
+  "🧊": cold-water
+  "🪵": bamboo-wear
+  "🍜": noodle-length
+  "🧱": noodle-clog
+  "🍽": chopsticks
+  "🌧": rain-runoff
+  "🎍": shishi-odoshi
+  "🍷": pythagorean-cup
+  "🫗": mariotte
+  "🏺": water-clock
+  "🚧": inertia-limits
+  "⚗": distillation
+  "👼": angels-share
+  "💴": money-flow
+  "🪙": gold-flow
+  "⛏": rare-metal
+  "🚿": outlet-count
+  "🫀": circulation
+  "🪨": coal-power
+  "🌀": combined-cycle
+  "❄": heat-pump
+  "🧠": csf
+  "💧": steam-loop
+  "♨": hrsg-loop
+  "📉": part-load
+  "🌅": startup
+  "🌡": metal
+  "🫧": r32-loop
+  "🏠": house
+  "🧬": rna-turnover
+  "🧫": rna-competition

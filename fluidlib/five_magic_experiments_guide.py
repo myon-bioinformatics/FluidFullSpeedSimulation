@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from . import guide_tables
 from .five_magic_experiments_sim import observe_five_magic_experiments
 from .timeline import (
     bento_records,
@@ -11,28 +12,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 戻る波": (
-        "OUTWARD、VERTICAL JOLT、REFOCUSING",
-        "縦の衝撃が波の一部を源へ戻す。波速は印刷されていない。",
-    ),
-    "02 持ち上がる結晶": (
-        "NaCl · TIME-LAPSE",
-        "塩水が蒸発すると小さな結晶が下に育ち立方体を持ち上げる。成長速度は印刷されていない。",
-    ),
-    "03 波打つ裂け目": (
-        "道具は真っすぐ進む",
-        "裂け目は左右に蛇行する。波長は印刷されていない。",
-    ),
-    "04 落下鎖": (
-        "落下中 F = 3Mg·x/L、静止 F = Mg",
-        "既存の falling_chain_sim を再利用する。1.59 Mg と 1.00 Mg は動画ラベル。",
-    ),
-    "05 遅れて弾ける": (
-        "RELAXING のあと RELEASED",
-        "ゴム殻がゆっくり緩み、突然戻る。遅れの数値は印刷されていない。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["five_magic_experiments"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def five_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

@@ -2,17 +2,11 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.einstein_predictions_sim import simulate_einstein_predictions
 from fluidlib.timeline import card_board_records, compare_records, state_frames_records
 
-EINSTEIN_STEPS = (
-    ("lensing", "重力レンズ", "質量が光を曲げる（確認済）"),
-    ("waves", "重力波", "連星が Chirp で放射（確認済）"),
-    ("dilation", "時間遅れ", "dτ = dt √(1−v²/c²)"),
-    ("shadow", "ブラックホール影", "影 ≈ 2.6 × 地平線"),
-    ("white", "ホワイトホール", "解としては妥当・未観測"),
-    ("worm", "ワームホール", "解としては妥当・未観測"),
-)
+EINSTEIN_STEPS = guide_tables()["steps"]["einstein_predictions"]["EINSTEIN_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def einstein_stages_board():

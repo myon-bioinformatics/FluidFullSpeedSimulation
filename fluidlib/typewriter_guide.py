@@ -2,28 +2,12 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.timeline import compare_records, lesson_frames_records, state_frames_records, timeline_records
 from fluidlib.typewriter_sim import type_text, validate_typewriter_result
 
 
-STEPS = {
-    "01 落下": (
-        "キーを押すと文字タイルが落ちる",
-        "時間は閉形式の自由落下",
-    ),
-    "02 回転": (
-        "部品を通ると 90 度回る",
-        "数学は辺の入れ替え",
-    ),
-    "03 装着": (
-        "キーを離すとゴムがタイルを盤へ押す",
-        "再生ループは置かない",
-    ),
-    "04 送り": (
-        "1 文字ごとに盤が 1 マス進む",
-        "残りのタイルと装着数の和は一定",
-    ),
-}
+STEPS = guide_tables()["steps"]["typewriter"]["STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def lesson_records() -> list:

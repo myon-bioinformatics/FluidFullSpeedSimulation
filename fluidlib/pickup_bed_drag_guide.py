@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.pickup_bed_drag_sim import simulate_pickup_bed_drag
 from fluidlib.timeline import (
     card_board_records,
@@ -10,24 +11,7 @@ from fluidlib.timeline import (
     state_frames_records,
 )
 
-BED_STEPS = {
-    "01 閉じた荷台": (
-        "テールゲート上げ → 荷台内に遅い渦、屋根流れが滑る",
-        "後流コアが細い",
-    ),
-    "02 開けた荷台": (
-        "テールゲート下げ → 流れが荷台へ潜り、後流が太い",
-        "運動量欠損が増える",
-    ),
-    "03 2D と実車": (
-        "2D 制御体積は ΔCd を過大評価しがち（〜数十%）",
-        "SSIS の有限幅補正 3D は参照帯 1–8%（実車測定ではない）",
-    ),
-    "04 離散受入": (
-        "格子上の u(y) 欠損で符号だけを照合する",
-        "CFD アニメや動画再生は置かない",
-    ),
-}
+BED_STEPS = guide_tables()["steps"]["pickup_bed_drag"]["BED_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def bed_lesson_records() -> list:

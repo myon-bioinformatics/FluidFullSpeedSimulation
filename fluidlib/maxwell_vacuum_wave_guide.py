@@ -7,6 +7,7 @@ numeric state frames. Drawing stays with DRAgoWing / ascii_artist.
 
 from __future__ import annotations
 
+from . import guide_tables
 from .maxwell_vacuum_wave_sim import simulate_maxwell_vacuum_wave, vacuum_light_speed
 from .timeline import (
     card_board_records,
@@ -15,28 +16,7 @@ from .timeline import (
     state_frames_records,
 )
 
-MAXWELL_C_STEPS = {
-    "01 Faraday": (
-        "∇×E = −∂B/∂t",
-        "変わるする B は E を巻く（ファラデーの法則）。",
-    ),
-    "02 Ampère–Maxwell": (
-        "∇×B = μ₀ε₀ ∂E/∂t（真空・電流なし）",
-        "変化する E は B を巻く。変位電流が閉じた系を作る。",
-    ),
-    "03 回転を取る": (
-        "∇×(∇×E) に Faraday と Ampère–Maxwell を代入",
-        "∇·E = 0（電荷なし）を使い、∇²E = μ₀ε₀ ∂²E/∂t² を得る。",
-    ),
-    "04 波動方程式": (
-        "∇²E⃗ = μ₀ε₀ ∂²E⃗/∂t²",
-        "真空中の電場は波として伝わる。磁場も同じ速度。",
-    ),
-    "05 光速": (
-        "c = 1/√(μ₀ε₀) ≈ 3.00×10⁸ m/s",
-        "波長によらず位相速度は c。E と B は同位相・直交。",
-    ),
-}
+MAXWELL_C_STEPS = guide_tables()["steps"]["maxwell_vacuum_wave"]["MAXWELL_C_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def maxwell_c_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

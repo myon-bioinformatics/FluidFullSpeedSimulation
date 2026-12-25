@@ -2,28 +2,12 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.apollonius_sim import sample_apollonius
 from fluidlib.timeline import compare_records, lesson_frames_records, state_frames_records
 
 
-STEPS = {
-    "01 比": (
-        "2 点からの距離の比を一定にする",
-        "比 1 は垂直二等分線",
-    ),
-    "02 円": (
-        "比が 1 でなければ軌跡は円",
-        "比を変えると中心と半径が変わる",
-    ),
-    "03 直交": (
-        "2 点を通る円は軌跡と直交する",
-        "再生ループは置かない",
-    ),
-    "04 標本": (
-        "円周上の標本で比の幅を測る",
-        "幅が残らなければ受け入れる",
-    ),
-}
+STEPS = guide_tables()["steps"]["apollonius"]["STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def lesson_records() -> list:

@@ -8,6 +8,7 @@ an ammo belt.
 
 from __future__ import annotations
 
+from . import guide_tables
 from .belt_launcher_sim import simulate_belt_launcher
 from .timeline import (
     bento_records,
@@ -17,51 +18,9 @@ from .timeline import (
     state_frames_records,
 )
 
-STAGE_STEPS = {
-    "01 装填": (
-        "傾斜マガジンに有限個の弾を載せる",
-        "タイトルの無限連射ではなく、載った数だけ撃てる。",
-    ),
-    "02 モータ": (
-        "手回し不要。ベルトが等間隔で発射機を運ぶ",
-        "隣り合う発射の遅れは一定の T。",
-    ),
-    "03 逆勾配トリガ": (
-        "逆さの斜面が各発射機のばねを外す",
-        "1 発のエネルギーと飛距離はばね発射の離散受入を使う。",
-    ),
-    "04 空倉": (
-        "マガジンが空になると以後の発射は増えない",
-        "fired + remaining = magazine が格子上で残る。",
-    ),
-    "05 詰まり": (
-        "急な送りは給弾を止めるか飛ばす",
-        "巻き戻しの散乱は静止の詰まりゲートとして残す。",
-    ),
-}
+STAGE_STEPS = guide_tables()["steps"]["belt_launcher"]["STAGE_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
-LESSON_STEPS = {
-    "01 有限弾倉": (
-        "傾斜レールの灰色弾は数えられる",
-        "無限連射の主張を、空倉後の fired 頭打ちで否定する。",
-    ),
-    "02 モータ送り": (
-        "ベルト速さ v = ω r",
-        "周期 T = pitch / v。手回しは要らない。",
-    ),
-    "03 等遅延": (
-        "発射時刻 t_k = t0 + k T",
-        "既存格子点だけで遅れ T を受入。中割はしない。",
-    ),
-    "04 保存": (
-        "fired + remaining + jammed = magazine",
-        "空倉では remaining=0、fired=magazine。",
-    ),
-    "05 詰まり": (
-        "送り角が許容より急なら給弾しない",
-        "fired は増えず、残弾はマガジンに残る。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["belt_launcher"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def belt_launcher_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

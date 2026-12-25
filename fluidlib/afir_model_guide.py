@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from . import guide_tables
 from .afir_model_sim import simulate_afir_model
 from .timeline import (
     bento_records,
@@ -11,24 +12,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 模型": (
-        "SSIS の二重井戸 E(x)=B(x²−1)² に線形バイアス αx を足す",
-        "DFT は走らせない。動画の eV は表示ラベル。",
-    ),
-    "02 傾ける": (
-        "人工の力は地形を傾けるのと同じ",
-        "α が臨界を超えると反応物側から下りられる。",
-    ),
-    "03 降下": (
-        "離散の勾配降下で傾いた障壁を下る",
-        "弱いバイアスでは反応物側に戻る。",
-    ),
-    "04 力を外す": (
-        "バイアスを外すと模型の峠 B が戻る",
-        "2.1 eV と 1.2 eV は動画ラベルであり模型障壁ではない。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["afir_model"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def afir_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

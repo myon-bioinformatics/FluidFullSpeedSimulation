@@ -1,5 +1,7 @@
 """🌊 fluidlib — FluidFullSpeedSimulation の内部モジュール群（fixedq・fluids・moniac_engine・pixelwater）。"""
 
+from functools import cache
+
 __all__ = ["fixedq", "fluids", "moniac_engine", "pixelwater"]
 
 def load_cli_args():
@@ -11,8 +13,10 @@ def load_cli_args():
     load = getattr(sys.modules.get("fluidfullspeedsimulation_cli_args"), "load_vendored", None) or runpy.run_path(str(source))["load_vendored"]
     return load("fluidfullspeedsimulation_cli_args", source)
 
+@cache
 def guide_tables():
-    """📜 fluidlib/guide_tables.toon (hand-edited guide tables) read with Ironmate's parse_toon (vendor/json_structure.py)."""
+    """📜 fluidlib/guide_tables.toon (hand-edited tables: guides, lesson steps, demos, gait presets), read once with
+    Ironmate's parse_toon (vendor/json_structure.py); each module keeps its own branch of the one tree."""
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]

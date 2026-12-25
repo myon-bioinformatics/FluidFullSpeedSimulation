@@ -6,6 +6,7 @@ Theme follows Pages ``theme: auto``.
 
 from __future__ import annotations
 
+from . import guide_tables
 from .fresnel_diffraction_sim import simulate_fresnel_diffraction
 from .timeline import (
     bento_records,
@@ -15,24 +16,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 螺旋": (
-        "C(t)+iS(t) = ∫_0^t exp(i π u² / 2) du",
-        "極限は (1+i)/2。螺旋そのものは動かさない。",
-    ),
-    "02 強度": (
-        "画面の約束は I = 1/2 |chord|²",
-        "弦は反対側の眼 (−1/2, −1/2) へ結ぶ。",
-    ),
-    "03 影の縁": (
-        "幾何学的な影の縁 t=0 では I=1/4",
-        "離散標本を SSIS 閉形式と比べる。",
-    ),
-    "04 第一峰": (
-        "照明側の最初の峰はおよそ 1.370",
-        "動画の印刷 1.37 は表示ラベルであり、模型をその桁に合わせていない。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["fresnel_diffraction"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def fresnel_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

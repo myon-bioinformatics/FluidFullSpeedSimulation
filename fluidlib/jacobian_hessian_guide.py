@@ -7,6 +7,7 @@ with DRAgoWing / ascii_artist.
 
 from __future__ import annotations
 
+from . import guide_tables
 from .jacobian_hessian_sim import simulate_jacobian_hessian
 from .timeline import (
     card_board_records,
@@ -15,28 +16,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 鉢": (
-        "f(x,y)=x⁴/24 + x² − 2xy + (5/2)y²",
-        "一本の関数が勾配・ヤコビアン・ヘッセを載せる。",
-    ),
-    "02 勾配": (
-        "∇f は等高線に直交して上る向き",
-        "有限差分と解析勾配を文書化した点で比べる。",
-    ),
-    "03 ヤコビアン": (
-        "J_F は微小円を楕円へ写す一次近似",
-        "勾配のヤコビアン J_∇f を同じ格子で取る。",
-    ),
-    "04 ヘッセ": (
-        "H_f = J_∇f（f が C²）",
-        "印刷された一組の行列は静止観測として残す。",
-    ),
-    "05 Newton": (
-        "x ← x − H⁻¹ ∇f",
-        "動画は座標を出さない。模型の始点だけを使う。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["jacobian_hessian"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def jacobian_hessian_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

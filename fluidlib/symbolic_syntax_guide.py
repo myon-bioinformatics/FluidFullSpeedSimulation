@@ -7,6 +7,7 @@ Drawing stays with DRAgoWing / ascii_artist.
 
 from __future__ import annotations
 
+from . import guide_tables
 from .symbolic_syntax_sim import simulate_symbolic_syntax
 from .timeline import (
     card_board_records,
@@ -16,76 +17,10 @@ from .timeline import (
 )
 
 # Full ten-symbol catalog copy for docs / cards (not a single lesson carousel).
-SYMBOLIC_SYNTAX_STEPS = {
-    "01 L": (
-        "L = T − V",
-        "ラグランジアンは運動とポテンシャルの差。",
-    ),
-    "02 g": (
-        "グルーオン 8 色・質量 0・スピン 1",
-        "強い力のゲージ粒子。色の状態は 8。",
-    ),
-    "03 H": (
-        "H = T + V",
-        "ハミルトニアンは運動とポテンシャルの和。",
-    ),
-    "04 γ": (
-        "c = 1/√(μ₀ε₀)",
-        "光子の速さは真空定数から出る（Maxwell 正本）。",
-    ),
-    "05 ε₀": (
-        "ε₀ ≈ 8.85×10⁻¹² F/m",
-        "真空の誘電率。μ₀ と組んで光速を決める。",
-    ),
-    "06 W/Z": (
-        "m_W ≈ 80.4 GeV、m_Z ≈ 91.2 GeV",
-        "弱い力のゲージボソン。質量はレール表記。",
-    ),
-    "07 μ₀": (
-        "μ₀ ≈ 1.26×10⁻⁶ N/A²",
-        "真空の透磁率。ε₀ と組んで光速を決める。",
-    ),
-    "08 u/d": (
-        "陽子 uud = +1、中性子 udd = 0",
-        "クォーク電荷 2/3 と −1/3 の離散和。",
-    ),
-    "09 k": (
-        "λ = 2π / k",
-        "波数と波長は格子点上で互いに逆。",
-    ),
-    "10 Higgs": (
-        "V(φ)=−½μ²φ²+¼λφ⁴、|φ|=√(μ²/λ)",
-        "Mexican-hat の真空期待値を静止曲線で残す。",
-    ),
-}
+SYMBOLIC_SYNTAX_STEPS = guide_tables()["steps"]["symbolic_syntax"]["SYMBOLIC_SYNTAX_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 # lesson_frames_records allows 2..8 steps — keep acceptance beats only.
-LESSON_STEPS = {
-    "01 十記号": (
-        "L, g, H, γ, ε₀, W/Z, μ₀, u/d, k, Higgs",
-        "リールの十記号を静止カードに並べる（再生ループなし）。",
-    ),
-    "02 力学 L/H": (
-        "L = T − V、H = T + V",
-        "同じ (T,V) 標本で差と和を数値バーとして残す。",
-    ),
-    "03 光速": (
-        "c = 1/√(μ₀ε₀)",
-        "光子の速さは Maxwell 正本へ委譲。|c−299792458| を受入。",
-    ),
-    "04 核子電荷": (
-        "陽子 uud=+1、中性子 udd=0",
-        "u=+2/3・d=−1/3 の離散和。電荷保存を compare で対比。",
-    ),
-    "05 波数": (
-        "λ = 2π / k",
-        "既存格子点だけで λk=2π。中割はしない。",
-    ),
-    "06 Higgs": (
-        "V(φ)=−½μ²φ²+¼λφ⁴、VEV=√(μ²/λ)",
-        "Mexican-hat を spatial 折れ線と ±VEV マーカーで残す。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["symbolic_syntax"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def symbolic_syntax_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

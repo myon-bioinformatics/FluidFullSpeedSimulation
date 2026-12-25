@@ -6,6 +6,7 @@ Pages ``theme: auto``. No 3D |Γ| surface and no animation engine.
 
 from __future__ import annotations
 
+from . import guide_tables
 from .gamma_quadrature_sim import simulate_gamma_quadrature
 from .timeline import (
     bento_records,
@@ -15,24 +16,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 積分": (
-        "Γ(z) = ∫_0^∞ t^(z−1) e^(−t) dt （z>0）",
-        "数学の定義は Aoi。ここは離散求積だけ。",
-    ),
-    "02 求積": (
-        "t = u² のあと複合 Simpson",
-        "文書化した分割数で math.gamma と比べる。",
-    ),
-    "03 半整数": (
-        "Γ(1/2) ≈ √π",
-        "求積値と math.gamma(0.5) を同じ表に残す。",
-    ),
-    "04 階乗": (
-        "Γ(n+1) = n!",
-        "n=1..5 を記録する。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["gamma_quadrature"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def gamma_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

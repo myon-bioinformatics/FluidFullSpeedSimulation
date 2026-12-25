@@ -6,6 +6,7 @@ Theme follows Pages ``theme: auto``. Drawing stays with DRAgoWing / ascii_artist
 
 from __future__ import annotations
 
+from . import guide_tables
 from .tennis_racket_sim import simulate_tennis_racket
 from .timeline import (
     bento_records,
@@ -15,28 +16,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 軸写像": (
-        "動画の軸1/2/3 は SSIS の (p,q,r) と (Ix,Iy,Iz)",
-        "軸1 は横棒で安定、軸2 は中間で不安定、軸3 は柄で安定。",
-    ),
-    "02 保存": (
-        "トルクなしでは |L| と回転エネルギーが残る",
-        "文書化した許容で離散軌道を受け入れる。",
-    ),
-    "03 中間軸": (
-        "軸2 まわりの自転は模型の小さな nudge で ω2 が反転する",
-        "1% nudge は動画に印刷されない模型値。",
-    ),
-    "04 安定軸": (
-        "軸1 と軸3 の自転は初期軸の近くに留まる",
-        "傾きは保存された L 方向との角。",
-    ),
-    "05 反転間隔": (
-        "測定した反転間隔を印刷 1.7 s と比べる",
-        "模型を 1.7 s に合わせていない。λ の印刷 6.5 も照合だけ。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["tennis_racket"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def tennis_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:
