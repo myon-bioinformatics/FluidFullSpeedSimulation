@@ -10,7 +10,7 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| グラフ | 129 |
+| グラフ | 140 |
 | 経路が辺だけか | true |
 | 受け入れ | true |
 | アニメーションしたか | false |
@@ -143,6 +143,17 @@
 | ffss-planet の経路 | space surface sun |
 | ffss-runaway の経路 | ambient vessel |
 | ffss-titration の経路 | acid vessel base |
+| ffss-oldham の経路 | input mid output |
+| ffss-hoeken の経路 | A D C |
+| ffss-cardan の経路 | rim pinion ring |
+| ffss-scissor の経路 | base stage:0 stage:1 platform |
+| ffss-allele の経路 | AA AB BB |
+| ffss-belt の経路 | magazine belt shot |
+| ffss-typewriter の経路 | board tile magazine |
+| ffss-lif の経路 | input membrane spike |
+| ffss-chain の経路 | air links scale |
+| ffss-rectifier の経路 | vin diodes vout |
+| ffss-lattice の経路 | 0,-1 0,0 0,1 |
 <!-- /errors -->
 
 ## 計算条件
@@ -157,6 +168,7 @@
 - 熱拡散、音響管、浅水、ポアズイユの殻、弦、リンク鎖、コッククロフト・ウォルトン、鉛の層、中性子、歩行
 - 調速機、ラック、踏み板、天秤、五節、二重振り子、導体レール、酵素、電離、電池、サイトカイン、尿素、吸着、収穫
 - 相互誘導、連成、二体ばね、RLC、RL、ローレンツ、フィッツヒュー・南雲、ヘモグロビン、ラビ、真空、発熱、放射、惑星、熱暴走、滴定
+- オルダム継手、ホーケン、カルダン、シザーリフト、対立遺伝子、ベルト射出、タイプライタ、LIF、落下鎖、整流、格子歩行
 - 読む順は ONTO の媒介中心性で、同点を残した上位
 
 ### 四枚

@@ -270,6 +270,7 @@ def extra_cases() -> list[dict]:
         ),
         *_offline_cases(),
         *_remaining_cases(),
+        *_more_sim_cases(),
     ]
 
 
@@ -435,6 +436,107 @@ def _remaining_cases() -> list[dict]:
         ("ffss-planet", (("sun", "surface", "space"), (("sun", "surface"), ("surface", "space"))), ("surface", "space", "sun"), ("space", "surface", "sun")),
         ("ffss-runaway", (("vessel", "ambient"), (("vessel", "ambient"), ("ambient", "vessel"))), ("ambient", "vessel"), ("ambient", "vessel")),
         ("ffss-titration", (("acid", "base", "vessel"), (("acid", "vessel"), ("base", "vessel"))), ("vessel", "acid", "base"), ("acid", "vessel", "base")),
+    )
+    rows = []
+    for name, graph, spine, path in recorded:
+        nodes, edges = graph
+        rows.append(_packet(nodes, edges, name, spine, path))
+    return rows
+
+
+def _lattice(span: int = 1) -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    nodes = tuple(f"{x},{y}" for y in range(-span, span + 1) for x in range(-span, span + 1))
+    edges = []
+    for x in range(-span, span + 1):
+        for y in range(-span, span + 1):
+            if x < span:
+                edges.extend(((f"{x},{y}", f"{x + 1},{y}"), (f"{x + 1},{y}", f"{x},{y}")))
+            if y < span:
+                edges.extend(((f"{x},{y}", f"{x},{y + 1}"), (f"{x},{y + 1}", f"{x},{y}")))
+    return nodes, tuple(edges)
+
+
+def _more_sim_cases() -> list[dict]:
+    def both(pairs):
+        edges = []
+        for left, right in pairs:
+            edges.extend(((left, right), (right, left)))
+        return tuple(edges)
+
+    lattice_nodes, lattice_edges = _lattice()
+    recorded = (
+        (
+            "ffss-oldham",
+            (("input", "mid", "output"), both((("input", "mid"), ("mid", "output")))),
+            ("mid", "input", "output"),
+            ("input", "mid", "output"),
+        ),
+        (
+            "ffss-hoeken",
+            (
+                ("A", "B", "P", "C", "D"),
+                both((("A", "B"), ("B", "P"), ("P", "C"), ("C", "D"), ("D", "A"))),
+            ),
+            ("A", "B", "C", "D", "P"),
+            ("A", "D", "C"),
+        ),
+        (
+            "ffss-cardan",
+            (("ring", "pinion", "rim"), both((("ring", "pinion"), ("pinion", "rim")))),
+            ("pinion", "rim", "ring"),
+            ("rim", "pinion", "ring"),
+        ),
+        (
+            "ffss-scissor",
+            (
+                ("base", "stage:0", "stage:1", "platform"),
+                both((("base", "stage:0"), ("stage:0", "stage:1"), ("stage:1", "platform"))),
+            ),
+            ("stage:0", "stage:1", "base", "platform"),
+            ("base", "stage:0", "stage:1", "platform"),
+        ),
+        (
+            "ffss-allele",
+            (("AA", "AB", "BB"), both((("AA", "AB"), ("AB", "BB")))),
+            ("AB", "AA", "BB"),
+            ("AA", "AB", "BB"),
+        ),
+        (
+            "ffss-belt",
+            (("magazine", "belt", "shot"), (("magazine", "belt"), ("belt", "shot"))),
+            ("belt", "magazine", "shot"),
+            ("magazine", "belt", "shot"),
+        ),
+        (
+            "ffss-typewriter",
+            (("magazine", "tile", "board"), (("magazine", "tile"), ("tile", "board"))),
+            ("tile", "board", "magazine"),
+            ("board", "tile", "magazine"),
+        ),
+        (
+            "ffss-lif",
+            (("input", "membrane", "spike"), (("input", "membrane"), ("membrane", "spike"))),
+            ("membrane", "input", "spike"),
+            ("input", "membrane", "spike"),
+        ),
+        (
+            "ffss-chain",
+            (("air", "links", "scale"), (("air", "links"), ("links", "scale"))),
+            ("links", "air", "scale"),
+            ("air", "links", "scale"),
+        ),
+        (
+            "ffss-rectifier",
+            (("vin", "diodes", "vout"), (("vin", "diodes"), ("diodes", "vout"))),
+            ("diodes", "vin", "vout"),
+            ("vin", "diodes", "vout"),
+        ),
+        (
+            "ffss-lattice",
+            ((lattice_nodes, lattice_edges)),
+            ("0,0", "0,-1", "0,1", "1,0"),
+            ("0,-1", "0,0", "0,1"),
+        ),
     )
     rows = []
     for name, graph, spine, path in recorded:
@@ -809,5 +911,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 129 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 140 and all(row["path_ok"] for row in rows),
     }
