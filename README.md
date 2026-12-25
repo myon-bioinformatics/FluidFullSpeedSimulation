@@ -272,6 +272,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [周転円と星の再現](docs/epicycle-fourier.md) は星を大きい係数の円から足し、円 2、8、32 で平均のずれが減ること、円軌道の火星が衝で経度を戻すことを静止で受け入れる。円の回転は再生しない。火星の数字は円軌道の模型で、暦ではない。[生成スクリプト](scripts/epicycle_fourier.py) ｜ [回帰テスト](tests/test_epicycle_fourier.py)。恒等式の正本は Aoi `research/epicycle-fourier`。閉形式の正本は SSIS `geocentric_epicycle_reference`。
 
+[サインとコサインの合成](docs/harmonic-addition.md) は観覧車の高さを標本し、和の山が `√2`、`3` と `4` なら `5` であること、半周ずれた純音の残りが 0 であることを静止で受け入れる。観覧車は再生しない。[生成スクリプト](scripts/harmonic_addition.py) ｜ [回帰テスト](tests/test_harmonic_addition.py)。恒等式の正本は Aoi `research/harmonic-addition`。閉形式の正本は SSIS `tone_cancellation_reference`。
+
 [関節の二次ステップ](docs/joint-step.md) は不足減衰と臨界減衰を RK4 で追い、閉形式に近いこと、不足減衰は先に帯へ入るが整定は遅いことを受け入れる。腕の動画は再生しない。[生成スクリプト](scripts/joint_step.py) ｜ [回帰テスト](tests/test_joint_step.py)。閉形式の正本は SSIS `joint_step_reference`。
 
 [七つの投稿](docs/seven-posts.md) は磁束、光線の曲がり、機構の歯数とカム、五次軌道、確率、視覚モデル、シナプスの段を離散で受け入れる。動画は再生しない。[回帰テスト](tests/test_seven_posts.py)。
