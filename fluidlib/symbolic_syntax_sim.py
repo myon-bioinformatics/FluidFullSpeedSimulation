@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from . import C_LIGHT as SI_C_MPS
+
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -19,7 +21,6 @@ from .simulation_inputs import (
 )
 from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
 
-SI_C_MPS = 299792458.0
 DEFAULT_WAVELENGTHS_M = (4.0e-7, 8.0e-7, 3.0e-2)
 DEFAULT_TV_SAMPLES = (
     (1.0, 0.0),

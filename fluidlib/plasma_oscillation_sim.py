@@ -3,6 +3,8 @@
 import math
 from typing import Any
 
+from fluidlib import E_CHARGE
+
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -11,7 +13,6 @@ from fluidlib.simulation_inputs import (
 )
 
 EPSILON_0 = 8.8541878128e-12
-E_CHARGE = 1.602176634e-19
 M_ELECTRON = 9.1093837015e-31
 
 

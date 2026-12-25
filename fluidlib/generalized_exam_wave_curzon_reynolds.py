@@ -5,6 +5,8 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
+from fluidlib import E_CHARGE
+
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
@@ -47,7 +49,7 @@ def _sim_curzon_ahlborn_temp_sweep(duration_s: float = 1500.0, steps: int = 100,
 def _sim_betatron_orbit(duration_s: float = 0.005, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
     r0 = validate_finite(params.get("orbit_radius_m", 0.5), "orbit_radius_m", positive=True)
     dbar_b_dt = validate_finite(params.get("avg_b_rate_t_s", 120.0), "avg_b_rate_t_s", nonnegative=True)
-    q = validate_finite(params.get("charge_c", 1.602176634e-19), "charge_c", positive=True)
+    q = validate_finite(params.get("charge_c", E_CHARGE), "charge_c", positive=True)
     e_theta = 0.5 * r0 * dbar_b_dt
     return run_generalized_rk4(
         duration_s=duration_s,

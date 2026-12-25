@@ -5,6 +5,8 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
+from fluidlib import E_CHARGE, H_PLANCK
+
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
@@ -16,8 +18,8 @@ def _sim_zeeman_magnetic_field_sweep(duration_s: float = 5.0, steps: int = 100, 
     ml = params.get("magnetic_quantum_ml", 1)
     if isinstance(ml, bool) or not isinstance(ml, int):
         raise ValueError("magnetic_quantum_ml must be an integer")
-    hbar = 6.62607015e-34 / (2.0 * math.pi)
-    mu_b = (1.602176634e-19 * hbar) / (2.0 * 9.1093837015e-31)
+    hbar = H_PLANCK / (2.0 * math.pi)
+    mu_b = (E_CHARGE * hbar) / (2.0 * 9.1093837015e-31)
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []

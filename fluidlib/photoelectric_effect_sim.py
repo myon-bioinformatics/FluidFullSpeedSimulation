@@ -3,8 +3,9 @@
 import math
 from typing import Any
 
+from . import E_CHARGE as E_CHARGE_C
+
 HC_EV_NM = 1239.8419843320026
-E_CHARGE_C = 1.602176634e-19
 M_ELECTRON_KG = 9.1093837015e-31
 
 from .simulation_inputs import (

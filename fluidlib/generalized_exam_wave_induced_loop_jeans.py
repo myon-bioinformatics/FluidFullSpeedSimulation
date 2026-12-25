@@ -6,6 +6,8 @@ functions are moved unchanged; the shared engine remains the sole driver.
 import math
 from typing import Any
 
+from fluidlib import H_PLANCK, K_B, R_GAS
+
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
@@ -38,7 +40,7 @@ def _sim_gaussian_wavepacket_sweep(duration_s: float = 1.0e-12, steps: int = 200
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
     sig0 = validate_finite(params.get("initial_width_m", 1.0e-9), "initial_width_m", positive=True)
     m = validate_finite(params.get("mass_kg", 9.1093837015e-31), "mass_kg", positive=True)
-    hbar = 6.62607015e-34 / (2.0 * math.pi)
+    hbar = H_PLANCK / (2.0 * math.pi)
     sigma_p = hbar / (2.0 * sig0)
     tau_spread = (2.0 * m * sig0 * sig0) / hbar
 
@@ -65,7 +67,7 @@ def _sim_brownian_msd_diffusion(duration_s: float = 1.0, steps: int = 200, sampl
     eta = validate_finite(params.get("viscosity_pa_s", 1.0e-3), "viscosity_pa_s", positive=True)
     temp = validate_finite(params.get("temperature_k", 298.15), "temperature_k", positive=True)
     d_dim = validate_positive_int(params.get("dimension", 3), "dimension")
-    diff_coeff = (1.380649e-23 * temp) / (6.0 * math.pi * eta * r)
+    diff_coeff = (K_B * temp) / (6.0 * math.pi * eta * r)
     slope = 2.0 * d_dim * diff_coeff
     return run_generalized_rk4(
         duration_s=duration_s,
@@ -145,7 +147,7 @@ def _sim_jeans_escape_temp_sweep(duration_s: float = 2000.0, steps: int = 200, s
     r_p = validate_finite(params.get("planet_radius_m", 6.371e6), "planet_radius_m", positive=True)
     m_mol = validate_finite(params.get("molar_mass_kg_mol", 0.00201588), "molar_mass_kg_mol", positive=True)
     g_grav = 6.67430e-11
-    r_gas = 8.31446261815324
+    r_gas = R_GAS
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []

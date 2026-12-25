@@ -15,7 +15,7 @@ import types
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
-from fluidlib import load_cli_args
+from fluidlib import C_LIGHT, E_CHARGE, H_PLANCK, load_cli_args
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -118,11 +118,11 @@ def _exam_science_common():
         exam = types.ModuleType(exam_name)
         sys.modules[exam_name] = exam
     if not hasattr(exam, "E_CHARGE"):
-        exam.E_CHARGE = 1.602176634e-19
+        exam.E_CHARGE = E_CHARGE
     if not hasattr(exam, "H_PLANCK"):
-        exam.H_PLANCK = 6.62607015e-34
+        exam.H_PLANCK = H_PLANCK
     if not hasattr(exam, "C_LIGHT"):
-        exam.C_LIGHT = 299792458.0
+        exam.C_LIGHT = C_LIGHT
     return exam
 
 

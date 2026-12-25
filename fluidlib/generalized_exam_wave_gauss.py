@@ -9,6 +9,8 @@ the simulation function; duplicate system_ids fail at import time.
 import math
 from typing import Any
 
+from fluidlib import E_CHARGE, K_B
+
 from fluidlib.generalized_exam_engine import run_generalized_rk4, run_generalized_verlet
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
@@ -98,7 +100,7 @@ def _sim_marcus_driving_force_sweep(duration_s: float = 1.6, steps: int = 200, s
     lam = validate_finite(params.get("reorganization_ev", 0.8), "reorganization_ev", positive=True)
     k0 = validate_finite(params.get("prefactor_per_s", 1.0e12), "prefactor_per_s", positive=True)
     temp = validate_finite(params.get("temperature_k", 298.15), "temperature_k", positive=True)
-    e_kb_t = 1.602176634e-19 / (1.380649e-23 * temp)
+    e_kb_t = E_CHARGE / (K_B * temp)
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []

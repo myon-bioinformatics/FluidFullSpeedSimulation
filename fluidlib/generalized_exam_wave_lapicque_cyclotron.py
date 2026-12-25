@@ -5,6 +5,8 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
+from fluidlib import C_LIGHT, E_CHARGE, H_PLANCK
+
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
@@ -63,8 +65,8 @@ def _sim_moseley_atomic_number_sweep(duration_s: float = 40.0, steps: int = 30, 
         raise ValueError("n_upper must be > n_lower")
 
     rydberg_ev = 13.605693122994
-    e_charge = 1.602176634e-19
-    h_planck = 6.62607015e-34
+    e_charge = E_CHARGE
+    h_planck = H_PLANCK
     delta_inv = (1.0 / (n1 * n1)) - (1.0 / (n2 * n2))
 
     sample_idx = sample_indices(n_steps, n_samples)
@@ -218,10 +220,10 @@ def _sim_thiem_radial_drawdown_sweep(duration_s: float = 500.0, steps: int = 100
 def _sim_cyclotron_radiation_damping(duration_s: float = 1.0e-9, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
     b = validate_finite(params.get("b_field_t", 1.5), "b_field_t", positive=True)
     v0 = validate_finite(params.get("speed_mps", 1.0e7), "speed_mps", positive=True)
-    c_light = 299792458.0
+    c_light = C_LIGHT
     if v0 >= c_light:
         raise ValueError("speed_mps must be < speed of light")
-    q = validate_finite(params.get("charge_c", 1.602176634e-19), "charge_c", positive=True)
+    q = validate_finite(params.get("charge_c", E_CHARGE), "charge_c", positive=True)
     m = validate_finite(params.get("mass_kg", 9.1093837015e-31), "mass_kg", positive=True)
     eps0 = 8.8541878128e-12
     tau_rad = (3.0 * math.pi * eps0 * (m ** 3) * (c_light ** 3)) / ((q ** 4) * b * b)

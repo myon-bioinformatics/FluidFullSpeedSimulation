@@ -5,6 +5,8 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
+from fluidlib import E_CHARGE, K_B
+
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -190,7 +192,7 @@ def _sim_shockley_diode_voltage_sweep(duration_s: float = 0.7, steps: int = 100,
     i_s = validate_finite(params.get("saturation_current_a", 1.0e-12), "saturation_current_a", positive=True)
     n_id = validate_finite(params.get("ideality_n", 1.0), "ideality_n", positive=True)
     temp = validate_finite(params.get("temperature_k", 300.0), "temperature_k", positive=True)
-    v_t = (n_id * 1.380649e-23 * temp) / 1.602176634e-19
+    v_t = (n_id * K_B * temp) / E_CHARGE
     if not math.isfinite(v_t) or v_t <= 0.0:
         raise ValueError("thermal voltage is outside representable range")
     if v_max / v_t > 100.0:
