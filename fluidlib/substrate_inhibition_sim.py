@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -74,5 +75,5 @@ def simulate_substrate_inhibition(
         "product": p,
         "peak_rate": peak_rate,
         "max_mass_error": max_mass_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

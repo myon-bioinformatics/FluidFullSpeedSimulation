@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
@@ -77,5 +78,5 @@ def simulate_henry_partition(
         "c_liq": cl,
         "total_moles": m_tot,
         "max_mass_error": max_mass_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

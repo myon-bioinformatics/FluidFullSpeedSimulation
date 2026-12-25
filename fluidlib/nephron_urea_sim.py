@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -100,5 +101,5 @@ def simulate_nephron_urea_recycling(
         "medulla_urea_mmol": m_m,
         "excreted_urea_mmol": m_ex,
         "max_mass_balance_error": max_err,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

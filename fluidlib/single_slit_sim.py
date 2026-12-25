@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -73,5 +74,5 @@ def simulate_single_slit_profile(
         "peak_intensity": max(intensities),
         "first_minimum_position_m": first_min_pos,
         "symmetry_error": sym_err,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

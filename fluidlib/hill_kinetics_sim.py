@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -74,5 +75,5 @@ def simulate_hill_kinetics(
         "product": p,
         "rate": _rate(s),
         "max_mass_error": max_mass_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

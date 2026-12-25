@@ -4,7 +4,7 @@ import math
 from typing import Any
 
 from . import FARADAY, R_GAS
-
+from .observation_axis import numbered_observations
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -83,5 +83,5 @@ def simulate_nernst_cell_discharge(
         "c_cathode_m": cc,
         "e_cell_v": _voltage(ca, cc),
         "max_mass_error_m": max_mass_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

@@ -11,6 +11,7 @@ import cmath
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -302,9 +303,9 @@ def simulate_klein_gordon_packet(
         "n_t": nt,
         "n_x": nx,
         "n_k": len(ks),
-        "history": history,
-        "samples": samples,
-        "path": path,
+        "history": numbered_observations(history),
+        "samples": numbered_observations(samples),
+        "path": numbered_observations(path),
         "dispersive": m > 0.0,
     }
 

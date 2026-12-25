@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -66,5 +67,5 @@ def simulate_competitive_lotka_volterra(
         "steps": n_steps,
         "n1": n1,
         "n2": n2,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

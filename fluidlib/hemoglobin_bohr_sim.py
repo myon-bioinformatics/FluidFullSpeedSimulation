@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -77,5 +78,5 @@ def simulate_capillary_oxygen_unload(
         "venous_saturation": sat_cur,
         "o2_extracted_ml_per_dl": o2_art - o2_cur,
         "max_o2_balance_error": max_err,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

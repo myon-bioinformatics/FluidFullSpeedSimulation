@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -141,5 +142,5 @@ def simulate_double_pendulum(
         "initial_energy_j": e0,
         "total_energy_j": _energy(th1, th2, w1, w2),
         "max_energy_error_j": max_energy_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

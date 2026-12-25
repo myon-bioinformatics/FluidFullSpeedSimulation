@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -90,5 +91,5 @@ def simulate_two_body_thermal(
         "total_internal_energy_j": c1 * t1 + c2 * t2,
         "max_energy_error_j": max_energy_error,
         "entropy_production_j_per_k": _entropy(t1, t2),
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -82,5 +83,5 @@ def simulate_coriolis_inertial(
         "initial_speed_mps": s0,
         "speed_mps": math.hypot(vx, vy),
         "max_speed_error_mps": max_speed_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

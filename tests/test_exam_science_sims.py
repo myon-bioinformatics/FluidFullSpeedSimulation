@@ -850,7 +850,10 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertEqual(res["c_liq"], 2.0)
         self.assertEqual(res["total_moles"], 2.0)
         self.assertEqual(res["max_mass_error"], 0.0)
-        self.assertEqual(res["samples"], [{"time_s": 0.0, "c_gas": 1.0, "c_liq": 2.0}] * 5)
+        self.assertEqual(res["samples"], [
+            {"time_s": 0.0, "c_gas": 1.0, "c_liq": 2.0, "step": index, "rate": None}
+            for index in range(5)
+        ])
         with self.assertRaises(ValueError):
             simulate_henry_partition(k_transfer_per_s=0.0)
 
@@ -1265,7 +1268,12 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertAlmostEqual(ordered[0], 1.0, places=6)
         # 時間が進まなければ何も変わらない
         still = simulate_vicsek_flocking(duration_s=0.0, steps=2, sample_count=3)["samples"]
-        self.assertEqual(still, [still[0]] * 3)
+        self.assertEqual([row["step"] for row in still], [0, 1, 2])
+        physical = [
+            {key: value for key, value in row.items() if key not in ("step", "rate")}
+            for row in still
+        ]
+        self.assertEqual(physical, [physical[0]] * 3)
 
     def test_vicsek_flocking_negative_inputs_raise_value_error(self) -> None:
         for kwargs in (
@@ -1286,7 +1294,12 @@ class TestExamScienceSims(unittest.TestCase):
             with self.subTest(model=simulate.__name__):
                 samples = simulate(duration_s=0.0, steps=2, sample_count=3)["samples"]
                 self.assertEqual(len(samples), 3)
-                self.assertEqual(samples, [samples[0]] * 3)
+                self.assertEqual([row["step"] for row in samples], [0, 1, 2])
+                physical = [
+                    {key: value for key, value in row.items() if key not in ("step", "rate")}
+                    for row in samples
+                ]
+                self.assertEqual(physical, [physical[0]] * 3)
 
     def test_shared_rk4_rejects_nonfinite_stage(self) -> None:
         with self.assertRaises(ValueError):

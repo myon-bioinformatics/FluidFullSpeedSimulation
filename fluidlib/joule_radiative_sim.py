@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -72,5 +73,5 @@ def simulate_joule_radiative(
         "heat_input_j": q_in,
         "heat_radiated_j": q_rad,
         "max_energy_error_j": max_err_j,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

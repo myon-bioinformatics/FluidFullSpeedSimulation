@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -81,6 +82,6 @@ def simulate_einstein_predictions(
         "confirmed_count": len(confirmed),
         "unconfirmed_count": len(unconfirmed),
         "catalog": catalog,
-        "dilation_rows": dilation_rows,
-        "samples": samples,
+        "dilation_rows": numbered_observations(dilation_rows),
+        "samples": numbered_observations(samples),
     }

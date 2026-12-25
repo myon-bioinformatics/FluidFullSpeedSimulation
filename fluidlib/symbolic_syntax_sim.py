@@ -12,7 +12,7 @@ import math
 from typing import Any
 
 from . import C_LIGHT as SI_C_MPS
-
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -111,8 +111,8 @@ def simulate_symbolic_syntax(
         series.append({
             "wavelength_m": wavelength,
             "k_per_m": k,
-            "path": path,
-            "samples": samples,
+            "path": numbered_observations(path),
+            "samples": numbered_observations(samples),
             "lambda_k_residual": residual,
         })
 
@@ -177,7 +177,7 @@ def simulate_symbolic_syntax(
         "higgs_mu2": mu2,
         "higgs_lam": lam,
         "higgs_vev": vev,
-        "higgs_path": higgs_path,
+        "higgs_path": numbered_observations(higgs_path),
         "higgs_vev_residual": higgs_vev_residual,
         "higgs_v_at_vev": v_at_plus,
         "constants": {

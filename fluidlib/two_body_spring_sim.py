@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -110,5 +111,5 @@ def simulate_two_body_spring(
         "initial_momentum_kg_mps": p0,
         "momentum_kg_mps": p_final,
         "max_momentum_error_kg_mps": max_momentum_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

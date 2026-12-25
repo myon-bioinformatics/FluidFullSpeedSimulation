@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -58,5 +59,5 @@ def simulate_brusselator(
         "min_x": min_x,
         "max_x": max_x,
         "amplitude_x": max_x - min_x,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

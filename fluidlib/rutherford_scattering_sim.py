@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -124,7 +125,7 @@ def simulate_rutherford_scattering(
         "max_energy_error_j": max_energy_error,
         "angular_momentum_z_kg_m2_s": l_f,
         "max_angular_momentum_error_kg_m2_s": max_lz_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }
 
 

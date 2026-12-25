@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -86,5 +87,5 @@ def simulate_van_der_pol(
         "energy": 0.5 * (x * x + v * v),
         "nonconservative_work": w_nc,
         "max_energy_error": max_energy_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

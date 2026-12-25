@@ -2,6 +2,8 @@
 
 import math
 from typing import Any
+from .observation_axis import numbered_observations
+
 
 
 def _validate_finite(name: str, value: float) -> float:
@@ -183,6 +185,6 @@ def simulate_etch_sketch(
         "shake_erase_events": shake_erase_events,
         "final_trace_visibility": round(trace_visibility, 6),
         "initial_sample": initial_sample,
-        "samples": samples,
+        "samples": numbered_observations(samples),
         "samples_truncated": samples_truncated,
     }

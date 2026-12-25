@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -64,5 +65,5 @@ def simulate_geostrophic_adjustment(
         "u_mps": u,
         "v_mps": v,
         "max_invariant_error": max_inv_err,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

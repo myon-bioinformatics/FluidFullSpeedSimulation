@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -99,5 +100,5 @@ def simulate_sir_epidemic(
         "peak_infected": peak_infected,
         "max_population_error": max_pop_error,
         "max_invariant_error": max_inv_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

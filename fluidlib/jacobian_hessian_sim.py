@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     validate_finite,
     validate_positive_int,
@@ -240,8 +241,8 @@ def simulate_jacobian_hessian(
         "hessian_vs_jacobian_error": _max_abs_matrix(jac_g, analytic_h),
         "model_start": (x0, y0),
         "model_start_is_video_measurement": False,
-        "newton_path": newton_path,
-        "gd_path": gd_path,
+        "newton_path": numbered_observations(newton_path),
+        "gd_path": numbered_observations(gd_path),
         "newton_steps": n_newton,
         "gd_steps": n_gd,
         "gd_alpha": alpha,

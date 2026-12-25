@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -74,5 +75,5 @@ def simulate_weak_acid_relaxation(
         "a_minus_m": a_minus,
         "ph": ph,
         "max_mass_error_m": max_mass_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

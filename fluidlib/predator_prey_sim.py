@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -83,5 +84,5 @@ def simulate_predator_prey(
         "initial_invariant_v": v0,
         "invariant_v": v_f,
         "max_invariant_error": max_invariant_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

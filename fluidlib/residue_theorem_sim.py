@@ -16,6 +16,7 @@ import cmath
 import math
 from typing import Any, Callable
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -291,7 +292,7 @@ def simulate_residue_theorem(
         "max_laurent_non_residue_error": max(laurent[k] for k in laurent if k != "n=-1"),
         "laurent_residue_error": laurent["n=-1"],
         "cauchy_riemann_residual": cr_residual,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }
 
 

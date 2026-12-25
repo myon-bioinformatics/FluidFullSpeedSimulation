@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -67,5 +68,5 @@ def simulate_immune_cytokine_feedback(
         "effector": e,
         "cytokine": c,
         "peak_cytokine": peak_c,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

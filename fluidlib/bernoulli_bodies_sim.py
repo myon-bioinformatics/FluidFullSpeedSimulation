@@ -12,6 +12,7 @@ import math
 from typing import Any
 
 from fluidlib.ion_transport import transfer_packets
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -131,7 +132,7 @@ def simulate_bypass_channel(
         "initial_packets": total,
         "conserved": conserved,
         "final_downstream": state["downstream"],
-        "history": history,
+        "history": numbered_observations(history),
     }
 
 
@@ -193,7 +194,7 @@ def simulate_bernoulli_bodies(
         "lift_coefficient": forces["lift_coefficient"],
         "head_residual_pa": head_residual,
         "surface": surface,
-        "samples": samples,
+        "samples": numbered_observations(samples),
         "channels": channels,
         "all_channels_conserved": all(ch["conserved"] for ch in channels.values()),
         "bodies": list(BODIES),

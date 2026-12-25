@@ -4,6 +4,7 @@ from typing import Any
 
 EPSILON_0 = 8.8541878128e-12
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -97,5 +98,5 @@ def simulate_dielectric_slab_motion(
         "initial_energy_j": e0,
         "total_energy_j": _energy(x, v),
         "max_energy_error_j": max_energy_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }
