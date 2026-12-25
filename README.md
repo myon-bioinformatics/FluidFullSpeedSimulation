@@ -274,6 +274,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [サインとコサインの合成](docs/harmonic-addition.md) は観覧車の高さを標本し、和の山が `√2`、`3` と `4` なら `5` であること、半周ずれた純音の残りが 0 であることを静止で受け入れる。観覧車は再生しない。[生成スクリプト](scripts/harmonic_addition.py) ｜ [回帰テスト](tests/test_harmonic_addition.py)。恒等式の正本は Aoi `research/harmonic-addition`。閉形式の正本は SSIS `tone_cancellation_reference`。
 
+[中心性の上位と最短経路](docs/centrality-spine.md) は橋の模型と、お金・金・レアメタル・血液循環の回路で、上位の読む順と最短経路を分け、経路の各歩が回路の辺であることを静止で受け入れる。中心性の計算は ONTO。図は再生しない。[生成スクリプト](scripts/centrality_spine.py) ｜ [回帰テスト](tests/test_centrality_spine.py)。順位と経路の正本は Aoi `research/centrality-spine`。
+
 [関節の二次ステップ](docs/joint-step.md) は不足減衰と臨界減衰を RK4 で追い、閉形式に近いこと、不足減衰は先に帯へ入るが整定は遅いことを受け入れる。腕の動画は再生しない。[生成スクリプト](scripts/joint_step.py) ｜ [回帰テスト](tests/test_joint_step.py)。閉形式の正本は SSIS `joint_step_reference`。
 
 [七つの投稿](docs/seven-posts.md) は磁束、光線の曲がり、機構の歯数とカム、五次軌道、確率、視覚モデル、シナプスの段を離散で受け入れる。動画は再生しない。[回帰テスト](tests/test_seven_posts.py)。

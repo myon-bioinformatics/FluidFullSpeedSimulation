@@ -1,0 +1,38 @@
+"""Acceptance and still-projection checks for the centrality spine model."""
+
+from __future__ import annotations
+
+import unittest
+
+from fluidlib.centrality_spine_guide import LESSON_STEPS, compare, lesson_records, numeric_frames
+from fluidlib.centrality_spine_sim import simulate_centrality_spine
+from scripts.centrality_spine import DOC, observations, report
+
+
+class CentralitySpineSimTests(unittest.TestCase):
+    def test_path_uses_model_edges_and_spine_is_not_an_edge(self) -> None:
+        result = simulate_centrality_spine()
+        self.assertEqual(result["schema"], "centrality-spine/v1")
+        self.assertEqual(result["graphs"], 5)
+        self.assertTrue(result["path_ok"])
+        self.assertTrue(result["accepted"])
+        self.assertEqual(
+            [row["name"] for row in result["cases"]],
+            ["bridge", "ffss-money", "ffss-gold", "ffss-rare-metal", "ffss-circulation"],
+        )
+        self.assertFalse(result["animation_played"])
+        self.assertEqual(simulate_centrality_spine(), result)
+
+    def test_still_records_and_document(self) -> None:
+        result = observations()
+        self.assertEqual(len(LESSON_STEPS), 4)
+        self.assertTrue(lesson_records()[0]["frames"].get("guide"))
+        self.assertEqual(list(numeric_frames(result)[0]), ["frames"])
+        self.assertTrue(compare(result))
+        source = DOC.read_text(encoding="utf-8")
+        self.assertEqual(report(source, result), source)
+        self.assertNotIn("gif-series", source)
+
+
+if __name__ == "__main__":
+    unittest.main()
