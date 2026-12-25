@@ -11,7 +11,7 @@ from fluidlib.einstein_predictions_guide import (
     numeric_frames,
 )
 from fluidlib.einstein_predictions_sim import simulate_einstein_predictions
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/einstein-predictions.md"
 RICH = DOC.with_name("einstein-predictions-rich.md")
@@ -21,15 +21,11 @@ def observations():
     return simulate_einstein_predictions(sample_count=4)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
         f"| 影/地平線比 √27/2 | {res['shadow_over_horizon']:.6f} |",
-        f"| 影比の誤差 | {_display_error(res['shadow_ratio_error'])} |",
-        f"| Lorentz 因子の最大誤差 | {_display_error(res['max_lorentz_factor_error'])} |",
+        f"| 影比の誤差 | {display_error(res['shadow_ratio_error'])} |",
+        f"| Lorentz 因子の最大誤差 | {display_error(res['max_lorentz_factor_error'])} |",
         f"| 確認済 | {res['confirmed_count']} |",
         f"| 未確認 | {res['unconfirmed_count']} |",
     ]

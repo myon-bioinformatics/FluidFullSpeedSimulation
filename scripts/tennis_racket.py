@@ -17,7 +17,7 @@ from fluidlib.tennis_racket_sim import (
     simulate_tennis_racket,
     tilt_spatial_record,
 )
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/tennis-racket.md"
 
@@ -26,24 +26,20 @@ def observations():
     return simulate_tennis_racket(sample_count=5)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
         f"| 軸写像 ω2=q, I2=Iy | {res['mapped_axis2']['q_rad_s']:.6g} / {res['mapped_axis2']['iy_kg_m2']:.6g} |",
         f"| λ | {res['lambda_s_inv']:.6g} s⁻¹ |",
-        f"| |λ − 印刷 6.5| | {_display_error(res['lambda_vs_printed'])} |",
-        f"| 最大 |Δ|L|| | {_display_error(res['max_l_error'])} |",
-        f"| 最大 |ΔT| | {_display_error(res['max_ke_error'])} |",
+        f"| |λ − 印刷 6.5| | {display_error(res['lambda_vs_printed'])} |",
+        f"| 最大 |Δ|L|| | {display_error(res['max_l_error'])} |",
+        f"| 最大 |ΔT| | {display_error(res['max_ke_error'])} |",
         f"| 保存を受け入れ | {str(res['conservation_accepted']).lower()} |",
         f"| 軸2 の ω2 が反転 | {str(res['omega2_reversed']).lower()} |",
         f"| 軸2 の最大傾き | {res['axis2_max_tilt_deg']:.6g}° |",
         f"| 軸1 の最大傾き | {res['axis1_max_tilt_deg']:.6g}° |",
         f"| 軸3 の最大傾き | {res['axis3_max_tilt_deg']:.6g}° |",
         f"| 測定した平均反転間隔 | {res['mean_flip_interval_s']:.6g} s |",
-        f"| |測定間隔 − 印刷 1.7| | {_display_error(res['flip_vs_printed_s'])} |",
+        f"| |測定間隔 − 印刷 1.7| | {display_error(res['flip_vs_printed_s'])} |",
         f"| 模型 nudge 比 | {res['nudge_fraction']:.6g} |",
         f"| nudge は動画印刷か | {str(res['nudge_printed_on_video']).lower()} |",
     ]

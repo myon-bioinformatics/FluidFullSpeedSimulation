@@ -13,7 +13,7 @@ from fluidlib.fresnel_diffraction_guide import (
     sample_vs_closed_compare,
 )
 from fluidlib.fresnel_diffraction_sim import intensity_spatial_record, simulate_fresnel_diffraction
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/fresnel-diffraction.md"
 
@@ -22,20 +22,16 @@ def observations():
     return simulate_fresnel_diffraction()
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
-        f"| 最大 |標本 − 閉形式| | {_display_error(res['max_intensity_error'])} |",
+        f"| 最大 |標本 − 閉形式| | {display_error(res['max_intensity_error'])} |",
         f"| 強度を受け入れ | {str(res['intensity_accepted']).lower()} |",
         f"| 影の縁 I | {res['shadow_edge_intensity']:.12g} |",
         f"| 影の縁を受け入れ | {str(res['shadow_edge_accepted']).lower()} |",
         f"| 模型の第一峰 t | {res['peak_t']:.12g} |",
         f"| 模型の第一峰 I | {res['peak_intensity']:.12g} |",
         f"| 動画ラベル 1.37 | {res['video_first_peak_label']:.12g} |",
-        f"| |峰 − 動画 1.37| | {_display_error(res['peak_vs_video_label'])} |",
+        f"| |峰 − 動画 1.37| | {display_error(res['peak_vs_video_label'])} |",
         f"| 螺旋を動かしたか | {str(res['spiral_animated']).lower()} |",
     ]
 

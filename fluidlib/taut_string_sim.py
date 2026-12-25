@@ -8,7 +8,6 @@ with e = 1). Standard library only; still samples, no animation.
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 from typing import Any
 

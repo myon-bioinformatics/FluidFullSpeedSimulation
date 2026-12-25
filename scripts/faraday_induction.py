@@ -16,7 +16,7 @@ from fluidlib.faraday_induction_sim import (
     flux_spatial_record,
     simulate_faraday_induction,
 )
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/faraday-induction.md"
 
@@ -25,22 +25,18 @@ def observations():
     return simulate_faraday_induction(sample_count=5)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
         f"| θ=40° の Φ/(BA) | {res['panel_flux_over_ba']:.6g} |",
-        f"| |Φ/(BA) − 0.76| | {_display_error(res['panel_flux_display_error'])} |",
-        f"| 静止磁石の ε | {_display_error(abs(res['still_emf_v']))} |",
-        f"| 有限差分と閉形式の最大 |Δε| | {_display_error(res['max_fd_emf_error_v'])} |",
-        f"| 発電機標本と NBA ω sin(ωt) | {_display_error(res['max_generator_sample_error_v'])} |",
-        f"| 棒の |Δx/Δt − v| | {_display_error(res['max_bar_speed_error_mps'])} |",
-        f"| 棒の |ε − BLv| | {_display_error(res['max_bar_emf_error_v'])} |",
+        f"| |Φ/(BA) − 0.76| | {display_error(res['panel_flux_display_error'])} |",
+        f"| 静止磁石の ε | {display_error(abs(res['still_emf_v']))} |",
+        f"| 有限差分と閉形式の最大 |Δε| | {display_error(res['max_fd_emf_error_v'])} |",
+        f"| 発電機標本と NBA ω sin(ωt) | {display_error(res['max_generator_sample_error_v'])} |",
+        f"| 棒の |Δx/Δt − v| | {display_error(res['max_bar_speed_error_mps'])} |",
+        f"| 棒の |ε − BLv| | {display_error(res['max_bar_emf_error_v'])} |",
         f"| 例 0.5×0.2×2.20 | {res['motional_example_v']:.6g} V |",
         f"| ωt=72° の ε/ε_max | {res['panel_generator_eps_over_max']:.6g} |",
-        f"| |ε/ε_max − 0.95| | {_display_error(res['panel_generator_display_error'])} |",
+        f"| |ε/ε_max − 0.95| | {display_error(res['panel_generator_display_error'])} |",
         f"| 有限差分の許容 | {res['fd_tolerance_v']:.1e} V |",
         f"| 有限差分を受け入れ | {str(res['fd_accepted']).lower()} |",
     ]

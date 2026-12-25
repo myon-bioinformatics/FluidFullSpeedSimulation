@@ -18,7 +18,7 @@ from fluidlib.jacobian_hessian_sim import (
     newton_spatial_record,
     simulate_jacobian_hessian,
 )
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/jacobian-hessian.md"
 
@@ -27,19 +27,15 @@ def observations():
     return simulate_jacobian_hessian()
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
-        f"| 有限差分勾配の最大誤差 | {_display_error(res['grad_error'])} |",
-        f"| 有限差分ヘッセの最大誤差 | {_display_error(res['hess_error'])} |",
-        f"| |H − J_∇f| 最大 | {_display_error(res['hessian_vs_jacobian_error'])} |",
-        f"| Newton 3 歩後の |∇f| | {_display_error(res['newton_after_three_grad_norm'])} |",
+        f"| 有限差分勾配の最大誤差 | {display_error(res['grad_error'])} |",
+        f"| 有限差分ヘッセの最大誤差 | {display_error(res['hess_error'])} |",
+        f"| |H − J_∇f| 最大 | {display_error(res['hessian_vs_jacobian_error'])} |",
+        f"| Newton 3 歩後の |∇f| | {display_error(res['newton_after_three_grad_norm'])} |",
         f"| Newton 3 歩で底に近い | {str(res['newton_after_three_near_bottom']).lower()} |",
         f"| 模型始点は動画測定か | {str(res['model_start_is_video_measurement']).lower()} |",
-        f"| 印刷 H と J_∇f の差 | {_display_error(res['printed_pair_error'])} |",
+        f"| 印刷 H と J_∇f の差 | {display_error(res['printed_pair_error'])} |",
         f"| 印刷 det J | {res['printed_det_j']:.2f} |",
         f"| 印刷 A'/A | {res['printed_area_ratio']:.2f} |",
         f"| |det J − A'/A| | {res['printed_det_vs_area_gap']:.2f} |",

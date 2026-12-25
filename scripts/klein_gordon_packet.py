@@ -17,17 +17,13 @@ from fluidlib.klein_gordon_packet_sim import (
     compare_massless_vs_massive,
     packet_spatial_record,
 )
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/klein-gordon-packet.md"
 
 
 def observations():
     return compare_massless_vs_massive(sample_count=5)
-
-
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
 
 
 def table_rows(res: dict) -> list[str]:
@@ -37,7 +33,7 @@ def table_rows(res: dict) -> list[str]:
     return [
         f"| ツイート例 v_g/c | {tweet['group_over_c']:.6f} |",
         f"| ツイート例 v_p/c | {tweet['phase_over_c']:.6f} |",
-        f"| |v_p·v_g − c²|（m>0） | {_display_error(massive['product_error'])} |",
+        f"| |v_p·v_g − c²|（m>0） | {display_error(massive['product_error'])} |",
         f"| |⟨v⟩ − v_g|（m>0） | {massive['group_speed_error']:.3e} |",
         f"| |⟨v⟩ − v_g|（m=0） | {massless['group_speed_error']:.3e} |",
         f"| 幅の増加（m>0） | {massive['width_growth']:.3e} |",

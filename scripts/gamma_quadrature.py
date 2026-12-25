@@ -13,7 +13,7 @@ from fluidlib.gamma_quadrature_guide import (
     residual_bento,
 )
 from fluidlib.gamma_quadrature_sim import gamma_spatial_record, simulate_gamma_quadrature
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/gamma-quadrature.md"
 
@@ -22,20 +22,16 @@ def observations():
     return simulate_gamma_quadrature()
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     rows = [
-        f"| 最大 |求積 − math.gamma| | {_display_error(res['max_quad_error'])} |",
+        f"| 最大 |求積 − math.gamma| | {display_error(res['max_quad_error'])} |",
         f"| 求積を受け入れ | {str(res['quad_accepted']).lower()} |",
         f"| 求積の Γ(1/2) | {res['half_quadrature']:.12g} |",
         f"| √π | {res['sqrt_pi']:.12g} |",
-        f"| |求積 Γ(1/2) − √π| | {_display_error(res['half_error'])} |",
-        f"| |math.gamma(1/2) − √π| | {_display_error(res['half_gamma_error'])} |",
-        f"| 最大 |Γ(n+1) − n!| | {_display_error(res['max_factorial_error'])} |",
-        f"| 最大 |求積(n+1) − n!| | {_display_error(res['max_factorial_quad_error'])} |",
+        f"| |求積 Γ(1/2) − √π| | {display_error(res['half_error'])} |",
+        f"| |math.gamma(1/2) − √π| | {display_error(res['half_gamma_error'])} |",
+        f"| 最大 |Γ(n+1) − n!| | {display_error(res['max_factorial_error'])} |",
+        f"| 最大 |求積(n+1) − n!| | {display_error(res['max_factorial_quad_error'])} |",
         f"| 階乗を受け入れ | {str(res['factorial_accepted']).lower()} |",
         f"| 求積の許容 | {res['quad_tolerance']:.1e} |",
     ]

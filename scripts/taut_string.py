@@ -16,7 +16,7 @@ from fluidlib.taut_string_sim import (
     before_spatial_record,
     simulate_taut_string,
 )
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/taut-string.md"
 
@@ -25,21 +25,17 @@ def observations():
     return simulate_taut_string(sample_count=5)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
         f"| u1（弾性・衝突経由） | {res['u1_mps']:.6g} m/s |",
         f"| u2（弾性・衝突経由） | {res['u2_mps']:.6g} m/s |",
-        f"| |u1 − 弾性閉形式| | {_display_error(res['u1_error'])} |",
-        f"| |u2 − 弾性閉形式| | {_display_error(res['u2_error'])} |",
-        f"| |Δ運動量| | {_display_error(res['momentum_error'])} |",
-        f"| |ΔKE| | {_display_error(res['kinetic_energy_error'])} |",
-        f"| |Δ重心速度| | {_display_error(res['com_error'])} |",
-        f"| |u1 − (−v1/2)| | {_display_error(res['exam_u1_error'])} |",
-        f"| |u2 − v1/2| | {_display_error(res['exam_u2_error'])} |",
+        f"| |u1 − 弾性閉形式| | {display_error(res['u1_error'])} |",
+        f"| |u2 − 弾性閉形式| | {display_error(res['u2_error'])} |",
+        f"| |Δ運動量| | {display_error(res['momentum_error'])} |",
+        f"| |ΔKE| | {display_error(res['kinetic_energy_error'])} |",
+        f"| |Δ重心速度| | {display_error(res['com_error'])} |",
+        f"| |u1 − (−v1/2)| | {display_error(res['exam_u1_error'])} |",
+        f"| |u2 − v1/2| | {display_error(res['exam_u2_error'])} |",
         f"| 撃力後に糸がたるむ | {str(res['slack_after']).lower()} |",
     ]
 

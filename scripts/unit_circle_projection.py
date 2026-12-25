@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 from fluidlib.unit_circle_projection_guide import (
     UC_STEPS,
     independent_layout_compare,
@@ -27,15 +27,11 @@ def observations():
     return simulate_unit_circle_projection(sample_count=5)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
-        f"| |cos²+sin² − 1| max | {_display_error(res['unit_circle_error'])} |",
-        f"| ランドマーク誤差 | {_display_error(res['landmark_error'])} |",
-        f"| 螺旋 xy と独立系列の差 | {_display_error(res['helix_xy_error'])} |",
+        f"| |cos²+sin² − 1| max | {display_error(res['unit_circle_error'])} |",
+        f"| ランドマーク誤差 | {display_error(res['landmark_error'])} |",
+        f"| 螺旋 xy と独立系列の差 | {display_error(res['helix_xy_error'])} |",
         f"| 標本数 | {res['samples']} |",
         f"| 周回数 | {res['turns']} |",
     ]
