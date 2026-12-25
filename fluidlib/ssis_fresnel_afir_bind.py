@@ -119,7 +119,43 @@ def load_ssis_reference(stem: str):
             ssis_vendor_path("friction_reference"),
             alias="ffss_ssis_friction",
         )
+    elif stem == "observatory":
+        bind_ssis_submodule(
+            "friction_reference",
+            ssis_vendor_path("friction_reference"),
+            alias="ffss_ssis_friction",
+        )
+        bind_ssis_submodule("resistivity_reference", ssis_vendor_path("resistivity_reference"))
+        bind_ssis_submodule("circuit_law_reference", ssis_vendor_path("circuit_law_reference"))
+    elif stem == "rocket_build":
+        _bind_exam_science_common_vendor()
+        bind_ssis_submodule(
+            "archimedes_buoyancy_reference",
+            ssis_vendor_path("archimedes_buoyancy_reference"),
+        )
+        bind_ssis_submodule(
+            "newton_gravitation_reference",
+            ssis_vendor_path("newton_gravitation_reference"),
+        )
+        bind_ssis_submodule("work_energy_reference", ssis_vendor_path("work_energy_reference"))
+        bind_ssis_submodule("orbital_speed_reference", ssis_vendor_path("orbital_speed_reference"))
+        bind_ssis_submodule("rocket_ascent_reference", ssis_vendor_path("rocket_ascent_reference"))
     return load_cli_args().load_vendored(f"ffss_ssis_{stem}", ssis_vendor_path(f"{stem}_reference"))
+
+
+def _bind_exam_science_common_vendor():
+    """Load the vendored exam constants, keeping a stub another loader already filled."""
+    bind_ssis_package_imports()
+    name = "ssislib.exam_science_common"
+    existing = sys.modules.get(name)
+    if existing is not None and hasattr(existing, "G_GRAV"):
+        return existing
+    loaded = _load_flat("ffss_ssis_exam_science_common", ssis_vendor_path("exam_science_common"))
+    if existing is None:
+        sys.modules[name] = loaded
+        return loaded
+    existing.G_GRAV = loaded.G_GRAV
+    return existing
 
 
 def _exam_science_common():
