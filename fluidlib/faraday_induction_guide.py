@@ -6,6 +6,7 @@ Theme follows Pages ``theme: auto``. Drawing stays with DRAgoWing / ascii_artist
 
 from __future__ import annotations
 
+from . import guide_tables
 from .faraday_induction_sim import simulate_faraday_induction
 from .timeline import (
     card_board_records,
@@ -14,32 +15,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 磁束": (
-        "Φ = BA cos θ",
-        "θ=40° の表示は 0.76 BA。格子上で θ を標本する。",
-    ),
-    "02 Faraday": (
-        "ε = −N dΦ/dt、N=8",
-        "有限差分の dΦ/dt を閉形式の起電力と比べる。",
-    ),
-    "03 Lenz": (
-        "dΦ/dt > 0 なら ε < 0",
-        "符号はレンツ。静止磁石では ε=0。",
-    ),
-    "04 動く棒": (
-        "ε = B L v、B=0.5 T、L=0.2 m",
-        "離散 Δx/Δt を BLv と比べる。例は 2.20 m/s で 0.22 V。",
-    ),
-    "05 自己誘導": (
-        "ε = −L dI/dt、L = μ₀ N² A / ℓ",
-        "μ₀ は Maxwell 真空の正本。",
-    ),
-    "06 交流発電機": (
-        "ε = NBA ω sin(ωt)",
-        "ωt=72° の表示は 0.95 ε_max。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["faraday_induction"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def faraday_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

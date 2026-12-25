@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from . import guide_tables
 from .sphere_area_element_sim import discrete_sphere_area
 from .timeline import (
     bento_records,
@@ -11,24 +12,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 辺": (
-        "極方向の辺は r dθ、方位方向の辺は r sin θ dφ",
-        "印刷されたパッチの二辺。球は回さない。",
-    ),
-    "02 面積要素": (
-        "dA = (r dθ)(r sin θ dφ) = r² sin θ dθ dφ",
-        "閉形式の正本は SSIS sphere_surface_element_reference。",
-    ),
-    "03 離散和": (
-        "述べた半径で dA を (θ, φ) 格子に足す",
-        "和は 4 π r² に近づく。連続極限の証明ではない。",
-    ),
-    "04 表面積分": (
-        "定数 f なら ∫∫ f dA = 4 π r² f",
-        "印刷の積分表示はラベル。アニメーションはしない。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["sphere_area_element"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def sphere_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

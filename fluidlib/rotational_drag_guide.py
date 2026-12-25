@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from . import guide_tables
 from .rotational_drag_sim import simulate_zero_and_positive_drag
 from .timeline import (
     bento_records,
@@ -11,24 +12,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 方程式": (
-        "I dω/dt = -b ω",
-        "線形の回転抵抗。駆動振動子・スピン歳差・回転直線機構とは別。",
-    ),
-    "02 真空": (
-        "b = 0 なら ω とエネルギーは一定",
-        "述べた許容内で受け入れる。",
-    ),
-    "03 正の抵抗": (
-        "b > 0 ならエネルギーは減る",
-        "離散エネルギーは E0 exp(-2 (b/I) t) に近い。",
-    ),
-    "04 非主張": (
-        "強い風は真空極限ではない",
-        "黄金螺旋は減衰を止めない。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["rotational_drag"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def drag_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

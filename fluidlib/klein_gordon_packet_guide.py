@@ -8,6 +8,7 @@ DRAgoWing / ascii_artist.
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.klein_gordon_packet_sim import (
     compare_massless_vs_massive,
     simulate_klein_gordon_packet,
@@ -20,28 +21,7 @@ from fluidlib.timeline import (
     state_frames_records,
 )
 
-KG_STEPS = {
-    "01 分散関係": (
-        "ω² = c² k² + (m c² / ℏ)²",
-        "閉形式の正本は SSIS klein_gordon_reference。",
-    ),
-    "02 位相速度": (
-        "v_p = ω / k",
-        "質量ありでは |v_p| > c になり得る（超光速情報ではない）。",
-    ),
-    "03 群速度": (
-        "v_g = dω/dk = c² k / ω",
-        "包絡の重心はこの速さで動く。",
-    ),
-    "04 積の恒等式": (
-        "v_p · v_g = c²",
-        "ツイート例では ≈0.71c と ≈1.41c（積は c²）。",
-    ),
-    "05 分散の有無": (
-        "m=0 は光円錐・形が保たれる / m>0 は広がる",
-        "離散受入はスペクトル位相進化のみ（PDE ソルバなし）。",
-    ),
-}
+KG_STEPS = guide_tables()["steps"]["klein_gordon_packet"]["KG_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def kg_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

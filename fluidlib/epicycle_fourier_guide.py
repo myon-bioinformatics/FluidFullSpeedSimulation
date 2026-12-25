@@ -2,28 +2,12 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.epicycle_fourier_sim import simulate_epicycle_fourier
 from fluidlib.timeline import compare_records, lesson_frames_records, state_frames_records
 
 
-LESSON_STEPS = {
-    "01 二つの円": (
-        "地心から見た火星は、地球の円と火星の円の差",
-        "衝の近くでは経度が戻る",
-    ),
-    "02 等速円運動": (
-        "一つの円は半径と角速度が一定",
-        "重ねた円は有限のフーリエ和",
-    ),
-    "03 星の再現": (
-        "係数の大きい円から足す",
-        "円を足すほどRMS誤差が減る",
-    ),
-    "04 静止": (
-        "円の回転は再生しない",
-        "残すのはずれと逆行の標本",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["epicycle_fourier"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def lesson_records() -> list:

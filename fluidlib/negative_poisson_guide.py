@@ -6,6 +6,7 @@ Theme follows Pages ``theme: auto``. No deformation playback.
 
 from __future__ import annotations
 
+from . import guide_tables
 from .negative_poisson_sim import simulate_negative_poisson
 from .timeline import (
     bento_records,
@@ -15,28 +16,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 定義": (
-        "印刷するポアソン比は横の変化 ÷ 縦の変化",
-        "同じ圧縮ひずみで三つの標識模型を押す。",
-    ),
-    "02 広がる": (
-        "菱形格子は縦を縮めると横が広がる",
-        "印刷比は負。論文値の再現ではない。",
-    ),
-    "03 ほぼ不変": (
-        "正方格子は幅を固定した模型",
-        "横変化は文書化した格子では 0。",
-    ),
-    "04 細る": (
-        "回転する正方形は縦と横が一緒に縮む",
-        "広がる格子と細る格子を静止で比べる。",
-    ),
-    "05 外部ラベル": (
-        "論文値 −2.711 と −1.897、データ数 965,736 は外部ラベル",
-        "探索は再実行しない。3D 印刷は動画に無い。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["negative_poisson"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def poisson_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

@@ -2,28 +2,12 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.centrality_spine_sim import simulate_centrality_spine
 from fluidlib.timeline import compare_records, lesson_frames_records, state_frames_records
 
 
-LESSON_STEPS = {
-    "01 模型": (
-        "二つの三角を橋でつなぐ",
-        "ハブと孤立点も置く",
-    ),
-    "02 評価": (
-        "媒介中心性は ONTO が計算する",
-        "次数の上位とは一致しない",
-    ),
-    "03 読む順": (
-        "上位を同点ごと直線に並べる",
-        "その直線は辺ではない",
-    ),
-    "04 経路": (
-        "上位のあいだは模型の最短経路",
-        "図は再生しない",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["centrality_spine"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def lesson_records() -> list:

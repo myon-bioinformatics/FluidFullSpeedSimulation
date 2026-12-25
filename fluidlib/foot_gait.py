@@ -14,7 +14,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any, Sequence
 
-from fluidlib import load_cli_args
+from fluidlib import guide_tables, load_cli_args
 
 
 @cache
@@ -26,24 +26,7 @@ def _centroid():
 
 # Named gait styles from common locomotion vocabulary (walk … sprint).
 # Each preset is an axis recipe relative to a planted stance foot.
-GAIT_AXIS_PRESETS: dict[str, dict[str, float]] = {
-    "walk": {"trunk_lean_deg": 6.0, "hip_height": 0.92, "stride": 0.45, "swing_clearance": 0.06, "toe_rise": 0.0, "asymmetry": 0.0, "knee_outward": 1.0},
-    "march": {"trunk_lean_deg": 0.0, "hip_height": 0.95, "stride": 0.32, "swing_clearance": 0.48, "toe_rise": 0.0, "asymmetry": 0.0, "knee_outward": 1.0},
-    "stride": {"trunk_lean_deg": 14.0, "hip_height": 0.90, "stride": 0.72, "swing_clearance": 0.04, "toe_rise": 0.0, "asymmetry": 0.0, "knee_outward": 1.0},
-    "shuffle": {"trunk_lean_deg": 12.0, "hip_height": 0.84, "stride": 0.14, "swing_clearance": 0.0, "toe_rise": 0.0, "asymmetry": 0.0, "knee_outward": 0.6},
-    "stroll": {"trunk_lean_deg": 2.0, "hip_height": 0.93, "stride": 0.38, "swing_clearance": 0.08, "toe_rise": 0.0, "asymmetry": 0.0, "knee_outward": 1.0},
-    "wander": {"trunk_lean_deg": -4.0, "hip_height": 0.92, "stride": 0.34, "swing_clearance": 0.16, "toe_rise": 0.0, "asymmetry": 0.0, "knee_outward": 1.0},
-    "limp": {"trunk_lean_deg": -8.0, "hip_height": 0.86, "stride": 0.40, "swing_clearance": 0.10, "toe_rise": 0.0, "asymmetry": 0.35, "knee_outward": 0.8},
-    "sidle": {"trunk_lean_deg": 0.0, "hip_height": 0.78, "stride": 0.10, "swing_clearance": 0.02, "toe_rise": 0.0, "asymmetry": 0.15, "knee_outward": -1.0},
-    "slink": {"trunk_lean_deg": 36.0, "hip_height": 0.52, "stride": 0.58, "swing_clearance": 0.05, "toe_rise": 0.0, "asymmetry": 0.0, "knee_outward": 1.0},
-    "skip": {"trunk_lean_deg": 0.0, "hip_height": 0.98, "stride": 0.28, "swing_clearance": 0.52, "toe_rise": 0.04, "asymmetry": 0.0, "knee_outward": 1.0},
-    "tiptoe": {"trunk_lean_deg": 0.0, "hip_height": 0.96, "stride": 0.24, "swing_clearance": 0.05, "toe_rise": 0.10, "asymmetry": 0.0, "knee_outward": 1.0},
-    "flounce": {"trunk_lean_deg": -10.0, "hip_height": 0.91, "stride": 0.50, "swing_clearance": 0.42, "toe_rise": 0.0, "asymmetry": 0.0, "knee_outward": 1.0},
-    "jog": {"trunk_lean_deg": 12.0, "hip_height": 0.88, "stride": 0.50, "swing_clearance": 0.18, "toe_rise": 0.02, "asymmetry": 0.0, "knee_outward": 1.0},
-    "run": {"trunk_lean_deg": 26.0, "hip_height": 0.80, "stride": 0.66, "swing_clearance": 0.24, "toe_rise": 0.02, "asymmetry": 0.0, "knee_outward": 1.0},
-    "dash": {"trunk_lean_deg": 42.0, "hip_height": 0.68, "stride": 0.54, "swing_clearance": 0.14, "toe_rise": 0.0, "asymmetry": 0.0, "knee_outward": 1.0},
-    "sprint": {"trunk_lean_deg": 58.0, "hip_height": 0.62, "stride": 0.82, "swing_clearance": 0.20, "toe_rise": 0.0, "asymmetry": 0.0, "knee_outward": 1.0},
-}
+GAIT_AXIS_PRESETS: dict[str, dict[str, float]] = guide_tables()["gait_axis_presets"]  # 📜 fluidlib/guide_tables.toon
 
 _PRESET_KEYS = frozenset({"trunk_lean_deg", "hip_height", "stride", "swing_clearance", "toe_rise", "asymmetry", "knee_outward"})
 

@@ -2,28 +2,12 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.lattice_walk_sim import compare_dimensions
 from fluidlib.timeline import compare_records, lesson_frames_records, state_frames_records
 
 
-STEPS = {
-    "01 格子": (
-        "原点から 2d 方向へ一歩",
-        "歩幅は 1",
-    ),
-    "02 距離": (
-        "各歩のあと原点からの距離を測る",
-        "距離 0 が回帰",
-    ),
-    "03 除去": (
-        "一度戻った粒子は残数から外す",
-        "残数 + 回帰数 = 粒子数",
-    ),
-    "04 次元": (
-        "同じ粒子数と歩数で 2 次元と 3 次元を比べる",
-        "再生ループは置かない",
-    ),
-}
+STEPS = guide_tables()["steps"]["lattice_walk"]["STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def lesson_records() -> list:

@@ -10,15 +10,7 @@ from fluidlib.timeline import guide_views
 EXHIBITS = guide_tables()["exhibits"]
 
 # Indices refer to default runs only. Adjacent samples bracket the transitions.
-FOCUS = {
-    "E03": (0, 59, 60, 61, 249), "E12": (0, 148, 149, 150, 151, 152, 174),
-    "E13": (0, 181, 182, 183, 266, 267, 309), "E19": (0, 46, 47, 48, 49, 205),
-    "E20": (0, 41, 42, 43, 44, 57, 200), "E28": (0, 28, 29, 30, 60, 239),
-    "E34": (0, 1, 9, 19), "E35": (0, 9, 10, 11, 14, 17, 40, 240),
-    "E36": (0, 1, 4, 9, 19), "E37": (0, 1, 2, 4, 19),
-    "E38": (0, 1, 4, 8, 12, 24),
-    "E39": (0, 1, 4, 8, 12, 24),
-}
+FOCUS = guide_tables()["focus"]  # 📜 fluidlib/guide_tables.toon
 
 
 def exhibit(key, runs, *, toon):

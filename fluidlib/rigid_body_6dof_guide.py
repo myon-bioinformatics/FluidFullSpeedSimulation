@@ -23,24 +23,7 @@ from fluidlib.timeline import (
     state_frames_records,
 )
 
-SIXDOF_STEPS = {
-    "01 並進 3DOF": (
-        "surge / sway / heave — 本体軸の直線矢印",
-        "位置 3 数。向きは固定（R = I）。",
-    ),
-    "02 回転 3DOF": (
-        "roll / pitch / yaw — 本体軸まわりの弧",
-        "姿勢 3 角。位置は原点固定。",
-    ),
-    "03 合成 6DOF": (
-        "Translation + Rotation = 6 独立パラメータ",
-        "離散合成でも RᵀR ≈ I・det R ≈ 1 を受入。",
-    ),
-    "04 3D 静止図": (
-        "飛行機シルエットの三パネル",
-        "描画は DRAgoWing の spatial_figure（自作 3D エンジンは置かない）。",
-    ),
-}
+SIXDOF_STEPS = guide_tables()["steps"]["rigid_body_6dof"]["SIXDOF_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 PANEL_CARDS = guide_tables()["cards"]["rigid_body_6dof"]  # 📜 fluidlib/guide_tables.toon
 

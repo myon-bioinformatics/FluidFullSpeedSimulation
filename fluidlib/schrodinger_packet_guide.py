@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from . import guide_tables
 from .schrodinger_packet_sim import simulate_schrodinger_packet
 from .timeline import (
     bento_records,
@@ -11,24 +12,7 @@ from .timeline import (
     state_frames_records,
 )
 
-LESSON_STEPS = {
-    "01 方程式": (
-        "iħ ∂Ψ/∂t = -(ħ²/2m) ∂²Ψ/∂x²",
-        "自由粒子。Klein-Gordon とは別の分散。",
-    ),
-    "02 確率密度": (
-        "ρ(x,t)=|Ψ|²、∫ρ dx = 1",
-        "位相は回る。全確率は 1 のまま。",
-    ),
-    "03 広がり": (
-        "σ(t)=σ0 √(1+(t/(2 σ0²))²)、ħ=m=1",
-        "開始ラベル 0.80、遅いコマのラベル 1.38。模型をその桁に合わせない。",
-    ),
-    "04 窓": (
-        "x は -10.5 から 10.5",
-        "3:2 ポリリズムは表示であり、シミュレーション入力ではない。",
-    ),
-}
+LESSON_STEPS = guide_tables()["steps"]["schrodinger_packet"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def packet_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

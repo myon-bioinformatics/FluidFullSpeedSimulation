@@ -7,6 +7,7 @@ elastic vs common-velocity compare. Drawing stays with DRAgoWing / ascii_artist.
 
 from __future__ import annotations
 
+from . import guide_tables
 from .taut_string_sim import simulate_taut_string
 from .timeline import (
     card_board_records,
@@ -15,24 +16,7 @@ from .timeline import (
     state_frames_records,
 )
 
-TAUT_STRING_STEPS = {
-    "01 たるんだ糸": (
-        "上球 m が速さ v1 で上昇、下球 3m は静止",
-        "糸はまだ張っておらず、間隔は自然長より短い。",
-    ),
-    "02 ピンと張る": (
-        "間隔が自然長に達した瞬間を弾性撃力（跳ね返り定数 1）",
-        "運動量と力学的エネルギーを保存する撃力として扱う。",
-    ),
-    "03 直後の速さ": (
-        "u1 = −v1/2、u2 = v1/2",
-        "重心速度 v1/4 は変わらない。",
-    ),
-    "04 再びたるむ": (
-        "直後は上球が下向き、下球が上向き",
-        "間隔が縮むので糸は再びたるむ。",
-    ),
-}
+TAUT_STRING_STEPS = guide_tables()["steps"]["taut_string"]["TAUT_STRING_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def taut_string_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

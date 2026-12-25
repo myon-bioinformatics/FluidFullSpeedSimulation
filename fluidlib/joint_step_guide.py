@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
+from . import guide_tables
 from .timeline import lesson_frames_records, state_frames_records
 
-LESSON_STEPS = {
-    "01 指令": ("どちらも 0 度から 90 度", "許容は ±2 度。自然振動数は 10 rad/s。"),
-    "02 不足減衰": ("ζ = 0.3", "帯へは早い。山は 123.5 度。整定は遅い。"),
-    "03 臨界減衰": ("ζ = 1", "行き過ぎはない。整定は 0.57 s。"),
-    "04 静止": ("腕は動かさない", "早く着くことと早く終わることは別。"),
-}
+LESSON_STEPS = guide_tables()["steps"]["joint_step"]["LESSON_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def joint_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

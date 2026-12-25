@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.rutherford_scattering_sim import simulate_rutherford_scatter
 from fluidlib.timeline import (
     card_board_records,
@@ -10,24 +11,7 @@ from fluidlib.timeline import (
     state_frames_records,
 )
 
-STEPS = {
-    "01 衝突径数": (
-        "b を対数格子で標本",
-        "tan(θ/2)=κ/(2 b KE) は SSIS",
-    ),
-    "02 Rutherford 則": (
-        "N(θ) ∝ 1/sin⁴(θ/2)",
-        "前方散乱が優勢であることを受け入れる",
-    ),
-    "03 結論": (
-        "ほとんどが直進、ごく一部が大角",
-        "空疎な原子＋微小な核",
-    ),
-    "04 役割分担": (
-        "数学 → Aoi / 閉形式 → SSIS / 離散受入 → FFSS",
-        "粒子動画の再生は置かない",
-    ),
-}
+STEPS = guide_tables()["steps"]["rutherford_scattering"]["STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def lesson_records() -> list:

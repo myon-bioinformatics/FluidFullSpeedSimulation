@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 
+from fluidlib import guide_tables
 from fluidlib.timeline import (
     card_board_layout_compare_records,
     card_board_records,
@@ -24,24 +25,7 @@ from fluidlib.unit_circle_projection_sim import (
     simulate_unit_circle_projection,
 )
 
-UC_STEPS = {
-    "01 単位円": (
-        "半径 1 の円上の点 (cos θ, sin θ)",
-        "※半径を1としたとき。",
-    ),
-    "02 コサイン = 横": (
-        "x(θ) = cos θ を θ 軸に独立描画",
-        "床面への影（横方向）。",
-    ),
-    "03 サイン = 高さ": (
-        "y(θ) = sin θ を θ 軸に独立描画",
-        "壁面への影（高さ方向）。",
-    ),
-    "04 3D タイムライン": (
-        "螺旋 (cos θ, sin θ, θ)",
-        "描画は DRAgoWing の spatial_figure（自作 3D エンジンは置かない）。",
-    ),
-}
+UC_STEPS = guide_tables()["steps"]["unit_circle_projection"]["UC_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def uc_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

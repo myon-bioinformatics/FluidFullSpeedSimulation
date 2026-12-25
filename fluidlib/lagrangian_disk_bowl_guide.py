@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.lagrangian_disk_bowl_sim import simulate_lagrangian_disk_bowl
 from fluidlib.timeline import (
     card_board_records,
@@ -9,24 +10,7 @@ from fluidlib.timeline import (
     state_frames_records,
 )
 
-DISK_STEPS = {
-    "01 ラグランジアン": (
-        "L = T − V（ばねの縦揺れ x とリム角 φ）",
-        "閉形式の T,V,EL は SSIS lagrangian_disk_bowl_reference",
-    ),
-    "02 オイラー・ラグランジュ": (
-        "d/dt(∂L/∂q̇) = ∂L/∂q が連成2式を与える",
-        "離散は RK4 で積分する",
-    ),
-    "03 エネルギー": (
-        "E = T + V が軌道上でほぼ一定",
-        "作用の停留は Aoi の数学命題",
-    ),
-    "04 小振動": (
-        "線形の解析参照: ω_x = √(k/M)、ω_φ = √(g/R)",
-        "微小振幅の参照であり、非線形軌道からの周波数計測ではない",
-    ),
-}
+DISK_STEPS = guide_tables()["steps"]["lagrangian_disk_bowl"]["DISK_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def disk_lesson_records() -> list:

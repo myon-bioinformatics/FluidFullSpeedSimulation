@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.gorkov_acoustic_trap_sim import simulate_gorkov_trap_axis
 from fluidlib.timeline import (
     card_board_records,
@@ -10,24 +11,7 @@ from fluidlib.timeline import (
     state_frames_records,
 )
 
-TRAP_STEPS = {
-    "01 定在波": (
-        "p ∝ cos(kz)、v ∝ sin(kz)（40 kHz）",
-        "閉形式の振幅は SSIS gorkov_acoustic_trap_reference",
-    ),
-    "02 Gor'kov ポテンシャル": (
-        "U = 2π R³ [(f₁/3) κ₀⟨|p|²⟩ − (f₂/2) ρ₀⟨|v|²⟩]",
-        "微小粒子の時間平均力は −∇U",
-    ),
-    "03 ツインローブの罠": (
-        "圧力ノード付近が U の極小（Marzo 流トラクター）",
-        "離散格子で曲率と復元力を受け入れる",
-    ),
-    "04 役割分担": (
-        "数学 → Aoi / 閉形式 → SSIS / 離散受入 → FFSS",
-        "フェーズドアレイの動画再生は置かない",
-    ),
-}
+TRAP_STEPS = guide_tables()["steps"]["gorkov_acoustic_trap"]["TRAP_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def trap_lesson_records() -> list:

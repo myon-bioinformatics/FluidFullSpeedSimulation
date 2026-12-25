@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.bernoulli_gripper_sim import pad_spatial_record, simulate_bernoulli_gripper
 from fluidlib.timeline import (
     card_board_records,
@@ -10,13 +11,7 @@ from fluidlib.timeline import (
 )
 
 
-GRIPPER_STEPS = (
-    ("jet", "噴流", "ノズルから隙間へ空気を押し出す"),
-    ("radial", "放射流", "v_r = Q/(2π r h)（連続の式）"),
-    ("suction", "負圧", "速い所は静圧が低い（Bernoulli）"),
-    ("lift", "吸着力", "F = (ρ Q²/(4π h²)) ln(R/r₀)"),
-    ("exhaust", "排出", "外縁から周囲へ排気（質量保存）"),
-)
+GRIPPER_STEPS = guide_tables()["steps"]["bernoulli_gripper"]["GRIPPER_STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def gripper_stages_board():

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.geared_five_bar_sim import simulate_geared_five_bar
 from fluidlib.timeline import (
     card_board_records,
@@ -10,24 +11,7 @@ from fluidlib.timeline import (
     state_frames_records,
 )
 
-STEPS = {
-    "01 同位相": (
-        "歯車ずれ 0 歯 → ペンはほぼ直線",
-        "左右対称で x≈0",
-    ),
-    "02 2〜6 歯": (
-        "位相をずらすと葉・小さな輪・歪んだ8の字",
-        "同じ五節・同じ歯車",
-    ),
-    "03 半周": (
-        "8 歯 = 半回転 → きれいな8の字",
-        "反対称が戻る",
-    ),
-    "04 役割分担": (
-        "数学 → Aoi / 閉形式 → SSIS / 離散姿勢 → FFSS",
-        "GIF 再生は置かない",
-    ),
-}
+STEPS = guide_tables()["steps"]["geared_five_bar"]["STEPS"]  # 📜 fluidlib/guide_tables.toon
 
 
 def lesson_records() -> list:
