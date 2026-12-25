@@ -110,18 +110,31 @@ from fluidlib.generalized_exam_suite import (
 class TestExamScienceSims(unittest.TestCase):
     def test_si_gas_and_faraday_constants_use_nearest_binary64(self) -> None:
         from decimal import Decimal
+        import fluidlib
         from fluidlib import (atmospheric_profile_sim, nernst_cell_sim, osmotic_pressure_sim,
+                              photoelectric_effect_sim, plasma_oscillation_sim, symbolic_syntax_sim,
                               thermal_runaway_sim, van_der_waals_sim)
 
         # Products of the exact SI defining constants, rounded to binary64 only once.
         avogadro = Decimal("6.02214076e23")
         gas = float(avogadro * Decimal("1.380649e-23"))
         faraday = float(avogadro * Decimal("1.602176634e-19"))
+        for name, value in {
+            "N_A": float(avogadro), "K_B": float(Decimal("1.380649e-23")),
+            "E_CHARGE": float(Decimal("1.602176634e-19")),
+            "H_PLANCK": float(Decimal("6.62607015e-34")), "C_LIGHT": 299792458.0,
+            "R_GAS": gas, "FARADAY": faraday,
+        }.items():
+            with self.subTest(constant=name):
+                self.assertEqual(getattr(fluidlib, name).hex(), value.hex())
         for model in (atmospheric_profile_sim, nernst_cell_sim, osmotic_pressure_sim,
                       thermal_runaway_sim, van_der_waals_sim):
             with self.subTest(model=model.__name__):
-                self.assertEqual(model.R_GAS, gas)
-        self.assertEqual(nernst_cell_sim.FARADAY, faraday)
+                self.assertIs(model.R_GAS, fluidlib.R_GAS)
+        self.assertIs(nernst_cell_sim.FARADAY, fluidlib.FARADAY)
+        self.assertIs(photoelectric_effect_sim.E_CHARGE_C, fluidlib.E_CHARGE)
+        self.assertIs(plasma_oscillation_sim.E_CHARGE, fluidlib.E_CHARGE)
+        self.assertIs(symbolic_syntax_sim.SI_C_MPS, fluidlib.C_LIGHT)
         # Exercise the actual public still-model entries, including inline R/F consumers.
         nernst = simulate_nernst_cell_discharge(duration_s=0.0, steps=1)
         self.assertEqual(nernst["e_cell_v"], gas * 298.15 / (2 * faraday) * math.log(100.0))
@@ -133,6 +146,28 @@ class TestExamScienceSims(unittest.TestCase):
         self.assertEqual(electrolysis["deposited_mass_g"], (1.0 / (2 * faraday)) * 63.546)
         chemiosmotic = simulate_exam_system("chemiosmotic_ph_gradient_sweep", steps=1)
         self.assertEqual(chemiosmotic["nernst_slope_mv"], 1000.0 * math.log(10.0) * gas * 310.15 / faraday)
+
+    def test_exam_constant_binder_preserves_existing_provider_attributes(self) -> None:
+        import sys
+        from types import ModuleType
+        import fluidlib
+        from fluidlib.ssis_fresnel_afir_bind import _exam_science_common
+
+        name = "ssislib.exam_science_common"
+        with patch.dict(sys.modules):
+            sys.modules.pop(name, None)
+            fallback = _exam_science_common()
+            self.assertIs(fallback.E_CHARGE, fluidlib.E_CHARGE)
+            self.assertIs(fallback.H_PLANCK, fluidlib.H_PLANCK)
+            self.assertIs(fallback.C_LIGHT, fluidlib.C_LIGHT)
+        existing = ModuleType(name)
+        sentinel = object()
+        existing.E_CHARGE = sentinel
+        with patch.dict(sys.modules, {name: existing}):
+            self.assertIs(_exam_science_common(), existing)
+            self.assertIs(existing.E_CHARGE, sentinel)
+            self.assertIs(existing.H_PLANCK, fluidlib.H_PLANCK)
+            self.assertIs(existing.C_LIGHT, fluidlib.C_LIGHT)
 
     def test_shared_sample_indices_preserve_grid_and_bound_oversampling(self) -> None:
         for steps in range(65):

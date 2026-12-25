@@ -5,6 +5,8 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
+from fluidlib import E_CHARGE, R_GAS
+
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
@@ -12,7 +14,7 @@ from fluidlib.simulation_inputs import sample_indices, validate_finite, validate
 def _sim_thomson_em_trajectory(duration_s: float = 2.0e-8, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
     e_val = validate_finite(params.get("e_field_v_m", 2.0e4), "e_field_v_m", nonnegative=True)
     b_val = validate_finite(params.get("b_field_t", 1.0e-3), "b_field_t", positive=True)
-    q = validate_finite(params.get("charge_c", 1.602176634e-19), "charge_c", positive=True)
+    q = validate_finite(params.get("charge_c", E_CHARGE), "charge_c", positive=True)
     m = validate_finite(params.get("mass_kg", 9.1093837015e-31), "mass_kg", positive=True)
     v0 = e_val / b_val
     omega_c = (q * b_val) / m
@@ -72,7 +74,7 @@ def _sim_chevron_denaturant_sweep(duration_s: float = 6.0, steps: int = 120, sam
     mf = validate_finite(params.get("m_f_j_mol_m", 4000.0), "m_f_j_mol_m", positive=True)
     mu = validate_finite(params.get("m_u_j_mol_m", 2000.0), "m_u_j_mol_m", positive=True)
     temp = validate_finite(params.get("temperature_k", 298.15), "temperature_k", positive=True)
-    rt = 8.31446261815324 * temp
+    rt = R_GAS * temp
     dg0 = -rt * math.log(kf0 / ku0)
     m_tot = mf + mu
 

@@ -5,6 +5,8 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
+from fluidlib import E_CHARGE, K_B
+
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
@@ -154,7 +156,7 @@ def _sim_fermi_dirac_energy_sweep(duration_s: float = 0.2, steps: int = 100, sam
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
     mu = validate_finite(params.get("fermi_ev", 0.0), "fermi_ev")
     temp = validate_finite(params.get("temperature_k", 300.0), "temperature_k", positive=True)
-    kb_ev_k = 1.380649e-23 / 1.602176634e-19
+    kb_ev_k = K_B / E_CHARGE
     kt = kb_ev_k * temp
 
     def fermi(e_val: float) -> float:

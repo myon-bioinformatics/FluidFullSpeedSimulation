@@ -2,9 +2,10 @@
 
 from typing import Any
 
+from . import R_GAS
+
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
-R_GAS = 8.31446261815324
 
 
 def simulate_osmotic_rise(

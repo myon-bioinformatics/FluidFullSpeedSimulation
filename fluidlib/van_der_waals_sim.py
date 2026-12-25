@@ -3,6 +3,8 @@
 import math
 from typing import Any
 
+from fluidlib import R_GAS
+
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -10,7 +12,6 @@ from fluidlib.simulation_inputs import (
     validate_positive_int,
 )
 
-R_GAS = 8.31446261815324
 
 
 def simulate_van_der_waals_compression(

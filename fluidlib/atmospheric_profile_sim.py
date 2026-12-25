@@ -2,7 +2,8 @@
 
 from typing import Any
 
-R_GAS = 8.31446261815324
+from . import R_GAS
+
 
 from .simulation_inputs import (
     sample_indices,
