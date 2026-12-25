@@ -364,6 +364,24 @@
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
       "ref": "main",
+      "commit": "a48f8ce6d573ba548b6a48272e2017fcc8cc7d6b",
+      "source": "ssislib/swing_pump_reference.py",
+      "destination": "vendor/ssis_swing_pump_reference.py",
+      "blob_sha": "9a35c121abf7af79edab9791335cc2d77ff40ea6",
+      "sha256": "24ab767198d1c7094240804819f9b05314d949eb9e104c1abb6891b8cac87997"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
+      "commit": "a48f8ce6d573ba548b6a48272e2017fcc8cc7d6b",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_swing_pump_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "main",
       "commit": "218ba31c5d9f0632c3c1a43867be7c8dd30b9461",
       "source": "ssislib/spring_launch_reference.py",
       "destination": "vendor/ssis_spring_launch_reference.py",
