@@ -10,7 +10,7 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| グラフ | 32 |
+| グラフ | 33 |
 | 経路が辺だけか | true |
 | 受け入れ | true |
 | アニメーションしたか | false |
@@ -46,13 +46,14 @@
 | ffss-rain の経路 | sky plane:19 |
 | ffss-csf-blocked の経路 | blood ventricles-1 subarachnoid-1 |
 | ffss-cask-soak の経路 | air scotland scotland:wood |
+| ffss-csf-paired の経路 | subarachnoid-1 blood ventricles-2 subarachnoid-2 |
 <!-- /errors -->
 
 ## 計算条件
 
 - 橋の模型、お金、金、レアメタル、血液循環、蒸留、火力、金属、蒸気、冷媒、部屋、ヒートポンプ、脳脊髄液、出口
 - MONIAC、樽、初留、本留、ししおどし、杯、U 字管、びん、臓器、そうめん、竹、垂らし
-- LNG の水の輪、水時計、雨の流出、吸収の止まった脳脊髄液、木が吸う樽
+- LNG の水の輪、水時計、雨の流出、吸収の止まった脳脊髄液、木が吸う樽、開いた経路と止まった経路の対
 - 読む順は ONTO の媒介中心性で、同点を残した上位
 
 ### 四枚

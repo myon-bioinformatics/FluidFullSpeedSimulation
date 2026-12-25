@@ -128,6 +128,7 @@ def cases() -> list[dict]:
     clock_nodes, clock_edges = _network(ffss.water_clock())
     rain_nodes, rain_edges = _network(ffss.rain_plane(ffss.RAIN["manning"], 20)[0])
     blocked_nodes, blocked_edges = _network(ffss.csf_network((0.0,)))
+    paired_nodes, paired_edges = _network(ffss.csf_network((1.0, 0.0)))
     soak_nodes, soak_edges = _network(ffss.angel_cask(
         ffss.angel_rates(),
         {"scotland": {"rh": ffss.SCOTLAND["rh"], "f": 1.0}},
@@ -379,6 +380,13 @@ def cases() -> list[dict]:
             "spine": ("scotland", "air", "scotland:wood"),
             "path": ("air", "scotland", "scotland:wood"),
         },
+        {
+            "name": "ffss-csf-paired",
+            "nodes": paired_nodes,
+            "edges": paired_edges,
+            "spine": ("blood", "ventricles-2", "subarachnoid-1", "subarachnoid-2", "ventricles-1"),
+            "path": ("subarachnoid-1", "blood", "ventricles-2", "subarachnoid-2"),
+        },
     ]
 
 
@@ -408,5 +416,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 32 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 33 and all(row["path_ok"] for row in rows),
     }
