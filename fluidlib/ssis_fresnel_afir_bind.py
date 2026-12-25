@@ -107,6 +107,12 @@ def load_ssis_reference(stem: str):
         _parallel_plate_capacitor()
     elif stem == "schwarzschild_ray":
         bind_ssis_submodule("einstein_gr_reference", ssis_vendor_path("einstein_gr_reference"))
+    elif stem == "fiber_propagation":
+        bind_ssis_submodule(
+            "maxwell_vacuum_reference",
+            ssis_vendor_path("maxwell_vacuum_reference"),
+            alias="ffss_ssis_maxwell_vacuum",
+        )
     return load_cli_args().load_vendored(f"ffss_ssis_{stem}", ssis_vendor_path(f"{stem}_reference"))
 
 

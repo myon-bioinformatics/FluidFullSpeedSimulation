@@ -981,6 +981,24 @@
       "destination": "vendor/toon_format/LICENSE",
       "blob_sha": "679332713b53b3b339cdc3a9e4bc860bccdeea77",
       "sha256": "26da95efc362eba3999b4b72a7e163c37908f5515cacac36c46011e595ee8d42"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "84780882781358d21534f9815c2a3dc648145d09",
+      "commit": "84780882781358d21534f9815c2a3dc648145d09",
+      "source": "ssislib/fiber_propagation_reference.py",
+      "destination": "vendor/ssis_fiber_propagation_reference.py",
+      "blob_sha": "ec5697b6a5af760d142cabfc4d4cc0014a793188",
+      "sha256": "c3e0a7453067710333d0df4cbcdf8f076bc1cc597b9da2cd9849ab00b728a208"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "84780882781358d21534f9815c2a3dc648145d09",
+      "commit": "84780882781358d21534f9815c2a3dc648145d09",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_fiber_propagation_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }
