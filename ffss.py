@@ -564,7 +564,7 @@ def e09_pixel_water(seed: int = 0, base_rate: float = 0.5, scale: int = 8, rows:
         check("other-seed", "🎲", a["hash"] != c["hash"], value=c["hash"][:12], note="seed を変えると動きが変わる"),
     ]
     short = pw.run_pixels("moniac-drain", "water", ticks=40, seed=seed, base_rate=base_rate)
-    gif = pw.read_gif(pw.gif_bytes(short, scale=scale))
+    gif = pw.dragowing_gif().read_gif(pw.gif_bytes(short, scale=scale))
     gif_ok = len(gif["frames"]) == len(short["frames"]) and all(
         frame[(y * scale) * gif["width"] + x * scale] == row[x]
         for frame, i in zip(gif["frames"], range(len(short["frames"])))

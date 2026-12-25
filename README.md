@@ -613,7 +613,7 @@ uv run python ffss.py draw moniac-drain --fluid ethanol --scale 8 --out-dir buil
 - 🧱 `fluidlib/pixelwater.py`: 1 行 = int 1 つのビット盤。落下（真下 → 斜め下）は毎ティック、横の広がりは流体ごとの整数スケジュール（base_rate × ν_water/ν、Bresenham 型の積算）。⚠️ 見た目のたとえで、粘性流れの物理モデルではない
 - 📛 名前: `<prefix><場面>_<流体>_s<seed>_t<ティック>_r<NN><suffix>`。`r<NN>` は同じ条件の何回目か（既存なら次の番号）。隣の `<name>.json` に plan（再現の引数）と bytes・sha256
 - 🎨 色は Ironmate の色 ID（💧 C02・🍶 C04・🧴 C01、壁 C07）と派生規則。`to_ironmate_artifact` で `ironmate-pixel-grid/1` に出せる
-- 🎞️ GIF は標準ライブラリだけ（LZW・前フレームとの差分矩形）。`scale` は 1 マスのピクセル数（既定 8）
+- 🎞️ GIF は標準ライブラリだけ（DRAgoWing の `encode_gif`・`read_gif` を vendor/dragowing_gif.py に固定。LZW・前フレームとの差分矩形）。`scale` は 1 マスのピクセル数（既定 8）
 
 ## 🧮 ビット計算
 

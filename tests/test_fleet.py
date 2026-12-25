@@ -61,6 +61,7 @@ ACCEPTED = {
     "vendor/ssis_fiber_propagation_reference.py",
     "vendor/ssis_friction_reference.py",
     "vendor/ssis_stave_roof_reference.py",
+    "vendor/dragowing_gif.py",  # 🎞️ DRAgoWing encode_gif / read_gif for pixelwater GIFs
     "vendor/json_structure.py",  # 📜 Ironmate parse_toon for fluidlib/guide_tables.toon
     "vendor/toon_format/__init__.py",
     "vendor/toon_format/_api.py",
