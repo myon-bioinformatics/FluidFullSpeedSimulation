@@ -9,6 +9,7 @@ from fluidlib.measure_space_guide import (
     measure_space_guide_records,
     outer_measure_lines,
 )
+from fluidlib.timeline import toon_fence
 
 DOC = Path(__file__).resolve().parents[1] / "docs/measure-space-guide.md"
 
@@ -45,7 +46,7 @@ def markdown(*, toon=None) -> str:
     lines.append("")
     if toon is not None:
         record = measure_space_guide_records()[0]
-        lines.extend(["## 静止レコード", "", "```toon", toon.dumps(record), "```", ""])
+        lines.extend(["## 静止レコード", "", toon_fence(toon, record), ""])
     lines.extend([
         "## 検証",
         "",
