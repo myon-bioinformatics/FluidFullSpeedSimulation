@@ -23,13 +23,6 @@ DEFAULT_HALF_TOL = 1e-12
 DEFAULT_FACTORIAL_TOL = 1e-12
 
 
-def gamma_integrand(t: float, z: float) -> float:
-    """Euler integrand t^(z−1) e^(−t) for t > 0 and z > 0."""
-    t = validate_finite(t, "t", positive=True)
-    z = validate_finite(z, "z", positive=True)
-    return t ** (z - 1.0) * math.exp(-t)
-
-
 def _simpson_u(z: float, u_max: float, panels: int) -> float:
     """Composite Simpson of 2 ∫ u^(2z−1) e^(−u²) du, equal to the Euler integral."""
     if panels % 2:

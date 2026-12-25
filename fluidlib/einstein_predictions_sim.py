@@ -84,16 +84,3 @@ def simulate_einstein_predictions(
         "dilation_rows": dilation_rows,
         "samples": samples,
     }
-
-
-def prediction_state_rows(res: dict[str, Any] | None = None) -> dict[str, dict[str, float | str]]:
-    """Named states for still state_frames (confirmed vs unconfirmed)."""
-    data = res or simulate_einstein_predictions()
-    states: dict[str, dict[str, float | str]] = {}
-    for row in data["catalog"]:
-        states[row["id"]] = {
-            "status": row["status"],
-            "confirmed_flag": 1.0 if row["status"] == "confirmed" else 0.0,
-            "shadow_ratio": round(data["shadow_over_horizon"], 6),
-        }
-    return states

@@ -14,7 +14,6 @@ from fluidlib.einstein_predictions_sim import simulate_einstein_predictions
 from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/einstein-predictions.md"
-RICH = DOC.with_name("einstein-predictions-rich.md")
 
 
 def observations():
