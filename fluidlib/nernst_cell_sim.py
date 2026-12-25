@@ -5,8 +5,8 @@ from typing import Any
 
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
-R_GAS = 8.314462618
-FARADAY = 96485.33212
+R_GAS = 8.31446261815324
+FARADAY = 96485.33212331001
 
 
 def simulate_nernst_cell_discharge(

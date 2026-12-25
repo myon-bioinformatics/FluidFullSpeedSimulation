@@ -19,7 +19,6 @@ from fluidlib.unit_circle_projection_guide import (
 from fluidlib.unit_circle_projection_sim import simulate_unit_circle_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/unit-circle-projection.md"
-RICH = DOC.with_name("unit-circle-projection-rich.md")
 SPATIAL_JSON = DOC.with_name("unit-circle-projection-spatial.json")
 
 

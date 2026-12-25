@@ -166,7 +166,7 @@ def _sim_eyring_temperature_sweep(duration_s: float = 380.0, steps: int = 100, s
 
     kb = 1.380649e-23
     h_planck = 6.62607015e-34
-    r_gas = 8.314462618
+    r_gas = 8.31446261815324
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     max_eyring_err = 0.0
@@ -197,7 +197,7 @@ def _sim_einstein_heat_capacity_sweep(duration_s: float = 1200.0, steps: int = 1
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
     theta = validate_finite(params.get("einstein_temp_k", 240.0), "einstein_temp_k", positive=True)
     n_mol = validate_finite(params.get("moles", 1.0), "moles", positive=True)
-    r_gas = 8.314462618
+    r_gas = 8.31446261815324
     dulong_petit = 3.0 * n_mol * r_gas
 
     sample_idx = sample_indices(n_steps, n_samples)
