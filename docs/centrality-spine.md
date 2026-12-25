@@ -10,7 +10,7 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| グラフ | 33 |
+| グラフ | 49 |
 | 経路が辺だけか | true |
 | 受け入れ | true |
 | アニメーションしたか | false |
@@ -47,6 +47,22 @@
 | ffss-csf-blocked の経路 | blood ventricles-1 subarachnoid-1 |
 | ffss-cask-soak の経路 | air scotland scotland:wood |
 | ffss-csf-paired の経路 | subarachnoid-1 blood ventricles-2 subarachnoid-2 |
+| ffss-dam の経路 | bed:14 bed:15 bed:16 |
+| ffss-rna-turnover の経路 | degraded baseline supply |
+| ffss-rna-competition の経路 | なし |
+| ffss-coupling-filled の経路 | drive chamber turbine load |
+| ffss-coupling-locked の経路 | drive load |
+| ffss-coupling-empty の経路 | なし |
+| ffss-daniell-none の経路 | cu2_anode cu2_cathode |
+| ffss-daniell-porous の経路 | so4_anode so4_cathode |
+| ffss-daniell-wall の経路 | なし |
+| ffss-atom の経路 | K L M |
+| ffss-sir の経路 | R I S |
+| ffss-rc2 の経路 | gnd v1 vin |
+| ffss-traffic の経路 | in queue out |
+| ffss-packet の経路 | drop buffer in |
+| ffss-supply の経路 | factory store |
+| ffss-settlement の経路 | bank-a bank-b |
 <!-- /errors -->
 
 ## 計算条件
@@ -54,6 +70,7 @@
 - 橋の模型、お金、金、レアメタル、血液循環、蒸留、火力、金属、蒸気、冷媒、部屋、ヒートポンプ、脳脊髄液、出口
 - MONIAC、樽、初留、本留、ししおどし、杯、U 字管、びん、臓器、そうめん、竹、垂らし
 - LNG の水の輪、水時計、雨の流出、吸収の止まった脳脊髄液、木が吸う樽、開いた経路と止まった経路の対
+- ダム決壊、RNA、流体継手、ダニエル電池、原子の殻、SIR、二段 RC、待ち行列、決済
 - 読む順は ONTO の媒介中心性で、同点を残した上位
 
 ### 四枚
