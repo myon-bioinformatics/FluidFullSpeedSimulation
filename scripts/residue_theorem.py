@@ -13,6 +13,7 @@ from fluidlib.residue_theorem_sim import (
 from fluidlib.timeline import (
     card_board_records,
     compare_records,
+    errors_report,
     state_frames_records,
     still_projection,
 )
@@ -166,16 +167,11 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
     poles = ", ".join(
         f"a{i + 1}=({p[0]:+.2f}{p[1]:+.2f}i), Res={r:g}"
         for i, (p, r) in enumerate(zip(res["poles"], res["residues"], strict=True))
     )
-    text = before + start + "\n" + body + "\n" + end + after
+    text = errors_report(source, table_rows(res))
     marker = "<!-- poles -->"
     if marker in text:
         p0, p1 = text.split(marker, 1)
