@@ -80,6 +80,28 @@ class SituationTransitionSimTests(unittest.TestCase):
         self.assertEqual(rate_records[0]["multi-series"]["axes"]["y"]["label"], "1/t")
         self.assertTrue(card_state_frames(again))
 
+    def test_card_power_step_uses_first_threshold_crossing_not_last_sample(self) -> None:
+        for threshold, step, distance in ((0.0001, 1, 0.04), (0.0004, 1, 0.04),
+                                          (0.0007, 2, 0.02), (0.0008, 2, 0.02),
+                                          (0.001, 3, 0.01), (0.0016, 3, 0.01)):
+            with self.subTest(threshold=threshold):
+                card = simulate_ic_card(threshold_v=threshold)
+                crossing = next(sample for sample in card["samples"]
+                                if abs(sample.get("emf_v", 0.0)) >= threshold)
+                powered = next(frame for frame in card["frames"] if frame["state"] == "powered")
+                self.assertEqual(crossing["step"], step)
+                self.assertEqual(card["powered_at_m"], distance)
+                self.assertEqual(card["powered_at_m"], crossing["distance_m"])
+                self.assertEqual(powered["delay_s"], crossing["time_s"])
+                self.assertEqual(powered["elapsed_delay_s"], crossing["time_s"])
+                self.assertEqual(powered["rate_per_s"], 1.0 / crossing["time_s"])
+                self.assertEqual(card["frames"][-1]["elapsed_delay_s"], crossing["time_s"])
+                self.assertEqual(card["frames"][-1]["progress"], 1.0)
+                self.assertFalse(card["timeline_printed"])
+                self.assertFalse(card["video_prints_coil_voltage"])
+        with self.assertRaisesRegex(ValueError, "did not induce enough emf"):
+            simulate_ic_card(threshold_v=0.002)
+
     def test_unstable_voltage_and_short_balance_are_rejected(self) -> None:
         with self.assertRaises(ValueError):
             simulate_pc_boot(voltage_stable=False)
