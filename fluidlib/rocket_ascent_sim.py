@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -56,14 +57,7 @@ def simulate_rocket_ascent(
         samples.append({"time_s": 0.0, "altitude_m": h, "velocity_mps": v, "mass_kg": m0})
 
     for step in range(1, n_steps + 1):
-        t = (step - 1) * dt
-        k1 = _deriv(t, v)
-        k2 = _deriv(t + 0.5 * dt, v + 0.5 * dt * k1[1])
-        k3 = _deriv(t + 0.5 * dt, v + 0.5 * dt * k2[1])
-        k4 = _deriv(t + dt, v + dt * k3[1])
-
-        h += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        v += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        h, v = rk4_step(lambda t, s: _deriv(t, s[1]), (step - 1) * dt, (h, v), dt)
 
         if step in sample_idx:
             t_cur = step * dt

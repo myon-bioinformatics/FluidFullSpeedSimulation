@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -50,14 +51,7 @@ def simulate_torsion_pendulum(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(theta, omega)
-        k2 = _deriv(theta + 0.5 * dt * k1[0], omega + 0.5 * dt * k1[1])
-        k3 = _deriv(theta + 0.5 * dt * k2[0], omega + 0.5 * dt * k2[1])
-        k4 = _deriv(theta + dt * k3[0], omega + dt * k3[1])
-
-        theta += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        omega += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        w_damp += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+        theta, omega, w_damp = rk4_step(lambda _t, s: _deriv(s[0], s[1]), (step - 1) * dt, (theta, omega, w_damp), dt)
 
         mech_e = 0.5 * i_rot * omega * omega + 0.5 * kappa * theta * theta
         max_energy_error = max(max_energy_error, abs((mech_e + w_damp) - e0))

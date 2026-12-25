@@ -3,6 +3,7 @@
 from typing import Any
 
 from fluidlib.observation_axis import numbered_observations
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -49,15 +50,7 @@ def simulate_two_compartment_pk(
         samples.append({"time_h": 0.0, "central_mg": a1, "peripheral_mg": a2, "eliminated_mg": a_elim})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(a1, a2)
-        k2 = _deriv(a1 + 0.5 * dt * k1[0], a2 + 0.5 * dt * k1[1])
-        k3 = _deriv(a1 + 0.5 * dt * k2[0], a2 + 0.5 * dt * k2[1])
-        k4 = _deriv(a1 + dt * k3[0], a2 + dt * k3[1])
-
-        a1 += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        a2 += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        a_elim += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
-        auc += (dt / 6.0) * (k1[3] + 2.0 * k2[3] + 2.0 * k3[3] + k4[3])
+        a1, a2, a_elim, auc = rk4_step(lambda _t, s: _deriv(s[0], s[1]), (step - 1) * dt, (a1, a2, a_elim, auc), dt)
 
         max_err = max(max_err, abs((a1 + a2 + a_elim) - dose0))
         if step in sample_idx:

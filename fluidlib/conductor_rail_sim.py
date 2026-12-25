@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -75,14 +76,7 @@ def simulate_conductor_rail_capacitor(
         )
 
     for step in range(1, n_steps + 1):
-        k1_v, k1_q, k1_h = _deriv(v, q)
-        k2_v, k2_q, k2_h = _deriv(v + 0.5 * dt * k1_v, q + 0.5 * dt * k1_q)
-        k3_v, k3_q, k3_h = _deriv(v + 0.5 * dt * k2_v, q + 0.5 * dt * k2_q)
-        k4_v, k4_q, k4_h = _deriv(v + dt * k3_v, q + dt * k3_q)
-
-        v += (dt / 6.0) * (k1_v + 2.0 * k2_v + 2.0 * k3_v + k4_v)
-        q += (dt / 6.0) * (k1_q + 2.0 * k2_q + 2.0 * k3_q + k4_q)
-        heat += (dt / 6.0) * (k1_h + 2.0 * k2_h + 2.0 * k3_h + k4_h)
+        v, q, heat = rk4_step(lambda _t, s: _deriv(s[0], s[1]), (step - 1) * dt, (v, q, heat), dt)
 
         current, ke, cap_e, total_e = _metrics(v, q, heat)
         max_energy_error = max(max_energy_error, abs(total_e - e0))

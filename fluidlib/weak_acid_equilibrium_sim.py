@@ -4,6 +4,7 @@ import math
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -46,14 +47,7 @@ def simulate_weak_acid_relaxation(
         samples.append({"time_s": 0.0, "ha_m": ha, "h_plus_m": h_plus, "a_minus_m": a_minus})
 
     for step in range(1, n_steps + 1):
-        d1 = _deriv(ha, h_plus, a_minus)
-        d2 = _deriv(ha + 0.5 * dt * d1[0], h_plus + 0.5 * dt * d1[1], a_minus + 0.5 * dt * d1[2])
-        d3 = _deriv(ha + 0.5 * dt * d2[0], h_plus + 0.5 * dt * d2[1], a_minus + 0.5 * dt * d2[2])
-        d4 = _deriv(ha + dt * d3[0], h_plus + dt * d3[1], a_minus + dt * d3[2])
-
-        ha += (dt / 6.0) * (d1[0] + 2.0 * d2[0] + 2.0 * d3[0] + d4[0])
-        h_plus += (dt / 6.0) * (d1[1] + 2.0 * d2[1] + 2.0 * d3[1] + d4[1])
-        a_minus += (dt / 6.0) * (d1[2] + 2.0 * d2[2] + 2.0 * d3[2] + d4[2])
+        ha, h_plus, a_minus = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (ha, h_plus, a_minus), dt)
 
         max_mass_error = max(max_mass_error, abs((ha + a_minus) - ca))
         if step in sample_idx:

@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -68,15 +69,7 @@ def simulate_rlc_circuit(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(q, i)
-        k2 = _deriv(q + 0.5 * dt * k1[0], i + 0.5 * dt * k1[1])
-        k3 = _deriv(q + 0.5 * dt * k2[0], i + 0.5 * dt * k2[1])
-        k4 = _deriv(q + dt * k3[0], i + dt * k3[1])
-
-        q += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        i += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        heat += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
-        emf_work += (dt / 6.0) * (k1[3] + 2.0 * k2[3] + 2.0 * k3[3] + k4[3])
+        q, i, heat, emf_work = rk4_step(lambda _t, s: _deriv(s[0], s[1]), (step - 1) * dt, (q, i, heat, emf_work), dt)
 
         ce, ie, bal = _metrics(q, i, heat, emf_work)
         max_energy_error = max(max_energy_error, abs(bal - e0))

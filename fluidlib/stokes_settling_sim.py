@@ -4,6 +4,7 @@ import math
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -51,14 +52,7 @@ def simulate_stokes_settling(
         samples.append({"time_s": 0.0, "distance_m": z, "velocity_mps": v, "drag_work_j": w_drag})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(v)
-        k2 = _deriv(v + 0.5 * dt * k1[1])
-        k3 = _deriv(v + 0.5 * dt * k2[1])
-        k4 = _deriv(v + dt * k3[1])
-
-        z += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        v += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        w_drag += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+        z, v, w_drag = rk4_step(lambda _t, s: _deriv(s[1]), (step - 1) * dt, (z, v, w_drag), dt)
 
         ke = 0.5 * m_p * v * v
         bal = ke + w_drag - f_net_grav * z

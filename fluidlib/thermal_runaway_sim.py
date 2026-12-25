@@ -7,6 +7,7 @@ from . import R_GAS
 
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -63,14 +64,7 @@ def simulate_thermal_runaway(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(temp)
-        k2 = _deriv(temp + 0.5 * dt * k1[0])
-        k3 = _deriv(temp + 0.5 * dt * k2[0])
-        k4 = _deriv(temp + dt * k3[0])
-
-        temp += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        q_gen += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        q_rem += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+        temp, q_gen, q_rem = rk4_step(lambda _t, s: _deriv(s[0]), (step - 1) * dt, (temp, q_gen, q_rem), dt)
 
         max_temp = max(max_temp, temp)
         bal = c_v * temp - q_gen + q_rem

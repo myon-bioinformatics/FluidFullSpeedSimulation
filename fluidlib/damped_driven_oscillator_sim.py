@@ -4,6 +4,7 @@ import math
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -72,16 +73,9 @@ def simulate_damped_driven_oscillator(
         )
 
     for step in range(1, n_steps + 1):
-        t = (step - 1) * dt
-        k1 = _deriv(t, x, v)
-        k2 = _deriv(t + 0.5 * dt, x + 0.5 * dt * k1[0], v + 0.5 * dt * k1[1])
-        k3 = _deriv(t + 0.5 * dt, x + 0.5 * dt * k2[0], v + 0.5 * dt * k2[1])
-        k4 = _deriv(t + dt, x + dt * k3[0], v + dt * k3[1])
-
-        x += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        v += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        w_damp += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
-        w_drive += (dt / 6.0) * (k1[3] + 2.0 * k2[3] + 2.0 * k3[3] + k4[3])
+        x, v, w_damp, w_drive = rk4_step(
+            lambda t, s: _deriv(t, s[0], s[1]), (step - 1) * dt, (x, v, w_damp, w_drive), dt,
+        )
 
         ke, pe, bal = _metrics(x, v, w_damp, w_drive)
         max_energy_error = max(max_energy_error, abs(bal - e0))

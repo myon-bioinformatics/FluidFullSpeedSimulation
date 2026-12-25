@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -48,13 +49,7 @@ def simulate_facilitated_transport(
         samples.append({"time_s": 0.0, "c_out": cout, "c_in": cin, "net_flux": _flux(cout, cin)})
 
     for step in range(1, n_steps + 1):
-        d1 = _deriv(cout, cin)
-        d2 = _deriv(cout + 0.5 * dt * d1[0], cin + 0.5 * dt * d1[1])
-        d3 = _deriv(cout + 0.5 * dt * d2[0], cin + 0.5 * dt * d2[1])
-        d4 = _deriv(cout + dt * d3[0], cin + dt * d3[1])
-
-        cout += (dt / 6.0) * (d1[0] + 2.0 * d2[0] + 2.0 * d3[0] + d4[0])
-        cin += (dt / 6.0) * (d1[1] + 2.0 * d2[1] + 2.0 * d3[1] + d4[1])
+        cout, cin = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (cout, cin), dt)
 
         max_mass_error = max(max_mass_error, abs((v_out * cout + v_in * cin) - m_tot))
         if step in sample_idx:

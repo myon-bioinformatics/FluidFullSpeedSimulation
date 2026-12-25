@@ -5,6 +5,7 @@ from typing import Any
 
 from . import FARADAY, R_GAS
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -57,13 +58,7 @@ def simulate_nernst_cell_discharge(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(ca, cc)
-        k2 = _deriv(ca + 0.5 * dt * k1[0], cc + 0.5 * dt * k1[1])
-        k3 = _deriv(ca + 0.5 * dt * k2[0], cc + 0.5 * dt * k2[1])
-        k4 = _deriv(ca + dt * k3[0], cc + dt * k3[1])
-
-        ca += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        cc += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        ca, cc = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (ca, cc), dt)
 
         max_mass_error = max(max_mass_error, abs((ca + cc) - total_c))
         if step in sample_idx:

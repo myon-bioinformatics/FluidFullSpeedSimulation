@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -46,14 +47,7 @@ def simulate_substrate_inhibition(
         samples.append({"time_s": 0.0, "substrate": s, "product": p, "rate": peak_rate})
 
     for step in range(1, n_steps + 1):
-        r1 = _rate(s)
-        r2 = _rate(s - 0.5 * dt * r1)
-        r3 = _rate(s - 0.5 * dt * r2)
-        r4 = _rate(s - dt * r3)
-
-        ds = -(dt / 6.0) * (r1 + 2.0 * r2 + 2.0 * r3 + r4)
-        s += ds
-        p -= ds
+        s, p = rk4_step(lambda _t, y: (-(r := _rate(y[0])), r), (step - 1) * dt, (s, p), dt)
 
         cur_rate = _rate(s)
         peak_rate = max(peak_rate, cur_rate)

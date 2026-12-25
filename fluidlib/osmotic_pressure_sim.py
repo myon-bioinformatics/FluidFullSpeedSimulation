@@ -4,6 +4,7 @@ from typing import Any
 
 from . import R_GAS
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -45,11 +46,7 @@ def simulate_osmotic_rise(
         samples.append({"time_s": 0.0, "height_m": h, "net_pressure_pa": pi_pa - rho * g * h})
 
     for step in range(1, n_steps + 1):
-        k1 = _dhdt(h)
-        k2 = _dhdt(h + 0.5 * dt * k1)
-        k3 = _dhdt(h + 0.5 * dt * k2)
-        k4 = _dhdt(h + dt * k3)
-        h += (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        (h,) = rk4_step(lambda _t, y: (_dhdt(y[0]),), (step - 1) * dt, (h,), dt)
 
         if step in sample_idx:
             samples.append(

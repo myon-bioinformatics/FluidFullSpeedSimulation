@@ -4,6 +4,7 @@ import math
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -60,14 +61,7 @@ def simulate_spin_precession(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(mx, my, mz)
-        k2 = _deriv(mx + 0.5 * dt * k1[0], my + 0.5 * dt * k1[1], mz + 0.5 * dt * k1[2])
-        k3 = _deriv(mx + 0.5 * dt * k2[0], my + 0.5 * dt * k2[1], mz + 0.5 * dt * k2[2])
-        k4 = _deriv(mx + dt * k3[0], my + dt * k3[1], mz + dt * k3[2])
-
-        mx += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        my += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        mz += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+        mx, my, mz = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (mx, my, mz), dt)
 
         norm = math.sqrt(mx * mx + my * my + mz * mz)
         max_norm_error = max(max_norm_error, abs(norm - 1.0))

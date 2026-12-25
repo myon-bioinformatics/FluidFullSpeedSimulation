@@ -3,6 +3,7 @@
 from typing import Any
 
 from fluidlib.observation_axis import numbered_observations
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -52,13 +53,7 @@ def simulate_immune_cytokine_feedback(
         samples.append({"time_h": 0.0, "effector": e, "cytokine": c})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(e, c)
-        k2 = _deriv(e + 0.5 * dt * k1[0], c + 0.5 * dt * k1[1])
-        k3 = _deriv(e + 0.5 * dt * k2[0], c + 0.5 * dt * k2[1])
-        k4 = _deriv(e + dt * k3[0], c + dt * k3[1])
-
-        e += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        c += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        e, c = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (e, c), dt)
         peak_c = max(peak_c, c)
 
         if step in sample_idx:

@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -51,13 +52,7 @@ def simulate_competitive_lotka_volterra(
         samples.append({"time_s": 0.0, "n1": n1, "n2": n2})
 
     for step in range(1, n_steps + 1):
-        d1 = _deriv(n1, n2)
-        d2 = _deriv(n1 + 0.5 * dt * d1[0], n2 + 0.5 * dt * d1[1])
-        d3 = _deriv(n1 + 0.5 * dt * d2[0], n2 + 0.5 * dt * d2[1])
-        d4 = _deriv(n1 + dt * d3[0], n2 + dt * d3[1])
-
-        n1 += (dt / 6.0) * (d1[0] + 2.0 * d2[0] + 2.0 * d3[0] + d4[0])
-        n2 += (dt / 6.0) * (d1[1] + 2.0 * d2[1] + 2.0 * d3[1] + d4[1])
+        n1, n2 = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (n1, n2), dt)
 
         if step in sample_idx:
             samples.append({"time_s": step * dt, "n1": n1, "n2": n2})

@@ -4,6 +4,7 @@ from typing import Any
 
 from . import E_CHARGE
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -57,11 +58,7 @@ def simulate_hall_charge_buildup(
         samples.append({"time_s": 0.0, "hall_field_v_per_m": ey, "hall_voltage_v": ey * w})
 
     for step in range(1, n_steps + 1):
-        k1 = _dey(ey)
-        k2 = _dey(ey + 0.5 * dt * k1)
-        k3 = _dey(ey + 0.5 * dt * k2)
-        k4 = _dey(ey + dt * k3)
-        ey += (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        (ey,) = rk4_step(lambda _t, y: (_dey(y[0]),), (step - 1) * dt, (ey,), dt)
 
         if step in sample_idx:
             samples.append(

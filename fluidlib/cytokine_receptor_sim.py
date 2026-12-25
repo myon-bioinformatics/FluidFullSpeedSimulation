@@ -3,6 +3,7 @@
 from typing import Any
 
 from fluidlib.observation_axis import numbered_observations
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -67,14 +68,7 @@ def simulate_cytokine_receptor_kinetics(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(c, cr)
-        k2 = _deriv(c + 0.5 * dt * k1[0], cr + 0.5 * dt * k1[1])
-        k3 = _deriv(c + 0.5 * dt * k2[0], cr + 0.5 * dt * k2[1])
-        k4 = _deriv(c + dt * k3[0], cr + dt * k3[1])
-
-        c += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        cr += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        binding_events += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+        c, cr, binding_events = rk4_step(lambda _t, s: _deriv(s[0], s[1]), (step - 1) * dt, (c, cr, binding_events), dt)
 
         if cr < 0.0:
             max_bound_err = max(max_bound_err, -cr)

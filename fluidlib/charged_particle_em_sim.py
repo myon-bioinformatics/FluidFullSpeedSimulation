@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -78,17 +79,9 @@ def simulate_charged_particle_em(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(vx, vy, vz)
-        k2 = _deriv(vx + 0.5 * dt * k1[3], vy + 0.5 * dt * k1[4], vz)
-        k3 = _deriv(vx + 0.5 * dt * k2[3], vy + 0.5 * dt * k2[4], vz)
-        k4 = _deriv(vx + dt * k3[3], vy + dt * k3[4], vz)
-
-        x += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        y += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        z += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
-        vx += (dt / 6.0) * (k1[3] + 2.0 * k2[3] + 2.0 * k3[3] + k4[3])
-        vy += (dt / 6.0) * (k1[4] + 2.0 * k2[4] + 2.0 * k3[4] + k4[4])
-        e_work += (dt / 6.0) * (k1[5] + 2.0 * k2[5] + 2.0 * k3[5] + k4[5])
+        x, y, z, vx, vy, e_work = rk4_step(
+            lambda _t, s: _deriv(s[3], s[4], vz), (step - 1) * dt, (x, y, z, vx, vy, e_work), dt,
+        )
 
         ke, bal = _metrics(vx, vy, vz, e_work)
         max_energy_error = max(max_energy_error, abs(bal - k0))

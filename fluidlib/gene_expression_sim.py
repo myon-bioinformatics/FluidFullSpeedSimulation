@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -45,13 +46,7 @@ def simulate_gene_expression(
         samples.append({"time_s": 0.0, "mrna": m_val, "protein": p_val})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(m_val, p_val)
-        k2 = _deriv(m_val + 0.5 * dt * k1[0], p_val + 0.5 * dt * k1[1])
-        k3 = _deriv(m_val + 0.5 * dt * k2[0], p_val + 0.5 * dt * k2[1])
-        k4 = _deriv(m_val + dt * k3[0], p_val + dt * k3[1])
-
-        m_val += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        p_val += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        m_val, p_val = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (m_val, p_val), dt)
 
         if step in sample_idx:
             samples.append({"time_s": step * dt, "mrna": m_val, "protein": p_val})

@@ -4,6 +4,7 @@ import math
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -59,25 +60,7 @@ def simulate_foucault_pendulum(
         samples.append({"time_s": 0.0, "x_m": x, "y_m": y, "specific_energy_j_per_kg": e0})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(x, y, vx, vy)
-        k2 = _deriv(
-            x + 0.5 * dt * k1[0],
-            y + 0.5 * dt * k1[1],
-            vx + 0.5 * dt * k1[2],
-            vy + 0.5 * dt * k1[3],
-        )
-        k3 = _deriv(
-            x + 0.5 * dt * k2[0],
-            y + 0.5 * dt * k2[1],
-            vx + 0.5 * dt * k2[2],
-            vy + 0.5 * dt * k2[3],
-        )
-        k4 = _deriv(x + dt * k3[0], y + dt * k3[1], vx + dt * k3[2], vy + dt * k3[3])
-
-        x += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        y += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        vx += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
-        vy += (dt / 6.0) * (k1[3] + 2.0 * k2[3] + 2.0 * k3[3] + k4[3])
+        x, y, vx, vy = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (x, y, vx, vy), dt)
 
         energy = _energy(x, y, vx, vy)
         max_energy_error = max(max_energy_error, abs(energy - e0))

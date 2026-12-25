@@ -4,6 +4,7 @@ import math
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -54,13 +55,7 @@ def simulate_predator_prey(
         samples.append({"time_s": 0.0, "prey": x, "predator": y, "invariant_v": v0})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(x, y)
-        k2 = _deriv(x + 0.5 * dt * k1[0], y + 0.5 * dt * k1[1])
-        k3 = _deriv(x + 0.5 * dt * k2[0], y + 0.5 * dt * k2[1])
-        k4 = _deriv(x + dt * k3[0], y + dt * k3[1])
-
-        x += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        y += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        x, y = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (x, y), dt)
 
         v_cur = _invariant(x, y)
         max_invariant_error = max(max_invariant_error, abs(v_cur - v0))

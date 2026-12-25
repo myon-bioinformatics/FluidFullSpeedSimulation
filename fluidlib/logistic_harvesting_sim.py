@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -39,13 +40,7 @@ def simulate_logistic_harvesting(
         samples.append({"time_s": 0.0, "population": pop, "cumulative_yield": cum_yield})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(pop)
-        k2 = _deriv(pop + 0.5 * dt * k1[0])
-        k3 = _deriv(pop + 0.5 * dt * k2[0])
-        k4 = _deriv(pop + dt * k3[0])
-
-        pop += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        cum_yield += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        pop, cum_yield = rk4_step(lambda _t, s: _deriv(s[0]), (step - 1) * dt, (pop, cum_yield), dt)
 
         if step in sample_idx:
             samples.append(

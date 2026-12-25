@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -35,17 +36,6 @@ DEFAULT_ENERGY_REL_TOL = 1e-8
 
 def _ssis():
     return load_ssis_reference("rigid_rotor_linear_drag")
-
-
-def _rk4_omega(omega: float, dt: float, drag_b: float, inertia: float) -> float:
-    def deriv(value: float) -> float:
-        return -(drag_b / inertia) * value
-
-    k1 = deriv(omega)
-    k2 = deriv(omega + 0.5 * dt * k1)
-    k3 = deriv(omega + 0.5 * dt * k2)
-    k4 = deriv(omega + dt * k3)
-    return omega + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
 
 
 def simulate_rotational_drag(
@@ -122,7 +112,7 @@ def simulate_rotational_drag(
 
     _record(0, omega)
     for step in range(1, n_steps + 1):
-        omega = _rk4_omega(omega, dt, drag, inertia)
+        (omega,) = rk4_step(lambda _t, y: (-(drag / inertia) * y[0],), (step - 1) * dt, (omega,), dt)
         _record(step, omega)
 
     zero_drag_constant = (
