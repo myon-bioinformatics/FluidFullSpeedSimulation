@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -73,5 +74,5 @@ def simulate_consecutive_reaction(
         "c": c_conc,
         "initial_a": init_a,
         "max_mass_error": max_mass_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

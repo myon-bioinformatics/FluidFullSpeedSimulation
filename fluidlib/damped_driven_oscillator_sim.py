@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -112,5 +113,5 @@ def simulate_damped_driven_oscillator(
         "initial_energy_j": e0,
         "energy_balance_j": bal_f,
         "max_energy_error_j": max_energy_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

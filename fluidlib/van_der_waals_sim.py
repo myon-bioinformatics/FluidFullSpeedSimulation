@@ -4,7 +4,7 @@ import math
 from typing import Any
 
 from fluidlib import R_GAS
-
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -64,5 +64,5 @@ def simulate_van_der_waals_compression(
         "work_done_on_gas_j": work_j,
         "exact_work_j": exact_work_j,
         "work_error_j": abs(work_j - exact_work_j),
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

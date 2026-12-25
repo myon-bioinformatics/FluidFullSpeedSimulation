@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -55,5 +56,5 @@ def simulate_ultracentrifuge_trajectory(
         "radius_m": r,
         "final_velocity_mps": rate * r,
         "max_analytic_error_m": max_err,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

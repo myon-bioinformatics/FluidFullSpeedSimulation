@@ -4,7 +4,7 @@ import math
 from typing import Any
 
 from fluidlib import E_CHARGE
-
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -66,5 +66,5 @@ def simulate_plasma_oscillation(
         "displacement_m": x,
         "velocity_mps": v,
         "max_energy_error_ratio": max_err_ratio,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

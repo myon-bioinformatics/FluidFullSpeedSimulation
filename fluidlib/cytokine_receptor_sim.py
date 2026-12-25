@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -96,5 +97,5 @@ def simulate_cytokine_receptor_kinetics(
         "receptor_occupancy": cr / rtot,
         "cumulative_binding_events": binding_events,
         "max_receptor_bound_error": max_bound_err,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

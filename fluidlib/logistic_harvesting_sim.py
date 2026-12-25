@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -61,5 +62,5 @@ def simulate_logistic_harvesting(
         "population": pop,
         "cumulative_yield": cum_yield,
         "yield_rate": h * pop,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

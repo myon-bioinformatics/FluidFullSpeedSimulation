@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -44,5 +45,5 @@ def simulate_poiseuille_radial_profile(
         "exact_flow_rate_m3_s": q_exact,
         "flow_error_m3_s": abs(q_total - q_exact),
         "v_center_mps": coeff * r_max * r_max,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

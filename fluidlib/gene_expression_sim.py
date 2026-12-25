@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -60,5 +61,5 @@ def simulate_gene_expression(
         "steps": n_steps,
         "mrna": m_val,
         "protein": p_val,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

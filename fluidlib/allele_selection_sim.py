@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -63,5 +64,5 @@ def simulate_allele_selection(
         "q": 1.0 - p,
         "initial_mean_fitness": w0,
         "mean_fitness": _mean_fitness(p),
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

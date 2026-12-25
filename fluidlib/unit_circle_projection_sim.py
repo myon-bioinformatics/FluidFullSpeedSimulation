@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -121,7 +122,7 @@ def simulate_unit_circle_projection(
         "sin": pack["sin"],
         "circle_closed": pack["circle_closed"],
         "helix": pack["helix"],
-        "samples_rows": rows,
+        "samples_rows": numbered_observations(rows),
     }
 
 

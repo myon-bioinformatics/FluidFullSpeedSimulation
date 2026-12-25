@@ -39,6 +39,14 @@ class MaxwellVacuumWaveSimTests(unittest.TestCase):
         self.assertLess(res["max_phase_mismatch"], 1e-12)
         speeds = {round(item["phase_speed_mps"], 9) for item in res["series"]}
         self.assertEqual(speeds, {round(res["c_mps"], 9)})
+        self.assertEqual(res["axis"], "step")
+        steps = [row["step"] for row in res["samples"]]
+        self.assertEqual(steps, list(range(len(steps))))
+        self.assertTrue(all(later > earlier for earlier, later in zip(steps, steps[1:])))
+        first = res["series"][0]
+        self.assertAlmostEqual(first["rate_per_s"] * first["period_s"], 1.0, places=12)
+        self.assertIsNone(res["samples"][0]["rate"])
+        self.assertIsNone(res["samples"][0]["rate_per_s"])
 
     def test_rejects_bad_inputs(self) -> None:
         with self.assertRaises(ValueError):

@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 from .falling_chain_sim import simulate_falling_chain
+from .observation_axis import numbered_observations
 from .simulation_inputs import validate_finite, validate_positive_int
 from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
@@ -114,7 +115,7 @@ def observe_five_magic_experiments(
         "animation_is_measurement": bool(facts["animation_is_measurement"]),
         "illustrative_vendor_path": str(ssis_vendor_path("illustrative_experiments_reference")),
         "chain": chain,
-        "chain_samples": samples,
+        "chain_samples": numbered_observations(samples),
         "closed_peak_scale_mass_kg": peak_closed["scale_mass_kg"],
         "closed_rest_scale_mass_kg": rest["scale_mass_kg"],
         "closed_max_scale_mass_kg": peak_closed["max_scale_mass_kg"],

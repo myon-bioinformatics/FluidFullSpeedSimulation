@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -65,5 +66,5 @@ def simulate_chemostat(
         "steps": n_steps,
         "substrate": s,
         "biomass": x,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

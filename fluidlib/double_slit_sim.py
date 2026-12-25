@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -58,5 +59,5 @@ def simulate_double_slit_profile(
         "num_points": n_pts,
         "max_intensity": max(intensities),
         "bright_fringe_count": local_maxima,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -59,5 +60,5 @@ def simulate_logistic_growth(
         "population": pop,
         "growth_rate": _dndt(pop),
         "carrying_capacity": cap,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

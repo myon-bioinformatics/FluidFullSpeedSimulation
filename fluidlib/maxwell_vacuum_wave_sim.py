@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -17,6 +18,7 @@ from .simulation_inputs import (
     validate_positive_int,
 )
 from .ssis_fresnel_afir_bind import load_ssis_reference
+from .timeline import transition_rows
 
 DEFAULT_WAVELENGTHS_M = (4.0e-7, 8.0e-7, 3.0e-2)
 
@@ -110,8 +112,11 @@ def simulate_maxwell_vacuum_wave(
             x = span * (i / n_path)
             path.append(plane_wave_sample(
                 x, t0, wavelength_m=lam, c_mps=c, amplitude_v_per_m=e0))
+        path = numbered_observations(transition_rows(path, time_key="t_s")["rows"])
         picks = sorted(sample_indices(n_path, n_obs))
-        samples = [path[i] for i in picks]
+        samples = numbered_observations(
+            transition_rows([path[i] for i in picks], time_key="t_s")["rows"]
+        )
         # |B|~E/c is ~1e-9 T for E~1 V/m; skip near-nulls where the ratio
         # amplifies float noise (keep |E−cB| as the tight in-phase check).
         e_floor = e0 * 0.05
@@ -124,12 +129,16 @@ def simulate_maxwell_vacuum_wave(
             # Same cos(kx−ωt) → E_y − c B_z vanishes (in-phase TEM).
             max_phase_mismatch = max(
                 max_phase_mismatch, abs(row["e_y_v_per_m"] - c * row["b_z_tesla"]))
+        period_s = lam / c
         series.append({
             "wavelength_m": lam,
             "path": path,
             "samples": samples,
             "phase_speed_mps": c,
             "phase_speed_error": 0.0,
+            "period_s": period_s,
+            "rate_per_s": 1.0 / period_s,
+            "axis": "step",
         })
 
     return {
@@ -146,6 +155,7 @@ def simulate_maxwell_vacuum_wave(
         "max_e_over_b_error": max_e_over_b_error,
         "max_phase_mismatch": max_phase_mismatch,
         "samples": series[0]["samples"] if series else [],
+        "axis": "step",
     }
 
 

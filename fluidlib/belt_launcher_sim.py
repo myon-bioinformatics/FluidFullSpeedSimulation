@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -246,9 +247,9 @@ def simulate_belt_launcher(
         "extra_shots_after_empty": extra_after_empty,
         "claimed_infinite_fired": claimed_infinite_fired,
         "infinite_falsified": infinite_falsified,
-        "path": path,
-        "samples": samples,
-        "jam_path": jam_path,
+        "path": numbered_observations(path),
+        "samples": numbered_observations(samples),
+        "jam_path": None if jam_path is None else numbered_observations(jam_path),
         "jam_fired_final": jam_fired_final,
         "jam_remaining_final": jam_remaining_final,
         "jam_conservation_error": jam_conservation_error,

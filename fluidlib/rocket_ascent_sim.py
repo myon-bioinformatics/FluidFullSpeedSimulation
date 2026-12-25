@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -81,5 +82,5 @@ def simulate_rocket_ascent(
         "altitude_m": h,
         "velocity_mps": v,
         "mass_kg": _mass(t_end),
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

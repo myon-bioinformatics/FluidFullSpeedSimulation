@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
 
@@ -55,5 +56,5 @@ def simulate_bragg_pattern(
         "peak_theta_deg": peak_theta,
         "peak_intensity": peak_intensity,
         "max_theoretical_intensity": float(n_planes * n_planes),
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }

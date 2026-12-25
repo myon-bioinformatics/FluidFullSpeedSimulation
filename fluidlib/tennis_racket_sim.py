@@ -14,6 +14,7 @@ import math
 from typing import Any
 
 from fluidlib.rk4 import rk4_step
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -197,8 +198,8 @@ def _integrate_spin(
     return {
         "mapped": mapped,
         "omega0": omega0,
-        "path": path,
-        "samples": samples,
+        "path": numbered_observations(path),
+        "samples": numbered_observations(samples),
         "l0": l0["l_magnitude_kg_m2_s"],
         "ke0": ke0["rotational_ke_j"],
         "max_l_error": max_l_error,

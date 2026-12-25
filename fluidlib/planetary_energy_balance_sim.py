@@ -4,6 +4,7 @@ from typing import Any
 
 STEFAN_BOLTZMANN = 5.670374419e-8
 
+from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -86,5 +87,5 @@ def simulate_planetary_energy_balance(
         "net_flux_w_m2": _net_flux(temp),
         "absorbed_flux_w_m2": f_in,
         "max_energy_error_j_per_m2": max_energy_error,
-        "samples": samples,
+        "samples": numbered_observations(samples),
     }
