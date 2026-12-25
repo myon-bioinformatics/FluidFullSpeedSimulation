@@ -8,19 +8,16 @@ with e = 1). Standard library only; still samples, no animation.
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
     validate_nonnegative_int,
     validate_positive_int,
 )
-from .ssis_fresnel_afir_bind import bind_ssis_submodule
+from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
 
-ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MASS1_KG = 1.0
 DEFAULT_MASS2_KG = 3.0
 DEFAULT_V1_MPS = 2.0
@@ -34,12 +31,9 @@ DEFAULT_STEPS_AFTER = 4
 def _ssis():
     bind_ssis_submodule(
         "collision_primitives",
-        ROOT / "vendor/ssis_collision_primitives.py",
+        ssis_vendor_path("collision_primitives"),
     )
-    return load_cli_args().load_vendored(
-        "ffss_ssis_taut_string",
-        ROOT / "vendor/ssis_taut_string_reference.py",
-    )
+    return load_ssis_reference("taut_string")
 
 
 def _momentum(m1: float, v1: float, m2: float, v2: float) -> float:

@@ -1,7 +1,6 @@
 """Publish still-projection docs for Bernoulli gripper (no animation)."""
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 from fluidlib.bernoulli_gripper_guide import (
@@ -11,7 +10,7 @@ from fluidlib.bernoulli_gripper_guide import (
     pad_spatial_panels,
 )
 from fluidlib.bernoulli_gripper_sim import simulate_bernoulli_gripper
-from fluidlib.timeline import display_error, errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, rich_doc_main, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/bernoulli-gripper.md"
 
@@ -92,20 +91,7 @@ python -m unittest discover -s tests -p 'test_bernoulli_gripper.py'
 """
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rich-markdown", action="store_true",
-                        help="Write the canonical Markdown+TOON to stdout instead of the document")
-    args = parser.parse_args(argv)
+if __name__ == "__main__":
     import toon_format as toon
 
-    document = rich_markdown(observations(), toon=toon)
-    if args.rich_markdown:
-        print(document, end="")
-    else:
-        DOC.write_text(document, encoding="utf-8")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(rich_doc_main(DOC, lambda: rich_markdown(observations(), toon=toon), __doc__))

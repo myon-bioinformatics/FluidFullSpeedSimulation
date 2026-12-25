@@ -4,6 +4,7 @@ DRAgoWing gets multi-series chart arguments; ascii_artist gets terminal, frames,
 bento, compare and card-board payloads. No gif-series or animation engines live here.
 """
 
+import argparse
 from functools import cache
 from pathlib import Path
 
@@ -1099,3 +1100,17 @@ def still_projection(text: str, blocks, *, toon, lead=(), tail=()) -> str:
         parts.append("")
     parts.extend(tail)
     return "\n".join(parts).rstrip() + "\n"
+
+
+def rich_doc_main(doc: Path, build, description: str | None, argv: list[str] | None = None) -> int:
+    """🖨 A doc script's CLI: ``--rich-markdown`` prints ``build()``; otherwise it is written to ``doc``."""
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--rich-markdown", action="store_true",
+                        help="Write the canonical Markdown+TOON to stdout instead of the document")
+    args = parser.parse_args(argv)
+    document = build()
+    if args.rich_markdown:
+        print(document, end="")
+    else:
+        doc.write_text(document, encoding="utf-8")
+    return 0
