@@ -13,7 +13,7 @@ class CentralitySpineSimTests(unittest.TestCase):
     def test_path_uses_model_edges_and_spine_is_not_an_edge(self) -> None:
         result = simulate_centrality_spine()
         self.assertEqual(result["schema"], "centrality-spine/v1")
-        self.assertEqual(result["graphs"], 15)
+        self.assertEqual(result["graphs"], 27)
         self.assertTrue(result["path_ok"])
         self.assertTrue(result["accepted"])
         self.assertEqual(
@@ -22,10 +22,14 @@ class CentralitySpineSimTests(unittest.TestCase):
                 "bridge", "ffss-money", "ffss-gold", "ffss-rare-metal", "ffss-circulation",
                 "ffss-still", "ffss-thermal-coal", "ffss-thermal-lng", "ffss-metal",
                 "ffss-steam", "ffss-r32", "ffss-house", "ffss-heat-pump", "ffss-csf",
-                "ffss-outlets",
+                "ffss-outlets", "ffss-moniac", "ffss-cask", "ffss-still-cuts",
+                "ffss-still-bonne", "ffss-shishi", "ffss-cup", "ffss-utube",
+                "ffss-bottle", "ffss-organ", "ffss-somen", "ffss-bamboo", "ffss-drape",
             ],
         )
-        self.assertEqual(result["cases"][-1]["path"], [])
+        outlets = next(row for row in result["cases"] if row["name"] == "ffss-outlets")
+        self.assertEqual(outlets["path"], [])
+        self.assertGreater(result["cases"][-1]["path_length"], 0)
         self.assertFalse(result["animation_played"])
         self.assertEqual(simulate_centrality_spine(), result)
 
