@@ -1,5 +1,4 @@
 """Give an observation walk a step axis, and 1/Δt when a clock advances.
-from .observation_axis import numbered_observations
 
 A row that already records ``step`` keeps that value, unless every step is a
 nonnegative whole number and the sequence strictly increases, in which case

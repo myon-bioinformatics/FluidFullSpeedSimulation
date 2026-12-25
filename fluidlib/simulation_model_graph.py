@@ -201,6 +201,9 @@ def _new_graphs():
         ("ffss-softmax", "seven_post_sim", ("logit", "probability"), (("logit", "probability"),)),
         ("ffss-attention", "seven_post_sim", ("query", "key", "value"), (("query", "key"), ("key", "value"))),
         ("ffss-synapse", "seven_post_sim", ("pre", "synapse", "post"), (("pre", "synapse"), ("synapse", "post"))),
+        ("ffss-boot", "situation_transition_sim", ("power", "cpu", "memory", "desktop"), (("power", "cpu"), ("cpu", "memory"), ("memory", "desktop"))),
+        ("ffss-line-hop", "situation_transition_sim", ("phone", "wifi", "fiber", "server", "screen"), (("phone", "wifi"), ("wifi", "fiber"), ("fiber", "server"), ("server", "screen"))),
+        ("ffss-ic-card", "situation_transition_sim", ("approach", "flux", "gate", "fare"), (("approach", "flux"), ("flux", "gate"), ("gate", "fare"))),
     )
     return [
         {"name": name, "module": module, "nodes": nodes, "edges": edges, "source": "simulation"}
