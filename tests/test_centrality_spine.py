@@ -13,13 +13,19 @@ class CentralitySpineSimTests(unittest.TestCase):
     def test_path_uses_model_edges_and_spine_is_not_an_edge(self) -> None:
         result = simulate_centrality_spine()
         self.assertEqual(result["schema"], "centrality-spine/v1")
-        self.assertEqual(result["graphs"], 5)
+        self.assertEqual(result["graphs"], 15)
         self.assertTrue(result["path_ok"])
         self.assertTrue(result["accepted"])
         self.assertEqual(
             [row["name"] for row in result["cases"]],
-            ["bridge", "ffss-money", "ffss-gold", "ffss-rare-metal", "ffss-circulation"],
+            [
+                "bridge", "ffss-money", "ffss-gold", "ffss-rare-metal", "ffss-circulation",
+                "ffss-still", "ffss-thermal-coal", "ffss-thermal-lng", "ffss-metal",
+                "ffss-steam", "ffss-r32", "ffss-house", "ffss-heat-pump", "ffss-csf",
+                "ffss-outlets",
+            ],
         )
+        self.assertEqual(result["cases"][-1]["path"], [])
         self.assertFalse(result["animation_played"])
         self.assertEqual(simulate_centrality_spine(), result)
 
