@@ -7,16 +7,15 @@ one named state. There is no interpolated swing and no animation.
 
 from __future__ import annotations
 
-import sys
-import types
 from pathlib import Path
 from typing import Any
 
 from fluidlib import load_cli_args
-from .ssis_fresnel_afir_bind import bind_ssis_package_imports
+from .ssis_fresnel_afir_bind import bind_ssis_submodule
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR_PATH = ROOT / "vendor/ssis_swing_pump_reference.py"
+ARCHIMEDES_PATH = ROOT / "vendor/ssis_archimedes_buoyancy_reference.py"
 
 DEFAULT_LENGTH_M = 2.0
 DEFAULT_DELTA_M = 0.2
@@ -25,12 +24,7 @@ DEFAULT_CYCLES = 5
 
 
 def _ssis():
-    bind_ssis_package_imports()
-    gravity_name = "ssislib.archimedes_buoyancy_reference"
-    if gravity_name not in sys.modules:
-        gravity = types.ModuleType(gravity_name)
-        gravity.STANDARD_GRAVITY_MPS2 = 9.80665
-        sys.modules[gravity_name] = gravity
+    bind_ssis_submodule("archimedes_buoyancy_reference", ARCHIMEDES_PATH)
     return load_cli_args().load_vendored("ffss_ssis_swing_pump", VENDOR_PATH)
 
 

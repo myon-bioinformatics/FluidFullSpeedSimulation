@@ -29,6 +29,7 @@ ACCEPTED = {
     "vendor/ssis_symbolic_syntax_reference.py",
     "vendor/ssis_belt_launcher_reference.py",
     "vendor/ssis_swing_pump_reference.py",
+    "vendor/ssis_archimedes_buoyancy_reference.py",
     "vendor/ssis_spring_launch_reference.py",
     "vendor/ssis_math_primitives.py",
     "vendor/ssis_collision_primitives.py",
