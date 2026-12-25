@@ -19,6 +19,7 @@ def table_rows(res: dict) -> list[str]:
         f"| 山の角 | {res['peak_angle_deg']:.12g} 度 |",
         f"| 山が √2 か | {str(res['peak_is_root_two']).lower()} |",
         f"| 3 と 4 の山 | {res['weighted_peak']:.12g} |",
+        f"| 3 と 4 の山の角（標本） | {res['weighted_peak_angle_deg']:.12g} 度 |",
         f"| 3 と 4 の山が 5 か | {str(res['weighted_is_five']).lower()} |",
         f"| 周期違いの隔たり | {res['mixed_gap']:.12g} |",
         f"| 打ち消しの残り | {res['residual_peak_pa']:.12g} |",

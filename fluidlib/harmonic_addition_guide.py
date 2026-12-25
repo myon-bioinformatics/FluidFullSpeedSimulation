@@ -40,7 +40,7 @@ def numeric_frames(result: dict | None = None) -> list:
             },
             "3 と 4": {
                 "山": data["weighted_peak"],
-                "角": data["peak_angle_deg"],
+                "角": data["weighted_peak_angle_deg"],
             },
         },
         title="足した高さの山",
