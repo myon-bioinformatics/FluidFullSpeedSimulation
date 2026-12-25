@@ -9,19 +9,16 @@ only.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
     validate_nonnegative_int,
     validate_positive_int,
 )
-from .ssis_fresnel_afir_bind import bind_ssis_submodule
+from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
 
-ROOT = Path(__file__).resolve().parents[1]
 SI_C_MPS = 299792458.0
 DEFAULT_WAVELENGTHS_M = (4.0e-7, 8.0e-7, 3.0e-2)
 DEFAULT_TV_SAMPLES = (
@@ -37,13 +34,10 @@ DEFAULT_HIGGS_LAM = 1.0
 def _ssis():
     bind_ssis_submodule(
         "maxwell_vacuum_reference",
-        ROOT / "vendor/ssis_maxwell_vacuum_reference.py",
+        ssis_vendor_path("maxwell_vacuum_reference"),
         alias="ffss_ssis_maxwell_vacuum",
     )
-    return load_cli_args().load_vendored(
-        "ffss_ssis_symbolic_syntax",
-        ROOT / "vendor/ssis_symbolic_syntax_reference.py",
-    )
+    return load_ssis_reference("symbolic_syntax")
 
 
 def simulate_symbolic_syntax(

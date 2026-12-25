@@ -9,16 +9,15 @@ from __future__ import annotations
 
 import cmath
 import math
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
     validate_nonnegative_int,
     validate_positive_int,
 )
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 
 # Natural units (c = ℏ = 1) match the SSIS tweet-example defaults.
 DEFAULT_C = 1.0
@@ -33,10 +32,7 @@ DEFAULT_N_T = 40
 
 
 def _ssis():
-    return load_cli_args().load_vendored(
-        "ffss_ssis_klein_gordon",
-        Path(__file__).resolve().parents[1] / "vendor/ssis_klein_gordon_reference.py",
-    )
+    return load_ssis_reference("klein_gordon")
 
 
 def closed_form_velocities(

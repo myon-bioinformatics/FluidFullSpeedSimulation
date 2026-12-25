@@ -10,10 +10,8 @@ rewind animation. Standard library only.
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -21,11 +19,8 @@ from .simulation_inputs import (
     validate_positive_int,
 )
 from .spring_launch_verlet import simulate_spring_launch
-from .ssis_fresnel_afir_bind import bind_ssis_submodule
+from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
 
-ROOT = Path(__file__).resolve().parents[1]
-VENDOR_PATH = ROOT / "vendor/ssis_belt_launcher_reference.py"
-SPRING_VENDOR_PATH = ROOT / "vendor/ssis_spring_launch_reference.py"
 
 # Demonstration defaults. SSIS model pitch/radius; magazine is the finite
 # hopper visible on the short, not an infinite belt.
@@ -43,13 +38,10 @@ JAM_FEED_ANGLE_DEG = 55.0
 def _ssis():
     bind_ssis_submodule(
         "spring_launch_reference",
-        SPRING_VENDOR_PATH,
+        ssis_vendor_path("spring_launch_reference"),
         alias="ffss_ssis_spring_launch",
     )
-    return load_cli_args().load_vendored(
-        "ffss_ssis_belt_launcher",
-        VENDOR_PATH,
-    )
+    return load_ssis_reference("belt_launcher")
 
 
 def _period_divides_dt(period_s: float, dt_s: float) -> bool:
