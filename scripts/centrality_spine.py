@@ -20,7 +20,7 @@ def table_rows(res: dict) -> list[str]:
         f"| 受け入れ | {str(res['accepted']).lower()} |",
         f"| アニメーションしたか | {str(res['animation_played']).lower()} |",
         *[
-            f"| {row['name']} の経路 | {' '.join(row['path'])} |"
+            f"| {row['name']} の経路 | {' '.join(row['path']) or 'なし'} |"
             for row in res["cases"]
         ],
     ]
@@ -43,7 +43,7 @@ def document(res: dict) -> str:
     rows = "\n".join(table_rows(res))
     return f"""# 中心性の上位と最短経路（静止投影）
 
-既存の回路と橋の模型で、媒介中心性の上位を読む順に並べ、上位のあいだは最短経路で結ぶ。
+既存の回路と橋の模型で、媒介中心性の上位を読む順に並べ、届く上位のあいだは最短経路で結ぶ。
 読む順の直線は辺ではない。中心性の計算は ONTO、図の正本は Aoi
 `research/centrality-spine`。ここは経路の各歩が回路の辺であることだけを受け入れる。
 模型の順位は現場の重要度ではない。図は再生しない。
@@ -58,7 +58,7 @@ def document(res: dict) -> str:
 
 ## 計算条件
 
-- 橋の模型、お金、金、レアメタル、血液循環
+- 橋の模型、お金、金、レアメタル、血液循環、蒸留、火力、金属、蒸気、冷媒、部屋、ヒートポンプ、脳脊髄液、出口
 - 読む順は ONTO の媒介中心性で、同点を残した上位
 
 ### 四枚
