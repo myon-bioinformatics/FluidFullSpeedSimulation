@@ -55,12 +55,21 @@ def fourier_coefficients(samples: list[complex]) -> list[tuple[int, complex]]:
     return coefficients
 
 
+def _ranked_fourier_coefficients(samples: list[complex]) -> list[tuple[int, complex]]:
+    return sorted(fourier_coefficients(samples), key=lambda item: abs(item[1]), reverse=True)
+
+
 def reconstruction_rms(samples: list[complex], circles: int) -> float:
     chosen_count = validate_positive_int(circles, "circles")
-    coefficients = fourier_coefficients(samples)
-    if chosen_count > len(coefficients):
+    return _ranked_reconstruction_rms(samples, _ranked_fourier_coefficients(samples), chosen_count)
+
+
+def _ranked_reconstruction_rms(
+    samples: list[complex], coefficients: list[tuple[int, complex]], circles: int
+) -> float:
+    if circles > len(coefficients):
         raise ValueError("circles exceeds the coefficient count")
-    chosen = sorted(coefficients, key=lambda item: abs(item[1]), reverse=True)[:chosen_count]
+    chosen = coefficients[:circles]
     count = len(samples)
     total = 0.0
     for index, value in enumerate(samples):
@@ -82,9 +91,10 @@ def mars_longitude(turn: float) -> float:
 
 def simulate_epicycle_fourier(*, samples: int = 256, mars_samples: int = 360) -> dict:
     star = star_samples(samples)
-    rms_two = reconstruction_rms(star, 2)
-    rms_eight = reconstruction_rms(star, 8)
-    rms_thirty_two = reconstruction_rms(star, 32)
+    coefficients = _ranked_fourier_coefficients(star)
+    rms_two = _ranked_reconstruction_rms(star, coefficients, 2)
+    rms_eight = _ranked_reconstruction_rms(star, coefficients, 8)
+    rms_thirty_two = _ranked_reconstruction_rms(star, coefficients, 32)
     count = validate_positive_int(mars_samples, "mars_samples")
     if count < 16:
         raise ValueError("mars_samples must be >= 16")

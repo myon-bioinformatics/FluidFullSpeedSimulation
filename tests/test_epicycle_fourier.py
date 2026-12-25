@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import cmath, math, unittest
+from unittest.mock import patch
+
+from fluidlib import epicycle_fourier_sim
 
 from fluidlib.epicycle_fourier_guide import LESSON_STEPS, compare, lesson_records, numeric_frames
 from fluidlib.epicycle_fourier_sim import (fourier_coefficients, reconstruction_rms,
@@ -36,6 +39,36 @@ class EpicycleFourierSimTests(unittest.TestCase):
                                            sum(abs(v)**2 for v in samples) / count, places=12)
                     self.assertLess(reconstruction_rms(samples, count), 1e-12)
                 self.assertLess(reconstruction_rms(edge, 1), 1e-12)
+
+    def test_star_reuses_one_transform_per_observation(self) -> None:
+        for count in (32, 33, 256, 512):
+            with self.subTest(count=count):
+                star = star_samples(count)
+                # The existing public one-circle-count API still reconstructs independently.
+                expected = tuple(reconstruction_rms(star, n) for n in (2, 8, 32))
+                # Parseval: omitted coefficient energy equals the reconstruction's squared RMS.
+                ranked = sorted(fourier_coefficients(star), key=lambda item: abs(item[1]), reverse=True)
+                for n, rms in zip((2, 8, 32), expected):
+                    self.assertAlmostEqual(rms**2, sum(abs(c)**2 for _, c in ranked[n:]), places=12)
+                with patch.object(epicycle_fourier_sim, "fourier_coefficients", wraps=fourier_coefficients) as transform:
+                    result = simulate_epicycle_fourier(samples=count)
+                    transform.assert_called_once_with(star)
+                    self.assertEqual((result["rms_two"], result["rms_eight"], result["rms_thirty_two"]), expected)
+                    self.assertEqual(simulate_epicycle_fourier(samples=count), result)
+                    self.assertEqual(transform.call_count, 2)  # each observation builds its own coefficients
+
+    def test_too_few_coefficients_are_not_silently_truncated(self) -> None:
+        for count in (8, 9, 31):
+            with self.subTest(count=count):
+                star = star_samples(count)
+                self.assertLess(reconstruction_rms(star, count), 1e-12)
+                with self.assertRaisesRegex(ValueError, "circles exceeds the coefficient count"):
+                    reconstruction_rms(star, 32)
+                with self.assertRaisesRegex(ValueError, "circles exceeds the coefficient count"):
+                    simulate_epicycle_fourier(samples=count)
+        for circles in (0, -1, True, 2.5):
+            with self.subTest(circles=circles), self.assertRaises(ValueError):
+                reconstruction_rms(star_samples(32), circles)
 
     def test_rejects_bad_inputs(self) -> None:
         with self.assertRaises(ValueError):
