@@ -251,24 +251,26 @@ def simulate_ic_card(
     ref = _faraday()
     samples = _card_flux_samples()
     peak_emf = 0.0
-    powered_at = None
+    powered_sample = None
     for previous, current in zip(samples, samples[1:]):
         dphi_dt = (current["flux_wb"] - previous["flux_wb"]) / MODEL_CARD_DT_S
         emf = float(ref.faraday_emf(MODEL_CARD_TURNS, dphi_dt))
         current["emf_v"] = emf
         peak_emf = max(peak_emf, abs(emf))
-        if powered_at is None and abs(emf) >= limit:
-            powered_at = current["distance_m"]
-    if powered_at is None:
+        if powered_sample is None and abs(emf) >= limit:
+            powered_sample = current
+    if powered_sample is None:
         raise ValueError("approach did not induce enough emf to power the card")
     remaining = balance - fare
-    frames = _walk(CARD_ORDER, {"powered": samples[-1]["time_s"]})
+    # The ordered power event occurs at the first threshold crossing, not the
+    # last observation of the model approach. The remaining steps have no timing.
+    frames = _walk(CARD_ORDER, {"powered": powered_sample["time_s"]})
     return {
         "states": [frame["state"] for frame in frames],
         "frames": frames,
         "samples": numbered_observations(samples),
         "peak_emf_v": peak_emf,
-        "powered_at_m": powered_at,
+        "powered_at_m": powered_sample["distance_m"],
         "balance": balance,
         "fare": fare,
         "remaining": remaining,
