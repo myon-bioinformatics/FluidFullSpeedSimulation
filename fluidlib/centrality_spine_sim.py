@@ -268,6 +268,53 @@ def extra_cases() -> list[dict]:
             ("gap", "ambient", "supply"),
             ("ambient", "gap", "supply"),
         ),
+        *_offline_cases(),
+    ]
+
+
+def _offline_cases() -> list[dict]:
+    coal_nodes, coal_edges = _network(ffss.thermal_network("coal", willans=True))
+    lng_nodes, lng_edges = _network(ffss.thermal_network("lng", willans=True))
+    return [
+        _packet(coal_nodes, coal_edges, "ffss-willans-coal", ("steam", "boiler", "fuel", "sea"), ("steam", "boiler", "fuel")),
+        _packet(lng_nodes, lng_edges, "ffss-willans-lng", ("gt", "steam", "fuel"), ("gt", "grid", "steam")),
+        _packet(("prey", "predator"), (("prey", "predator"), ("predator", "prey")), "ffss-predator", ("predator", "prey"), ("predator", "prey")),
+        _packet(("n1", "n2"), (("n1", "n2"), ("n2", "n1")), "ffss-compete", ("n1", "n2"), ("n1", "n2")),
+        _packet(("u", "v"), (("u", "v"), ("v", "u")), "ffss-toggle", ("u", "v"), ("u", "v")),
+        _packet(
+            ("central", "peripheral", "eliminated"),
+            (("central", "peripheral"), ("peripheral", "central"), ("central", "eliminated")),
+            "ffss-pk", ("central", "eliminated", "peripheral"), ("eliminated", "central", "peripheral"),
+        ),
+        _packet(("A", "B", "C"), (("A", "B"), ("B", "C")), "ffss-bateman", ("B", "A", "C"), ("A", "B", "C")),
+        _packet(("A", "B", "C"), (("A", "B"), ("B", "C")), "ffss-consecutive", ("B", "A", "C"), ("A", "B", "C")),
+        _packet(("A", "B"), (("A", "B"), ("B", "A")), "ffss-reversible", ("A", "B"), ("A", "B")),
+        _packet(("body1", "body2"), (("body1", "body2"), ("body2", "body1")), "ffss-thermal2", ("body1", "body2"), ("body1", "body2")),
+        _packet(("mrna", "protein"), (("mrna", "protein"),), "ffss-gene", ("mrna", "protein"), ("mrna", "protein")),
+        _packet(
+            ("plasma", "medulla", "urine"),
+            (("plasma", "medulla"), ("medulla", "plasma"), ("plasma", "urine")),
+            "ffss-nephron", ("plasma", "medulla", "urine"), ("medulla", "plasma", "urine"),
+        ),
+        _packet(
+            ("feed", "substrate", "biomass"),
+            (("feed", "substrate"), ("substrate", "biomass")),
+            "ffss-chemostat", ("substrate", "biomass", "feed"), ("biomass", "substrate", "feed"),
+        ),
+        _packet(
+            ("A", "B", "X", "Y"),
+            (("A", "X"), ("B", "Y"), ("X", "Y"), ("Y", "X")),
+            "ffss-brusselator", ("X", "Y", "A", "B"), ("A", "X", "Y", "B"),
+        ),
+        _packet(("outside", "inside"), (("outside", "inside"), ("inside", "outside")), "ffss-facilitated", ("inside", "outside"), ("inside", "outside")),
+        _packet(("gas", "liquid"), (("gas", "liquid"), ("liquid", "gas")), "ffss-henry", ("gas", "liquid"), ("gas", "liquid")),
+        _packet(("outside", "inside"), (("outside", "inside"), ("inside", "outside")), "ffss-donnan", ("inside", "outside"), ("inside", "outside")),
+        _packet(("effector", "cytokine"), (("effector", "cytokine"), ("cytokine", "effector")), "ffss-immune", ("cytokine", "effector"), ("cytokine", "effector")),
+        _packet(
+            ("vs", "va", "vb", "gnd"),
+            (("vs", "va"), ("va", "gnd"), ("vs", "vb"), ("vb", "gnd"), ("va", "vb")),
+            "ffss-wheatstone-bridge", ("va", "vb", "gnd", "vs"), ("gnd", "va", "vs"),
+        ),
     ]
 
 
@@ -591,5 +638,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 55 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 74 and all(row["path_ok"] for row in rows),
     }

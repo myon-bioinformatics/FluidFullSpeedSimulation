@@ -13,7 +13,7 @@ class CentralitySpineSimTests(unittest.TestCase):
     def test_path_uses_model_edges_and_spine_is_not_an_edge(self) -> None:
         result = simulate_centrality_spine()
         self.assertEqual(result["schema"], "centrality-spine/v1")
-        self.assertEqual(result["graphs"], 55)
+        self.assertEqual(result["graphs"], 74)
         self.assertTrue(result["path_ok"])
         self.assertTrue(result["accepted"])
         self.assertEqual(
@@ -34,11 +34,16 @@ class CentralitySpineSimTests(unittest.TestCase):
                 "ffss-supply", "ffss-settlement",
                 "ffss-speed", "ffss-flume", "ffss-flume-hopper", "ffss-clock-shapes",
                 "ffss-bernoulli", "ffss-gripper",
+                "ffss-willans-coal", "ffss-willans-lng", "ffss-predator", "ffss-compete",
+                "ffss-toggle", "ffss-pk", "ffss-bateman", "ffss-consecutive", "ffss-reversible",
+                "ffss-thermal2", "ffss-gene", "ffss-nephron", "ffss-chemostat", "ffss-brusselator",
+                "ffss-facilitated", "ffss-henry", "ffss-donnan", "ffss-immune",
+                "ffss-wheatstone-bridge",
             ],
         )
         outlets = next(row for row in result["cases"] if row["name"] == "ffss-outlets")
         self.assertEqual(outlets["path"], [])
-        self.assertEqual(result["cases"][-1]["path"], ["ambient", "gap", "supply"])
+        self.assertEqual(result["cases"][-1]["path"], ["gnd", "va", "vs"])
         empty = next(row for row in result["cases"] if row["name"] == "ffss-coupling-empty")
         self.assertEqual(empty["path"], [])
         self.assertFalse(result["animation_played"])
