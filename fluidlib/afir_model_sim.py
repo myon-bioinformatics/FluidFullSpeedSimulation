@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from .simulation_inputs import validate_finite, validate_positive_int
-from .ssis_fresnel_afir_bind import AFIR_PATH, load_afir_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
 DEFAULT_ETA = 0.05
 DEFAULT_STEPS = 80
@@ -25,7 +25,7 @@ VIDEO_TWO_WATER_EV = 1.2
 
 
 def _ssis():
-    return load_afir_reference()
+    return load_ssis_reference("afir_linear_bias")
 
 
 def descend_linear_bias(
@@ -113,7 +113,7 @@ def simulate_afir_model(
         "video_facts": facts,
         "dft_run": False,
         "model_reproduces_video_dft": False,
-        "vendor_path": str(AFIR_PATH),
+        "vendor_path": str(ssis_vendor_path("afir_linear_bias_reference")),
     }
 
 

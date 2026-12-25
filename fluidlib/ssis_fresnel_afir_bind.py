@@ -18,28 +18,11 @@ from pathlib import Path
 from fluidlib import load_cli_args
 
 ROOT = Path(__file__).resolve().parents[1]
-CALCULUS_PATH = ROOT / "vendor/ssis_calculus.py"
-FRESNEL_PATH = ROOT / "vendor/ssis_fresnel_diffraction_reference.py"
-POISSON_PATH = ROOT / "vendor/ssis_poisson_ratio_reference.py"
-AFIR_PATH = ROOT / "vendor/ssis_afir_linear_bias_reference.py"
-FALLING_CHAIN_PATH = ROOT / "vendor/ssis_falling_chain_reference.py"
-SPHERE_PATH = ROOT / "vendor/ssis_sphere_surface_element_reference.py"
-ILLUSTRATIVE_PATH = ROOT / "vendor/ssis_illustrative_experiments_reference.py"
-SCHRODINGER_PATH = ROOT / "vendor/ssis_schrodinger_free_packet_reference.py"
-MATH_PRIMITIVES_PATH = ROOT / "vendor/ssis_math_primitives.py"
-GOLDEN_SPIRAL_PATH = ROOT / "vendor/ssis_golden_spiral_geometry_reference.py"
-RIGID_ROTOR_PATH = ROOT / "vendor/ssis_rigid_rotor_linear_drag_reference.py"
-HYDROGEN_PATH = ROOT / "vendor/ssis_hydrogen_orbital_reference.py"
-RADIATION_PATH = ROOT / "vendor/ssis_radiation_shield_reference.py"
-HEAT_PATH = ROOT / "vendor/ssis_heat_diffusion_1d_reference.py"
-JOINT_PATH = ROOT / "vendor/ssis_joint_step_reference.py"
-FLUX_PATH = ROOT / "vendor/ssis_flux_quantum_reference.py"
-RAY_PATH = ROOT / "vendor/ssis_schwarzschild_ray_reference.py"
-MECHANISM_PATH = ROOT / "vendor/ssis_mechanism_train_reference.py"
-RADAR_PATH = ROOT / "vendor/ssis_radar_echo_reference.py"
-COCKCROFT_PATH = ROOT / "vendor/ssis_cockcroft_walton_reference.py"
-EINSTEIN_PATH = ROOT / "vendor/ssis_einstein_gr_reference.py"
-DIELECTRIC_PATH = ROOT / "vendor/ssis_dielectric_breakdown_reference.py"
+
+
+def ssis_vendor_path(name: str) -> Path:
+    """vendor/ssis_<name>.py: one flat SSIS vendor (reference modules end in ``_reference``)."""
+    return ROOT / f"vendor/ssis_{name}.py"
 
 
 def _finite_ssis(value, name, *, positive=False, nonnegative=False):
@@ -78,19 +61,19 @@ def bind_ssis_package_imports() -> None:
 
     calc_name = "ssislib.calculus"
     if calc_name not in sys.modules:
-        _load_flat(calc_name, CALCULUS_PATH)
+        _load_flat(calc_name, ssis_vendor_path("calculus"))
 
     afir_name = "ssislib.afir_linear_bias_reference"
     if afir_name not in sys.modules:
-        _load_flat(afir_name, AFIR_PATH)
+        _load_flat(afir_name, ssis_vendor_path("afir_linear_bias_reference"))
 
     chain_name = "ssislib.falling_chain_reference"
     if chain_name not in sys.modules:
-        _load_flat(chain_name, FALLING_CHAIN_PATH)
+        _load_flat(chain_name, ssis_vendor_path("falling_chain_reference"))
 
     math_name = "ssislib.math_primitives"
     if math_name not in sys.modules:
-        _load_flat(math_name, MATH_PRIMITIVES_PATH)
+        _load_flat(math_name, ssis_vendor_path("math_primitives"))
 
 
 def bind_ssis_submodule(subname: str, path: Path, *, alias: str | None = None):
@@ -110,88 +93,16 @@ def bind_ssis_submodule(subname: str, path: Path, *, alias: str | None = None):
     return module
 
 
-def load_fresnel_reference():
+def load_ssis_reference(stem: str):
+    """🔗 vendor/ssis_<stem>_reference.py as ``ffss_ssis_<stem>``, after binding the flat ``ssislib.*`` names it imports."""
     bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_fresnel_diffraction", FRESNEL_PATH)
-
-
-def load_poisson_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_poisson_ratio", POISSON_PATH)
-
-
-def load_afir_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_afir_linear_bias", AFIR_PATH)
-
-
-def load_falling_chain_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_falling_chain", FALLING_CHAIN_PATH)
-
-
-def load_sphere_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_sphere_surface_element", SPHERE_PATH)
-
-
-def load_dielectric_breakdown_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_dielectric_breakdown", DIELECTRIC_PATH)
-
-
-def load_illustrative_experiments_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_illustrative_experiments", ILLUSTRATIVE_PATH)
-
-
-def load_schrodinger_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_schrodinger_free_packet", SCHRODINGER_PATH)
-
-
-def load_golden_spiral_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_golden_spiral_geometry", GOLDEN_SPIRAL_PATH)
-
-
-def load_rigid_rotor_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_rigid_rotor_linear_drag", RIGID_ROTOR_PATH)
-
-
-def load_hydrogen_orbital_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_hydrogen_orbital", HYDROGEN_PATH)
-
-
-def load_radiation_shield_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_radiation_shield", RADIATION_PATH)
-
-
-def load_heat_diffusion_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_heat_diffusion_1d", HEAT_PATH)
-
-
-def load_joint_step_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_joint_step", JOINT_PATH)
+    if stem in ("flux_quantum", "radar_echo"):
+        _exam_science_common()
+    elif stem == "cockcroft_walton":
+        _parallel_plate_capacitor()
+    elif stem == "schwarzschild_ray":
+        bind_ssis_submodule("einstein_gr_reference", ssis_vendor_path("einstein_gr_reference"))
+    return load_cli_args().load_vendored(f"ffss_ssis_{stem}", ssis_vendor_path(f"{stem}_reference"))
 
 
 def _exam_science_common():
@@ -210,28 +121,6 @@ def _exam_science_common():
     return exam
 
 
-def load_flux_quantum_reference():
-    bind_ssis_package_imports()
-    _exam_science_common()
-    return load_cli_args().load_vendored("ffss_ssis_flux_quantum", FLUX_PATH)
-
-
-def load_schwarzschild_ray_reference():
-    bind_ssis_submodule("einstein_gr_reference", EINSTEIN_PATH)
-    return load_cli_args().load_vendored("ffss_ssis_schwarzschild_ray", RAY_PATH)
-
-
-def load_mechanism_train_reference():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored("ffss_ssis_mechanism_train", MECHANISM_PATH)
-
-
-def load_radar_echo_reference():
-    bind_ssis_package_imports()
-    _exam_science_common()
-    return load_cli_args().load_vendored("ffss_ssis_radar_echo", RADAR_PATH)
-
-
 def _parallel_plate_capacitor():
     """Supply the capacitor helpers the flat Cockcroft-Walton vendor imports."""
     name = "ssislib.parallel_plate_capacitor_reference"
@@ -246,9 +135,3 @@ def _parallel_plate_capacitor():
             lambda capacitance_f, voltage_v: 0.5 * float(capacitance_f) * float(voltage_v) ** 2
         )
     return module
-
-
-def load_cockcroft_walton_reference():
-    bind_ssis_package_imports()
-    _parallel_plate_capacitor()
-    return load_cli_args().load_vendored("ffss_ssis_cockcroft_walton", COCKCROFT_PATH)

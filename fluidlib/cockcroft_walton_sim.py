@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .ssis_fresnel_afir_bind import load_cockcroft_walton_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def _voltages(stages: int, charges: list[float], p0: float) -> list[float]:
@@ -107,7 +107,7 @@ def _settle(stages: int, charges: list[float], p0: float) -> tuple[list[float], 
 
 
 def simulate_cockcroft_walton(stages: int = 3, cycles: int = 220) -> dict[str, Any]:
-    ladder = load_cockcroft_walton_reference()
+    ladder = load_ssis_reference("cockcroft_walton")
     charges = [0.0] * (2 * stages + 1)
     immediate_positive = _voltages(stages, charges, 1.0)
     charges, settled_positive = _settle(stages, charges, 1.0)

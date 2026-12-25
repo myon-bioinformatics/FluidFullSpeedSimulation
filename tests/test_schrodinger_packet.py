@@ -19,14 +19,14 @@ from fluidlib.schrodinger_packet_sim import (
     density_spatial_record,
     simulate_schrodinger_packet,
 )
-from fluidlib.ssis_fresnel_afir_bind import load_schrodinger_reference
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from scripts.schrodinger_packet import DOC, observations, report
 
 
 class SchrodingerPacketSimTests(unittest.TestCase):
     def test_ssis_vendor_forward(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        ref = load_schrodinger_reference()
+        ref = load_ssis_reference("schrodinger_free_packet")
         self.assertEqual(
             Path(ref.__file__).resolve(),
             root / "vendor/ssis_schrodinger_free_packet_reference.py",

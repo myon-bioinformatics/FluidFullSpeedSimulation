@@ -8,25 +8,19 @@ Stationary-action math propositions belong in Aoi.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
     validate_nonnegative_int,
     validate_positive_int,
 )
-from fluidlib.ssis_fresnel_afir_bind import bind_ssis_package_imports
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def _ssis():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_lagrangian_disk_bowl",
-        Path(__file__).resolve().parents[1] / "vendor/ssis_lagrangian_disk_bowl_reference.py",
-    )
+    return load_ssis_reference("lagrangian_disk_bowl")
 
 
 def simulate_lagrangian_disk_bowl(

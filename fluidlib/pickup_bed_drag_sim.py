@@ -7,20 +7,14 @@ tailgate-down geometries and accepts relative ΔCd against the SSIS closed-form
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from fluidlib.simulation_inputs import validate_finite, validate_positive_int
-from fluidlib.ssis_fresnel_afir_bind import bind_ssis_package_imports
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def _ssis():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_pickup_bed_drag",
-        Path(__file__).resolve().parents[1] / "vendor/ssis_pickup_bed_drag_reference.py",
-    )
+    return load_ssis_reference("pickup_bed_drag")
 
 
 def _wake_deficit_profile(

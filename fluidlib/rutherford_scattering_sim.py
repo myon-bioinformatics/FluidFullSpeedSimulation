@@ -8,17 +8,15 @@ forward dominance of N ∝ 1/sin⁴(θ/2) against the SSIS reference (no animati
 from __future__ import annotations
 
 import math
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
     validate_nonnegative_int,
     validate_positive_int,
 )
-from fluidlib.ssis_fresnel_afir_bind import bind_ssis_package_imports
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def simulate_rutherford_scattering(
@@ -131,11 +129,7 @@ def simulate_rutherford_scattering(
 
 
 def _ssis():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_rutherford_scattering",
-        Path(__file__).resolve().parents[1] / "vendor/ssis_rutherford_scattering_reference.py",
-    )
+    return load_ssis_reference("rutherford_scattering")
 
 
 def simulate_rutherford_scatter(

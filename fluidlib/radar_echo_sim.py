@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from .ssis_fresnel_afir_bind import load_radar_echo_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def simulate_radar_echo() -> dict[str, Any]:
-    radar = load_radar_echo_reference()
+    radar = load_ssis_reference("radar_echo")
     facts = radar.radar_echo_facts()
     recovered = []
     errors = []

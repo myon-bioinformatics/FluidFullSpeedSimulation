@@ -20,7 +20,7 @@ from .simulation_inputs import (
     validate_finite,
     validate_positive_int,
 )
-from .ssis_fresnel_afir_bind import RIGID_ROTOR_PATH, load_rigid_rotor_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
 DEFAULT_INERTIA = 1.0
 DEFAULT_OMEGA0 = 10.0
@@ -33,7 +33,7 @@ DEFAULT_ENERGY_REL_TOL = 1e-8
 
 
 def _ssis():
-    return load_rigid_rotor_reference()
+    return load_ssis_reference("rigid_rotor_linear_drag")
 
 
 def _rk4_omega(omega: float, dt: float, drag_b: float, inertia: float) -> float:
@@ -157,7 +157,7 @@ def simulate_rotational_drag(
         "ode": facts["ode"],
         "energy_closed_form": facts["energy_closed_form"],
         "animation_played": False,
-        "vendor_path": str(RIGID_ROTOR_PATH),
+        "vendor_path": str(ssis_vendor_path("rigid_rotor_linear_drag_reference")),
         "zero_drag_tol": DEFAULT_ZERO_DRAG_TOL,
         "energy_rel_tol": DEFAULT_ENERGY_REL_TOL,
     }

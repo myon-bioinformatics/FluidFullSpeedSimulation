@@ -10,11 +10,11 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .ssis_fresnel_afir_bind import load_hydrogen_orbital_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def _hydrogen():
-    return load_hydrogen_orbital_reference()
+    return load_ssis_reference("hydrogen_orbital")
 
 
 def _radial_nodes(hydrogen, n: int, l: int) -> int:

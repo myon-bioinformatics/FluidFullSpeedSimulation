@@ -4,13 +4,13 @@ import unittest
 from pathlib import Path
 
 from fluidlib.dielectric_breakdown_sim import simulate_dielectric_breakdown, solve_potential
-from fluidlib.ssis_fresnel_afir_bind import load_dielectric_breakdown_reference
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 
 
 class DielectricBreakdownSimTests(unittest.TestCase):
     def test_ssis_vendor_forward(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        ref = load_dielectric_breakdown_reference()
+        ref = load_ssis_reference("dielectric_breakdown")
         self.assertEqual(
             Path(ref.__file__).resolve(),
             root / "vendor/ssis_dielectric_breakdown_reference.py",

@@ -19,14 +19,14 @@ from fluidlib.fresnel_diffraction_sim import (
     intensity_spatial_record,
     simulate_fresnel_diffraction,
 )
-from fluidlib.ssis_fresnel_afir_bind import load_fresnel_reference
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from scripts.fresnel_diffraction import DOC, observations, report
 
 
 class FresnelDiffractionSimTests(unittest.TestCase):
     def test_ssis_vendor_forward(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        ref = load_fresnel_reference()
+        ref = load_ssis_reference("fresnel_diffraction")
         self.assertEqual(
             Path(ref.__file__).resolve(),
             root / "vendor/ssis_fresnel_diffraction_reference.py",

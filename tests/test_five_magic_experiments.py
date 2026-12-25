@@ -21,17 +21,14 @@ from fluidlib.five_magic_experiments_sim import (
     chain_spatial_record,
     observe_five_magic_experiments,
 )
-from fluidlib.ssis_fresnel_afir_bind import (
-    load_falling_chain_reference,
-    load_illustrative_experiments_reference,
-)
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from scripts.five_magic_experiments import DOC, observations, report
 
 
 class FiveMagicExperimentsSimTests(unittest.TestCase):
     def test_ssis_vendor_forward(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        ref = load_falling_chain_reference()
+        ref = load_ssis_reference("falling_chain")
         self.assertEqual(
             Path(ref.__file__).resolve(),
             root / "vendor/ssis_falling_chain_reference.py",
@@ -41,7 +38,7 @@ class FiveMagicExperimentsSimTests(unittest.TestCase):
         self.assertAlmostEqual(rest["scale_mass_kg"], 1.0, places=12)
         peak = ref.falling_chain_scale(rest["fall_duration_s"], mass_kg=1.0, length_m=1.0)
         self.assertAlmostEqual(peak["scale_mass_kg"], 3.0, places=12)
-        facts = load_illustrative_experiments_reference().video_five_experiments_display_facts()
+        facts = load_ssis_reference("illustrative_experiments").video_five_experiments_display_facts()
         self.assertFalse(facts["animation_is_measurement"])
         self.assertFalse(facts["waves_that_return"]["wave_speed_printed"])
 

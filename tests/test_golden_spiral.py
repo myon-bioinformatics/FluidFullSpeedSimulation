@@ -21,14 +21,14 @@ from fluidlib.golden_spiral_sim import (
     sample_golden_spiral,
     spiral_spatial_record,
 )
-from fluidlib.ssis_fresnel_afir_bind import load_golden_spiral_reference
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from scripts.golden_spiral import DOC, observations, report
 
 
 class GoldenSpiralSimTests(unittest.TestCase):
     def test_ssis_vendor_forward(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        ref = load_golden_spiral_reference()
+        ref = load_ssis_reference("golden_spiral_geometry")
         self.assertEqual(
             Path(ref.__file__).resolve(),
             root / "vendor/ssis_golden_spiral_geometry_reference.py",

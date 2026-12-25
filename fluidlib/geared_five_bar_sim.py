@@ -7,20 +7,14 @@ that in-step motion stays near the midline while half-turn widens |x|.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 from typing import Any
 
-from fluidlib import load_cli_args
 from fluidlib.simulation_inputs import validate_positive_int
-from fluidlib.ssis_fresnel_afir_bind import bind_ssis_package_imports
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def _ssis():
-    bind_ssis_package_imports()
-    return load_cli_args().load_vendored(
-        "ffss_ssis_geared_five_bar",
-        Path(__file__).resolve().parents[1] / "vendor/ssis_geared_five_bar_reference.py",
-    )
+    return load_ssis_reference("geared_five_bar")
 
 
 SLIP_PHASES = (0, 2, 4, 6, 8)
