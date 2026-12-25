@@ -124,6 +124,16 @@ def cases() -> list[dict]:
     somen_nodes, somen_edges = _network(ffss.somen_layout(5e-5))
     bamboo_nodes, bamboo_edges = _network(ffss.bamboo_layout(5e-5))
     drape_nodes, drape_edges = _network(ffss.drape_flume())
+    steam_lng_nodes, steam_lng_edges = _network(ffss.steam_loop_network("lng"))
+    clock_nodes, clock_edges = _network(ffss.water_clock())
+    rain_nodes, rain_edges = _network(ffss.rain_plane(ffss.RAIN["manning"], 20)[0])
+    blocked_nodes, blocked_edges = _network(ffss.csf_network((0.0,)))
+    paired_nodes, paired_edges = _network(ffss.csf_network((1.0, 0.0)))
+    soak_nodes, soak_edges = _network(ffss.angel_cask(
+        ffss.angel_rates(),
+        {"scotland": {"rh": ffss.SCOTLAND["rh"], "f": 1.0}},
+        soak={"capacity": 1.0, "tau_years": ffss.SOAK["tau_years"]},
+    ))
     return [
         {
             "name": "bridge",
@@ -335,6 +345,48 @@ def cases() -> list[dict]:
                 "take/0:30", "take/0:29",
             ),
         },
+        {
+            "name": "ffss-steam-lng",
+            "nodes": steam_lng_nodes,
+            "edges": steam_lng_edges,
+            "spine": ("exhaust", "gt", "grid"),
+            "path": ("exhaust", "gt", "grid"),
+        },
+        {
+            "name": "ffss-clock",
+            "nodes": clock_nodes,
+            "edges": clock_edges,
+            "spine": ("clock", "sea"),
+            "path": ("clock", "sea"),
+        },
+        {
+            "name": "ffss-rain",
+            "nodes": rain_nodes,
+            "edges": rain_edges,
+            "spine": ("sky", "plane:19", "plane:18"),
+            "path": ("sky", "plane:19"),
+        },
+        {
+            "name": "ffss-csf-blocked",
+            "nodes": blocked_nodes,
+            "edges": blocked_edges,
+            "spine": ("ventricles-1", "blood", "subarachnoid-1"),
+            "path": ("blood", "ventricles-1", "subarachnoid-1"),
+        },
+        {
+            "name": "ffss-cask-soak",
+            "nodes": soak_nodes,
+            "edges": soak_edges,
+            "spine": ("scotland", "air", "scotland:wood"),
+            "path": ("air", "scotland", "scotland:wood"),
+        },
+        {
+            "name": "ffss-csf-paired",
+            "nodes": paired_nodes,
+            "edges": paired_edges,
+            "spine": ("blood", "ventricles-2", "subarachnoid-1", "subarachnoid-2", "ventricles-1"),
+            "path": ("subarachnoid-1", "blood", "ventricles-2", "subarachnoid-2"),
+        },
     ]
 
 
@@ -364,5 +416,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 27 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 33 and all(row["path_ok"] for row in rows),
     }

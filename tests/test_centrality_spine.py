@@ -13,7 +13,7 @@ class CentralitySpineSimTests(unittest.TestCase):
     def test_path_uses_model_edges_and_spine_is_not_an_edge(self) -> None:
         result = simulate_centrality_spine()
         self.assertEqual(result["schema"], "centrality-spine/v1")
-        self.assertEqual(result["graphs"], 27)
+        self.assertEqual(result["graphs"], 33)
         self.assertTrue(result["path_ok"])
         self.assertTrue(result["accepted"])
         self.assertEqual(
@@ -25,6 +25,8 @@ class CentralitySpineSimTests(unittest.TestCase):
                 "ffss-outlets", "ffss-moniac", "ffss-cask", "ffss-still-cuts",
                 "ffss-still-bonne", "ffss-shishi", "ffss-cup", "ffss-utube",
                 "ffss-bottle", "ffss-organ", "ffss-somen", "ffss-bamboo", "ffss-drape",
+                "ffss-steam-lng", "ffss-clock", "ffss-rain", "ffss-csf-blocked",
+                "ffss-cask-soak", "ffss-csf-paired",
             ],
         )
         outlets = next(row for row in result["cases"] if row["name"] == "ffss-outlets")
