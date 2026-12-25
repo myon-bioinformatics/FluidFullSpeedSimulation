@@ -28,8 +28,63 @@ def _hub(kind: str) -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
     return nodes, edges
 
 
+def _link_edges(network) -> tuple[tuple[str, str], ...]:
+    edges = []
+    for link in network.links:
+        cuts = link.get("cuts")
+        if cuts:
+            edges.extend((link["src"], cut["to"]) for cut in cuts)
+        else:
+            edges.append((link["src"], link["dst"]))
+    return tuple(edges)
+
+
 def _network(network) -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
-    return tuple(network.nodes), tuple((link["src"], link["dst"]) for link in network.links)
+    return tuple(network.nodes), _link_edges(network)
+
+
+def _cask() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    rates = ffss.angel_rates()
+    climates = {
+        key: {**climate, "f": 1.0 if key == "scotland" else ffss.fit_temperature(rates, climate["rh"], climate["loss"])}
+        for key, climate in ffss.CLIMATES.items()
+    }
+    return _network(ffss.angel_cask(rates, climates))
+
+
+def _still_cuts() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    ethanol, water = ffss.moles_for_abv(ffss.STILL["wine_abv"], ffss.STILL["wine_volume"])
+    return _network(ffss.still_network(
+        ethanol,
+        water,
+        receivers=("brouillis", "tails1"),
+        cuts=[{"to": "brouillis", "abv_below": ffss.STILL["brouillis_cut"]}, {"to": "tails1"}],
+    ))
+
+
+def _still_bonne() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    return _network(ffss.still_network(
+        1.0,
+        1.0,
+        receivers=("heads", "heart", "secondes", "tails"),
+        cuts=[
+            {"to": "heads", "volume": 0.01},
+            {"to": "heart", "abv_below": ffss.STILL["heart_cut"]},
+            {"to": "secondes", "abv_below": ffss.STILL["secondes_cut"]},
+            {"to": "tails"},
+        ],
+    ))
+
+
+def _organ() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    from fluidlib.organ_system_network import default_human_organ_network
+
+    organs = tuple(sorted(default_human_organ_network()))
+    nodes = ("plasma", *organs, "cleared")
+    edges = []
+    for name in organs:
+        edges.extend((("plasma", name), (name, "plasma"), (name, "cleared")))
+    return nodes, tuple(edges)
 
 
 def _outlets() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
@@ -57,6 +112,18 @@ def cases() -> list[dict]:
     pump_nodes, pump_edges = _network(ffss.heat_pump_network())
     csf_nodes, csf_edges = _network(ffss.csf_network())
     outlet_nodes, outlet_edges = _outlets()
+    moniac_nodes, moniac_edges = _network(ffss.moniac_rig())
+    cask_nodes, cask_edges = _cask()
+    cuts_nodes, cuts_edges = _still_cuts()
+    bonne_nodes, bonne_edges = _still_bonne()
+    shishi_nodes, shishi_edges = _network(ffss.shishi_layout(2e-6))
+    cup_nodes, cup_edges = _network(ffss.cup_layout(5e-6))
+    utube_nodes, utube_edges = _network(ffss.utube(0.01, 0.75e-3, 0.5, 0.1, 0.05, 20.0)[0])
+    bottle_nodes, bottle_edges = _network(ffss.bottle_layout(ffss.BOTTLE["h_air"]))
+    organ_nodes, organ_edges = _organ()
+    somen_nodes, somen_edges = _network(ffss.somen_layout(5e-5))
+    bamboo_nodes, bamboo_edges = _network(ffss.bamboo_layout(5e-5))
+    drape_nodes, drape_edges = _network(ffss.drape_flume())
     return [
         {
             "name": "bridge",
@@ -162,6 +229,112 @@ def cases() -> list[dict]:
             "spine": ("pool-5", "pool-4", "pool-3"),
             "path": None,
         },
+        {
+            "name": "ffss-moniac",
+            "nodes": moniac_nodes,
+            "edges": moniac_edges,
+            "spine": ("header", "sump", "side", "store"),
+            "path": ("side", "header", "store"),
+        },
+        {
+            "name": "ffss-cask",
+            "nodes": cask_nodes,
+            "edges": cask_edges,
+            "spine": ("air", "kentucky-ground", "kentucky-top", "scotland", "taiwan"),
+            "path": ("kentucky-ground", "air", "kentucky-top"),
+        },
+        {
+            "name": "ffss-still-cuts",
+            "nodes": cuts_nodes,
+            "edges": cuts_edges,
+            "spine": ("pot", "brouillis", "tails1"),
+            "path": ("brouillis", "pot", "tails1"),
+        },
+        {
+            "name": "ffss-still-bonne",
+            "nodes": bonne_nodes,
+            "edges": bonne_edges,
+            "spine": ("pot", "heads", "heart", "secondes", "tails"),
+            "path": ("heads", "pot", "heart"),
+        },
+        {
+            "name": "ffss-shishi",
+            "nodes": shishi_nodes,
+            "edges": shishi_edges,
+            "spine": ("tube", "basin", "bucket"),
+            "path": ("basin", "tube", "bucket"),
+        },
+        {
+            "name": "ffss-cup",
+            "nodes": cup_nodes,
+            "edges": cup_edges,
+            "spine": ("cup", "bowl", "bucket"),
+            "path": ("bowl", "cup", "bucket"),
+        },
+        {
+            "name": "ffss-utube",
+            "nodes": utube_nodes,
+            "edges": utube_edges,
+            "spine": ("left", "right"),
+            "path": ("left", "right"),
+        },
+        {
+            "name": "ffss-bottle",
+            "nodes": bottle_nodes,
+            "edges": bottle_edges,
+            "spine": ("basin", "bottle"),
+            "path": ("basin", "bottle"),
+        },
+        {
+            "name": "ffss-organ",
+            "nodes": organ_nodes,
+            "edges": organ_edges,
+            "spine": ("cleared", "plasma", "kidney", "liver", "lung", "skin"),
+            "path": ("cleared", "kidney", "plasma"),
+        },
+        {
+            "name": "ffss-somen",
+            "nodes": somen_nodes,
+            "edges": somen_edges,
+            "spine": ("floor", "take/1:0", "take/1:9"),
+            "path": ("take/1:0", "floor", "take/1:9"),
+        },
+        {
+            "name": "ffss-bamboo",
+            "nodes": bamboo_nodes,
+            "edges": bamboo_edges,
+            "spine": ("take/0:9", "take/0:8", "take/0:7"),
+            "path": ("take/0:9", "take/0:8", "take/0:7"),
+        },
+        {
+            "name": "ffss-drape",
+            "nodes": drape_nodes,
+            "edges": drape_edges,
+            "spine": (
+                "basin", "bucket", "take/0:0", "take/0:1", "take/0:10", "take/0:11",
+                "take/0:12", "take/0:13", "take/0:14", "take/0:15", "take/0:16",
+                "take/0:17", "take/0:18", "take/0:19", "take/0:2", "take/0:20",
+                "take/0:21", "take/0:22", "take/0:23", "take/0:24", "take/0:25",
+                "take/0:26", "take/0:27", "take/0:28", "take/0:29", "take/0:3",
+                "take/0:30", "take/0:31", "take/0:32", "take/0:33", "take/0:34",
+                "take/0:35", "take/0:36", "take/0:37", "take/0:38", "take/0:39",
+                "take/0:4", "take/0:5", "take/0:6", "take/0:7", "take/0:8",
+                "take/0:9", "take/1:0", "take/1:1", "take/1:10", "take/1:11",
+                "take/1:12", "take/1:13", "take/1:14", "take/1:15", "take/1:16",
+                "take/1:17", "take/1:18", "take/1:19", "take/1:2", "take/1:3",
+                "take/1:4", "take/1:5", "take/1:6", "take/1:7", "take/1:8",
+                "take/1:9",
+            ),
+            "path": (
+                "basin", "take/1:19", "take/1:18", "take/1:17", "take/1:16",
+                "take/1:15", "take/1:14", "take/1:13", "take/1:12", "take/1:11",
+                "take/1:10", "take/1:9", "take/1:8", "take/1:7", "take/1:6",
+                "take/1:5", "take/1:4", "take/1:3", "take/1:2", "take/1:1",
+                "take/1:0", "take/0:39", "take/0:38", "take/0:37", "take/0:36",
+                "take/0:35", "take/0:34", "take/0:33", "take/0:32", "take/0:31",
+                "take/0:30", "take/0:29",
+            ),
+        },
     ]
 
 
@@ -191,5 +364,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 15 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 27 and all(row["path_ok"] for row in rows),
     }
