@@ -1075,6 +1075,11 @@ def replace_tag(source: str, tag: str, body: str) -> str:
     return f"{before}{start}\n{body}\n{end}{after}"
 
 
+def display_error(value: float) -> str:
+    """Avoid publishing platform-specific roundoff below 1e-12 as significant digits."""
+    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
+
+
 def errors_report(source: str, rows) -> str:
     """📋 The published ``<!-- errors -->`` block as a 検査 | 値 table of ``rows``."""
     return replace_tag(source, "errors", "\n".join(["| 検査 | 値 |\n|:---|---:|", *rows]))

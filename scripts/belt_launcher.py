@@ -17,7 +17,7 @@ from fluidlib.belt_launcher_sim import (
     remaining_spatial_record,
     simulate_belt_launcher,
 )
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/belt-launcher.md"
 RICH = DOC.with_name("belt-launcher-rich.md")
@@ -27,23 +27,19 @@ def observations():
     return simulate_belt_launcher(sample_count=8)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     shot = res["one_shot"]
     return [
         f"| マガジン容量 | {res['magazine']} |",
         f"| 最終 fired | {res['fired_final']} |",
         f"| 最終 remaining | {res['remaining_final']} |",
-        f"| 保存誤差 最大 | {_display_error(float(res['max_conservation_error']))} |",
-        f"| 遅れ T 残差 最大 | {_display_error(res['max_delay_residual_s'])} |",
-        f"| 格子上の遅れ残差 最大 | {_display_error(res['max_tick_delay_residual_s'])} |",
+        f"| 保存誤差 最大 | {display_error(float(res['max_conservation_error']))} |",
+        f"| 遅れ T 残差 最大 | {display_error(res['max_delay_residual_s'])} |",
+        f"| 格子上の遅れ残差 最大 | {display_error(res['max_tick_delay_residual_s'])} |",
         f"| 空倉後の追加発射 | {res['extra_shots_after_empty']} |",
         f"| 無限連射を否定 | {res['infinite_falsified']} |",
         f"| 詰まり時 fired | {res['jam_fired_final']} |",
-        f"| 1 発 Verlet 相対エネルギー誤差 | {_display_error(shot['verlet_max_rel_energy_err'])} |",
+        f"| 1 発 Verlet 相対エネルギー誤差 | {display_error(shot['verlet_max_rel_energy_err'])} |",
         f"| 1 発 |閉形式飛距離 − Verlet| | {shot['range_error_m']:.3e} m |",
     ]
 

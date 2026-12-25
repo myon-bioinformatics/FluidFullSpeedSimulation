@@ -17,7 +17,7 @@ from fluidlib.rigid_body_6dof_guide import (
     sixdof_stages_board,
 )
 from fluidlib.rigid_body_6dof_sim import simulate_rigid_body_6dof
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/rigid-body-6dof.md"
 SPATIAL_JSON = DOC.with_name("rigid-body-6dof-spatial.json")
@@ -27,15 +27,11 @@ def observations():
     return simulate_rigid_body_6dof(sample_count=5)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
-        f"| max |RᵀR−I|, |det R − 1| | {_display_error(res['max_orthonormal_residual'])} |",
-        f"| mode mask 誤差 | {_display_error(res['mode_mask_error'])} |",
-        f"| 離散合成残差 | {_display_error(res['composition']['max_orthonormal_residual'])} |",
+        f"| max |RᵀR−I|, |det R − 1| | {display_error(res['max_orthonormal_residual'])} |",
+        f"| mode mask 誤差 | {display_error(res['mode_mask_error'])} |",
+        f"| 離散合成残差 | {display_error(res['composition']['max_orthonormal_residual'])} |",
         f"| 標本数 | {res['samples']} |",
         f"| DOF | {res['dof']} |",
     ]

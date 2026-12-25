@@ -11,7 +11,7 @@ from fluidlib.bernoulli_bodies_guide import (
     numeric_frames,
 )
 from fluidlib.bernoulli_bodies_sim import simulate_bernoulli_bodies
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/bernoulli-bodies.md"
 
@@ -20,17 +20,13 @@ def observations():
     return simulate_bernoulli_bodies(contour_samples=16, sample_count=8)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
         f"| よどみ点 Cp | {res['stagnation_cp']:.6f} |",
         f"| 赤道 Cp | {res['equator_cp']:.6f} |",
-        f"| Cd（非循環） | {_display_error(abs(res['drag_coefficient']))} |",
-        f"| Cl（非循環） | {_display_error(abs(res['lift_coefficient']))} |",
-        f"| Bernoulli ΔH | {_display_error(abs(res['head_residual_pa']))} |",
+        f"| Cd（非循環） | {display_error(abs(res['drag_coefficient']))} |",
+        f"| Cl（非循環） | {display_error(abs(res['lift_coefficient']))} |",
+        f"| Bernoulli ΔH | {display_error(abs(res['head_residual_pa']))} |",
         f"| バイパス保存 | {res['all_channels_conserved']} |",
     ]
 

@@ -18,7 +18,7 @@ from fluidlib.maxwell_vacuum_wave_sim import (
     simulate_maxwell_vacuum_wave,
     vacuum_light_speed,
 )
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/maxwell-vacuum-wave.md"
 
@@ -27,16 +27,12 @@ def observations():
     return simulate_maxwell_vacuum_wave(sample_count=8, path_samples=64)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
         f"| c = 1/√(μ₀ε₀) | {res['c_mps']:.6e} m/s |",
-        f"| 位相速度の |v−c| 最大 | {_display_error(res['max_phase_speed_error'])} |",
-        f"| |E/B − c|/c 最大 | {_display_error(res['max_e_over_b_error'])} |",
-        f"| |E − cB| 最大（同位相） | {_display_error(res['max_phase_mismatch'])} |",
+        f"| 位相速度の |v−c| 最大 | {display_error(res['max_phase_speed_error'])} |",
+        f"| |E/B − c|/c 最大 | {display_error(res['max_e_over_b_error'])} |",
+        f"| |E − cB| 最大（同位相） | {display_error(res['max_phase_mismatch'])} |",
         f"| 波長数 | {res['wavelength_count']} |",
     ]
 

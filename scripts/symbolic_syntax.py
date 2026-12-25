@@ -17,7 +17,7 @@ from fluidlib.symbolic_syntax_sim import (
     simulate_symbolic_syntax,
     wave_spatial_record,
 )
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/symbolic-syntax.md"
 RICH = DOC.with_name("symbolic-syntax-rich.md")
@@ -27,21 +27,17 @@ def observations():
     return simulate_symbolic_syntax(sample_count=8, path_samples=64)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
         f"| カタログ記号数 | {res['catalog_count']} |",
-        f"| 陽子電荷誤差 |Q_p−1| | {_display_error(res['proton_charge_error'])} |",
-        f"| 中性子電荷誤差 |Q_n| | {_display_error(res['neutron_charge_error'])} |",
-        f"| |λk − 2π| 最大 | {_display_error(res['max_lambda_k_residual'])} |",
-        f"| |L − (T−V)| 最大 | {_display_error(res['max_lagrangian_error'])} |",
-        f"| |H − (T+V)| 最大 | {_display_error(res['max_hamiltonian_error'])} |",
+        f"| 陽子電荷誤差 |Q_p−1| | {display_error(res['proton_charge_error'])} |",
+        f"| 中性子電荷誤差 |Q_n| | {display_error(res['neutron_charge_error'])} |",
+        f"| |λk − 2π| 最大 | {display_error(res['max_lambda_k_residual'])} |",
+        f"| |L − (T−V)| 最大 | {display_error(res['max_lagrangian_error'])} |",
+        f"| |H − (T+V)| 最大 | {display_error(res['max_hamiltonian_error'])} |",
         f"| c = 1/√(μ₀ε₀) | {res['c_mps']:.6e} m/s |",
-        f"| |c − 299792458| | {_display_error(res['c_error'])} |",
-        f"| Higgs VEV 残差 | {_display_error(res['higgs_vev_residual'])} |",
+        f"| |c − 299792458| | {display_error(res['c_error'])} |",
+        f"| Higgs VEV 残差 | {display_error(res['higgs_vev_residual'])} |",
     ]
 
 

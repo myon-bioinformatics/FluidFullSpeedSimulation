@@ -11,7 +11,7 @@ from fluidlib.bernoulli_gripper_guide import (
     pad_spatial_panels,
 )
 from fluidlib.bernoulli_gripper_sim import simulate_bernoulli_gripper
-from fluidlib.timeline import errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/bernoulli-gripper.md"
 
@@ -20,16 +20,12 @@ def observations():
     return simulate_bernoulli_gripper(radius_samples=16, sample_count=8)
 
 
-def _display_error(value: float) -> str:
-    return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"
-
-
 def table_rows(res: dict) -> list[str]:
     return [
         f"| 内縁 v_r | {res['inner_speed_mps']:.6f} |",
         f"| 内縁 Δp | {res['inner_pressure_drop_pa']:.6f} |",
         f"| 吸着力 F | {res['lift_n']:.6f} |",
-        f"| Bernoulli ΔH | {_display_error(abs(res['head_residual_pa']))} |",
+        f"| Bernoulli ΔH | {display_error(abs(res['head_residual_pa']))} |",
         f"| 放射流路の保存 | {res['channel_conserved']} |",
     ]
 

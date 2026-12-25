@@ -16,7 +16,6 @@ from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
     validate_nonnegative_int,
-    validate_positive_int,
 )
 
 
