@@ -10,7 +10,7 @@ from fluidlib.simulation_inputs import (
     validate_positive_int,
 )
 
-R_GAS = 8.314462618
+R_GAS = 8.31446261815324
 
 
 def simulate_van_der_waals_compression(

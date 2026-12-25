@@ -27,6 +27,21 @@ class JointStepSimTests(unittest.TestCase):
         self.assertTrue(res["critical_has_no_overshoot"])
         self.assertFalse(res["animation_played"])
 
+    def test_runs_from_another_working_directory(self) -> None:
+        """🧭 vendor/saka_metrics.py はリポジトリの根から探す（外のフォルダから呼ばれても同じ結果）。"""
+        import subprocess
+        import sys
+        import tempfile
+
+        root = Path(__file__).resolve().parents[1]
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); "
+                "from fluidlib.joint_step_sim import simulate_joint_step; "
+                "print(round(simulate_joint_step()['underdamped']['peak_deg'], 1))")
+        with tempfile.TemporaryDirectory() as elsewhere:
+            done = subprocess.run([sys.executable, "-c", code, str(root)], cwd=elsewhere,
+                                  capture_output=True, text=True, timeout=120)
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, "123.5"), done.stderr[-400:])
+
     def test_still_records_and_document(self) -> None:
         res = observations()
         self.assertEqual(len(LESSON_STEPS), 4)

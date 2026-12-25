@@ -51,7 +51,8 @@ def bind_ssis_package_imports() -> None:
         sys.modules["ssislib"] = pkg
     pkg = sys.modules["ssislib"]
     if not hasattr(pkg, "load_vendored"):
-        pkg.load_vendored = load_cli_args().load_vendored  # type: ignore[attr-defined]
+        # ssislib.load_vendored と同じ約束: 相対パスは実行時のフォルダではなくリポジトリの根から探す
+        pkg.load_vendored = lambda name, relpath: load_cli_args().load_vendored(name, ROOT / relpath)  # type: ignore[attr-defined]
 
     vv_name = "ssislib.vacuum_validation"
     if vv_name not in sys.modules:

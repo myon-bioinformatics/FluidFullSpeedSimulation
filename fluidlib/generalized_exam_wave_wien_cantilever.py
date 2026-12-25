@@ -99,8 +99,8 @@ def _sim_chemiosmotic_ph_gradient_sweep(duration_s: float = 2.5, steps: int = 10
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
     dpsi_mv = validate_finite(params.get("membrane_potential_mv", 150.0), "membrane_potential_mv")
     temp = validate_finite(params.get("temperature_k", 310.15), "temperature_k", positive=True)
-    r_gas = 8.314462618
-    faraday = 96485.33212
+    r_gas = 8.31446261815324
+    faraday = 96485.33212331001
     nernst_mv = (1000.0 * math.log(10.0) * r_gas * temp) / faraday
 
     sample_idx = sample_indices(n_steps, n_samples)

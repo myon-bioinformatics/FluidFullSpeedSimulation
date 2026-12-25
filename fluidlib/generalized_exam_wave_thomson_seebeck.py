@@ -72,7 +72,7 @@ def _sim_chevron_denaturant_sweep(duration_s: float = 6.0, steps: int = 120, sam
     mf = validate_finite(params.get("m_f_j_mol_m", 4000.0), "m_f_j_mol_m", positive=True)
     mu = validate_finite(params.get("m_u_j_mol_m", 2000.0), "m_u_j_mol_m", positive=True)
     temp = validate_finite(params.get("temperature_k", 298.15), "temperature_k", positive=True)
-    rt = 8.314462618 * temp
+    rt = 8.31446261815324 * temp
     dg0 = -rt * math.log(kf0 / ku0)
     m_tot = mf + mu
 
