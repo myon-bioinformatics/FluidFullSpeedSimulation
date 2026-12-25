@@ -18,6 +18,7 @@ from fluidlib.maxwell_vacuum_wave_sim import (
     simulate_maxwell_vacuum_wave,
     vacuum_light_speed,
 )
+from fluidlib.timeline import errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/maxwell-vacuum-wave.md"
 
@@ -41,12 +42,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def rich_markdown(res: dict, *, toon) -> str:
@@ -61,19 +57,10 @@ def rich_markdown(res: dict, *, toon) -> str:
         ("波長対比", wavelength_compare(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "導出は番号付き `card-board` と手送り `guide`、E/B の断面は `spatial`、"
-        "波長の差は `compare` で残す。波の中割りや Maxwell solver の再生ループは書かない。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+        "波長の差は `compare` で残す。波の中割りや Maxwell solver の再生ループは書かない。\n",
+    )) + "\n## 再現手順" + reproduction
 
 
 def template() -> str:

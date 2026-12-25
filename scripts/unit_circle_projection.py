@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
+from fluidlib.timeline import errors_report, still_projection
 from fluidlib.unit_circle_projection_guide import (
     UC_STEPS,
     independent_layout_compare,
@@ -41,12 +42,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def rich_markdown(source: str, res: dict, *, toon) -> str:
@@ -59,24 +55,14 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
         ("θ 標本", theta_state_frames(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "円・コサイン・サインは独立の `spatial`。段階は `card-board` と手送り `guide`。"
-        "3D 螺旋は DRAgoWing `spatial`（dims=3）の図形記録のみ。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    parts.append("### 3D タイムライン（DRAgoWing spatial）\n")
-    parts.append(
+        "3D 螺旋は DRAgoWing `spatial`（dims=3）の図形記録のみ。\n",
+    ), tail=(
+        "### 3D タイムライン（DRAgoWing spatial）\n",
         "図形記録は `docs/unit-circle-projection-spatial.json`（`dragowing-figure` の `{kind, args}`）。"
-        "描画は DRAgoWing の `spatial_figure(dims=3)` と Plotly ホストが担う。\n"
-    )
-    return "\n".join(parts).rstrip() + "\n"
+        "描画は DRAgoWing の `spatial_figure(dims=3)` と Plotly ホストが担う。\n",
+    ))
 
 
 def template() -> str:

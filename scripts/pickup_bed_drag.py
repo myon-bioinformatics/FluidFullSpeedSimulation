@@ -11,6 +11,7 @@ from fluidlib.pickup_bed_drag_guide import (
     bed_stages_board,
 )
 from fluidlib.pickup_bed_drag_sim import simulate_pickup_bed_drag
+from fluidlib.timeline import still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/pickup-bed-drag.md"
 
@@ -28,19 +29,8 @@ def rich_markdown(*, toon) -> str:
         ("比較", bed_compare(result)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
     base, reproduction = template(result).split("## 再現手順", 1)
-    parts = [
-        base.rstrip() + "\n",
-        "## 静止投影（アニメーションなし）\n",
-    ]
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+    return still_projection(base.rstrip() + "\n", blocks, toon=toon) + "\n## 再現手順" + reproduction
 
 
 def template(result=None) -> str:

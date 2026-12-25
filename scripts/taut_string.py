@@ -16,6 +16,7 @@ from fluidlib.taut_string_sim import (
     before_spatial_record,
     simulate_taut_string,
 )
+from fluidlib.timeline import errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/taut-string.md"
 
@@ -44,12 +45,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def rich_markdown(res: dict, *, toon) -> str:
@@ -64,19 +60,10 @@ def rich_markdown(res: dict, *, toon) -> str:
         ("弾性と共通速度", restitution_compare(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "段階は番号付き `card-board` と手送り `guide`、張る直前と直後の高さと速さは `spatial`、"
-        "弾性 e=1 と共通速度は `compare`、観測は `state_frames` で残す。GIF 系列や再生ループは書かない。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+        "弾性 e=1 と共通速度は `compare`、観測は `state_frames` で残す。GIF 系列や再生ループは書かない。\n",
+    )) + "\n## 再現手順" + reproduction
 
 
 def template() -> str:

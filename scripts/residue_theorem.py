@@ -13,7 +13,9 @@ from fluidlib.residue_theorem_sim import (
 from fluidlib.timeline import (
     card_board_records,
     compare_records,
+    errors_report,
     state_frames_records,
+    still_projection,
 )
 
 DOC = Path(__file__).resolve().parents[1] / "docs/residue-theorem.md"
@@ -165,16 +167,11 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
     poles = ", ".join(
         f"a{i + 1}=({p[0]:+.2f}{p[1]:+.2f}i), Res={r:g}"
         for i, (p, r) in enumerate(zip(res["poles"], res["residues"], strict=True))
     )
-    text = before + start + "\n" + body + "\n" + end + after
+    text = errors_report(source, table_rows(res))
     marker = "<!-- poles -->"
     if marker in text:
         p0, p1 = text.split(marker, 1)
@@ -195,20 +192,11 @@ def rich_markdown(res: dict, *, toon) -> str:
         ("対比", theorem_compare(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "閉路と極は `spatial`、導出の段階は番号付き `card-board`、"
         "円周積分の値は手送り `guide` コマ、正則／特異の差は `compare` で残す。"
-        "進捗バーや中割りは書かない。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+        "進捗バーや中割りは書かない。\n",
+    )) + "\n## 再現手順" + reproduction
 
 
 def template() -> str:

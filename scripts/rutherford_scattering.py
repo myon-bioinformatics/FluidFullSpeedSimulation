@@ -11,6 +11,7 @@ from fluidlib.rutherford_scattering_guide import (
     stages_board,
 )
 from fluidlib.rutherford_scattering_sim import simulate_rutherford_scatter
+from fluidlib.timeline import still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/rutherford-scattering.md"
 RICH = DOC.with_name("rutherford-scattering-rich.md")
@@ -29,18 +30,7 @@ def rich_markdown(*, toon) -> str:
         ("比較", compare(result)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [
-        DOC.read_text(encoding="utf-8").split("## 再現手順", 1)[0].rstrip() + "\n",
-        "## 静止投影（アニメーションなし）\n",
-    ]
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+    return still_projection(DOC.read_text(encoding="utf-8").split("## 再現手順", 1)[0].rstrip() + "\n", blocks, toon=toon)
 
 
 def template() -> str:

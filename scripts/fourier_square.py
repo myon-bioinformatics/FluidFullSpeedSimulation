@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fluidlib.fourier_square_guide import LESSON_STEPS, fourier_lesson_records, fourier_state_frames
 from fluidlib.fourier_square_sim import simulate_fourier_square
+from fluidlib.timeline import errors_report
 
 DOC = Path(__file__).resolve().parents[1] / "docs/fourier-square.md"
 
@@ -29,12 +30,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def document(res: dict) -> str:

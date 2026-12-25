@@ -5,8 +5,8 @@ from pathlib import Path
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.link_chain import simulate_link_chain, snake_wave_path
 from fluidlib.timeline import (
-    bento_records, case_card_board_records, case_compare_records,
-    state_transition_area_records, timeline_chart, transition_area_records,
+    bento_records, case_card_board_records, case_compare_records, replace_tag,
+    state_transition_area_records, timeline_chart, toon_fence, transition_area_records,
 )
 
 DOC = Path(__file__).resolve().parents[1] / "docs/timeline-guides.md"
@@ -73,21 +73,10 @@ def sections(chain, cases):
     }, chart
 
 
-def _replace_tag(source, tag, body):
-    start, end = f"<!-- {tag} -->", f"<!-- /{tag} -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    return f"{before}{start}\n{body}\n{end}{after}"
-
-
-def _toon_fence(toon, record):
-    return f"```toon\n{toon.dumps(record)}\n```"
-
-
 def _area_body(toon, lead, records):
     """One shared display area: timeline/GIF lead, then corresponding still records."""
     parts = [lead] if lead else []
-    parts.extend(_toon_fence(toon, record) for record in records)
+    parts.extend(toon_fence(toon, record) for record in records)
     return "\n\n".join(parts)
 
 
@@ -104,9 +93,9 @@ def report(source, blocks, *, toon=None, area_leads=None):
         if toon is None:
             continue
         if key in ("cell-board", "cell-catalog", "cell-compare"):
-            source = _replace_tag(source, key, _toon_fence(toon, records[0]))
+            source = replace_tag(source, key, toon_fence(toon, records[0]))
             continue
-        source = _replace_tag(
+        source = replace_tag(
             source, f"{key}-area",
             _area_body(toon, area_leads.get(key), records))
     return source
@@ -135,7 +124,7 @@ def rich_markdown(source, chain, blocks, chart, *, toon):
         "cell": (blocks["cell"][0], [{"multi-series": marked}, cell_records[1]]),
     }
     leads = {
-        "chain": _toon_fence(toon, {"spatial": chain_view}),
+        "chain": toon_fence(toon, {"spatial": chain_view}),
         # cell already pairs multi-series + GIF-timed frames in transition_area_records
         "cell": None,
     }

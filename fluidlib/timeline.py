@@ -1065,3 +1065,32 @@ def guide_views(cases: dict, *, picks=None, tabs: bool = False, guide: bool | No
     rows = [(grid[i], *(s["y"][i] for s in series)) for i in picks]
     return {"chart": {**chart, "series": points}, "total": n, "frames": frames, "rows": rows}
 
+
+
+def replace_tag(source: str, tag: str, body: str) -> str:
+    """Replace the text between ``<!-- tag -->`` and ``<!-- /tag -->`` (each exactly once) with ``body``."""
+    start, end = f"<!-- {tag} -->", f"<!-- /{tag} -->"
+    before, rest = source.split(start)
+    _, after = rest.split(end)
+    return f"{before}{start}\n{body}\n{end}{after}"
+
+
+def errors_report(source: str, rows) -> str:
+    """📋 The published ``<!-- errors -->`` block as a 検査 | 値 table of ``rows``."""
+    return replace_tag(source, "errors", "\n".join(["| 検査 | 値 |\n|:---|---:|", *rows]))
+
+
+def toon_fence(toon, record) -> str:
+    return f"```toon\n{toon.dumps(record)}\n```"
+
+
+def still_projection(text: str, blocks, *, toon, lead=(), tail=()) -> str:
+    """🖼 ``text`` + the 静止投影 section: ``lead`` lines, one ``### title`` per (title, records) block with its
+    records as ```toon fences, then ``tail`` lines. ``toon`` is the caller's codec (Portfolio's for exports)."""
+    parts = [text, "## 静止投影（アニメーションなし）\n", *lead]
+    for title, records in blocks:
+        parts.append(f"### {title}\n")
+        parts.extend(toon_fence(toon, record) for record in records)
+        parts.append("")
+    parts.extend(tail)
+    return "\n".join(parts).rstrip() + "\n"

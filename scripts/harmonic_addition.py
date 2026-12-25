@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fluidlib.harmonic_addition_guide import LESSON_STEPS, compare, lesson_records, numeric_frames
 from fluidlib.harmonic_addition_sim import simulate_harmonic_addition
+from fluidlib.timeline import errors_report
 
 DOC = Path(__file__).resolve().parents[1] / "docs/harmonic-addition.md"
 
@@ -29,12 +30,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def document(res: dict) -> str:
