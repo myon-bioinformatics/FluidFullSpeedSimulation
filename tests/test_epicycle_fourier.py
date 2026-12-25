@@ -7,7 +7,7 @@ import cmath, math, unittest
 from fluidlib.epicycle_fourier_guide import LESSON_STEPS, compare, lesson_records, numeric_frames
 from fluidlib.epicycle_fourier_sim import (fourier_coefficients, reconstruction_rms,
                                             simulate_epicycle_fourier, star_samples)
-from scripts.epicycle_fourier import DOC, observations, report
+from scripts.epicycle_fourier import DOC, document, observations, report
 
 
 class EpicycleFourierSimTests(unittest.TestCase):
@@ -51,6 +51,11 @@ class EpicycleFourierSimTests(unittest.TestCase):
         self.assertTrue(compare(result))
         source = DOC.read_text(encoding="utf-8")
         self.assertEqual(report(source, result), source)
+        self.assertEqual(document(result), source)
+        self.assertIn("二乗平均平方根誤差（RMS）", source)
+        self.assertIn("二乗平均平方根誤差（RMS）", numeric_frames(result)[0]["frames"]["title"])
+        self.assertIn("二乗平均平方根誤差（RMS）", compare(result)[0]["compare"]["caption"])
+        self.assertIn(f"| 円 32 のRMS誤差 | {result['rms_thirty_two']:.12g} |", source)
         self.assertNotIn("gif-series", source)
 
 
