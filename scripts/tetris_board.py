@@ -14,7 +14,6 @@ from fluidlib.tetris_board_sim import simulate_tetris_board
 from fluidlib.timeline import still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/tetris-board.md"
-RICH = DOC.with_name("tetris-board-rich.md")
 
 
 def observations():
@@ -78,8 +77,6 @@ if __name__ == "__main__":
     if args.rich_markdown:
         import toon_format as toon
 
-        if not DOC.exists():
-            DOC.write_text(template(), encoding="utf-8")
         print(rich_markdown(toon=toon), end="")
         raise SystemExit(0)
     DOC.write_text(template(), encoding="utf-8")
