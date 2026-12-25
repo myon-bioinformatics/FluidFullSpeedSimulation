@@ -56,9 +56,27 @@ def propagation_delay_s(
     return _finite_result(length / speed, "propagation_delay_s")
 
 
+def propagation_rate_per_s(
+    length_m: float,
+    refractive_index: float,
+    *,
+    c_mps: float | None = None,
+) -> float:
+    """Return ``1 / τ = c / (n L)`` [1/s]. A zero-length path has no rate."""
+    delay = propagation_delay_s(length_m, refractive_index, c_mps=c_mps)
+    if delay <= 0.0:
+        raise ValueError("propagation rate requires a positive path length")
+    return _finite_result(1.0 / delay, "propagation_rate_per_s")
+
+
 def model_fiber_delay_s() -> float:
     """Return the labeled model delay for ``n = 1.468`` and ``L = 8000 m``."""
     return propagation_delay_s(MODEL_FIBER_LENGTH_M, MODEL_FIBER_INDEX)
+
+
+def model_fiber_rate_per_s() -> float:
+    """Return ``1 / τ`` for the labeled model fiber hop."""
+    return propagation_rate_per_s(MODEL_FIBER_LENGTH_M, MODEL_FIBER_INDEX)
 
 
 def fiber_propagation_display_facts() -> dict[str, str | bool | float]:

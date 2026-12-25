@@ -8,7 +8,10 @@ printed example 1000 − 220 = 780.
 
 Lengths, rates, thresholds, and the model seal are reproduction values.
 The shorts print no fiber length, no refractive index, and no coil voltage.
-The model seal is not Letter Sealing. This is a still walk, not an animation.
+The model seal is not Letter Sealing. The shorts print no timeline, so the
+horizontal axis is the step count and the progress ``step / last`` is
+dimensionless. A hop with a positive duration is also read as the rate
+``1 / t``. This is a still walk, not an animation.
 """
 
 from __future__ import annotations
@@ -100,15 +103,37 @@ def _advance(order: tuple[str, ...], state: str, proposed: str) -> str:
     return proposed
 
 
+def _rate(delay_s: float) -> float | None:
+    if delay_s <= 0.0:
+        return None
+    return 1.0 / delay_s
+
+
 def _walk(order: tuple[str, ...], delays: dict[str, float]) -> list[dict[str, Any]]:
+    """Advance one declared successor per step. Step is the axis when no clock is printed."""
     state = order[0]
+    last = len(order) - 1
     time_s = 0.0
-    frames = [{"state": state, "time_s": time_s}]
-    for nxt in order[1:]:
+    frames = [{
+        "step": 0,
+        "progress": 0.0,
+        "state": state,
+        "delay_s": 0.0,
+        "rate_per_s": None,
+        "time_s": time_s,
+    }]
+    for step, nxt in enumerate(order[1:], start=1):
         state = _advance(order, state, nxt)
         delay = validate_finite(delays.get(state, 0.0), f"delay:{state}", nonnegative=True)
         time_s += delay
-        frames.append({"state": state, "time_s": time_s})
+        frames.append({
+            "step": step,
+            "progress": step / last,
+            "state": state,
+            "delay_s": delay,
+            "rate_per_s": _rate(delay),
+            "time_s": time_s,
+        })
     return frames
 
 
@@ -170,6 +195,7 @@ def simulate_line_message(
         "states": [frame["state"] for frame in frames],
         "frames": frames,
         "fiber_delay_s": fiber_delay,
+        "fiber_rate_per_s": float(fiber.model_fiber_rate_per_s()),
         "fiber_delay_closed_form_s": float(
             fiber.propagation_delay_s(fiber.MODEL_FIBER_LENGTH_M, fiber.MODEL_FIBER_INDEX)
         ),
@@ -191,7 +217,12 @@ def _card_flux_samples() -> list[dict[str, float]]:
         # Model coupling: closer cards see a stronger field. Not a measured gate field.
         field = MODEL_CARD_B_TESLA * (MODEL_CARD_DISTANCES_M[-1] / distance)
         flux = float(ref.uniform_flux(field, MODEL_CARD_AREA_M2, 0.0))
-        samples.append({"distance_m": distance, "flux_wb": flux, "time_s": index * MODEL_CARD_DT_S})
+        samples.append({
+            "step": index,
+            "distance_m": distance,
+            "flux_wb": flux,
+            "time_s": index * MODEL_CARD_DT_S,
+        })
     return samples
 
 

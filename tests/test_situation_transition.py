@@ -3,6 +3,11 @@
 import unittest
 from pathlib import Path
 
+from fluidlib.situation_transition_guide import (
+    card_state_frames,
+    situation_rate_records,
+    situation_step_records,
+)
 from fluidlib.situation_transition_sim import (
     simulate_ic_card,
     simulate_line_message,
@@ -36,6 +41,14 @@ class SituationTransitionSimTests(unittest.TestCase):
         self.assertEqual(line["shown_text"], "おはよう")
         self.assertFalse(line["relay_sees_plaintext"])
         self.assertAlmostEqual(line["fiber_delay_s"], line["fiber_delay_closed_form_s"], places=15)
+        self.assertAlmostEqual(line["fiber_rate_per_s"] * line["fiber_delay_s"], 1.0, places=12)
+        steps = [frame["step"] for frame in line["frames"]]
+        self.assertEqual(steps, list(range(len(steps))))
+        self.assertEqual(line["frames"][0]["progress"], 0.0)
+        self.assertEqual(line["frames"][-1]["progress"], 1.0)
+        fiber_frame = next(frame for frame in line["frames"] if frame["state"] == "fiber")
+        self.assertAlmostEqual(fiber_frame["rate_per_s"], line["fiber_rate_per_s"], places=12)
+        self.assertIsNone(line["frames"][0]["rate_per_s"])
         self.assertGreater(line["arrival_s"], line["fiber_delay_s"])
         self.assertFalse(line["model_seal_is_letter_sealing"])
 
@@ -49,6 +62,11 @@ class SituationTransitionSimTests(unittest.TestCase):
 
         again = simulate_situations()
         self.assertEqual(again["line"]["fiber_delay_s"], line["fiber_delay_s"])
+        step_records = situation_step_records(again)
+        self.assertEqual(step_records[0]["multi-series"]["axes"]["x"]["label"], "ステップ")
+        rate_records = situation_rate_records(again)
+        self.assertEqual(rate_records[0]["multi-series"]["axes"]["y"]["label"], "1/t")
+        self.assertTrue(card_state_frames(again))
 
     def test_unstable_voltage_and_short_balance_are_rejected(self) -> None:
         with self.assertRaises(ValueError):
