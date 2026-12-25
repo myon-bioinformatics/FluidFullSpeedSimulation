@@ -1002,8 +1002,8 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "8cdbe99149beca0f84e82bc979b286318a94fa4a",
-      "commit": "8cdbe99149beca0f84e82bc979b286318a94fa4a",
+      "ref": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "commit": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
       "source": "ssislib/friction_reference.py",
       "destination": "vendor/ssis_friction_reference.py",
       "blob_sha": "69239b473fa26434845b2919d79eeb50e3b6ca8b",
@@ -1011,8 +1011,8 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "8cdbe99149beca0f84e82bc979b286318a94fa4a",
-      "commit": "8cdbe99149beca0f84e82bc979b286318a94fa4a",
+      "ref": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "commit": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
       "source": "ssislib/LICENSE.ffss-MIT",
       "destination": "vendor/ssis_friction_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
@@ -1020,8 +1020,8 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "8cdbe99149beca0f84e82bc979b286318a94fa4a",
-      "commit": "8cdbe99149beca0f84e82bc979b286318a94fa4a",
+      "ref": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "commit": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
       "source": "ssislib/stave_roof_reference.py",
       "destination": "vendor/ssis_stave_roof_reference.py",
       "blob_sha": "d62c202b52afcf540065cd3d03903cfd9ceb41f3",
@@ -1029,8 +1029,8 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "8cdbe99149beca0f84e82bc979b286318a94fa4a",
-      "commit": "8cdbe99149beca0f84e82bc979b286318a94fa4a",
+      "ref": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "commit": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
       "source": "ssislib/LICENSE.ffss-MIT",
       "destination": "vendor/ssis_stave_roof_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
