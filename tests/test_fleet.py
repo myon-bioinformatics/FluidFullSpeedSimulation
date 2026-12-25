@@ -61,6 +61,15 @@ ACCEPTED = {
     "vendor/ssis_fiber_propagation_reference.py",
     "vendor/ssis_friction_reference.py",
     "vendor/ssis_stave_roof_reference.py",
+    "vendor/ssis_resistivity_reference.py",
+    "vendor/ssis_circuit_law_reference.py",
+    "vendor/ssis_observatory_reference.py",
+    "vendor/ssis_exam_science_common.py",
+    "vendor/ssis_newton_gravitation_reference.py",
+    "vendor/ssis_work_energy_reference.py",
+    "vendor/ssis_orbital_speed_reference.py",
+    "vendor/ssis_rocket_ascent_reference.py",
+    "vendor/ssis_rocket_build_reference.py",
     "vendor/dragowing_gif.py",  # 🎞️ DRAgoWing encode_gif / read_gif for pixelwater GIFs
     "vendor/json_structure.py",  # 📜 Ironmate parse_toon for fluidlib/guide_tables.toon
     "vendor/toon_format/__init__.py",

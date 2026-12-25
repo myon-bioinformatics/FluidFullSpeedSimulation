@@ -207,6 +207,14 @@ def _new_graphs():
         ("ffss-stave-frame", "stave_church_sim", ("stone", "beam", "post"), (("stone", "beam"), ("beam", "post"))),
         ("ffss-stave-wall", "stave_church_sim", ("board", "seam", "scale"), (("board", "seam"), ("scale", "seam"))),
         ("ffss-stave-roof", "stave_church_sim", ("snow", "pitch", "friction"), (("snow", "pitch"), ("pitch", "friction"))),
+        ("ffss-observatory-shaft", "observatory_sim", ("adit", "shaft", "landing"), (("adit", "shaft"), ("shaft", "landing"))),
+        ("ffss-observatory-chute", "observatory_sim", ("debris", "pitch", "friction"), (("debris", "pitch"), ("pitch", "friction"))),
+        ("ffss-observatory-bolt", "observatory_sim", ("loose", "bolt", "rock"), (("loose", "bolt"), ("bolt", "rock"))),
+        ("ffss-observatory-lightning", "observatory_sim", ("rod", "copper", "plate"), (("rod", "copper"), ("copper", "plate"))),
+        ("ffss-observatory-pillar", "observatory_sim", ("span", "pillar"), (("pillar", "span"),)),
+        ("ffss-rocket-build-mass", "rocket_build_sim", ("propellant", "oxygen", "structure"), (("propellant", "structure"), ("oxygen", "structure"))),
+        ("ffss-rocket-build-stage", "rocket_build_sim", ("lower", "upper"), (("lower", "upper"),)),
+        ("ffss-rocket-build-orbit", "rocket_build_sim", ("exhaust", "orbit-speed"), (("exhaust", "orbit-speed"),)),
     )
     return [
         {"name": name, "module": module, "nodes": nodes, "edges": edges, "source": "simulation"}
