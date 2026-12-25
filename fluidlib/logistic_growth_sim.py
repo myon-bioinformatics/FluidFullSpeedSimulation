@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -39,11 +40,7 @@ def simulate_logistic_growth(
         samples.append({"time_s": 0.0, "population": pop, "growth_rate": _dndt(pop)})
 
     for step in range(1, n_steps + 1):
-        k1 = _dndt(pop)
-        k2 = _dndt(pop + 0.5 * dt * k1)
-        k3 = _dndt(pop + 0.5 * dt * k2)
-        k4 = _dndt(pop + dt * k3)
-        pop += (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        (pop,) = rk4_step(lambda _t, y: (_dndt(y[0]),), (step - 1) * dt, (pop,), dt)
 
         if step in sample_idx:
             samples.append(

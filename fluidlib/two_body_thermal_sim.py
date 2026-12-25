@@ -4,6 +4,7 @@ import math
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -60,13 +61,7 @@ def simulate_two_body_thermal(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(t1, t2)
-        k2 = _deriv(t1 + 0.5 * dt * k1[0], t2 + 0.5 * dt * k1[1])
-        k3 = _deriv(t1 + 0.5 * dt * k2[0], t2 + 0.5 * dt * k2[1])
-        k4 = _deriv(t1 + dt * k3[0], t2 + dt * k3[1])
-
-        t1 += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        t2 += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        t1, t2 = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (t1, t2), dt)
 
         u_cur = c1 * t1 + c2 * t2
         max_energy_error = max(max_energy_error, abs(u_cur - u0))

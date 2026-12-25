@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -50,13 +51,7 @@ def simulate_chemostat(
         samples.append({"time_s": 0.0, "substrate": s, "biomass": x})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(s, x)
-        k2 = _deriv(s + 0.5 * dt * k1[0], x + 0.5 * dt * k1[1])
-        k3 = _deriv(s + 0.5 * dt * k2[0], x + 0.5 * dt * k2[1])
-        k4 = _deriv(s + dt * k3[0], x + dt * k3[1])
-
-        s += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        x += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        s, x = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (s, x), dt)
 
         if step in sample_idx:
             samples.append({"time_s": step * dt, "substrate": s, "biomass": x})

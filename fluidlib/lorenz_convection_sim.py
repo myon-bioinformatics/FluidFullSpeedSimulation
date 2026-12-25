@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -46,14 +47,7 @@ def simulate_lorenz_convection(
         samples.append({"time_s": 0.0, "x": x, "y": y, "z": z})
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(x, y, z)
-        k2 = _deriv(x + 0.5 * dt * k1[0], y + 0.5 * dt * k1[1], z + 0.5 * dt * k1[2])
-        k3 = _deriv(x + 0.5 * dt * k2[0], y + 0.5 * dt * k2[1], z + 0.5 * dt * k2[2])
-        k4 = _deriv(x + dt * k3[0], y + dt * k3[1], z + dt * k3[2])
-
-        x += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        y += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        z += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+        x, y, z = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (x, y, z), dt)
         max_z = max(max_z, z)
 
         if step in sample_idx:

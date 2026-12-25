@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -53,14 +54,7 @@ def simulate_van_der_pol(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(x, v)
-        k2 = _deriv(x + 0.5 * dt * k1[0], v + 0.5 * dt * k1[1])
-        k3 = _deriv(x + 0.5 * dt * k2[0], v + 0.5 * dt * k2[1])
-        k4 = _deriv(x + dt * k3[0], v + dt * k3[1])
-
-        x += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        v += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        w_nc += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+        x, v, w_nc = rk4_step(lambda _t, s: _deriv(s[0], s[1]), (step - 1) * dt, (x, v, w_nc), dt)
 
         max_abs_x = max(max_abs_x, abs(x))
         energy = 0.5 * (x * x + v * v)

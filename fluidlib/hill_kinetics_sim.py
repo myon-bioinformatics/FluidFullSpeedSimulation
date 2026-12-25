@@ -2,9 +2,8 @@
 
 from typing import Any
 
-from .observation_axis import numbered_observations
+from .michaelis_menten_sim import substrate_product_walk
 from .simulation_inputs import (
-    sample_indices,
     validate_finite,
     validate_nonnegative_int,
     validate_positive_int,
@@ -31,10 +30,6 @@ def simulate_hill_kinetics(
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
 
     kh_n = kh**n
-    dt = t_end / n_steps
-    s = s_init
-    p = 0.0
-    max_mass_error = 0.0
 
     def _rate(sub: float) -> float:
         if sub <= 0.0:
@@ -42,31 +37,7 @@ def simulate_hill_kinetics(
         s_n = sub**n
         return vmax * (s_n / (kh_n + s_n))
 
-    sample_idx = sample_indices(n_steps, n_samples)
-    samples: list[dict[str, float]] = []
-    if 0 in sample_idx:
-        samples.append({"time_s": 0.0, "substrate": s, "product": p, "rate": _rate(s)})
-
-    for step in range(1, n_steps + 1):
-        r1 = _rate(s)
-        r2 = _rate(s - 0.5 * dt * r1)
-        r3 = _rate(s - 0.5 * dt * r2)
-        r4 = _rate(s - dt * r3)
-
-        ds = -(dt / 6.0) * (r1 + 2.0 * r2 + 2.0 * r3 + r4)
-        s += ds
-        p -= ds
-
-        max_mass_error = max(max_mass_error, abs((s + p) - s_init))
-        if step in sample_idx:
-            samples.append(
-                {
-                    "time_s": step * dt,
-                    "substrate": s,
-                    "product": p,
-                    "rate": _rate(s),
-                }
-            )
+    s, p, max_mass_error, samples = substrate_product_walk(_rate, s_init, t_end, n_steps, n_samples)
 
     return {
         "duration_s": t_end,
@@ -75,5 +46,5 @@ def simulate_hill_kinetics(
         "product": p,
         "rate": _rate(s),
         "max_mass_error": max_mass_error,
-        "samples": numbered_observations(samples),
+        "samples": samples,
     }

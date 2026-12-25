@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -49,11 +50,7 @@ def simulate_lif_neuron(
         samples.append({"time_s": 0.0, "voltage_v": v, "spike_count": 0.0})
 
     for step in range(1, n_steps + 1):
-        k1 = _dvdt(v)
-        k2 = _dvdt(v + 0.5 * dt * k1)
-        k3 = _dvdt(v + 0.5 * dt * k2)
-        k4 = _dvdt(v + dt * k3)
-        v_next = v + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        (v_next,) = rk4_step(lambda _t, y: (_dvdt(y[0]),), (step - 1) * dt, (v,), dt)
 
         if v_next >= v_th:
             frac = (v_th - v) / max(v_next - v, 1e-18)

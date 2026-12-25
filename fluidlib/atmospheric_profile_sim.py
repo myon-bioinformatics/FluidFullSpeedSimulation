@@ -6,6 +6,7 @@ from . import R_GAS
 
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -65,14 +66,7 @@ def simulate_atmospheric_profile(
         )
 
     for step in range(1, n_steps + 1):
-        z = (step - 1) * dz
-        k1 = _deriv(z, p)
-        k2 = _deriv(z + 0.5 * dz, p + 0.5 * dz * k1[0])
-        k3 = _deriv(z + 0.5 * dz, p + 0.5 * dz * k2[0])
-        k4 = _deriv(z + dz, p + dz * k3[0])
-
-        p += (dz / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        col_mass += (dz / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        p, col_mass = rk4_step(lambda z, s: _deriv(z, s[0]), (step - 1) * dz, (p, col_mass), dz)
 
         z_next = step * dz
         max_hydrostatic_error = max(max_hydrostatic_error, abs((p0 - p) - g * col_mass))

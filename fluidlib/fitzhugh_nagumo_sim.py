@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -49,13 +50,7 @@ def simulate_fitzhugh_nagumo(
 
     for step in range(1, n_steps + 1):
         v_prev = v
-        k1 = _deriv(v, w)
-        k2 = _deriv(v + 0.5 * dt * k1[0], w + 0.5 * dt * k1[1])
-        k3 = _deriv(v + 0.5 * dt * k2[0], w + 0.5 * dt * k2[1])
-        k4 = _deriv(v + dt * k3[0], w + dt * k3[1])
-
-        v += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        w += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        v, w = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (v, w), dt)
 
         if v_prev < 0.0 <= v:
             spike_count += 1

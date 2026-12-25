@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -126,6 +127,10 @@ def simulate_organ_network(
             cl_rate += elim
         return d_cp, d_orgs, cl_rate
 
+    def _slopes(_t: float, state: tuple[float, ...]) -> tuple[float, ...]:
+        d_cp, d_orgs, cl_rate = _deriv(state[0], state[1:-1])
+        return d_cp, *d_orgs, cl_rate
+
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
@@ -135,26 +140,7 @@ def simulate_organ_network(
         samples.append(row)
 
     for step in range(1, n_steps + 1):
-        k1_p, k1_o, k1_c = _deriv(a_p, organ_vals)
-        k2_p, k2_o, k2_c = _deriv(
-            a_p + 0.5 * dt * k1_p,
-            [v + 0.5 * dt * dv for v, dv in zip(organ_vals, k1_o)],
-        )
-        k3_p, k3_o, k3_c = _deriv(
-            a_p + 0.5 * dt * k2_p,
-            [v + 0.5 * dt * dv for v, dv in zip(organ_vals, k2_o)],
-        )
-        k4_p, k4_o, k4_c = _deriv(
-            a_p + dt * k3_p,
-            [v + dt * dv for v, dv in zip(organ_vals, k3_o)],
-        )
-
-        a_p += (dt / 6.0) * (k1_p + 2.0 * k2_p + 2.0 * k3_p + k4_p)
-        organ_vals = [
-            v + (dt / 6.0) * (d1 + 2.0 * d2 + 2.0 * d3 + d4)
-            for v, d1, d2, d3, d4 in zip(organ_vals, k1_o, k2_o, k3_o, k4_o)
-        ]
-        cleared_total += (dt / 6.0) * (k1_c + 2.0 * k2_c + 2.0 * k3_c + k4_c)
+        a_p, *organ_vals, cleared_total = rk4_step(_slopes, (step - 1) * dt, (a_p, *organ_vals, cleared_total), dt)
 
         t_now = step * dt
         expected_total = total0 + total_prod_rate * t_now

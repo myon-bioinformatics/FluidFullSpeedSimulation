@@ -11,6 +11,7 @@ import math
 from typing import Any
 
 from fluidlib.observation_axis import numbered_observations
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -117,43 +118,7 @@ def simulate_lagrangian_disk_bowl(
         )
 
     for step in range(1, n_steps + 1):
-        a1 = _acc(x, phi, xd, pd)
-        k1 = (xd, pd, a1[0], a1[1])
-        a2 = _acc(
-            x + 0.5 * dt * k1[0],
-            phi + 0.5 * dt * k1[1],
-            xd + 0.5 * dt * k1[2],
-            pd + 0.5 * dt * k1[3],
-        )
-        k2 = (
-            xd + 0.5 * dt * k1[2],
-            pd + 0.5 * dt * k1[3],
-            a2[0],
-            a2[1],
-        )
-        a3 = _acc(
-            x + 0.5 * dt * k2[0],
-            phi + 0.5 * dt * k2[1],
-            xd + 0.5 * dt * k2[2],
-            pd + 0.5 * dt * k2[3],
-        )
-        k3 = (
-            xd + 0.5 * dt * k2[2],
-            pd + 0.5 * dt * k2[3],
-            a3[0],
-            a3[1],
-        )
-        a4 = _acc(
-            x + dt * k3[0],
-            phi + dt * k3[1],
-            xd + dt * k3[2],
-            pd + dt * k3[3],
-        )
-        k4 = (xd + dt * k3[2], pd + dt * k3[3], a4[0], a4[1])
-        x += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        phi += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        xd += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
-        pd += (dt / 6.0) * (k1[3] + 2.0 * k2[3] + 2.0 * k3[3] + k4[3])
+        x, phi, xd, pd = rk4_step(lambda _t, s: (s[2], s[3], *_acc(*s)), (step - 1) * dt, (x, phi, xd, pd), dt)
         e = _energy(x, phi, xd, pd)
         max_energy_error = max(max_energy_error, abs(e - e0))
         if step in sample_idx:

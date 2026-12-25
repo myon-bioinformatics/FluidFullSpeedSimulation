@@ -3,6 +3,7 @@
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -49,13 +50,7 @@ def simulate_autocatalytic_reaction(
         )
 
     for step in range(1, n_steps + 1):
-        d1 = _deriv(a_conc, b_conc)
-        d2 = _deriv(a_conc + 0.5 * dt * d1[0], b_conc + 0.5 * dt * d1[1])
-        d3 = _deriv(a_conc + 0.5 * dt * d2[0], b_conc + 0.5 * dt * d2[1])
-        d4 = _deriv(a_conc + dt * d3[0], b_conc + dt * d3[1])
-
-        a_conc += (dt / 6.0) * (d1[0] + 2.0 * d2[0] + 2.0 * d3[0] + d4[0])
-        b_conc += (dt / 6.0) * (d1[1] + 2.0 * d2[1] + 2.0 * d3[1] + d4[1])
+        a_conc, b_conc = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (a_conc, b_conc), dt)
 
         max_mass_error = max(max_mass_error, abs((a_conc + b_conc) - total))
         if step in sample_idx:

@@ -4,6 +4,7 @@ import math
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -92,30 +93,7 @@ def simulate_double_pendulum(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(th1, th2, w1, w2)
-        k2 = _deriv(
-            th1 + 0.5 * dt * k1[0],
-            th2 + 0.5 * dt * k1[1],
-            w1 + 0.5 * dt * k1[2],
-            w2 + 0.5 * dt * k1[3],
-        )
-        k3 = _deriv(
-            th1 + 0.5 * dt * k2[0],
-            th2 + 0.5 * dt * k2[1],
-            w1 + 0.5 * dt * k2[2],
-            w2 + 0.5 * dt * k2[3],
-        )
-        k4 = _deriv(
-            th1 + dt * k3[0],
-            th2 + dt * k3[1],
-            w1 + dt * k3[2],
-            w2 + dt * k3[3],
-        )
-
-        th1 += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        th2 += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        w1 += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
-        w2 += (dt / 6.0) * (k1[3] + 2.0 * k2[3] + 2.0 * k3[3] + k4[3])
+        th1, th2, w1, w2 = rk4_step(lambda _t, s: _deriv(*s), (step - 1) * dt, (th1, th2, w1, w2), dt)
 
         energy = _energy(th1, th2, w1, w2)
         max_energy_error = max(max_energy_error, abs(energy - e0))

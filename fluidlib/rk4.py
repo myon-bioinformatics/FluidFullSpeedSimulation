@@ -24,6 +24,13 @@ def _number(value: float, name: str) -> float:
     return converted
 
 
+def _numbers(values: tuple, label: str) -> tuple[float, ...]:
+    """``_number`` for each component; finite floats pass through without the per-value checks."""
+    if all(type(value) is float for value in values) and all(map(math.isfinite, values)):
+        return values
+    return tuple(_number(value, f"{label}[{i}]") for i, value in enumerate(values))
+
+
 def rk4_step(
     rhs: Callable[[float, tuple[float, ...]], Iterable[float]],
     t: float,
@@ -47,7 +54,7 @@ def rk4_step(
         raise ValueError("rhs must be callable")
     if isinstance(state, (str, bytes)) or not isinstance(state, Sequence):
         raise ValueError("RK4 state must be a non-empty sequence")
-    initial = tuple(_number(value, f"RK4 state[{i}]") for i, value in enumerate(state))
+    initial = _numbers(tuple(state), "RK4 state")
     if not initial:
         raise ValueError("RK4 state must be a non-empty sequence")
     if step_size == 0.0:
@@ -56,7 +63,7 @@ def rk4_step(
 
     def evaluate(label: str, at: float, values: tuple[float, ...]) -> tuple[float, ...]:
         at = _number(at, f"{label} time")
-        checked = tuple(_number(value, f"{label} state[{i}]") for i, value in enumerate(values))
+        checked = _numbers(values, f"{label} state")
         derivatives = rhs(at, checked)
         try:
             rates = iter(derivatives)
@@ -65,7 +72,7 @@ def rk4_step(
         limited = tuple(islice(rates, dimension + 1))
         if len(limited) != dimension:
             raise ValueError(f"{label}: rhs must return {dimension} components")
-        return tuple(_number(value, f"{label} derivative[{i}]") for i, value in enumerate(limited))
+        return _numbers(limited, f"{label} derivative")
 
     k1 = evaluate("k1", time, initial)
     k2 = evaluate(
@@ -80,10 +87,7 @@ def rk4_step(
         "k4", time + step_size,
         tuple(initial[i] + step_size * k3[i] for i in range(dimension)),
     )
-    return tuple(
-        _number(
-            initial[i] + (step_size / 6.0) * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]),
-            f"RK4 result[{i}]",
-        )
-        for i in range(dimension)
+    return _numbers(
+        tuple(initial[i] + (step_size / 6.0) * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]) for i in range(dimension)),
+        "RK4 result",
     )

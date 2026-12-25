@@ -5,6 +5,7 @@ from typing import Any
 STEFAN_BOLTZMANN = 5.670374419e-8
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -60,13 +61,7 @@ def simulate_radiative_cooling(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(temp)
-        k2 = _deriv(temp + 0.5 * dt * k1[0])
-        k3 = _deriv(temp + 0.5 * dt * k2[0])
-        k4 = _deriv(temp + dt * k3[0])
-
-        temp += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        q_rad += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        temp, q_rad = rk4_step(lambda _t, s: _deriv(s[0]), (step - 1) * dt, (temp, q_rad), dt)
 
         bal = c_th * temp + q_rad
         max_energy_error = max(max_energy_error, abs(bal - e0))

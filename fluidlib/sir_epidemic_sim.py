@@ -4,6 +4,7 @@ import math
 from typing import Any
 
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -66,14 +67,7 @@ def simulate_sir_epidemic(
         )
 
     for step in range(1, n_steps + 1):
-        d1 = _deriv(s, i)
-        d2 = _deriv(s + 0.5 * dt * d1[0], i + 0.5 * dt * d1[1])
-        d3 = _deriv(s + 0.5 * dt * d2[0], i + 0.5 * dt * d2[1])
-        d4 = _deriv(s + dt * d3[0], i + dt * d3[1])
-
-        s += (dt / 6.0) * (d1[0] + 2.0 * d2[0] + 2.0 * d3[0] + d4[0])
-        i += (dt / 6.0) * (d1[1] + 2.0 * d2[1] + 2.0 * d3[1] + d4[1])
-        r += (dt / 6.0) * (d1[2] + 2.0 * d2[2] + 2.0 * d3[2] + d4[2])
+        s, i, r = rk4_step(lambda _t, s: _deriv(s[0], s[1]), (step - 1) * dt, (s, i, r), dt)
 
         peak_infected = max(peak_infected, i)
         max_pop_error = max(max_pop_error, abs((s + i + r) - n_pop))

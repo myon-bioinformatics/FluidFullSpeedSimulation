@@ -3,6 +3,7 @@
 from typing import Any
 
 from fluidlib.observation_axis import numbered_observations
+from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -74,14 +75,7 @@ def simulate_nephron_urea_recycling(
         )
 
     for step in range(1, n_steps + 1):
-        k1 = _deriv(m_p, m_m)
-        k2 = _deriv(m_p + 0.5 * dt * k1[0], m_m + 0.5 * dt * k1[1])
-        k3 = _deriv(m_p + 0.5 * dt * k2[0], m_m + 0.5 * dt * k2[1])
-        k4 = _deriv(m_p + dt * k3[0], m_m + dt * k3[1])
-
-        m_p += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
-        m_m += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
-        m_ex += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+        m_p, m_m, m_ex = rk4_step(lambda _t, s: _deriv(s[0], s[1]), (step - 1) * dt, (m_p, m_m, m_ex), dt)
 
         t_now = step * dt
         expected_total = m_total0 + prod * t_now
