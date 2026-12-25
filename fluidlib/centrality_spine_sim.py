@@ -97,6 +97,84 @@ def _outlets() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
     return _network(network)
 
 
+DANIELL_NODES = (
+    "zn_metal", "cu_metal", "cu_on_zn", "zn2_anode", "so4_anode",
+    "cu2_anode", "cu2_cathode", "so4_cathode", "zn2_cathode",
+)
+DANIELL_TOP = (
+    "cu2_anode", "cu2_cathode", "cu_metal", "cu_on_zn", "so4_anode",
+    "so4_cathode", "zn2_anode", "zn2_cathode", "zn_metal",
+)
+
+
+def _packet(nodes, edges, name, spine, path):
+    return {"name": name, "nodes": nodes, "edges": edges, "spine": spine, "path": path}
+
+
+def extra_cases() -> list[dict]:
+    dam_nodes, dam_edges = _network(ffss.dam_break()[0])
+    turnover_nodes, turnover_edges = _network(ffss.rna_turnover_network()[0])
+    competition_nodes, competition_edges = _network(ffss.rna_competition_network()[0])
+    coupling = ("drive", "chamber", "turbine", "load")
+    return [
+        _packet(dam_nodes, dam_edges, "ffss-dam", ("bed:15", "bed:14", "bed:16"), ("bed:14", "bed:15", "bed:16")),
+        _packet(
+            turnover_nodes, turnover_edges, "ffss-rna-turnover",
+            ("degraded", "supply", "baseline", "double-half-life", "double-synthesis"),
+            ("degraded", "baseline", "supply"),
+        ),
+        _packet(
+            competition_nodes, competition_edges, "ffss-rna-competition",
+            ("shared-B", "shared-A", "unshared-A", "unshared-B"),
+            None,
+        ),
+        _packet(
+            coupling, (("drive", "chamber"), ("chamber", "turbine"), ("turbine", "load")),
+            "ffss-coupling-filled", ("chamber", "turbine", "drive", "load"),
+            ("drive", "chamber", "turbine", "load"),
+        ),
+        _packet(
+            coupling, (("drive", "load"),),
+            "ffss-coupling-locked", ("chamber", "drive", "load", "turbine"), ("drive", "load"),
+        ),
+        _packet(coupling, (), "ffss-coupling-empty", ("chamber", "drive", "load", "turbine"), None),
+        _packet(
+            DANIELL_NODES, (("cu2_cathode", "cu2_anode"), ("so4_cathode", "so4_anode")),
+            "ffss-daniell-none", DANIELL_TOP, ("cu2_anode", "cu2_cathode"),
+        ),
+        _packet(
+            DANIELL_NODES, (("so4_cathode", "so4_anode"), ("zn2_anode", "zn2_cathode")),
+            "ffss-daniell-porous", DANIELL_TOP, ("so4_anode", "so4_cathode"),
+        ),
+        _packet(DANIELL_NODES, (), "ffss-daniell-wall", DANIELL_TOP, None),
+        _packet(
+            ("free", "K", "L", "M"),
+            (("M", "L"), ("L", "K"), ("free", "K"), ("free", "L"), ("free", "M")),
+            "ffss-atom", ("L", "free", "K", "M"), ("K", "L", "M"),
+        ),
+        _packet(("S", "I", "R"), (("S", "I"), ("I", "R")), "ffss-sir", ("I", "R", "S"), ("R", "I", "S")),
+        _packet(
+            ("vin", "v1", "v2", "gnd"),
+            (("vin", "v1"), ("v1", "v2"), ("v1", "gnd"), ("v2", "gnd")),
+            "ffss-rc2", ("v1", "gnd", "v2", "vin"), ("gnd", "v1", "vin"),
+        ),
+        _packet(
+            ("in", "queue", "out"), (("in", "queue"), ("queue", "out")),
+            "ffss-traffic", ("queue", "in", "out"), ("in", "queue", "out"),
+        ),
+        _packet(
+            ("in", "buffer", "out", "drop"),
+            (("in", "buffer"), ("buffer", "out"), ("buffer", "drop")),
+            "ffss-packet", ("buffer", "drop", "in", "out"), ("drop", "buffer", "in"),
+        ),
+        _packet(("factory", "store"), (("factory", "store"),), "ffss-supply", ("factory", "store"), ("factory", "store")),
+        _packet(
+            ("bank-a", "bank-b"), (("bank-a", "bank-b"), ("bank-b", "bank-a")),
+            "ffss-settlement", ("bank-a", "bank-b"), ("bank-a", "bank-b"),
+        ),
+    ]
+
+
 def cases() -> list[dict]:
     money_nodes, money_edges = _hub("money")
     gold_nodes, gold_edges = _hub("gold")
@@ -387,6 +465,7 @@ def cases() -> list[dict]:
             "spine": ("blood", "ventricles-2", "subarachnoid-1", "subarachnoid-2", "ventricles-1"),
             "path": ("subarachnoid-1", "blood", "ventricles-2", "subarachnoid-2"),
         },
+        *extra_cases(),
     ]
 
 
@@ -416,5 +495,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 33 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 49 and all(row["path_ok"] for row in rows),
     }
