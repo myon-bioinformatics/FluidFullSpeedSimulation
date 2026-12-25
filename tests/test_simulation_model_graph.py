@@ -5,7 +5,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from fluidlib.simulation_model_graph import covered_modules, models
+from fluidlib.centrality_spine_sim import cases
+from fluidlib.simulation_model_graph import CASE_MODULES, covered_modules, models
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +30,42 @@ class SimulationModelGraphTests(unittest.TestCase):
             for left, right in row["edges"]:
                 self.assertIn(left, nodes, row["name"])
                 self.assertIn(right, nodes, row["name"])
+
+    def test_ultracentrifuge_uses_the_state_equation_graph_only(self) -> None:
+        rows = models()
+        names = {row["name"] for row in rows}
+        self.assertNotIn("ffss-ultracentrifuge", names)
+        centrifuge = next(row for row in rows if row["name"] == "ffss-centrifuge")
+        self.assertEqual(centrifuge["module"], "ultracentrifuge_sim")
+        self.assertEqual(centrifuge["nodes"], ("radius",))
+        self.assertEqual(centrifuge["edges"], (("radius", "radius"),))
+        claimed = [module for row in rows for module in ([row["module"]] if row["module"] != "ffss" else [])]
+        self.assertEqual(claimed.count("ultracentrifuge_sim"), 1)
+        self.assertEqual(CASE_MODULES["ultracentrifuge_sim"], ("ffss-centrifuge",))
+        leftover = [row["name"] for row in rows if row["module"] == "ultracentrifuge_sim"]
+        self.assertEqual(leftover, ["ffss-centrifuge"])
+
+    def test_state_equation_model_graphs_keep_directed_ode_edges(self) -> None:
+        catalog = {case["name"]: case for case in cases()}
+        rows = {row["name"]: row for row in models()}
+        charged = rows["ffss-charged-particle"]
+        self.assertEqual(charged["nodes"], catalog["ffss-charged-particle"]["nodes"])
+        self.assertEqual(
+            charged["edges"],
+            (("vx", "x"), ("vy", "y"), ("vy", "vx"), ("vx", "vy"), ("vy", "e_work")),
+        )
+        self.assertNotIn(("vy", "vz"), charged["edges"])
+        disk = rows["ffss-disk-bowl"]
+        self.assertEqual(
+            disk["edges"],
+            (
+                ("xd", "x"), ("pd", "phi"), ("x", "xd"), ("phi", "xd"),
+                ("pd", "xd"), ("x", "pd"), ("phi", "pd"), ("pd", "pd"),
+            ),
+        )
+        self.assertNotIn(("xd", "pd"), disk["edges"])
+        self.assertNotIn("ffss-piston", rows)
+        self.assertEqual(rows["ffss-adiabatic-piston"]["module"], "adiabatic_piston_sim")
 
 
 if __name__ == "__main__":
