@@ -999,6 +999,42 @@
       "destination": "vendor/ssis_fiber_propagation_reference-LICENSE",
       "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
       "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "commit": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "source": "ssislib/friction_reference.py",
+      "destination": "vendor/ssis_friction_reference.py",
+      "blob_sha": "69239b473fa26434845b2919d79eeb50e3b6ca8b",
+      "sha256": "7ed4dc3d9ab7f373b494a55a3838e37a95040e91500693b3bcaa6cf8c65dd050"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "commit": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_friction_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "commit": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "source": "ssislib/stave_roof_reference.py",
+      "destination": "vendor/ssis_stave_roof_reference.py",
+      "blob_sha": "d62c202b52afcf540065cd3d03903cfd9ceb41f3",
+      "sha256": "5a679caad5e5848e042b9f6a0da001e1b0c3f6b95d2de3a77e8c67927f48fccf"
+    },
+    {
+      "repository": "myon-bioinformatics/SciSeqInfSuites",
+      "ref": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "commit": "051eaeecf18a8b43b2cda6076cd3daf680e0d5f5",
+      "source": "ssislib/LICENSE.ffss-MIT",
+      "destination": "vendor/ssis_stave_roof_reference-LICENSE",
+      "blob_sha": "4ec4989b801bf1a3df6184d21f79e6e7ed5931f6",
+      "sha256": "15f66204c4a6a1ce0c94f0ed4319ff9400f872e85fd32c95f21695c2f231af59"
     }
   ]
 }

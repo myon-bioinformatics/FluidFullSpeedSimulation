@@ -113,6 +113,12 @@ def load_ssis_reference(stem: str):
             ssis_vendor_path("maxwell_vacuum_reference"),
             alias="ffss_ssis_maxwell_vacuum",
         )
+    elif stem == "stave_roof":
+        bind_ssis_submodule(
+            "friction_reference",
+            ssis_vendor_path("friction_reference"),
+            alias="ffss_ssis_friction",
+        )
     return load_cli_args().load_vendored(f"ffss_ssis_{stem}", ssis_vendor_path(f"{stem}_reference"))
 
 
