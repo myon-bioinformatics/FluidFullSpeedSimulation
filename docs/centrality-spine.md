@@ -10,7 +10,7 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| グラフ | 140 |
+| グラフ | 177 |
 | 経路が辺だけか | true |
 | 受け入れ | true |
 | アニメーションしたか | false |
@@ -154,6 +154,43 @@
 | ffss-chain の経路 | air links scale |
 | ffss-rectifier の経路 | vin diodes vout |
 | ffss-lattice の経路 | 0,-1 0,0 0,1 |
+| ffss-logistic の経路 | なし |
+| ffss-bounce の経路 | height velocity |
+| ffss-pendulum の経路 | omega theta |
+| ffss-van-der-pol の経路 | v x |
+| ffss-driven-oscillator の経路 | t v x |
+| ffss-cart-pendulum の経路 | omega vx x |
+| ffss-charged-particle の経路 | vx vy vz |
+| ffss-coriolis の経路 | x vx vy y |
+| ffss-kepler の経路 | vx x vy |
+| ffss-rocket の経路 | height velocity mass |
+| ffss-projectile の経路 | vx x |
+| ffss-spin の経路 | mx my |
+| ffss-foucault の経路 | x vx vy y |
+| ffss-geostrophic の経路 | u v |
+| ffss-atmosphere の経路 | altitude column |
+| ffss-hall の経路 | なし |
+| ffss-hawk-dove の経路 | dove hawk |
+| ffss-isostatic の経路 | depression uplift |
+| ffss-centrifuge の経路 | なし |
+| ffss-osmosis の経路 | なし |
+| ffss-stokes の経路 | distance velocity |
+| ffss-rotor-drag の経路 | なし |
+| ffss-torsion の経路 | omega theta |
+| ffss-plasma の経路 | v x |
+| ffss-mirror の経路 | vz z |
+| ffss-piston の経路 | v x |
+| ffss-dielectric-slab の経路 | v x |
+| ffss-eddy-brake の経路 | v x |
+| ffss-joint の経路 | angle speed |
+| ffss-photoelectric の経路 | v x |
+| ffss-rolling の経路 | distance speed spin |
+| ffss-rutherford の経路 | vx x vy |
+| ffss-tennis の経路 | w1 w2 |
+| ffss-elastic-wall の経路 | v-big x-big x-small |
+| ffss-afir の経路 | なし |
+| ffss-disk-bowl の経路 | pd xd x |
+| ffss-adiabatic-piston の経路 | v x |
 <!-- /errors -->
 
 ## 計算条件
@@ -169,6 +206,7 @@
 - 調速機、ラック、踏み板、天秤、五節、二重振り子、導体レール、酵素、電離、電池、サイトカイン、尿素、吸着、収穫
 - 相互誘導、連成、二体ばね、RLC、RL、ローレンツ、フィッツヒュー・南雲、ヘモグロビン、ラビ、真空、発熱、放射、惑星、熱暴走、滴定
 - オルダム継手、ホーケン、カルダン、シザーリフト、対立遺伝子、ベルト射出、タイプライタ、LIF、落下鎖、整流、格子歩行
+- 状態方程式はパラメータを固定し、変わる状態変数を節点にする。ロジスティック、落下、振り子、振動、軌道、回転、沈降、関節
 - 読む順は ONTO の媒介中心性で、同点を残した上位
 
 ### 四枚

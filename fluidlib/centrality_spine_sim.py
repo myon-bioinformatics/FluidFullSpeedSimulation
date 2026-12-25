@@ -271,6 +271,7 @@ def extra_cases() -> list[dict]:
         *_offline_cases(),
         *_remaining_cases(),
         *_more_sim_cases(),
+        *_state_cases(),
     ]
 
 
@@ -544,6 +545,53 @@ def _more_sim_cases() -> list[dict]:
         rows.append(_packet(nodes, edges, name, spine, path))
     return rows
 
+
+
+def _state_cases() -> list[dict]:
+    rows = []
+    recorded = (
+        ('ffss-logistic', (('population',), (('population', 'population'),)), ('population',), None),
+        ('ffss-bounce', (('height', 'velocity'), (('height', 'velocity'), ('velocity', 'height'))), ('height', 'velocity'), ('height', 'velocity')),
+        ('ffss-pendulum', (('theta', 'omega'), (('theta', 'omega'), ('omega', 'theta'))), ('omega', 'theta'), ('omega', 'theta')),
+        ('ffss-van-der-pol', (('x', 'v'), (('v', 'x'), ('x', 'v'), ('v', 'v'))), ('v', 'x'), ('v', 'x')),
+        ('ffss-driven-oscillator', (('t', 'x', 'v'), (('v', 'x'), ('x', 'v'), ('v', 'v'), ('t', 'v'))), ('v', 't', 'x'), ('t', 'v', 'x')),
+        ('ffss-cart-pendulum', (('x', 'vx', 'theta', 'omega'), (('vx', 'x'), ('theta', 'vx'), ('omega', 'vx'), ('omega', 'theta'), ('theta', 'omega'), ('omega', 'omega'))), ('vx', 'omega', 'theta', 'x'), ('omega', 'vx', 'x')),
+        ('ffss-charged-particle', (('x', 'y', 'z', 'vx', 'vy', 'vz'), (('vx', 'x'), ('vy', 'y'), ('vz', 'z'), ('vy', 'vx'), ('vx', 'vy'), ('vy', 'vz'))), ('vy', 'vx', 'vz'), ('vx', 'vy', 'vz')),
+        ('ffss-coriolis', (('x', 'y', 'vx', 'vy'), (('vx', 'x'), ('vy', 'y'), ('vy', 'vx'), ('vx', 'vy'))), ('vx', 'vy', 'x', 'y'), ('x', 'vx', 'vy', 'y')),
+        ('ffss-kepler', (('x', 'y', 'vx', 'vy'), (('vx', 'x'), ('vy', 'y'), ('x', 'vx'), ('y', 'vx'), ('x', 'vy'), ('y', 'vy'))), ('vx', 'vy', 'x', 'y'), ('vx', 'x', 'vy')),
+        ('ffss-rocket', (('t', 'height', 'velocity', 'mass'), (('velocity', 'height'), ('t', 'velocity'), ('mass', 'velocity'), ('t', 'mass'))), ('velocity', 'height', 'mass', 't'), ('height', 'velocity', 'mass')),
+        ('ffss-projectile', (('x', 'y', 'vx', 'vy'), (('vx', 'x'), ('vy', 'y'), ('vx', 'vx'), ('vy', 'vy'))), ('vx', 'vy', 'x', 'y'), ('vx', 'x')),
+        ('ffss-spin', (('mx', 'my', 'mz'), (('mx', 'my'), ('my', 'mx'), ('my', 'mz'), ('mz', 'my'), ('mz', 'mx'), ('mx', 'mz'))), ('mx', 'my', 'mz'), ('mx', 'my')),
+        ('ffss-foucault', (('x', 'y', 'vx', 'vy'), (('vx', 'x'), ('vy', 'y'), ('x', 'vx'), ('vy', 'vx'), ('y', 'vy'), ('vx', 'vy'))), ('vx', 'vy', 'x', 'y'), ('x', 'vx', 'vy', 'y')),
+        ('ffss-geostrophic', (('u', 'v'), (('u', 'v'), ('v', 'u'))), ('u', 'v'), ('u', 'v')),
+        ('ffss-atmosphere', (('altitude', 'pressure', 'column'), (('altitude', 'pressure'), ('pressure', 'pressure'), ('altitude', 'column'), ('pressure', 'column'))), ('altitude', 'column', 'pressure'), ('altitude', 'column')),
+        ('ffss-hall', (('hall',), (('hall', 'hall'),)), ('hall',), None),
+        ('ffss-hawk-dove', (('hawk', 'dove'), (('hawk', 'dove'), ('dove', 'hawk'), ('hawk', 'hawk'))), ('dove', 'hawk'), ('dove', 'hawk')),
+        ('ffss-isostatic', (('depression', 'uplift'), (('depression', 'uplift'), ('uplift', 'depression'), ('depression', 'depression'))), ('depression', 'uplift'), ('depression', 'uplift')),
+        ('ffss-centrifuge', (('radius',), (('radius', 'radius'),)), ('radius',), None),
+        ('ffss-osmosis', (('height',), (('height', 'height'),)), ('height',), None),
+        ('ffss-stokes', (('distance', 'velocity'), (('velocity', 'distance'), ('velocity', 'velocity'))), ('distance', 'velocity'), ('distance', 'velocity')),
+        ('ffss-rotor-drag', (('omega',), (('omega', 'omega'),)), ('omega',), None),
+        ('ffss-torsion', (('theta', 'omega'), (('omega', 'theta'), ('theta', 'omega'), ('omega', 'omega'))), ('omega', 'theta'), ('omega', 'theta')),
+        ('ffss-plasma', (('x', 'v'), (('x', 'v'), ('v', 'x'))), ('v', 'x'), ('v', 'x')),
+        ('ffss-mirror', (('z', 'vz'), (('z', 'vz'), ('vz', 'z'))), ('vz', 'z'), ('vz', 'z')),
+        ('ffss-piston', (('x', 'v'), (('x', 'v'), ('v', 'x'))), ('v', 'x'), ('v', 'x')),
+        ('ffss-dielectric-slab', (('x', 'v'), (('x', 'v'), ('v', 'x'))), ('v', 'x'), ('v', 'x')),
+        ('ffss-eddy-brake', (('x', 'v'), (('v', 'x'), ('x', 'v'), ('v', 'v'))), ('v', 'x'), ('v', 'x')),
+        ('ffss-joint', (('angle', 'speed'), (('speed', 'angle'), ('angle', 'speed'), ('speed', 'speed'))), ('angle', 'speed'), ('angle', 'speed')),
+        ('ffss-photoelectric', (('x', 'v'), (('v', 'x'),)), ('v', 'x'), ('v', 'x')),
+        ('ffss-rolling', (('distance', 'speed', 'spin'), (('speed', 'distance'), ('speed', 'spin'))), ('speed', 'distance', 'spin'), ('distance', 'speed', 'spin')),
+        ('ffss-rutherford', (('x', 'y', 'vx', 'vy'), (('vx', 'x'), ('vy', 'y'), ('x', 'vx'), ('y', 'vx'), ('x', 'vy'), ('y', 'vy'))), ('vx', 'vy', 'x', 'y'), ('vx', 'x', 'vy')),
+        ('ffss-tennis', (('w1', 'w2', 'w3'), (('w1', 'w2'), ('w2', 'w1'), ('w2', 'w3'), ('w3', 'w2'), ('w3', 'w1'), ('w1', 'w3'))), ('w1', 'w2', 'w3'), ('w1', 'w2')),
+        ('ffss-elastic-wall', (('x-small', 'x-big', 'v-small', 'v-big'), (('v-small', 'x-small'), ('v-big', 'x-big'), ('x-small', 'x-big'), ('x-big', 'x-small'), ('v-small', 'v-big'), ('v-big', 'v-small'))), ('v-big', 'v-small', 'x-big', 'x-small'), ('v-big', 'x-big', 'x-small')),
+        ('ffss-afir', (('x',), (('x', 'x'),)), ('x',), None),
+        ('ffss-disk-bowl', (('x', 'phi', 'xd', 'pd'), (('xd', 'x'), ('pd', 'phi'), ('x', 'xd'), ('phi', 'xd'), ('pd', 'xd'), ('phi', 'pd'), ('xd', 'pd'))), ('xd', 'pd', 'phi', 'x'), ('pd', 'xd', 'x')),
+        ('ffss-adiabatic-piston', (('x', 'v'), (('x', 'v'), ('v', 'x'))), ('v', 'x'), ('v', 'x')),
+    )
+    for name, graph, spine, path in recorded:
+        nodes, edges = graph
+        rows.append(_packet(nodes, edges, name, spine, path))
+    return rows
 
 def _offline_cases() -> list[dict]:
     coal_nodes, coal_edges = _network(ffss.thermal_network("coal", willans=True))
@@ -911,5 +959,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 140 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 177 and all(row["path_ok"] for row in rows),
     }

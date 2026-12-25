@@ -13,7 +13,7 @@ class CentralitySpineSimTests(unittest.TestCase):
     def test_path_uses_model_edges_and_spine_is_not_an_edge(self) -> None:
         result = simulate_centrality_spine()
         self.assertEqual(result["schema"], "centrality-spine/v1")
-        self.assertEqual(result["graphs"], 140)
+        self.assertEqual(result["graphs"], 177)
         self.assertTrue(result["path_ok"])
         self.assertTrue(result["accepted"])
         self.assertEqual(
@@ -53,11 +53,20 @@ class CentralitySpineSimTests(unittest.TestCase):
                 "ffss-oldham", "ffss-hoeken", "ffss-cardan", "ffss-scissor",
                 "ffss-allele", "ffss-belt", "ffss-typewriter", "ffss-lif",
                 "ffss-chain", "ffss-rectifier", "ffss-lattice",
+                "ffss-logistic", "ffss-bounce", "ffss-pendulum", "ffss-van-der-pol",
+                "ffss-driven-oscillator", "ffss-cart-pendulum", "ffss-charged-particle",
+                "ffss-coriolis", "ffss-kepler", "ffss-rocket", "ffss-projectile", "ffss-spin",
+                "ffss-foucault", "ffss-geostrophic", "ffss-atmosphere", "ffss-hall",
+                "ffss-hawk-dove", "ffss-isostatic", "ffss-centrifuge", "ffss-osmosis",
+                "ffss-stokes", "ffss-rotor-drag", "ffss-torsion", "ffss-plasma", "ffss-mirror",
+                "ffss-piston", "ffss-dielectric-slab", "ffss-eddy-brake", "ffss-joint",
+                "ffss-photoelectric", "ffss-rolling", "ffss-rutherford", "ffss-tennis",
+                "ffss-elastic-wall", "ffss-afir", "ffss-disk-bowl", "ffss-adiabatic-piston",
             ],
         )
         outlets = next(row for row in result["cases"] if row["name"] == "ffss-outlets")
         self.assertEqual(outlets["path"], [])
-        self.assertEqual(result["cases"][-1]["path"], ["0,-1", "0,0", "0,1"])
+        self.assertEqual(result["cases"][-1]["path"], ["v", "x"])
         empty = next(row for row in result["cases"] if row["name"] == "ffss-coupling-empty")
         self.assertEqual(empty["path"], [])
         self.assertFalse(result["animation_played"])
