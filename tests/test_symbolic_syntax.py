@@ -3,6 +3,8 @@
 import unittest
 from pathlib import Path
 
+from spatial_assertions import portfolio_toon
+
 from fluidlib.symbolic_syntax_guide import (
     LESSON_STEPS,
     SYMBOLIC_SYNTAX_STEPS,
@@ -103,12 +105,7 @@ class SymbolicSyntaxDocsTests(unittest.TestCase):
         self.assertIn("`< 1e-12`", source)
 
     def test_rich_export(self) -> None:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.symbolic_syntax import rich_markdown
 
         text = rich_markdown(DOC.read_text(encoding="utf-8"), observations(), toon=toon)

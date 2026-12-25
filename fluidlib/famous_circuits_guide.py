@@ -2,51 +2,11 @@
 
 from __future__ import annotations
 
+from . import guide_tables
 from .famous_circuits_sim import simulate_famous_circuit_cases
 from .timeline import card_board_records, lesson_frames_records, state_frames_records
 
-CIRCUIT_CARDS = (
-    {
-        "id": "wheatstone",
-        "title": "Wheatstone bridge",
-        "badge": "平衡",
-        "lines": [
-            "二分岐の分圧差がブリッジ電圧",
-            "R1/R2 = R3/R4 で V_bridge = 0",
-            {"text": "代数は Aoi Kirchhoff", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "rectifier",
-        "title": "Bridge rectifier",
-        "badge": "整流",
-        "lines": [
-            "理想全波 |V| − V_f",
-            "極性を入れても同じ出力側",
-            {"text": "閉形式は SSIS 参照", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "rlc",
-        "title": "RLC / 555 系",
-        "badge": "過渡",
-        "lines": [
-            "既存 RLC 離散受入を再利用",
-            "発振器の物理閉形式は SSIS",
-            {"text": "fluidlib/rlc_circuit_sim.py", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "cmos",
-        "title": "CMOS / flip-flop",
-        "badge": "論理",
-        "lines": [
-            "離散状態の 0/1 を並置",
-            "連続半導体モデルは SSIS",
-            {"text": "アニメなしの state_frames", "tone": "tip"},
-        ],
-    },
-)
+CIRCUIT_CARDS = guide_tables()["cards"]["famous_circuits"]  # 📜 fluidlib/guide_tables.toon
 
 
 def circuits_board(*, columns: int = 2) -> list:

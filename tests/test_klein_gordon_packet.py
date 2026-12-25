@@ -7,6 +7,8 @@ import json
 import unittest
 from pathlib import Path
 
+from spatial_assertions import portfolio_toon
+
 from fluidlib import load_cli_args
 from fluidlib.klein_gordon_packet_guide import (
     KG_STEPS,
@@ -135,12 +137,7 @@ class KleinGordonPacketDocsTests(unittest.TestCase):
         self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
 
     def test_rich_export(self) -> None:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.klein_gordon_packet import rich_markdown
 
         text = rich_markdown(observations(), toon=toon)

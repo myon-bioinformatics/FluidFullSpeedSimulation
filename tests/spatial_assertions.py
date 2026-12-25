@@ -1,6 +1,20 @@
-"""Checks for generated spatial JSON against checked-in physical coordinates."""
+"""Checks for generated spatial JSON and rich exports against checked-in documents."""
 
 import math
+from importlib.machinery import PathFinder
+
+
+def portfolio_toon(test):
+    """The publication checkout's TOON codec (PYTHONPATH=../myon-bioinformatics.github.io/vendor), or skip.
+
+    Ask sys.path itself: reading fluidlib/guide_tables.toon registers Ironmate's pinned
+    copy as sys.modules["toon_format"], so a bare import no longer says the checkout is there.
+    """
+    if PathFinder.find_spec("toon_format") is None:
+        test.skipTest("Portfolio TOON required for export verification")
+    import toon_format
+
+    return toon_format
 
 
 def assert_spatial_record(test, saved, generated):

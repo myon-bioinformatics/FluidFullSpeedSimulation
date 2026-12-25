@@ -2,6 +2,8 @@
 
 import json, unittest
 
+from spatial_assertions import portfolio_toon
+
 from fluidlib.lif_neuron_guide import lif_sample_frames, neuron_lesson_frames
 from fluidlib.lif_neuron_sim import simulate_lif_neuron
 from scripts.lif_neuron import DOC
@@ -51,12 +53,7 @@ class LifNeuronDocsTests(unittest.TestCase):
         self.assertNotIn("-rich.md", text)
 
     def test_rich_export(self) -> None:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.lif_neuron import rich_markdown
 
         text = rich_markdown(toon=toon)

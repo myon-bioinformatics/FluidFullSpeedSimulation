@@ -6,6 +6,7 @@ phase ``state_frames``, and grid/list ``layout_compare``.
 
 from __future__ import annotations
 
+from . import guide_tables
 from .rotation_line_mechanisms_sim import simulate_rotation_line_mechanisms
 from .timeline import (
     card_board_layout_compare_records,
@@ -13,48 +14,7 @@ from .timeline import (
     state_frames_records,
 )
 
-MECHANISM_CARDS = (
-    {
-        "id": "oldham",
-        "title": "十字滑块联轴器",
-        "badge": "Oldham",
-        "lines": [
-            "Oldham coupling (cross-slider)",
-            "平行軸のずれ → 1:1 等速伝達",
-            {"text": "中間盤が十字に滑る", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "scissor",
-        "title": "剪叉伸缩机构",
-        "badge": "Scissor",
-        "lines": [
-            "Scissor lift / lazy tong",
-            "開角 → 高さ（回転なしの伸縮）",
-            {"text": "高所作業台・昇降", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "hoeken",
-        "title": "霍肯直线机构",
-        "badge": "Hoeken",
-        "lines": [
-            "Hoeken straight-line linkage",
-            "クランク回転 → ほぼ直線の往復",
-            {"text": "歩行機構の足先", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "cardan",
-        "title": "卡丹圆线机构",
-        "badge": "Cardan",
-        "lines": [
-            "Cardan gear (hypocycloid R/2)",
-            "純回転 → 直径上の完全な直線",
-            {"text": "数学命題は Aoi Cardan", "tone": "tip"},
-        ],
-    },
-)
+MECHANISM_CARDS = guide_tables()["cards"]["rotation_line_mechanisms"]  # 📜 fluidlib/guide_tables.toon
 
 
 def mechanisms_board(*, columns: int = 2) -> list:

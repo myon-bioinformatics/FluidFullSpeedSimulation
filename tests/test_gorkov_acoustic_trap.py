@@ -5,6 +5,8 @@ from __future__ import annotations
 import json, unittest
 from pathlib import Path
 
+from spatial_assertions import portfolio_toon
+
 from fluidlib import load_cli_args
 from fluidlib.gorkov_acoustic_trap_guide import (
     trap_compare,
@@ -83,12 +85,7 @@ class GorkovTrapDocsTests(unittest.TestCase):
         self.assertNotIn("-rich.md", text)
 
     def test_rich_export(self) -> None:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.gorkov_acoustic_trap import rich_markdown
 
         self.assertEqual(rich_markdown(toon=toon), DOC.read_text(encoding="utf-8"))

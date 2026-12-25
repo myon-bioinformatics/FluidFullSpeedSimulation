@@ -8,6 +8,7 @@ Theme follows Pages ``theme: auto`` (no flip UI here).
 
 from __future__ import annotations
 
+from fluidlib import guide_tables
 from fluidlib.rigid_body_6dof_sim import (
     MODES,
     panel_spatial_record,
@@ -41,39 +42,7 @@ SIXDOF_STEPS = {
     ),
 }
 
-PANEL_CARDS = (
-    {
-        "id": "translation",
-        "title": "Translation",
-        "badge": "3DOF",
-        "lines": [
-            "surge / sway / heave",
-            "本体軸の両矢印",
-            {"text": "R は単位行列のまま", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "rotation",
-        "title": "Rotation",
-        "badge": "3DOF",
-        "lines": [
-            "roll / pitch / yaw",
-            "本体軸まわりの弧",
-            {"text": "位置は原点固定", "tone": "tip"},
-        ],
-    },
-    {
-        "id": "combined",
-        "title": "Translation + Rotation",
-        "badge": "6DOF",
-        "badge_tone": "success",
-        "lines": [
-            "位置 3 + 姿勢 3",
-            "同期した静止三パネル",
-            {"text": "中割り・再生ループなし", "tone": "tip"},
-        ],
-    },
-)
+PANEL_CARDS = guide_tables()["cards"]["rigid_body_6dof"]  # 📜 fluidlib/guide_tables.toon
 
 
 def sixdof_lesson_records(*, guide: bool = True, tabs: bool = False) -> list:

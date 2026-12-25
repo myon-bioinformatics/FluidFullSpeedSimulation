@@ -2,6 +2,8 @@
 
 import json, unittest
 
+from spatial_assertions import portfolio_toon
+
 from fluidlib.concentration_guide import (
     concentration_lesson_frames,
     concentration_state_frames,
@@ -58,12 +60,7 @@ class ConcentrationDocsTests(unittest.TestCase):
         self.assertNotIn("-rich.md", text)
 
     def test_rich_export(self) -> None:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.concentration_formulas import rich_markdown
 
         text = rich_markdown(toon=toon)

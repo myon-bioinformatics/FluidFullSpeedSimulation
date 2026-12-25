@@ -3,6 +3,8 @@
 import json
 import unittest
 
+from spatial_assertions import portfolio_toon
+
 from fluidlib.jacobian_hessian_guide import (
     LESSON_STEPS,
     jacobian_hessian_lesson_records,
@@ -118,12 +120,7 @@ class JacobianHessianDocsTests(unittest.TestCase):
         self.assertIn("```toon", DOC.read_text(encoding="utf-8"))
 
     def test_rich_export(self) -> None:
-        try:
-            import toon_format as toon
-        except ModuleNotFoundError as error:
-            if error.name != "toon_format":
-                raise
-            self.skipTest("Portfolio TOON required for export verification")
+        toon = portfolio_toon(self)
         from scripts.jacobian_hessian import rich_markdown
 
         text = rich_markdown(observations(), toon=toon)
