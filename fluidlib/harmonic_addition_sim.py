@@ -41,6 +41,8 @@ def simulate_harmonic_addition(*, samples: int = 360, tone_samples: int = 64) ->
     peak = max(total)
     peak_index = total.index(peak)
     peak_angle_deg = 360.0 * peak_index / count
+    weighted_peak = max(weighted)
+    weighted_peak_angle_deg = 360.0 * weighted.index(weighted_peak) / count
     residuals = []
     for index in range(tones):
         phase = 2.0 * math.pi * index / tones
@@ -57,8 +59,9 @@ def simulate_harmonic_addition(*, samples: int = 360, tone_samples: int = 64) ->
         "peak_angle_deg": peak_angle_deg,
         "peak_is_root_two": abs(peak - math.sqrt(2.0)) < 1e-3,
         "peak_below_two": peak < 1.5,
-        "weighted_peak": max(weighted),
-        "weighted_is_five": abs(max(weighted) - 5.0) < 1e-3,
+        "weighted_peak": weighted_peak,
+        "weighted_peak_angle_deg": weighted_peak_angle_deg,
+        "weighted_is_five": abs(weighted_peak - 5.0) < 1e-3,
         "mixed_gap": mixed_gap,
         "mixed_differs": mixed_gap > 0.2,
         "tone_samples": tones,

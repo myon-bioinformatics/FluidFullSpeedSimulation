@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import unittest
 
 from fluidlib.harmonic_addition_guide import LESSON_STEPS, compare, lesson_records, numeric_frames
@@ -21,6 +22,20 @@ class HarmonicAdditionSimTests(unittest.TestCase):
         self.assertTrue(result["cancellation_ok"])
         self.assertFalse(result["animation_played"])
         self.assertEqual(simulate_harmonic_addition(), result)
+
+    def test_weighted_peak_angle_is_its_own_sample(self) -> None:
+        analytic_angle = math.degrees(math.atan2(3.0, 4.0))
+        for count in (36, 37, 360, 720):
+            with self.subTest(samples=count):
+                result = simulate_harmonic_addition(samples=count)
+                angle = result["weighted_peak_angle_deg"]
+                self.assertLessEqual(abs(angle - analytic_angle), 180.0 / count + 1e-12)
+                self.assertAlmostEqual(result["weighted_peak"],
+                                       3 * math.sin(math.radians(angle)) + 4 * math.cos(math.radians(angle)))
+        result = simulate_harmonic_addition()
+        self.assertEqual(result["weighted_peak_angle_deg"], 37.0)
+        frames = numeric_frames(result)[0]["frames"]["frames"]
+        self.assertEqual(frames[1]["checklist"]["sections"][0]["items"][1]["label"], "角  37.0")
 
     def test_rejects_bad_inputs(self) -> None:
         with self.assertRaises(ValueError):
