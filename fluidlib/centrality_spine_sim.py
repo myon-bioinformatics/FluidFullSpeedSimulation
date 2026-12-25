@@ -269,7 +269,178 @@ def extra_cases() -> list[dict]:
             ("ambient", "gap", "supply"),
         ),
         *_offline_cases(),
+        *_remaining_cases(),
     ]
+
+
+def _chain(prefix: str, count: int) -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    nodes = tuple(f"{prefix}{i}" for i in range(count))
+    edges = []
+    for left, right in zip(nodes, nodes[1:]):
+        edges.extend(((left, right), (right, left)))
+    return nodes, tuple(edges)
+
+
+def _named_flow(nodes, links) -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+    names = tuple(node[0] for node in nodes)
+    edges = tuple((names[src], names[dst]) for src, dst, _amount in links)
+    return names, edges
+
+
+def _remaining_cases() -> list[dict]:
+    def fill():
+        net = ffss._sea(ffss.Network(0.5)).tank("tank", 0.01)
+        net.pump("sea", "tank", rate=1e-4)
+        return _network(net)
+
+    def drain():
+        net = ffss._sea(ffss.Network(2.0)).tank("tank", 0.01, head=0.30)
+        net.pipe("tank", "sea", radius=0.75e-3, length=0.50)
+        return _network(net)
+
+    def orifice():
+        net = ffss._sea(ffss.Network(0.1)).tank("tank", 0.01, head=0.30)
+        net.orifice("tank", "sea", area=math.pi * (4e-3 / 2) ** 2, cd=0.61)
+        return _network(net)
+
+    def delay():
+        net = ffss.Network(0.01).tank("A", 0.01, head=0.30).tank("B", 0.01)
+        net.pipe("A", "B", radius=0.75e-3, length=0.50, delay=1.0)
+        return _network(net)
+
+    def weir():
+        net = ffss._sea(ffss.Network(0.01)).tank("tank", 0.05)
+        net.pump("sea", "tank", rate=2e-4)
+        net.weir("tank", "sea", shape="rect", width=0.02)
+        return _network(net)
+
+    def valve():
+        net = ffss._sea(ffss.Network(0.02)).tank("tank", 0.01)
+        net.float_valve("sea", "tank", sensor="tank", setpoint=0.20, gain=2e-3, qmax=5e-3, stages=1, tau=2.0)
+        net.pipe("tank", "sea", radius=1e-3, length=0.5)
+        return _network(net)
+
+    def loop():
+        net = ffss.Network(0.1).tank("A", 0.01, head=0.05).tank("B", 0.01)
+        net.pipe("A", "B", radius=2e-3, length=0.5, delay=5.0)
+        net.pipe("B", "A", radius=2e-3, length=1.0, delay=10.0)
+        return _network(net)
+
+    def hammer():
+        net = ffss.Network(0.01).tank("up", 0.05, head=0.5).tank("down", 0.05)
+        net.pump("up", "down", rate=1e-4, until=1.0)
+        return _network(net)
+
+    string_nodes = ("end-left", *(f"bead:{i}" for i in range(16)), "end-right")
+    string_edges = []
+    for left, right in zip(string_nodes, string_nodes[1:]):
+        string_edges.extend(((left, right), (right, left)))
+    recorded = (
+        ("ffss-fill", fill(), ("sea", "tank"), ("sea", "tank")),
+        ("ffss-drain", drain(), ("sea", "tank"), ("sea", "tank")),
+        ("ffss-orifice", orifice(), ("sea", "tank"), ("sea", "tank")),
+        ("ffss-delay", delay(), ("A", "B"), ("A", "B")),
+        ("ffss-weir", weir(), ("sea", "tank"), ("sea", "tank")),
+        ("ffss-valve", valve(), ("sea", "tank"), ("sea", "tank")),
+        ("ffss-loop", loop(), ("A", "B"), ("A", "B")),
+        ("ffss-hammer", hammer(), ("down", "up"), ("down", "up")),
+        ("ffss-energy-coal", _named_flow(*ffss.energy_links("coal")), ("蒸気", "ボイラ", "発電端"), ("ボイラ", "蒸気", "発電端")),
+        ("ffss-energy-lng", _named_flow(*ffss.energy_links("lng")), ("発電端", "ガスタービン", "蒸気"), ("ガスタービン", "発電端", "蒸気")),
+        (
+            "ffss-blood-links",
+            _named_flow(*ffss.blood_links()),
+            ("静脈", "心臓（左）", "その他", "冠動脈", "消化管・肝臓", "皮膚", "筋肉", "脳", "腎臓"),
+            ("静脈", "脳", "心臓（左）"),
+        ),
+        ("ffss-heat", _chain("heat:", 31), ("heat:15", "heat:14", "heat:16"), ("heat:14", "heat:15", "heat:16")),
+        ("ffss-acoustic", _chain("pipe:", 41), ("pipe:20", "pipe:19", "pipe:21"), ("pipe:19", "pipe:20", "pipe:21")),
+        ("ffss-shallow", _chain("eta:", 81), ("eta:40", "eta:39", "eta:41"), ("eta:39", "eta:40", "eta:41")),
+        (
+            "ffss-poiseuille",
+            _chain("shell:", 80),
+            ("shell:39", "shell:40", "shell:38", "shell:41"),
+            ("shell:38", "shell:39", "shell:40", "shell:41"),
+        ),
+        ("ffss-string", (string_nodes, tuple(string_edges)), ("bead:7", "bead:8", "bead:6", "bead:9"), ("bead:6", "bead:7", "bead:8", "bead:9")),
+        ("ffss-link-chain", _chain("link:", 6), ("link:2", "link:3", "link:1", "link:4"), ("link:1", "link:2", "link:3", "link:4")),
+        ("ffss-cockcroft", _chain("cw:", 7), ("cw:3", "cw:2", "cw:4"), ("cw:2", "cw:3", "cw:4")),
+        ("ffss-lead", _chain("lead:", 6), ("lead:2", "lead:3", "lead:1", "lead:4"), ("lead:1", "lead:2", "lead:3", "lead:4")),
+        ("ffss-neutron", _chain("scatter:", 5), ("scatter:2", "scatter:1", "scatter:3"), ("scatter:1", "scatter:2", "scatter:3")),
+        (
+            "ffss-gait",
+            (
+                ("stance_foot", "stance_knee", "hip", "swing_knee", "swing_foot", "trunk_tip"),
+                (("stance_foot", "stance_knee"), ("stance_knee", "hip"), ("hip", "swing_knee"), ("swing_knee", "swing_foot"), ("hip", "trunk_tip")),
+            ),
+            ("hip", "stance_knee", "swing_knee"),
+            ("stance_knee", "hip", "swing_knee"),
+        ),
+        (
+            "ffss-governor",
+            (("pivot", "left-ball", "right-ball", "sleeve"), (("pivot", "left-ball"), ("pivot", "right-ball"), ("left-ball", "sleeve"), ("right-ball", "sleeve"))),
+            ("left-ball", "pivot", "right-ball", "sleeve"),
+            ("left-ball", "pivot", "right-ball"),
+        ),
+        ("ffss-rack", (("crank", "arm", "sector", "rack"), (("crank", "arm"), ("arm", "sector"), ("sector", "rack"))), ("arm", "sector", "crank", "rack"), ("crank", "arm", "sector", "rack")),
+        ("ffss-treadle", (("treadle", "rod", "crank", "flywheel"), (("treadle", "rod"), ("rod", "crank"), ("crank", "flywheel"))), ("crank", "rod", "flywheel", "treadle"), ("flywheel", "crank", "rod", "treadle")),
+        ("ffss-balance", (("load", "beam", "rider"), (("load", "beam"), ("beam", "rider"))), ("beam", "load", "rider"), ("load", "beam", "rider")),
+        (
+            "ffss-five-bar",
+            (
+                ("left-pivot", "right-pivot", "left-crank", "right-crank", "left-coupler", "right-coupler", "pen"),
+                (
+                    ("left-pivot", "right-pivot"), ("left-pivot", "left-crank"), ("right-pivot", "right-crank"),
+                    ("left-crank", "left-coupler"), ("right-crank", "right-coupler"), ("left-coupler", "pen"), ("right-coupler", "pen"),
+                ),
+            ),
+            ("left-coupler", "left-crank", "left-pivot", "pen", "right-coupler", "right-crank", "right-pivot"),
+            ("left-coupler", "pen", "right-coupler", "right-crank"),
+        ),
+        ("ffss-pendulum2", (("pivot", "bob1", "bob2"), (("pivot", "bob1"), ("bob1", "bob2"))), ("bob1", "bob2", "pivot"), ("bob2", "bob1", "pivot")),
+        (
+            "ffss-rail",
+            (("rod", "rail", "resistor", "capacitor"), (("rod", "rail"), ("rail", "resistor"), ("resistor", "capacitor"), ("capacitor", "rod"))),
+            ("capacitor", "rail", "resistor", "rod"),
+            ("capacitor", "resistor", "rail"),
+        ),
+        ("ffss-mm", (("substrate", "product"), (("substrate", "product"),)), ("product", "substrate"), ("product", "substrate")),
+        ("ffss-hill", (("substrate", "product"), (("substrate", "product"),)), ("product", "substrate"), ("product", "substrate")),
+        ("ffss-substrate-inhibition", (("substrate", "product"), (("substrate", "product"),)), ("product", "substrate"), ("product", "substrate")),
+        ("ffss-competitive", (("substrate", "inhibitor", "product"), (("substrate", "product"), ("inhibitor", "substrate"))), ("substrate", "inhibitor", "product"), ("inhibitor", "substrate", "product")),
+        ("ffss-second-order", (("A", "B", "C"), (("A", "C"), ("B", "C"))), ("C", "A", "B"), ("A", "C", "B")),
+        ("ffss-autocatalytic", (("A", "B"), (("A", "B"), ("B", "A"))), ("A", "B"), ("A", "B")),
+        ("ffss-weak-acid", (("HA", "H+", "A-"), (("HA", "H+"), ("HA", "A-"), ("H+", "HA"), ("A-", "HA"))), ("HA", "A-", "H+"), ("A-", "HA", "H+")),
+        ("ffss-nernst", (("cathode", "anode"), (("cathode", "anode"),)), ("anode", "cathode"), ("anode", "cathode")),
+        ("ffss-cytokine", (("cytokine", "complex", "internalized"), (("cytokine", "complex"), ("complex", "cytokine"), ("complex", "internalized"))), ("complex", "cytokine", "internalized"), ("cytokine", "complex", "internalized")),
+        ("ffss-nephron-urea", (("plasma", "medulla", "excreted"), (("plasma", "medulla"), ("medulla", "plasma"), ("plasma", "excreted"))), ("plasma", "excreted", "medulla"), ("excreted", "plasma", "medulla")),
+        ("ffss-langmuir", (("vacant", "adsorbed"), (("vacant", "adsorbed"), ("adsorbed", "vacant"))), ("adsorbed", "vacant"), ("adsorbed", "vacant")),
+        ("ffss-harvest", (("population", "harvested"), (("population", "harvested"),)), ("harvested", "population"), ("harvested", "population")),
+        ("ffss-mutual", (("loop1", "loop2"), (("loop1", "loop2"), ("loop2", "loop1"))), ("loop1", "loop2"), ("loop1", "loop2")),
+        ("ffss-coupled", (("left", "mass1", "mass2", "right"), (("left", "mass1"), ("mass1", "mass2"), ("mass2", "right"))), ("mass1", "mass2", "left", "right"), ("left", "mass1", "mass2", "right")),
+        ("ffss-spring2", (("mass1", "mass2"), (("mass1", "mass2"),)), ("mass1", "mass2"), ("mass1", "mass2")),
+        (
+            "ffss-rlc",
+            (("emf", "resistor", "inductor", "capacitor"), (("emf", "resistor"), ("resistor", "inductor"), ("inductor", "capacitor"), ("capacitor", "emf"))),
+            ("capacitor", "emf", "inductor", "resistor"),
+            ("capacitor", "inductor", "resistor"),
+        ),
+        ("ffss-rl", (("emf", "resistor", "inductor"), (("emf", "resistor"), ("resistor", "inductor"), ("inductor", "emf"))), ("emf", "inductor", "resistor"), ("emf", "inductor")),
+        ("ffss-lorenz", (("x", "y", "z"), (("x", "y"), ("y", "x"), ("y", "z"), ("z", "y"), ("x", "z"), ("z", "x"))), ("x", "y", "z"), ("x", "y")),
+        ("ffss-fitzhugh", (("v", "w"), (("v", "w"), ("w", "v"))), ("v", "w"), ("v", "w")),
+        ("ffss-hemoglobin", (("arterial", "tissue"), (("arterial", "tissue"),)), ("arterial", "tissue"), ("arterial", "tissue")),
+        ("ffss-rabi", (("u", "v", "w"), (("u", "v"), ("v", "u"), ("v", "w"), ("w", "v"))), ("v", "u", "w"), ("u", "v", "w")),
+        ("ffss-vacuum", (("ambient", "tank"), (("ambient", "tank"),)), ("ambient", "tank"), ("ambient", "tank")),
+        ("ffss-joule", (("filament", "ambient"), (("filament", "ambient"), ("ambient", "filament"))), ("ambient", "filament"), ("ambient", "filament")),
+        ("ffss-radiative", (("body", "environment"), (("body", "environment"),)), ("body", "environment"), ("body", "environment")),
+        ("ffss-planet", (("sun", "surface", "space"), (("sun", "surface"), ("surface", "space"))), ("surface", "space", "sun"), ("space", "surface", "sun")),
+        ("ffss-runaway", (("vessel", "ambient"), (("vessel", "ambient"), ("ambient", "vessel"))), ("ambient", "vessel"), ("ambient", "vessel")),
+        ("ffss-titration", (("acid", "base", "vessel"), (("acid", "vessel"), ("base", "vessel"))), ("vessel", "acid", "base"), ("acid", "vessel", "base")),
+    )
+    rows = []
+    for name, graph, spine, path in recorded:
+        nodes, edges = graph
+        rows.append(_packet(nodes, edges, name, spine, path))
+    return rows
 
 
 def _offline_cases() -> list[dict]:
@@ -638,5 +809,5 @@ def simulate_centrality_spine() -> dict:
         "cases": rows,
         "path_ok": all(row["path_ok"] for row in rows),
         "animation_played": False,
-        "accepted": len(rows) == 74 and all(row["path_ok"] for row in rows),
+        "accepted": len(rows) == 129 and all(row["path_ok"] for row in rows),
     }
