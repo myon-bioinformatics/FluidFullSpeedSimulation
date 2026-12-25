@@ -41,7 +41,10 @@ def medium_light_speed_mps(refractive_index: float, *, c_mps: float | None = Non
     if index < 1.0:
         raise ValueError("refractive_index must be at least 1 for a material medium")
     speed = vacuum_light_speed_mps() if c_mps is None else _finite(c_mps, "c_mps", positive=True)
-    return _finite_result(speed / index, "medium_light_speed_mps")
+    velocity = _finite_result(speed / index, "medium_light_speed_mps")
+    if velocity <= 0.0:
+        raise ValueError("medium light speed must be representable as positive")
+    return velocity
 
 
 def propagation_delay_s(
@@ -53,7 +56,10 @@ def propagation_delay_s(
     """Return ``τ = n L / c`` [s] for a uniform path."""
     length = _finite(length_m, "length_m", nonnegative=True)
     speed = medium_light_speed_mps(refractive_index, c_mps=c_mps)
-    return _finite_result(length / speed, "propagation_delay_s")
+    delay = _finite_result(length / speed, "propagation_delay_s")
+    if length > 0.0 and delay <= 0.0:
+        raise ValueError("positive propagation delay is too small to represent")
+    return delay
 
 
 def propagation_rate_per_s(
