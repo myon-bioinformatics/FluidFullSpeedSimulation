@@ -10,7 +10,7 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| グラフ | 27 |
+| グラフ | 32 |
 | 経路が辺だけか | true |
 | 受け入れ | true |
 | アニメーションしたか | false |
@@ -41,12 +41,18 @@
 | ffss-somen の経路 | take/1:0 floor take/1:9 |
 | ffss-bamboo の経路 | take/0:9 take/0:8 take/0:7 |
 | ffss-drape の経路 | basin take/1:19 take/1:18 take/1:17 take/1:16 take/1:15 take/1:14 take/1:13 take/1:12 take/1:11 take/1:10 take/1:9 take/1:8 take/1:7 take/1:6 take/1:5 take/1:4 take/1:3 take/1:2 take/1:1 take/1:0 take/0:39 take/0:38 take/0:37 take/0:36 take/0:35 take/0:34 take/0:33 take/0:32 take/0:31 take/0:30 take/0:29 |
+| ffss-steam-lng の経路 | exhaust gt grid |
+| ffss-clock の経路 | clock sea |
+| ffss-rain の経路 | sky plane:19 |
+| ffss-csf-blocked の経路 | blood ventricles-1 subarachnoid-1 |
+| ffss-cask-soak の経路 | air scotland scotland:wood |
 <!-- /errors -->
 
 ## 計算条件
 
 - 橋の模型、お金、金、レアメタル、血液循環、蒸留、火力、金属、蒸気、冷媒、部屋、ヒートポンプ、脳脊髄液、出口
 - MONIAC、樽、初留、本留、ししおどし、杯、U 字管、びん、臓器、そうめん、竹、垂らし
+- LNG の水の輪、水時計、雨の流出、吸収の止まった脳脊髄液、木が吸う樽
 - 読む順は ONTO の媒介中心性で、同点を残した上位
 
 ### 四枚
