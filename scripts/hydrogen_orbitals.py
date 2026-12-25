@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fluidlib.hydrogen_orbital_guide import LESSON_STEPS, hydrogen_lesson_records, hydrogen_state_frames
 from fluidlib.hydrogen_orbital_sim import simulate_hydrogen_orbitals
+from fluidlib.timeline import errors_report
 
 DOC = Path(__file__).resolve().parents[1] / "docs/hydrogen-orbitals.md"
 
@@ -28,12 +29,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def document(res: dict) -> str:

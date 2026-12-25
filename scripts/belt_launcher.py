@@ -17,6 +17,7 @@ from fluidlib.belt_launcher_sim import (
     remaining_spatial_record,
     simulate_belt_launcher,
 )
+from fluidlib.timeline import errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/belt-launcher.md"
 RICH = DOC.with_name("belt-launcher-rich.md")
@@ -48,12 +49,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def rich_markdown(source: str, res: dict, *, toon) -> str:
@@ -68,20 +64,11 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
         ("保存と遅れ", conservation_bento(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "段階は番号付き `card-board` と手送り `guide`、残弾とベルト位置は `spatial`、"
         "有限マガジンと無限連射の主張は `compare`、保存は `bento` / `state_frames` で残す。"
-        "GIF 系列や再生ループは書かない。theme: auto は Pages 側。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+        "GIF 系列や再生ループは書かない。theme: auto は Pages 側。\n",
+    ))
 
 
 def template() -> str:

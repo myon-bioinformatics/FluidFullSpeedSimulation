@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fluidlib.radiation_shield_guide import LESSON_STEPS, radiation_lesson_records, radiation_state_frames
 from fluidlib.radiation_shield_sim import simulate_radiation_shield
+from fluidlib.timeline import errors_report
 
 DOC = Path(__file__).resolve().parents[1] / "docs/radiation-shield.md"
 
@@ -27,12 +28,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def document(res: dict) -> str:

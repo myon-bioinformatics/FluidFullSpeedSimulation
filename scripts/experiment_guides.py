@@ -1,9 +1,10 @@
 """Compose rich Markdown from FFSS observation records."""
 import argparse
+from functools import partial
 
 from fluidlib import guide_tables
 from fluidlib.experiment_observations import MEASUREMENTS, observations, series_inputs
-from fluidlib.timeline import guide_views
+from fluidlib.timeline import guide_views, toon_fence
 
 
 # 📜 Editorial titles and reading cues only: fluidlib/guide_tables.toon.
@@ -24,8 +25,7 @@ def exhibit(key, runs, *, toon):
     for values in view["rows"]:
         rows.append("| " + " | ".join(f"{v:.6g}" for v in values) + " |")
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
+    fence = partial(toon_fence, toon)
 
     parts = [
         f"## {key}　{title}", cue,

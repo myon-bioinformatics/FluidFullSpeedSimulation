@@ -17,6 +17,7 @@ from fluidlib.symbolic_syntax_sim import (
     simulate_symbolic_syntax,
     wave_spatial_record,
 )
+from fluidlib.timeline import errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/symbolic-syntax.md"
 RICH = DOC.with_name("symbolic-syntax-rich.md")
@@ -45,12 +46,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def rich_markdown(source: str, res: dict, *, toon) -> str:
@@ -65,19 +61,10 @@ def rich_markdown(source: str, res: dict, *, toon) -> str:
         ("L と H の対比", energy_compare(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "十記号は番号付き `card-board` と手送り `guide`、λ の断面と Higgs 曲線は `spatial`、"
-        "電荷と L/H は `compare` で残す。GIF 系列や再生ループは書かない。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n"
+        "電荷と L/H は `compare` で残す。GIF 系列や再生ループは書かない。\n",
+    ))
 
 
 def template() -> str:

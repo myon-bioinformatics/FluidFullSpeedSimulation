@@ -17,6 +17,7 @@ from fluidlib.afir_model_sim import (
     tilted_spatial_record,
     unbiased_spatial_record,
 )
+from fluidlib.timeline import errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/afir-model.md"
 
@@ -42,12 +43,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def rich_markdown(res: dict, *, toon) -> str:
@@ -64,20 +60,11 @@ def rich_markdown(res: dict, *, toon) -> str:
         ("動画ラベル bento", afir_label_bento(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "四枚は番号付き `card-board` と手送り `guide`、傾けた障壁と外した障壁は `spatial`、"
         "静止表は `state_frames`、二つの障壁は `compare`、同一時刻は `tabs`、"
-        "動画ラベルは `bento` で残す。分子の再生や GIF 系列は書かない。theme: auto は Pages 側。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+        "動画ラベルは `bento` で残す。分子の再生や GIF 系列は書かない。theme: auto は Pages 側。\n",
+    )) + "\n## 再現手順" + reproduction
 
 
 def template() -> str:

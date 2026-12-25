@@ -14,6 +14,7 @@ from fluidlib.timeline import (
     card_board_records,
     compare_records,
     state_frames_records,
+    still_projection,
 )
 
 DOC = Path(__file__).resolve().parents[1] / "docs/residue-theorem.md"
@@ -195,20 +196,11 @@ def rich_markdown(res: dict, *, toon) -> str:
         ("対比", theorem_compare(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "閉路と極は `spatial`、導出の段階は番号付き `card-board`、"
         "円周積分の値は手送り `guide` コマ、正則／特異の差は `compare` で残す。"
-        "進捗バーや中割りは書かない。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+        "進捗バーや中割りは書かない。\n",
+    )) + "\n## 再現手順" + reproduction
 
 
 def template() -> str:

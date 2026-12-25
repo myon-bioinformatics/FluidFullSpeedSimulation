@@ -6,6 +6,7 @@ from pathlib import Path
 
 from fluidlib.lif_neuron_guide import lif_sample_frames, neuron_lesson_frames
 from fluidlib.lif_neuron_sim import simulate_lif_neuron
+from fluidlib.timeline import still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/lif-neuron.md"
 
@@ -21,19 +22,8 @@ def rich_markdown(*, toon) -> str:
         ("端点コマ", lif_sample_frames(result)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
     base, reproduction = template(result).split("## 再現手順", 1)
-    parts = [
-        base.rstrip() + "\n",
-        "## 静止投影（アニメーションなし）\n",
-    ]
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+    return still_projection(base.rstrip() + "\n", blocks, toon=toon) + "\n## 再現手順" + reproduction
 
 
 def template(result=None) -> str:

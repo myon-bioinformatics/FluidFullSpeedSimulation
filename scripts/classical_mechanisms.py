@@ -11,6 +11,7 @@ from fluidlib.classical_mechanisms_guide import (
     mechanisms_layout_compare,
 )
 from fluidlib.classical_mechanisms_sim import simulate_classical_mechanisms
+from fluidlib.timeline import still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/classical-mechanisms.md"
 
@@ -27,21 +28,11 @@ def rich_markdown(*, toon) -> str:
         ("端点コマ", mechanism_phase_frames(poses)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
     base, reproduction = template(poses).split("## 再現手順", 1)
-    parts = [
-        base.rstrip() + "\n",
-        "## 静止投影（アニメーションなし）\n",
+    return still_projection(base.rstrip() + "\n", blocks, toon=toon, lead=(
         "四機構は番号付き `card-board`、格子／縦並びは `card_board_layout_compare_records`、"
         "端点は手送り `guide` の `state_frames` で残す。同期ハイライトや中割りは書かない。\n",
-    ]
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+    )) + "\n## 再現手順" + reproduction
 
 
 def template(poses=None) -> str:

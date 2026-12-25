@@ -17,6 +17,7 @@ from fluidlib.tennis_racket_sim import (
     simulate_tennis_racket,
     tilt_spatial_record,
 )
+from fluidlib.timeline import errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/tennis-racket.md"
 
@@ -49,12 +50,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def rich_markdown(res: dict, *, toon) -> str:
@@ -71,20 +67,11 @@ def rich_markdown(res: dict, *, toon) -> str:
         ("残差 bento", residual_bento(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "五枚は番号付き `card-board` と手送り `guide`、ω と傾きは `spatial` と `state_frames`、"
         "安定軸と中間軸は `compare`、同一時刻の軸は `tabs`、残差は `bento` で残す。"
-        "GIF 系列や再生ループは書かない。theme: auto は Pages 側。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+        "GIF 系列や再生ループは書かない。theme: auto は Pages 側。\n",
+    )) + "\n## 再現手順" + reproduction
 
 
 def template() -> str:

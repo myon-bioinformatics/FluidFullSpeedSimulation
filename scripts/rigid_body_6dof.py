@@ -17,6 +17,7 @@ from fluidlib.rigid_body_6dof_guide import (
     sixdof_stages_board,
 )
 from fluidlib.rigid_body_6dof_sim import simulate_rigid_body_6dof
+from fluidlib.timeline import errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/rigid-body-6dof.md"
 SPATIAL_JSON = DOC.with_name("rigid-body-6dof-spatial.json")
@@ -41,12 +42,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def rich_markdown(res: dict, *, toon) -> str:
@@ -62,26 +58,16 @@ def rich_markdown(res: dict, *, toon) -> str:
         ("残差 bento", residual_bento(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "並進・回転・合成は独立の `spatial` / `card-board`。"
         "段階は手送り `guide`、同一時刻の三モードは `tabs`。"
         "3D 飛行機シルエットは DRAgoWing `spatial`（dims=3）の図形記録のみ。"
-        "theme: auto は Pages 側。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    parts.append("### 3D 三パネル（DRAgoWing spatial）\n")
-    parts.append(
+        "theme: auto は Pages 側。\n",
+    ), tail=(
+        "### 3D 三パネル（DRAgoWing spatial）\n",
         "図形記録は `docs/rigid-body-6dof-spatial.json`（`dragowing-figure` の `{kind, args}`）。"
-        "描画は DRAgoWing の `spatial_figure(dims=3)` と Plotly ホストが担う。\n"
-    )
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+        "描画は DRAgoWing の `spatial_figure(dims=3)` と Plotly ホストが担う。\n",
+    )) + "\n## 再現手順" + reproduction
 
 
 def template() -> str:

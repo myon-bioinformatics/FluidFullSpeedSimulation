@@ -13,6 +13,7 @@ from fluidlib.negative_poisson_guide import (
     widen_vs_thin_compare,
 )
 from fluidlib.negative_poisson_sim import simulate_negative_poisson, width_spatial_record
+from fluidlib.timeline import errors_report, still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/negative-poisson.md"
 
@@ -44,12 +45,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def rich_markdown(res: dict, *, toon) -> str:
@@ -65,20 +61,11 @@ def rich_markdown(res: dict, *, toon) -> str:
         ("論文ラベル bento", paper_label_bento(res)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
-    parts = [text, "## 静止投影（アニメーションなし）\n"]
-    parts.append(
+    return still_projection(text, blocks, toon=toon, lead=(
         "五枚は番号付き `card-board` と手送り `guide`、幅の標本は `spatial`、"
         "静止表は `state_frames`、広がると細るは `compare`、同一時刻は `tabs`、"
-        "論文ラベルは `bento` で残す。変形の再生や GIF 系列は書かない。theme: auto は Pages 側。\n"
-    )
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+        "論文ラベルは `bento` で残す。変形の再生や GIF 系列は書かない。theme: auto は Pages 側。\n",
+    )) + "\n## 再現手順" + reproduction
 
 
 def template() -> str:

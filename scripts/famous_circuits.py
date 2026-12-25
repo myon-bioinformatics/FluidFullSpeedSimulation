@@ -11,6 +11,7 @@ from fluidlib.famous_circuits_guide import (
     circuits_lesson_frames,
 )
 from fluidlib.famous_circuits_sim import simulate_famous_circuit_cases
+from fluidlib.timeline import still_projection
 
 DOC = Path(__file__).resolve().parents[1] / "docs/famous-circuits.md"
 
@@ -27,20 +28,10 @@ def rich_markdown(*, toon) -> str:
         ("端点コマ", circuit_state_frames(cases)),
     ]
 
-    def fence(record):
-        return "```toon\n" + toon.dumps(record) + "\n```"
-
     base, reproduction = template(cases).split("## 再現手順", 1)
-    parts = [
-        base.rstrip() + "\n",
-        "## 静止投影（アニメーションなし）\n",
+    return still_projection(base.rstrip() + "\n", blocks, toon=toon, lead=(
         "3D ボードやオシロの再生は書かない。カード・手送りレッスン・端点だけ残す。\n",
-    ]
-    for title, records in blocks:
-        parts.append(f"### {title}\n")
-        parts.extend(fence(record) for record in records)
-        parts.append("")
-    return "\n".join(parts).rstrip() + "\n\n## 再現手順" + reproduction
+    )) + "\n## 再現手順" + reproduction
 
 
 def template(cases=None) -> str:

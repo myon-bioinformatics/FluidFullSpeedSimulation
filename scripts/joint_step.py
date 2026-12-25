@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fluidlib.joint_step_guide import LESSON_STEPS, joint_lesson_records, joint_state_frames
 from fluidlib.joint_step_sim import simulate_joint_step
+from fluidlib.timeline import errors_report
 
 DOC = Path(__file__).resolve().parents[1] / "docs/joint-step.md"
 
@@ -32,12 +33,7 @@ def table_rows(res: dict) -> list[str]:
 
 
 def report(source: str, res: dict) -> str:
-    start, end = "<!-- errors -->", "<!-- /errors -->"
-    before, rest = source.split(start)
-    _, after = rest.split(end)
-    header = "| 検査 | 値 |\n|:---|---:|"
-    body = "\n".join([header, *table_rows(res)])
-    return before + start + "\n" + body + "\n" + end + after
+    return errors_report(source, table_rows(res))
 
 
 def document(res: dict) -> str:
