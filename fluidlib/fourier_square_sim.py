@@ -11,7 +11,7 @@ import math
 from typing import Any
 
 from .heat_diffusion_1d_sim import simulate_heat_diffusion_1d
-from .ssis_fresnel_afir_bind import load_heat_diffusion_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def square_partial(theta: float, terms: int) -> float:
@@ -23,7 +23,7 @@ def square_partial(theta: float, terms: int) -> float:
 
 
 def simulate_fourier_square() -> dict[str, Any]:
-    heat = load_heat_diffusion_reference()
+    heat = load_ssis_reference("heat_diffusion_1d")
     partials = []
     for terms in (1, 2, 4, 8):
         partials.append({

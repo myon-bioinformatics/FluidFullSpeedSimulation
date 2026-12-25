@@ -4,14 +4,14 @@ from pathlib import Path
 
 from fluidlib.radiation_shield_guide import LESSON_STEPS, radiation_lesson_records, radiation_state_frames
 from fluidlib.radiation_shield_sim import simulate_radiation_shield
-from fluidlib.ssis_fresnel_afir_bind import load_radiation_shield_reference
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from scripts.radiation_shield import DOC, observations, report
 
 
 class RadiationShieldSimTests(unittest.TestCase):
     def test_ssis_vendor_forward(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        ref = load_radiation_shield_reference()
+        ref = load_ssis_reference("radiation_shield")
         self.assertEqual(Path(ref.__file__).resolve(), root / "vendor/ssis_radiation_shield_reference.py")
         self.assertFalse(ref.radiation_shield_facts()["reactor_model"])
 

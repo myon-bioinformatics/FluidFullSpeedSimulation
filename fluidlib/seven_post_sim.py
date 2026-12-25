@@ -5,11 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .ssis_fresnel_afir_bind import (
-    load_flux_quantum_reference,
-    load_mechanism_train_reference,
-    load_schwarzschild_ray_reference,
-)
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def _deflection_deg(impact: float, step: float = 2.0e-4) -> float:
@@ -35,9 +31,9 @@ def _deflection_deg(impact: float, step: float = 2.0e-4) -> float:
 
 
 def simulate_seven_posts() -> dict[str, Any]:
-    flux = load_flux_quantum_reference()
-    ray = load_schwarzschild_ray_reference()
-    mechanism = load_mechanism_train_reference()
+    flux = load_ssis_reference("flux_quantum")
+    ray = load_ssis_reference("schwarzschild_ray")
+    mechanism = load_ssis_reference("mechanism_train")
     bends = tuple(_deflection_deg(impact) for impact in (10.0, 8.0, 6.0))
     printed = ray.schwarzschild_ray_facts()["printed_bends_deg"]
     quintic = [10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5 for u in (0.0, 0.5, 1.0)]

@@ -5,14 +5,14 @@ from pathlib import Path
 
 from fluidlib.fourier_square_guide import LESSON_STEPS, fourier_lesson_records, fourier_state_frames
 from fluidlib.fourier_square_sim import simulate_fourier_square
-from fluidlib.ssis_fresnel_afir_bind import load_heat_diffusion_reference
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from scripts.fourier_square import DOC, observations, report
 
 
 class FourierSquareSimTests(unittest.TestCase):
     def test_ssis_vendor_forward(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        ref = load_heat_diffusion_reference()
+        ref = load_ssis_reference("heat_diffusion_1d")
         self.assertEqual(Path(ref.__file__).resolve(), root / "vendor/ssis_heat_diffusion_1d_reference.py")
         self.assertTrue(hasattr(ref, "heat_diffusion_1d_series"))
 

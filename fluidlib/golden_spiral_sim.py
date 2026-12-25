@@ -12,7 +12,7 @@ import math
 from typing import Any
 
 from .simulation_inputs import validate_finite, validate_positive_int
-from .ssis_fresnel_afir_bind import GOLDEN_SPIRAL_PATH, load_golden_spiral_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
 DEFAULT_A = 1.0
 DEFAULT_N_THETA = 17
@@ -21,7 +21,7 @@ DEFAULT_RATIO_TOL = 1e-12
 
 
 def _ssis():
-    return load_golden_spiral_reference()
+    return load_ssis_reference("golden_spiral_geometry")
 
 
 def sample_golden_spiral(
@@ -80,7 +80,7 @@ def sample_golden_spiral(
         "golden_spin_conserves_energy": facts["golden_spin_conserves_energy"],
         "stops_rotational_drag_decay": False,
         "animation_played": False,
-        "vendor_path": str(GOLDEN_SPIRAL_PATH),
+        "vendor_path": str(ssis_vendor_path("golden_spiral_geometry_reference")),
         "polar_form": facts["polar_form"],
         "growth_rate_definition": facts["growth_rate_definition"],
     }

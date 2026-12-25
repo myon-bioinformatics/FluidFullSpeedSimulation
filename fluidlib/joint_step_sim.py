@@ -11,7 +11,7 @@ from typing import Any
 
 from .rk4 import rk4_step
 from .simulation_inputs import validate_positive_int
-from .ssis_fresnel_afir_bind import load_joint_step_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def _integrate(zeta: float, duration_s: float, steps: int, joint) -> dict[str, Any]:
@@ -56,7 +56,7 @@ def _integrate(zeta: float, duration_s: float, steps: int, joint) -> dict[str, A
 
 def simulate_joint_step(*, duration_s: float = 2.0, steps: int = 2000) -> dict[str, Any]:
     n_steps = validate_positive_int(steps, "steps")
-    joint = load_joint_step_reference()
+    joint = load_ssis_reference("joint_step")
     under = _integrate(joint.UNDERDAMPED_ZETA, duration_s, n_steps, joint)
     critical = _integrate(joint.CRITICAL_ZETA, duration_s, n_steps, joint)
     return {

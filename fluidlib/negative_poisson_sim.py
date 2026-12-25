@@ -14,7 +14,7 @@ import math
 from typing import Any
 
 from .simulation_inputs import validate_finite, validate_positive_int
-from .ssis_fresnel_afir_bind import load_poisson_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 # Documented model geometry. Not a reconstruction of the video lattices.
 DEFAULT_SIDE = 1.0
@@ -82,7 +82,7 @@ def printed_poisson_ratio(delta_width: float, delta_height: float) -> float:
     The signed-length quotient is the SSIS literal helper. Engineering
     ``ν = −ε_transverse / ε_axial`` is recorded separately.
     """
-    ref = load_poisson_reference()
+    ref = load_ssis_reference("poisson_ratio")
     ratio = ref.video_horizontal_over_vertical(delta_width, delta_height)
     return 0.0 if ratio == 0.0 else ratio
 
@@ -136,7 +136,7 @@ def compress_lattice(
             "delta_width": width - rest["width"],
         })
     final = samples[-1]
-    ref = load_poisson_reference()
+    ref = load_ssis_reference("poisson_ratio")
     lengths = ref.poisson_from_signed_lengths(
         transverse_change=final["delta_width"],
         transverse_original=rest["width"],
@@ -174,7 +174,7 @@ def simulate_negative_poisson(
     widen = lattices["widen"]
     barely = lattices["barely"]
     thin = lattices["thin"]
-    ref = load_poisson_reference()
+    ref = load_ssis_reference("poisson_ratio")
     facts = ref.video_poisson_display_facts()
     return {
         "strain": float(strain),

@@ -10,11 +10,11 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .ssis_fresnel_afir_bind import load_radiation_shield_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
 def simulate_radiation_shield() -> dict[str, Any]:
-    shield = load_radiation_shield_reference()
+    shield = load_ssis_reference("radiation_shield")
     mu = math.log(2.0) / shield.LEAD_HALF_VALUE_CM
     layers = []
     intensity = 1.0

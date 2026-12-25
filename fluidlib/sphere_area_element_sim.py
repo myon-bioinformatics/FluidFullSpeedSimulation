@@ -12,7 +12,7 @@ import math
 from typing import Any
 
 from .simulation_inputs import validate_finite, validate_positive_int
-from .ssis_fresnel_afir_bind import SPHERE_PATH, load_sphere_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
 DEFAULT_RADIUS = 1.0
 DEFAULT_N_THETA = 36
@@ -21,7 +21,7 @@ DEFAULT_AREA_REL_TOL = 2e-3
 
 
 def _ssis():
-    return load_sphere_reference()
+    return load_ssis_reference("sphere_surface_element")
 
 
 def discrete_sphere_area(
@@ -73,7 +73,7 @@ def discrete_sphere_area(
         "printed_area_element": facts["printed_area_element"],
         "printed_surface_integral": facts["printed_surface_integral"],
         "animation_played": False,
-        "vendor_path": str(SPHERE_PATH),
+        "vendor_path": str(ssis_vendor_path("sphere_surface_element_reference")),
     }
 
 

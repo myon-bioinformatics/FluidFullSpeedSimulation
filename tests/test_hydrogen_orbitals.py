@@ -4,14 +4,14 @@ from pathlib import Path
 
 from fluidlib.hydrogen_orbital_guide import LESSON_STEPS, hydrogen_lesson_records, hydrogen_state_frames
 from fluidlib.hydrogen_orbital_sim import simulate_hydrogen_orbitals
-from fluidlib.ssis_fresnel_afir_bind import load_hydrogen_orbital_reference
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from scripts.hydrogen_orbitals import DOC, observations, report
 
 
 class HydrogenOrbitalSimTests(unittest.TestCase):
     def test_ssis_vendor_forward(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        ref = load_hydrogen_orbital_reference()
+        ref = load_ssis_reference("hydrogen_orbital")
         self.assertEqual(Path(ref.__file__).resolve(), root / "vendor/ssis_hydrogen_orbital_reference.py")
         self.assertEqual(ref.hydrogen_orbital_facts()["figure_state_count"], 20)
 

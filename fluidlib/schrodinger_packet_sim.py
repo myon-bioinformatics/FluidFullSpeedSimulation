@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from .simulation_inputs import validate_finite, validate_positive_int
-from .ssis_fresnel_afir_bind import SCHRODINGER_PATH, load_schrodinger_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
 DEFAULT_N_X = 211
 DEFAULT_LATE_TIME = 2.4
@@ -21,7 +21,7 @@ PRINTED_X_MAX = 10.5
 
 
 def _ssis():
-    return load_schrodinger_reference()
+    return load_ssis_reference("schrodinger_free_packet")
 
 
 def _x_grid(n_x: int, x_min: float, x_max: float) -> list[float]:
@@ -108,7 +108,7 @@ def simulate_schrodinger_packet(
         "klein_gordon_overloaded": facts["klein_gordon_overloaded"],
         "caption": facts["caption"],
         "animation_played": False,
-        "vendor_path": str(SCHRODINGER_PATH),
+        "vendor_path": str(ssis_vendor_path("schrodinger_free_packet_reference")),
     }
 
 

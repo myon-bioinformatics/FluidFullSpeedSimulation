@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from .simulation_inputs import validate_finite
-from .ssis_fresnel_afir_bind import FRESNEL_PATH, load_fresnel_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
 DEFAULT_T_SAMPLES = (-2.0, -1.0, 0.0, 0.5, 1.22, 2.0, 4.0, 8.0)
 DEFAULT_INTENSITY_TOL = 1e-12
@@ -20,7 +20,7 @@ VIDEO_FIRST_PEAK_LABEL = 1.37
 
 
 def _ssis():
-    return load_fresnel_reference()
+    return load_ssis_reference("fresnel_diffraction")
 
 
 def discrete_chord_intensity(c: float, s: float) -> float:
@@ -77,7 +77,7 @@ def simulate_fresnel_diffraction(
         "open_light_intensity": summary["open_light_intensity"],
         "sine_square_infinite_integral": summary["sine_square_infinite_integral"],
         "spiral_animated": False,
-        "vendor_path": str(FRESNEL_PATH),
+        "vendor_path": str(ssis_vendor_path("fresnel_diffraction_reference")),
     }
 
 

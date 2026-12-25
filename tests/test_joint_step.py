@@ -4,14 +4,14 @@ from pathlib import Path
 
 from fluidlib.joint_step_guide import LESSON_STEPS, joint_lesson_records, joint_state_frames
 from fluidlib.joint_step_sim import simulate_joint_step
-from fluidlib.ssis_fresnel_afir_bind import load_joint_step_reference
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from scripts.joint_step import DOC, observations, report
 
 
 class JointStepSimTests(unittest.TestCase):
     def test_ssis_vendor_forward(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        ref = load_joint_step_reference()
+        ref = load_ssis_reference("joint_step")
         self.assertEqual(Path(ref.__file__).resolve(), root / "vendor/ssis_joint_step_reference.py")
         self.assertEqual(round(ref.underdamped_peak_deg(), 1), 123.5)
 

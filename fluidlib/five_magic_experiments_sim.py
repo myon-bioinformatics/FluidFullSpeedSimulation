@@ -13,12 +13,7 @@ from typing import Any
 
 from .falling_chain_sim import simulate_falling_chain
 from .simulation_inputs import validate_finite, validate_positive_int
-from .ssis_fresnel_afir_bind import (
-    FALLING_CHAIN_PATH,
-    ILLUSTRATIVE_PATH,
-    load_falling_chain_reference,
-    load_illustrative_experiments_reference,
-)
+from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
 DEFAULT_CHAIN_STEPS = 2000
 DEFAULT_CHAIN_SAMPLES = 5
@@ -35,11 +30,11 @@ CHAIN_CAPTION = "Stopping the falling links can push the reading above the chain
 
 
 def _ssis():
-    return load_falling_chain_reference()
+    return load_ssis_reference("falling_chain")
 
 
 def _facts():
-    return load_illustrative_experiments_reference()
+    return load_ssis_reference("illustrative_experiments")
 
 
 def falling_chain_closed_samples(
@@ -117,7 +112,7 @@ def observe_five_magic_experiments(
         "invented_wavelength": bool(tear["fracture_wavelength_invented"]),
         "invented_snap_delay": False,
         "animation_is_measurement": bool(facts["animation_is_measurement"]),
-        "illustrative_vendor_path": str(ILLUSTRATIVE_PATH),
+        "illustrative_vendor_path": str(ssis_vendor_path("illustrative_experiments_reference")),
         "chain": chain,
         "chain_samples": samples,
         "closed_peak_scale_mass_kg": peak_closed["scale_mass_kg"],
@@ -130,7 +125,7 @@ def observe_five_magic_experiments(
         "video_falling_formula": chain_facts["falling_formula"],
         "video_rest_formula": chain_facts["rest_formula"],
         "model_reproduces_video_1_59": False,
-        "vendor_path": str(FALLING_CHAIN_PATH),
+        "vendor_path": str(ssis_vendor_path("falling_chain_reference")),
         "reused_falling_chain_sim": True,
     }
 

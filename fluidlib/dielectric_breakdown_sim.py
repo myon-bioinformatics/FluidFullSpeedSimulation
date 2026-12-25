@@ -13,7 +13,7 @@ import random
 from typing import Any
 
 from .simulation_inputs import validate_finite, validate_positive_int
-from .ssis_fresnel_afir_bind import DIELECTRIC_PATH, load_dielectric_breakdown_reference
+from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
 DEFAULT_NX = 21
 DEFAULT_NY = 31
@@ -29,7 +29,7 @@ PRINTED_ETA = (0.5, 1.0, 1.6, 2.0, 4.0)
 
 
 def _ref():
-    return load_dielectric_breakdown_reference()
+    return load_ssis_reference("dielectric_breakdown")
 
 
 def _grid_shape(nx: int, ny: int) -> tuple[int, int]:
@@ -206,6 +206,6 @@ def simulate_dielectric_breakdown(
         "video_prints_grid": False,
         "printed_laplace": facts["printed_laplace"],
         "printed_odds": facts["printed_odds"],
-        "vendor_path": str(DIELECTRIC_PATH),
+        "vendor_path": str(ssis_vendor_path("dielectric_breakdown_reference")),
         "model_note": "格子と種は模型。動画は格子寸法を印刷しない。",
     }

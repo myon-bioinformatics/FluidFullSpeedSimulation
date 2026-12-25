@@ -16,14 +16,14 @@ from fluidlib.sphere_area_element_guide import (
     sphere_table_frames,
 )
 from fluidlib.sphere_area_element_sim import discrete_sphere_area, polar_band_spatial_record
-from fluidlib.ssis_fresnel_afir_bind import load_sphere_reference
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from scripts.sphere_area_element import DOC, observations, report
 
 
 class SphereAreaElementSimTests(unittest.TestCase):
     def test_ssis_vendor_forward(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        ref = load_sphere_reference()
+        ref = load_ssis_reference("sphere_surface_element")
         self.assertEqual(
             Path(ref.__file__).resolve(),
             root / "vendor/ssis_sphere_surface_element_reference.py",
