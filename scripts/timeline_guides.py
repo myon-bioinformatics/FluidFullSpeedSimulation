@@ -5,7 +5,7 @@ from pathlib import Path
 from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.link_chain import simulate_link_chain, snake_wave_path
 from fluidlib.timeline import (
-    bento_records, case_card_board_records, case_compare_records, replace_tag,
+    bento_records, case_card_board_records, case_compare_records, replace_rows, replace_tag,
     state_transition_area_records, timeline_chart, toon_fence, transition_area_records,
 )
 
@@ -84,12 +84,7 @@ def report(source, blocks, *, toon=None, area_leads=None):
     area_leads = area_leads or {}
     for key, (rows, records) in blocks.items():
         if rows is not None:
-            tag = f"{key}-rows"
-            start = f"<!-- {tag} -->"
-            before, rest = source.split(start)
-            old, after = rest.split(f"<!-- /{tag} -->")
-            body = "\n".join([*old.strip().splitlines()[:2], *rows])
-            source = f"{before}{start}\n{body}\n<!-- /{tag} -->{after}"
+            source = replace_rows(source, f"{key}-rows", rows)
         if toon is None:
             continue
         if key in ("cell-board", "cell-catalog", "cell-compare"):

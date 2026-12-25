@@ -1112,6 +1112,12 @@ def replace_tag(source: str, tag: str, body: str) -> str:
     return f"{before}{start}\n{body}\n{end}{after}"
 
 
+def replace_rows(source: str, tag: str, rows) -> str:
+    """Replace a ``<!-- tag -->`` table's body with ``rows``, keeping its header and separator lines."""
+    table = source.split(f"<!-- {tag} -->")[1].split(f"<!-- /{tag} -->")[0]
+    return replace_tag(source, tag, "\n".join([*table.strip().splitlines()[:2], *rows]))
+
+
 def display_error(value: float) -> str:
     """Avoid publishing platform-specific roundoff below 1e-12 as significant digits."""
     return "`< 1e-12`" if 0 <= value < 1e-12 else f"{value:.3e}"

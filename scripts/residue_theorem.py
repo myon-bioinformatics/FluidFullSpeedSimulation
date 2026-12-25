@@ -14,6 +14,7 @@ from fluidlib.timeline import (
     compare_records,
     display_error,
     errors_report,
+    replace_tag,
     rich_doc_main,
     state_frames_records,
     still_projection,
@@ -168,12 +169,7 @@ def report(source: str, res: dict) -> str:
         for i, (p, r) in enumerate(zip(res["poles"], res["residues"], strict=True))
     )
     text = errors_report(source, table_rows(res))
-    marker = "<!-- poles -->"
-    if marker in text:
-        p0, p1 = text.split(marker, 1)
-        _, p2 = p1.split("<!-- /poles -->", 1)
-        text = f"{p0}{marker}\n{poles}\n<!-- /poles -->{p2}"
-    return text
+    return replace_tag(text, "poles", poles) if "<!-- poles -->" in text else text
 
 
 def rich_markdown(res: dict, *, toon) -> str:

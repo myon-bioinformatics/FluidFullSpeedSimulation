@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 from fluidlib.foot_gait import simulate_foot_gait_cycle
+from fluidlib.timeline import replace_rows, replace_tag, toon_fence
 
 DOC = Path(__file__).resolve().parents[1] / "docs/gait-center.md"
 STYLES = {"walk": "歩行", "march": "行進", "sprint": "全力走"}
@@ -26,11 +27,7 @@ def report(source, data):
         "start": [row(f"{frame['phase']:.3f}", frame) for frame in march[:3]],
     }
     for key, rows in sections.items():
-        start, end = f"<!-- {key} -->", f"<!-- /{key} -->"
-        before, block = source.split(start)
-        table, after = block.split(end)
-        header, separator = table.strip().splitlines()[:2]
-        source = before + "\n".join([start, header, separator, *rows, end]) + after
+        source = replace_rows(source, key, rows)
     drop = march[0]["center_from_stance"][1] - march[1]["center_from_stance"][1]
     return re.sub(r"約[0-9.]+下がる", f"約{drop:.3f}下がる", source)
 
@@ -55,13 +52,8 @@ def charts(data):
 
 def rich_markdown(source, data, *, toon):
     """Refresh the two portable plots without dropping the GIF or reproduction instructions."""
-    text = report(source, data)
-    start, end = "<!-- plots -->", "<!-- /plots -->"
-    before, rest = text.split(start)
-    _, after = rest.split(end)
-    plots = ["```toon\n" + toon.dumps({"multi-series": chart}) + "\n```"
-             for chart in charts(data)]
-    return before + start + "\n" + "\n\n".join(plots) + "\n" + end + after
+    plots = [toon_fence(toon, {"multi-series": chart}) for chart in charts(data)]
+    return replace_tag(report(source, data), "plots", "\n\n".join(plots))
 
 
 if __name__ == "__main__":
