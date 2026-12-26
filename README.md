@@ -248,6 +248,8 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [ファラデー誘導](docs/faraday-induction.md) は磁束・Faraday・Lenz・動く棒・自己誘導・交流発電機の六枚を、固定格子の有限差分と静止投影で受け入れる。[生成スクリプト](scripts/faraday_induction.py) ｜ [回帰テスト](tests/test_faraday_induction.py)。閉形式の正本は [SSIS `faraday_induction_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/c85112f08787e801503bde4afd5485b506240596/ssislib/faraday_induction_reference.py)（μ₀ は Maxwell 真空）。相互インダクタンスの RK4 とは別模型。
 
+[電磁誘導 15 項目の時間発展](fluidlib/em_induction_panels_sim.py) は、15 項目の図「ELECTROMAGNETIC INDUCTION」のうち既存の静止受入や RK4 模型で時間波形として扱っていなかった回転棒の起電力、負荷付き交流発電機（抵抗負荷の誘導電流、誘導リアクタンスと位相遅れ）、ソレノイドの幾何から求めた L による磁気エネルギーの充放電、開放二次側の相互誘導起電力、理想変圧器の巻数比と電力収支を、決定的な時間格子で模擬する。15 項目と担当モジュールの対応は `induction_panel_catalog` が返す。[回帰テスト](tests/test_em_induction_panels.py)。
+
 [テニスラケットの中間軸](docs/tennis-racket.md) は I=(0.42, 0.75, 1.15) と 2 turns/s のトルクなし Euler 積分で |L| と回転エネルギーを受け入れ、軸2 の反転と軸1・軸3 の安定を静止投影する。[生成スクリプト](scripts/tennis_racket.py) ｜ [回帰テスト](tests/test_tennis_racket.py)。閉形式の正本は [SSIS `tennis_racket_reference`](https://github.com/myon-bioinformatics/SciSeqInfSuites/blob/6c779478ede2e193354f17b6e0252b6fe9f60f27/ssislib/tennis_racket_reference.py)（Euler RHS は `rigid_body_6dof_reference`）。`rigid_body_6dof_sim` の姿勢受入とは別模型。1% nudge は模型値。印刷 1.7 s と 6.5 s⁻¹ は照合であり、模型をその値に合わせない。
 
 [ガンマ関数の離散求積](docs/gamma-quadrature.md) は ∫ t^(z−1) e^(−t) dt をいくつかの正の実数 z で求積し、`math.gamma`・Γ(n+1)=n!・Γ(1/2)≈√π を静止表で受け入れる。[生成スクリプト](scripts/gamma_quadrature.py) ｜ [回帰テスト](tests/test_gamma_quadrature.py)。数学命題の正本は Aoi。SSIS の Gamma モジュールは置かない。|Γ| の 3D アニメーションは置かない。
