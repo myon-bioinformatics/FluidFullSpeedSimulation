@@ -29,12 +29,6 @@ def _dimension(value: int) -> int:
     return axes
 
 
-def _seed(value: int) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError("seed must be a nonnegative integer")
-    return value
-
-
 def _step(position: list[int], axes: int, rng: random.Random) -> None:
     axis = rng.randrange(axes)
     position[axis] += -1 if rng.randrange(2) == 0 else 1
@@ -51,7 +45,7 @@ def simulate_lattice_walk(
     axes = _dimension(dimension)
     count = validate_positive_int(walkers, "walkers")
     horizon = validate_nonnegative_int(steps, "steps")
-    rng = random.Random(_seed(seed))
+    rng = random.Random(validate_nonnegative_int(seed, "seed"))
 
     positions = [[0] * axes for _ in range(count)]
     active = [True] * count
