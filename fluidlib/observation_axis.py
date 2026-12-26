@@ -3,8 +3,9 @@
 A row that already records ``step`` keeps that value, unless every step is a
 nonnegative whole number and the sequence strictly increases, in which case
 the step is stored as an integer. A missing step becomes the sample index so
-a chart can advance without a timeline. ``rate`` is 1/Δt on the first
-increasing clock among the known time fields.
+a chart can advance without a timeline. When a row has no model-owned
+``rate``, fill it with 1/Δt on the first increasing clock among the known
+time fields (or None). Never replace a physical rate already present.
 """
 
 TIME_KEYS = ("time_s", "t_s", "t", "time_h", "time_min")
@@ -40,14 +41,15 @@ def numbered_observations(rows):
             rate = None
             moment = item.get(time_key)
             if (
-                previous_time is not None
+                "rate" not in item
+                and previous_time is not None
                 and isinstance(moment, (int, float)) and not isinstance(moment, bool)
                 and moment > previous_time
             ):
                 rate = 1.0 / (moment - previous_time)
             if isinstance(moment, (int, float)) and not isinstance(moment, bool):
                 previous_time = moment
-            item["rate"] = rate
+            item.setdefault("rate", rate)
         prepared.append(item)
     return prepared
 

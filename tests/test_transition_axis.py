@@ -9,6 +9,11 @@ import unittest
 
 import fluidlib
 
+from fluidlib.autocatalytic_reaction_sim import simulate_autocatalytic_reaction
+from fluidlib.competitive_inhibition_sim import simulate_competitive_inhibition
+from fluidlib.hill_kinetics_sim import simulate_hill_kinetics
+from fluidlib.michaelis_menten_sim import simulate_michaelis_menten
+from fluidlib.substrate_inhibition_sim import simulate_substrate_inhibition
 from fluidlib.observation_axis import numbered_observations
 from fluidlib.timeline import timeline_chart
 from fluidlib.van_der_waals_sim import simulate_van_der_waals_compression
@@ -38,6 +43,49 @@ class TransitionAxisTests(unittest.TestCase):
         self.assertIsNone(rows[0]["rate"])
         self.assertEqual(rows[1]["rate"], 2.0)
         self.assertIsNone(rows[2]["rate"])
+
+    def test_explicit_rate_is_not_replaced_and_still_advances_clock(self) -> None:
+        original = [
+            {"time_s": 0.0, "rate": 0.0},
+            {"time_s": 0.25, "rate": 0.4},
+            {"time_s": 0.75},
+            {"time_s": 1.0, "rate": None},
+            {"time_s": 1.25},
+            {"time_s": 1.25},
+        ]
+        snapshot = [dict(row) for row in original]
+        rows = numbered_observations(original)
+        self.assertEqual([row["step"] for row in rows], list(range(6)))
+        self.assertEqual([row["rate"] for row in rows], [0.0, 0.4, 2.0, None, 4.0, None])
+        self.assertEqual(original, snapshot)
+        self.assertEqual(numbered_observations(rows), rows)
+
+    def test_chemical_observation_rates_match_physical_laws(self) -> None:
+        # The observation-axis helper must not replace an existing physical
+        # rate with 1/delta_t (including the first or sole observation).
+        for simulate, rate in (
+            (simulate_michaelis_menten,
+             lambda row: 0.5 * row["substrate"] / (0.2 + row["substrate"])),
+            (simulate_hill_kinetics,
+             lambda row: row["substrate"] ** 2 / (0.5 ** 2 + row["substrate"] ** 2)),
+            (simulate_competitive_inhibition,
+             lambda row: row["substrate"] / (0.2 * (1 + 0.5 / 0.25) + row["substrate"])),
+            (simulate_autocatalytic_reaction,
+             lambda row: 0.8 * row["a"] * row["b"]),
+            (simulate_substrate_inhibition,
+             lambda row: row["substrate"] / (0.2 + row["substrate"] + row["substrate"] ** 2 / 2.0)),
+        ):
+            for duration in (0.0, 2.0):
+                for count in (0, 1, 7, 17):
+                    with self.subTest(model=simulate.__name__, duration=duration, count=count):
+                        result = simulate(duration_s=duration, steps=16, sample_count=count)
+                        rows = result["samples"]
+                        self.assertEqual(len(rows), count)
+                        for index, row in enumerate(rows):
+                            self.assertEqual(row["step"], index)
+                            self.assertAlmostEqual(row["rate"], rate(row), places=14)
+                        if rows and "rate" in result:
+                            self.assertEqual(rows[-1]["rate"], result["rate"])
 
     def test_decreasing_volume_still_charts_on_step(self) -> None:
         result = simulate_van_der_waals_compression(sample_count=5)
