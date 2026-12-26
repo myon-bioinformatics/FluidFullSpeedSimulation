@@ -8,7 +8,7 @@ from pathlib import Path
 
 from spatial_assertions import portfolio_toon
 
-from fluidlib import load_cli_args
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from fluidlib.bernoulli_bodies_guide import (
     bernoulli_stages_board,
     body_compare_records,
@@ -25,10 +25,7 @@ from fluidlib.bernoulli_bodies_sim import (
 class BernoulliBodiesTests(unittest.TestCase):
     def test_ssis_vendor_path_and_landmarks(self):
         root = Path(__file__).resolve().parents[1]
-        ref = load_cli_args().load_vendored(
-            "ffss_ssis_bernoulli_potential_flow",
-            root / "vendor/ssis_bernoulli_potential_flow_reference.py",
-        )
+        ref = load_ssis_reference("bernoulli_potential_flow")
         self.assertEqual(
             Path(ref.__file__).resolve(),
             root / "vendor/ssis_bernoulli_potential_flow_reference.py",

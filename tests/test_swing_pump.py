@@ -23,9 +23,7 @@ from fluidlib.swing_pump_sim import simulate_swing_pump
 
 order = sys.argv[1]
 if order == "provider-first":
-    provider = bind_ssis_submodule(
-        "archimedes_buoyancy_reference",
-        Path.cwd() / "vendor/ssis_archimedes_buoyancy_reference.py")
+    provider = bind_ssis_submodule("archimedes_buoyancy_reference")
 result = simulate_swing_pump()
 import ssislib.archimedes_buoyancy_reference as archimedes
 assert result["cycles_to_exceed_double"] == 5

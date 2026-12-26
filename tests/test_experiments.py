@@ -35,6 +35,7 @@ from fluidlib.fluids import (
     tip_period, torricelli_empty_time, wave_celerity,
 )
 from fluidlib.moniac_engine import Network, build, simulate
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from fluidlib.transit_response import simulate_transit_response
 
 
@@ -719,7 +720,7 @@ class DamBreak(unittest.TestCase):
 
     def test_engine_never_reaches_the_tip_speed(self):
         source = Path(ffs.__file__).resolve().parent / "vendor/ssis_shallow_water_reference.py"
-        reference = ffs.load_cli_args().load_vendored("fluidfullspeedsimulation_shallow_water_reference", source)
+        reference = load_ssis_reference("shallow_water")
         self.assertEqual(Path(reference.__file__).resolve(), source)
         self.assertFalse(hasattr(ffs, "ritter_depth"))
         self.assertFalse(hasattr(ffs, "ritter_isoline_speed"))

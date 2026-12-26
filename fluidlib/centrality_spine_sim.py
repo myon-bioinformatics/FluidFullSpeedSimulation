@@ -275,12 +275,17 @@ def extra_cases() -> list[dict]:
     ]
 
 
+def _both(pairs) -> tuple[tuple[str, str], ...]:
+    """Each undirected link as its two directed edges, in order."""
+    edges = []
+    for left, right in pairs:
+        edges.extend(((left, right), (right, left)))
+    return tuple(edges)
+
+
 def _chain(prefix: str, count: int) -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
     nodes = tuple(f"{prefix}{i}" for i in range(count))
-    edges = []
-    for left, right in zip(nodes, nodes[1:]):
-        edges.extend(((left, right), (right, left)))
-    return nodes, tuple(edges)
+    return nodes, _both(zip(nodes, nodes[1:]))
 
 
 def _named_flow(nodes, links) -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
@@ -458,17 +463,11 @@ def _lattice(span: int = 1) -> tuple[tuple[str, ...], tuple[tuple[str, str], ...
 
 
 def _more_sim_cases() -> list[dict]:
-    def both(pairs):
-        edges = []
-        for left, right in pairs:
-            edges.extend(((left, right), (right, left)))
-        return tuple(edges)
-
     lattice_nodes, lattice_edges = _lattice()
     recorded = (
         (
             "ffss-oldham",
-            (("input", "mid", "output"), both((("input", "mid"), ("mid", "output")))),
+            (("input", "mid", "output"), _both((("input", "mid"), ("mid", "output")))),
             ("mid", "input", "output"),
             ("input", "mid", "output"),
         ),
@@ -476,14 +475,14 @@ def _more_sim_cases() -> list[dict]:
             "ffss-hoeken",
             (
                 ("A", "B", "P", "C", "D"),
-                both((("A", "B"), ("B", "P"), ("P", "C"), ("C", "D"), ("D", "A"))),
+                _both((("A", "B"), ("B", "P"), ("P", "C"), ("C", "D"), ("D", "A"))),
             ),
             ("A", "B", "C", "D", "P"),
             ("A", "D", "C"),
         ),
         (
             "ffss-cardan",
-            (("ring", "pinion", "rim"), both((("ring", "pinion"), ("pinion", "rim")))),
+            (("ring", "pinion", "rim"), _both((("ring", "pinion"), ("pinion", "rim")))),
             ("pinion", "rim", "ring"),
             ("rim", "pinion", "ring"),
         ),
@@ -491,14 +490,14 @@ def _more_sim_cases() -> list[dict]:
             "ffss-scissor",
             (
                 ("base", "stage:0", "stage:1", "platform"),
-                both((("base", "stage:0"), ("stage:0", "stage:1"), ("stage:1", "platform"))),
+                _both((("base", "stage:0"), ("stage:0", "stage:1"), ("stage:1", "platform"))),
             ),
             ("stage:0", "stage:1", "base", "platform"),
             ("base", "stage:0", "stage:1", "platform"),
         ),
         (
             "ffss-allele",
-            (("AA", "AB", "BB"), both((("AA", "AB"), ("AB", "BB")))),
+            (("AA", "AB", "BB"), _both((("AA", "AB"), ("AB", "BB")))),
             ("AB", "AA", "BB"),
             ("AA", "AB", "BB"),
         ),

@@ -22,6 +22,7 @@ import math
 from ssislib.circuit_law_reference import ohm_current
 from ssislib.friction_reference import static_friction_limit
 from ssislib.resistivity_reference import resistance_from_resistivity
+from ssislib.stave_roof_reference import _pitch, roof_downslope_n, roof_normal_n
 from ssislib.vacuum_validation import _finite
 
 MODEL_MU_S = 0.5
@@ -36,35 +37,12 @@ MODEL_LIGHTNING_VOLTAGE_V = 1.0
 SOURCE_LINE = "https://youtube.com/shorts/yBizPqCA41w"
 
 
-def _pitch(pitch_rad: float) -> float:
-    pitch = _finite(pitch_rad, "pitch_rad", nonnegative=True)
-    if pitch >= math.pi / 2.0:
-        raise ValueError("pitch_rad must be in [0, π/2)")
-    return pitch
-
-
-def chute_normal_n(mass_kg: float, pitch_rad: float, *, g_mps2: float = MODEL_G_MPS2) -> float:
-    """Return ``N = m g cos θ`` [N] on the chute."""
-    mass = _finite(mass_kg, "mass_kg", positive=True)
-    pitch = _pitch(pitch_rad)
-    gravity = _finite(g_mps2, "g_mps2", positive=True)
-    return mass * gravity * math.cos(pitch)
-
-
-def chute_downslope_n(mass_kg: float, pitch_rad: float, *, g_mps2: float = MODEL_G_MPS2) -> float:
-    """Return the downslope weight ``m g sin θ`` [N] on the chute."""
-    mass = _finite(mass_kg, "mass_kg", positive=True)
-    pitch = _pitch(pitch_rad)
-    gravity = _finite(g_mps2, "g_mps2", positive=True)
-    return mass * gravity * math.sin(pitch)
-
-
 def chute_slides(pitch_rad: float, mu_s: float, *, mass_kg: float = MODEL_MASS_KG, g_mps2: float = MODEL_G_MPS2) -> bool:
-    """True when the downslope component exceeds the static friction limit."""
+    """True when the downslope weight exceeds the static friction limit (the pitched roof's incline forces)."""
     pitch = _pitch(pitch_rad)
     mu = _finite(mu_s, "mu_s", nonnegative=True)
-    downslope = chute_downslope_n(mass_kg, pitch, g_mps2=g_mps2)
-    limit = static_friction_limit(mu, chute_normal_n(mass_kg, pitch, g_mps2=g_mps2))
+    downslope = roof_downslope_n(mass_kg, pitch, g_mps2=g_mps2)
+    limit = static_friction_limit(mu, roof_normal_n(mass_kg, pitch, g_mps2=g_mps2))
     return downslope > limit
 
 

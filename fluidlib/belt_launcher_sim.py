@@ -20,7 +20,7 @@ from .simulation_inputs import (
     validate_positive_int,
 )
 from .spring_launch_verlet import simulate_spring_launch
-from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
 # Demonstration defaults. SSIS model pitch/radius; magazine is the finite
@@ -37,11 +37,6 @@ JAM_FEED_ANGLE_DEG = 55.0
 
 
 def _ssis():
-    bind_ssis_submodule(
-        "spring_launch_reference",
-        ssis_vendor_path("spring_launch_reference"),
-        alias="ffss_ssis_spring_launch",
-    )
     return load_ssis_reference("belt_launcher")
 
 

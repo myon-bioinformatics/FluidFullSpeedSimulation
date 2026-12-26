@@ -81,8 +81,8 @@ def bind_ssis_package_imports() -> None:
         _load_flat(math_name, ssis_vendor_path("math_primitives"))
 
 
-def bind_ssis_submodule(subname: str, path: Path, *, alias: str | None = None):
-    """Expose one flat SSIS vendor under ``ssislib.<subname>`` (reusing ``alias`` if already loaded)."""
+def bind_ssis_submodule(subname: str, *, alias: str | None = None):
+    """Expose ``vendor/ssis_<subname>.py`` under ``ssislib.<subname>`` (reusing ``alias`` if already loaded)."""
     bind_ssis_package_imports()
     full = f"ssislib.{subname}"
     existing = sys.modules.get(full)
@@ -92,54 +92,45 @@ def bind_ssis_submodule(subname: str, path: Path, *, alias: str | None = None):
         module = sys.modules[alias]
         sys.modules[full] = module
         return module
-    module = _load_flat(full, path)
+    module = _load_flat(full, ssis_vendor_path(subname))
     if alias is not None:
         sys.modules[alias] = module
     return module
 
 
 def load_ssis_reference(stem: str):
-    """🔗 vendor/ssis_<stem>_reference.py as ``ffss_ssis_<stem>``, after binding the flat ``ssislib.*`` names it imports."""
+    """🔗 vendor/ssis_<stem>_reference.py as ``ffss_ssis_<stem>``, after binding the flat ``ssislib.*`` names it imports.
+
+    Every reference's prerequisites are bound here, so a model only calls ``load_ssis_reference(stem)``.
+    """
     bind_ssis_package_imports()
     if stem in ("flux_quantum", "radar_echo"):
         _exam_science_common()
     elif stem == "cockcroft_walton":
         _parallel_plate_capacitor()
     elif stem == "schwarzschild_ray":
-        bind_ssis_submodule("einstein_gr_reference", ssis_vendor_path("einstein_gr_reference"))
-    elif stem == "fiber_propagation":
-        bind_ssis_submodule(
-            "maxwell_vacuum_reference",
-            ssis_vendor_path("maxwell_vacuum_reference"),
-            alias="ffss_ssis_maxwell_vacuum",
-        )
-    elif stem == "stave_roof":
-        bind_ssis_submodule(
-            "friction_reference",
-            ssis_vendor_path("friction_reference"),
-            alias="ffss_ssis_friction",
-        )
-    elif stem == "observatory":
-        bind_ssis_submodule(
-            "friction_reference",
-            ssis_vendor_path("friction_reference"),
-            alias="ffss_ssis_friction",
-        )
-        bind_ssis_submodule("resistivity_reference", ssis_vendor_path("resistivity_reference"))
-        bind_ssis_submodule("circuit_law_reference", ssis_vendor_path("circuit_law_reference"))
+        bind_ssis_submodule("einstein_gr_reference")
+    elif stem in ("fiber_propagation", "faraday_induction", "symbolic_syntax"):
+        bind_ssis_submodule("maxwell_vacuum_reference", alias="ffss_ssis_maxwell_vacuum")
+    elif stem == "belt_launcher":
+        bind_ssis_submodule("spring_launch_reference", alias="ffss_ssis_spring_launch")
+    elif stem == "tennis_racket":
+        bind_ssis_submodule("rigid_body_6dof_reference", alias="ffss_ssis_rigid_body_6dof")
+    elif stem == "taut_string":
+        bind_ssis_submodule("collision_primitives")
+    elif stem == "swing_pump":
+        bind_ssis_submodule("archimedes_buoyancy_reference")
+    elif stem in ("stave_roof", "observatory"):
+        bind_ssis_submodule("friction_reference", alias="ffss_ssis_friction")
+        if stem == "observatory":
+            bind_ssis_submodule("stave_roof_reference", alias="ffss_ssis_stave_roof")
+            bind_ssis_submodule("resistivity_reference")
+            bind_ssis_submodule("circuit_law_reference")
     elif stem == "rocket_build":
         _bind_exam_science_common_vendor()
-        bind_ssis_submodule(
-            "archimedes_buoyancy_reference",
-            ssis_vendor_path("archimedes_buoyancy_reference"),
-        )
-        bind_ssis_submodule(
-            "newton_gravitation_reference",
-            ssis_vendor_path("newton_gravitation_reference"),
-        )
-        bind_ssis_submodule("work_energy_reference", ssis_vendor_path("work_energy_reference"))
-        bind_ssis_submodule("orbital_speed_reference", ssis_vendor_path("orbital_speed_reference"))
-        bind_ssis_submodule("rocket_ascent_reference", ssis_vendor_path("rocket_ascent_reference"))
+        for subname in ("archimedes_buoyancy_reference", "newton_gravitation_reference", "work_energy_reference",
+                        "orbital_speed_reference", "rocket_ascent_reference"):
+            bind_ssis_submodule(subname)
     return load_cli_args().load_vendored(f"ffss_ssis_{stem}", ssis_vendor_path(f"{stem}_reference"))
 
 

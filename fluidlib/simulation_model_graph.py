@@ -9,22 +9,7 @@ centrality.
 
 from __future__ import annotations
 
-from fluidlib.centrality_spine_sim import cases
-
-
-def _both(pairs):
-    edges = []
-    for left, right in pairs:
-        edges.extend(((left, right), (right, left)))
-    return tuple(edges)
-
-
-def _chain(prefix: str, count: int):
-    nodes = tuple(f"{prefix}{index}" for index in range(count))
-    edges = []
-    for left, right in zip(nodes, nodes[1:]):
-        edges.extend(((left, right), (right, left)))
-    return nodes, tuple(edges)
+from fluidlib.centrality_spine_sim import _both, _chain, cases
 
 
 # Simulation modules whose model is already a centrality-spine case.

@@ -21,7 +21,7 @@ from .simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
-from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
+from .ssis_fresnel_afir_bind import load_ssis_reference, ssis_vendor_path
 
 RIGID_VENDOR_PATH = ssis_vendor_path("rigid_body_6dof_reference")
 
@@ -42,11 +42,6 @@ AXIS_MAP = {
 
 
 def _ssis():
-    bind_ssis_submodule(
-        "rigid_body_6dof_reference",
-        RIGID_VENDOR_PATH,
-        alias="ffss_ssis_rigid_body_6dof",
-    )
     return load_ssis_reference("tennis_racket")
 
 

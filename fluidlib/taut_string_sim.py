@@ -17,7 +17,7 @@ from .simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
-from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 DEFAULT_MASS1_KG = 1.0
 DEFAULT_MASS2_KG = 3.0
@@ -30,10 +30,6 @@ DEFAULT_STEPS_AFTER = 4
 
 
 def _ssis():
-    bind_ssis_submodule(
-        "collision_primitives",
-        ssis_vendor_path("collision_primitives"),
-    )
     return load_ssis_reference("taut_string")
 
 

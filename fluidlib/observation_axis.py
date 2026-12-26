@@ -50,3 +50,20 @@ def numbered_observations(rows):
             item["rate"] = rate
         prepared.append(item)
     return prepared
+
+
+def declared_walk(order):
+    """Yield ``{"step", "progress", "state"}`` along a declared order, one successor per step.
+
+    ``progress`` is ``step / (len(order) - 1)``. A state whose first occurrence is
+    not followed by the proposed next state (a repeated name) is refused.
+    """
+    state = order[0]
+    last = len(order) - 1
+    yield {"step": 0, "progress": 0.0, "state": state}
+    for step, proposed in enumerate(order[1:], start=1):
+        index = order.index(state)
+        if index + 1 >= len(order) or order[index + 1] != proposed:
+            raise ValueError(f"{proposed} is not the successor of {state}")
+        state = proposed
+        yield {"step": step, "progress": step / last, "state": state}
