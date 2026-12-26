@@ -23,6 +23,7 @@ from fluidlib.timeline import (
     state_frames_records,
     state_transition_area_records,
     still_frames_records,
+    template_doc_main,
     timeline_chart,
     timeline_records,
     transition_area_records,
@@ -534,4 +535,37 @@ class TimelineTests(unittest.TestCase):
                 card_board_records(**bad)
         with self.assertRaises(ValueError):
             case_card_board_records(cases, title="残量板", y="n", label="残量", unit="個", pick=9)
+
+    def test_template_doc_main_modes(self):
+        import contextlib, io, tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = Path(tmp) / "doc.md"
+            # --init creates doc and runs update_doc=None fallback
+            rc = template_doc_main(doc, lambda: "BASE\n", lambda: "RICH\n", "desc", argv=["--init"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(doc.read_text(encoding="utf-8"), "BASE\n")
+
+            # default run updates existing doc using update_doc
+            rc = template_doc_main(doc, lambda: "BASE\n", lambda: "RICH\n", "desc",
+                                   update_doc=lambda s: s + "UPDATED\n", argv=[])
+            self.assertEqual(rc, 0)
+            self.assertEqual(doc.read_text(encoding="utf-8"), "BASE\nUPDATED\n")
+
+            # --rich-markdown prints build_rich() without rewriting doc
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = template_doc_main(doc, lambda: "NEW\n", lambda: "RICH:TOON(7)\n", "desc",
+                                       argv=["--rich-markdown"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(buf.getvalue(), "RICH:TOON(7)\n")
+            self.assertEqual(doc.read_text(encoding="utf-8"), "BASE\nUPDATED\n")
+
+            # --init and --rich-markdown are mutually exclusive
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                template_doc_main(doc, lambda: "BASE\n", lambda: "RICH\n", "desc",
+                                  argv=["--init", "--rich-markdown"])
+            self.assertEqual(ctx.exception.code, 2)
 

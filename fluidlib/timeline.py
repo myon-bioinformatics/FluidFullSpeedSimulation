@@ -1156,3 +1156,24 @@ def rich_doc_main(doc: Path, build, description: str | None, argv: list[str] | N
     else:
         doc.write_text(document, encoding="utf-8")
     return 0
+
+
+def template_doc_main(doc: Path, init_doc, build_rich, description: str | None,
+                      *, update_doc=None, argv: list[str] | None = None) -> int:
+    """🖨 A template-based doc script's CLI: ``--init`` writes ``init_doc()``,
+    ``--rich-markdown`` prints ``build_rich()``, otherwise updates ``doc``."""
+    parser = argparse.ArgumentParser(description=description)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
+    mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
+    args = parser.parse_args(argv)
+    if args.init or not doc.exists():
+        doc.write_text(init_doc(), encoding="utf-8")
+    if args.rich_markdown:
+        print(build_rich(), end="")
+        return 0
+    doc.write_text(
+        init_doc() if update_doc is None else update_doc(doc.read_text(encoding="utf-8")),
+        encoding="utf-8",
+    )
+    return 0
