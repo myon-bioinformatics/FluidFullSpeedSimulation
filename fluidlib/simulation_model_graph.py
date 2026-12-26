@@ -147,6 +147,7 @@ def _new_graphs():
     )
     rows = (
         ("ffss-apollonius", "apollonius_sim", ("focus-a", "focus-b", "circle"), _both((("focus-a", "circle"), ("focus-b", "circle"), ("focus-a", "focus-b")))),
+        ("ffss-ballot", "ballot_lead_sim", ("ballot", "lead", "tie"), (("ballot", "lead"), ("lead", "tie"))),
         ("ffss-bragg", "bragg_diffraction_sim", ("source", "planes", "detector"), (("source", "planes"), ("planes", "detector"))),
         ("ffss-concentration", "concentration_particles_sim", ("solute", "solvent", "solution"), (("solute", "solution"), ("solvent", "solution"))),
         ("ffss-breakdown", "dielectric_breakdown_sim", ("anode", "gap", "cathode"), (("anode", "gap"), ("gap", "cathode"))),
