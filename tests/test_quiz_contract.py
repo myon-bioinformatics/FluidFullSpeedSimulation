@@ -57,6 +57,11 @@ class QuizContractTests(unittest.TestCase):
         kind, again = parse_ffss_toon(dumped)
         self.assertEqual(kind, "quiz")
         self.assertEqual(again, pack)
+        # The explanation itself uses an en dash; accept both authored spellings, not arbitrary strings.
+        text_answer = pack["items"][2]["answer"]
+        self.assertEqual(text_answer, ["Henderson-Hasselbalch", "Henderson–Hasselbalch"])
+        self.assertIn(text_answer[1], pack["items"][2]["explanation"])
+        self.assertNotIn("Henderson", text_answer)
         dilution = pack["items"][0]
         opened = simulation_open(dilution)
         self.assertEqual(opened["case"], "pharmacist-exam-formulas")
