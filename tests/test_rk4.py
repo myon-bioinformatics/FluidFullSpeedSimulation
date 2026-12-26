@@ -1,6 +1,9 @@
 """Behavioral checks for the shared fixed-step RK4 primitive."""
 
 import math, unittest
+from unittest.mock import patch
+
+from fluidlib import rk4
 
 from fluidlib.rk4 import rk4_step
 
@@ -108,6 +111,99 @@ class RK4StepTests(unittest.TestCase):
             rk4_step(lambda t, y: [0.0], 1.6e308, [0.0], 4e307)
         with self.assertRaisesRegex(ValueError, "RK4 result"):
             rk4_step(lambda t, y: [1e308], 0.0, [0.0], 1.0)
+
+
+    def test_only_redundant_validation_is_removed(self):
+        for width in (1, 2, 17):
+            for dt in (0.25, -0.25, 0.0, -0.0):
+                with self.subTest(width=width, dt=dt), \
+                        patch.object(rk4, "_number", wraps=rk4._number) as scalar, \
+                        patch.object(rk4, "_numbers", wraps=rk4._numbers) as vector:
+                    calls = []
+                    def rhs(t, y):
+                        calls.append((t, y))
+                        return (0.0,) * width
+                    self.assertEqual(rk4_step(rhs, 0.125, (1.0,) * width, dt), (1.0,) * width)
+                    labels = [call.args[1] for call in scalar.call_args_list]
+                    vectors = [call.args[1] for call in vector.call_args_list]
+                    self.assertEqual(labels, ["RK4 time", "RK4 time step"]
+                                     + (["k2 time", "k4 time"] if dt else []))
+                    self.assertEqual(vectors, ["RK4 state"] + (
+                        ["k1 derivative", "k2 state", "k2 derivative", "k3 state",
+                         "k3 derivative", "k4 state", "k4 derivative", "RK4 result"] if dt else []))
+                    self.assertEqual(len(calls), 4 if dt else 0)
+
+    def test_stage_and_result_bits_match_pre_optimization(self):
+        # Recorded from FFSS main 42bbbc2, not a second implementation of RK4.
+        for t, dt, stages, result in (
+            (0.3, 0.17, (
+                ("0x1.3333333333333p-2", "-0x0.0p+0", "0x1.3333333333333p+0"),
+                ("0x1.8a3d70a3d70a4p-2", "0x1.051eb851eb852p-3", "0x1.2cac083126e97p+0"),
+                ("0x1.8a3d70a3d70a4p-2", "0x1.0f7a4e7ab7564p-3", "0x1.2d98c7e28240bp+0"),
+                ("0x1.e147ae147ae14p-2", "0x1.101b4bb5e0f80p-2", "0x1.2836b5335313ap+0"),
+            ), ("0x1.0fec04c21d884p-2", "0x1.282510ead08a9p+0")),
+            (0.3, -0.17, (
+                ("0x1.3333333333333p-2", "-0x0.0p+0", "0x1.3333333333333p+0"),
+                ("0x1.b851eb851eb84p-3", "-0x1.051eb851eb852p-3", "0x1.39ba5e353f7cfp+0"),
+                ("0x1.b851eb851eb84p-3", "-0x1.f58644523f681p-4", "0x1.3aa71de69ad43p+0"),
+                ("0x1.0a3d70a3d70a3p-3", "-0x1.f6c83ec892ab8p-3", "0x1.41e2aff880afcp+0"),
+            ), ("-0x1.f65025b68cb35p-3", "0x1.41f69c1ba9ff9p+0")),
+            (-0.0, math.ulp(0.0), (
+                ("-0x0.0p+0", "-0x0.0p+0", "0x1.3333333333333p+0"),
+                ("0x0.0p+0", "0x0.0p+0", "0x1.3333333333333p+0"),
+                ("0x0.0p+0", "0x0.0p+0", "0x1.3333333333333p+0"),
+                ("0x0.0000000000001p-1022", "0x0.0000000000001p-1022", "0x1.3333333333333p+0"),
+            ), ("0x0.0p+0", "0x1.3333333333333p+0")),
+        ):
+            with self.subTest(t=t, dt=dt):
+                seen = []
+                def rhs(at, y):
+                    seen.append(tuple(x.hex() for x in (at, *y)))
+                    return at + y[1], y[0] - at
+                observed = rk4_step(rhs, t, (-0.0, 1.2), dt)
+                self.assertEqual(tuple(seen), stages)
+                self.assertEqual(tuple(x.hex() for x in observed), result)
+
+    def test_stage_overflow_keeps_error_label_and_stops_before_rhs(self):
+        # k2 can fail in time and state together; time has priority.
+        # k3 and k4 still need distinct state checks after a finite midpoint.
+        for t, dt, initial, rates, label, calls_expected in (
+            (1.6e308, 4e307, 1e308, (1e308,), "k2 time", 1),
+            (0.0, 4.0, 1e308, (1e308,), "k2 state", 1),
+            (0.0, 4.0, 1e308, (0.0, 1e308), "k3 state", 2),
+            (0.0, 4.0, 1e308, (0.0, 0.0, 1e308), "k4 state", 3),
+            (1.6e308, 2e307, 0.0, (0.0, 0.0, 0.0), "k4 time", 3),
+            (0.0, 1.0, 0.0, (1e308,) * 4, "RK4 result", 4),
+        ):
+            with self.subTest(label=label):
+                seen = []
+                def rhs(at, y):
+                    seen.append(at)
+                    return (rates[len(seen) - 1],)
+                with self.assertRaisesRegex(ValueError, label):
+                    rk4_step(rhs, t, (initial,), dt)
+                self.assertEqual(len(seen), calls_expected)
+
+    def test_input_conversion_and_stage_derivative_validation_survive(self):
+        class FloatLike(float):
+            def __float__(self):
+                return 2.5
+
+        def rhs(t, y):
+            self.assertIs(type(t), float)
+            self.assertTrue(all(type(x) is float for x in y))
+            return (0,)
+        self.assertEqual(rk4_step(rhs, FloatLike(0), (FloatLike(1),), 1), (2.5,))
+        for stage in range(1, 5):
+            for bad in (True, "0", 10**1000, float("nan"), float("inf")):
+                with self.subTest(stage=stage, kind=type(bad).__name__):
+                    calls = []
+                    def invalid(t, y):
+                        calls.append(t)
+                        return (bad if len(calls) == stage else 0.0,)
+                    with self.assertRaisesRegex(ValueError, rf"k{stage} derivative\[0\]"):
+                        rk4_step(invalid, 0, (1,), 1)
+                    self.assertEqual(len(calls), stage)
 
 
 if __name__ == "__main__":

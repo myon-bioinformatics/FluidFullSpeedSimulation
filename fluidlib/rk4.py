@@ -62,9 +62,9 @@ def rk4_step(
     dimension = len(initial)
 
     def evaluate(label: str, at: float, values: tuple[float, ...]) -> tuple[float, ...]:
-        at = _number(at, f"{label} time")
-        checked = _numbers(values, f"{label} state")
-        derivatives = rhs(at, checked)
+        # The caller supplies already checked time and state. Slopes are
+        # external input at every stage and must still be checked here.
+        derivatives = rhs(at, values)
         try:
             rates = iter(derivatives)
         except TypeError as exc:
@@ -74,18 +74,31 @@ def rk4_step(
             raise ValueError(f"{label}: rhs must return {dimension} components")
         return _numbers(limited, f"{label} derivative")
 
+    # The initial time and state have already been normalized to finite
+    # built-in floats. The midpoint is immutable and shared by k2 and k3,
+    # but their distinct intermediate states must each be checked.
     k1 = evaluate("k1", time, initial)
+    midpoint = _number(time + 0.5 * step_size, "k2 time")
     k2 = evaluate(
-        "k2", time + 0.5 * step_size,
-        tuple(initial[i] + 0.5 * step_size * k1[i] for i in range(dimension)),
+        "k2", midpoint,
+        _numbers(
+            tuple(initial[i] + 0.5 * step_size * k1[i] for i in range(dimension)),
+            "k2 state",
+        ),
     )
     k3 = evaluate(
-        "k3", time + 0.5 * step_size,
-        tuple(initial[i] + 0.5 * step_size * k2[i] for i in range(dimension)),
+        "k3", midpoint,
+        _numbers(
+            tuple(initial[i] + 0.5 * step_size * k2[i] for i in range(dimension)),
+            "k3 state",
+        ),
     )
     k4 = evaluate(
-        "k4", time + step_size,
-        tuple(initial[i] + step_size * k3[i] for i in range(dimension)),
+        "k4", _number(time + step_size, "k4 time"),
+        _numbers(
+            tuple(initial[i] + step_size * k3[i] for i in range(dimension)),
+            "k4 state",
+        ),
     )
     return _numbers(
         tuple(initial[i] + (step_size / 6.0) * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]) for i in range(dimension)),
