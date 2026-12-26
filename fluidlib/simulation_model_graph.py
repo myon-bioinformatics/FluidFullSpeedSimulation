@@ -166,6 +166,7 @@ def _new_graphs():
         ("ffss-residue", "residue_theorem_sim", ("contour", "pole"), (("contour", "pole"),)),
         ("ffss-rigid-body", "rigid_body_6dof_sim", ("body", "force", "torque"), (("force", "body"), ("torque", "body"))),
         ("ffss-schrodinger", "schrodinger_packet_sim", schrodinger[0], schrodinger[1]),
+        ("ffss-shoulder-motion", "shoulder_motion_sim", ("humerus", "scapula", "muscles"), (("muscles", "humerus"), ("humerus", "scapula"))),
         ("ffss-single-slit", "single_slit_sim", ("source", "slit", "screen"), (("source", "slit"), ("slit", "screen"))),
         ("ffss-sphere-area", "sphere_area_element_sim", ("pole", "patch", "sphere"), (("pole", "patch"), ("patch", "sphere"))),
         ("ffss-swing-pump", "swing_pump_sim", ("handle", "pump", "tank"), (("handle", "pump"), ("pump", "tank"))),
