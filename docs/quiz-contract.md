@@ -1,0 +1,73 @@
+# `ffss:` クイズ / モデル参照データ契約
+
+汎用クイズ UI（PySaiyanWeBoo）が読む問題データと、解説から「該当パラメータでシミュレーションを開く」連携の正本。回路の計算は既存の `ffss:` フェンスと `case_views` のまま。数式の代数は Aoi。画面の描画は PySaiyanWeBoo。工房の `categories` 行は github.io が持つ。
+
+検証は `fluidlib.quiz_contract`。例は [examples/pharmacist-exam-quiz.toon](examples/pharmacist-exam-quiz.toon)。
+
+```sh
+python -S ffss.py quiz docs/examples/pharmacist-exam-quiz.toon --json
+```
+
+## 回路フェンスとの見分け
+
+どちらも先頭が `ffss:` の TOON。
+
+| 種類 | 見分け | 実行 |
+| --- | --- | --- |
+| 回路 | `observe`・`circuit`・`cases` など既存キー。`schema` は書かない | `case_views` |
+| クイズ | `schema: ffss-quiz/1` | `validate_quiz` |
+
+回路フェンスにクイズキーを足さない。`case_views` は未知キーを拒む。
+
+## パック
+
+| キー | 必須 | 内容 |
+| --- | --- | --- |
+| `schema` | はい | `ffss-quiz/1` |
+| `id` | はい | 工房の実験 ID と同じ slug `[a-z][a-z0-9-]*`。`categories.members` に足せる |
+| `category` | はい | 既存分野の slug。資格・学習は `study` |
+| `title` | はい | 1 行の題 |
+| `note` | いいえ | 1 行の注意 |
+| `items` | はい | 1 問以上 |
+
+## 問題
+
+| キー | 必須 | 内容 |
+| --- | --- | --- |
+| `id` | はい | パック内で一意な slug |
+| `format` | はい | `choice` / `multi` / `numeric` / `text` |
+| `prompt` | はい | 問題文 |
+| `choices` | 選択式 | `{id, text}` を 2 件以上 |
+| `answer` | はい | 選択式は choice id。複数選択は id の列。数値は `{value, unit?, tolerance?}`。記述は文字列または受理する文字列の列 |
+| `hints` | いいえ | 段階ヒント。書いた順に開く |
+| `explanation` | はい | 解説 |
+| `model` | いいえ | `fluidlib.simulation_model_graph.models()` の `name`（例 `ffss-pk`） |
+| `case` | いいえ | 工房の実験・解説 ID（例 `pharmacist-exam-formulas`、`circuit-0`） |
+| `conditions` | いいえ | 開くときのパラメータ。有限の数、文字列、それらの列 |
+| `tags` | いいえ | 重複なしの札 |
+| `difficulty` | いいえ | `easy` / `medium` / `hard` |
+| `circuit` | いいえ | 既存の回路 `ffss:` ブロック。`checkpoints` も可 |
+| `open` | いいえ | 解説から開く先。省略時は `case` / `model` / `circuit` から組む |
+
+`open` は `case`・`model`・`experiment`（`E34` など）・`params`・`circuit` を取る。どれか 1 つの参照が要る。
+
+## `categories` 互換
+
+工房の行は今までどおり `{id, label, members}`。`attach_quiz_to_categories` はパックの `category` の `members` にパック `id` を足す。既存の実験 ID は動かさない。クイズを工房の選択肢にするときは、github.io 側がその ID を登録する。
+
+既存の資格・学習 6 項目（`circuit-4`、`pharmacist-exam-formulas`、`nursing-exam-formulas`、`care-worker-exam-formulas`、`nursery-teacher-exam-formulas`、`civil-service-exam-formulas`）はそのまま残る。
+
+## シミュレーションを開く
+
+`simulation_open(item)` は次を返す。
+
+- `href`: `#simulation?case=…&model=…&パラメータ`
+- `case` / `model` / `experiment` / `params` / `circuit`
+
+`quiz_ui_payload` は UI 向け JSON。各問の `open.href` が入る。
+
+## 置かないもの
+
+- クイズ画面、進捗、採点 UI（PySaiyanWeBoo）
+- 工房の `categories` 原稿そのもの（github.io）
+- 問題の自動生成（Aoi の子 Issue）

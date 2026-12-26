@@ -482,6 +482,8 @@ assert fast["conservation_error_q"] == slow["conservation_error_q"] == 0
 
 図表と端末の両方が必要なときは `case_views(block, frames=11)` を使う。条件ごとに回路を一度だけ実行し、数値 `simulation`、DRAgoWing の `multi-series` に渡す `chart`、文字画面 `terminal` を返す。
 
+📚 資格・学習のクイズは同じ `ffss:` TOON で、`schema: ffss-quiz/1` のパックとして書く。回路フェンス（`observe`・`circuit`・`cases`）とは別物で、`case_views` には渡さない。問題文・形式・選択肢/正解・ヒント・解説・参照モデル ID・条件・タグを持ち、解説から `#simulation?case=…` で該当パラメータのシミュレーションを開ける。工房の `categories` 行は `{id, label, members}` のまま、パック `id` をその分野の `members` に足せる。契約と例は [docs/quiz-contract.md](docs/quiz-contract.md)。検証は `python -S ffss.py quiz docs/examples/pharmacist-exam-quiz.toon`。
+
 📦 係数を変えて流し続けるときは `build(新しい spec).carry(今の回路)`（槽と遅れの管の中身を引き継ぐ。`add={槽: 量}` で ⚡ 刺激）。
 
 🌐 ブラウザでは [🪄 4次元ポケットシミュレーション](https://myon-bioinformatics.github.io/tools/#simulation)（github.io）が、公開時のこの `fluidlib/moniac_engine.py` を Pyodide でそのまま動かす。TTL を貼る・🎛 係数を流しながら変える・2D / 3D で見る。💴🪙⛏️ は `ttl money|gold|rare-metal` の TTL のまま並ぶ。
