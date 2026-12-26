@@ -154,6 +154,7 @@ def _new_graphs():
         ("ffss-gorkov", "gorkov_acoustic_trap_sim", ("wave", "trap", "particle"), (("wave", "trap"), ("trap", "particle"))),
         ("ffss-harmonic", "harmonic_addition_sim", ("tone-a", "tone-b", "sum"), (("tone-a", "sum"), ("tone-b", "sum"))),
         ("ffss-hydrogen", "hydrogen_orbital_sim", ("nucleus", "orbital"), (("nucleus", "orbital"),)),
+        ("ffss-jacobian-fold", "jacobian_fold_sim", ("square", "fold", "envelope"), (("square", "fold"), ("fold", "envelope"))),
         ("ffss-jacobian", "jacobian_hessian_sim", ("start", "iterate", "minimum"), (("start", "iterate"), ("iterate", "minimum"))),
         ("ffss-klein-gordon", "klein_gordon_packet_sim", ("packet", "medium"), _both((("packet", "medium"),))),
         ("ffss-maxwell", "maxwell_vacuum_wave_sim", maxwell[0], maxwell[1]),
