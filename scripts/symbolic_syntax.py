@@ -1,7 +1,7 @@
 """Publish still-projection docs for Symbolic Syntax (no animation)."""
 from __future__ import annotations
 
-import argparse
+from functools import cache
 from pathlib import Path
 
 from fluidlib.symbolic_syntax_guide import (
@@ -17,7 +17,7 @@ from fluidlib.symbolic_syntax_sim import (
     simulate_symbolic_syntax,
     wave_spatial_record,
 )
-from fluidlib.timeline import display_error, errors_report, still_projection
+from fluidlib.timeline import display_error, errors_report, still_projection, template_doc_main
 
 DOC = Path(__file__).resolve().parents[1] / "docs/symbolic-syntax.md"
 RICH = DOC.with_name("symbolic-syntax-rich.md")
@@ -118,17 +118,16 @@ python -m unittest discover -s tests -p 'test_symbolic_syntax.py'
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
-    mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
-    args = parser.parse_args()
-    res = observations()
-    if args.init or not DOC.exists():
-        DOC.write_text(report(template(), res), encoding="utf-8")
-    if args.rich_markdown:
-        import toon_format as toon
+    res = cache(observations)
 
-        print(rich_markdown(DOC.read_text(encoding="utf-8"), res, toon=toon), end="")
-        raise SystemExit(0)
-    DOC.write_text(report(DOC.read_text(encoding="utf-8"), res), encoding="utf-8")
+    def _rich():
+        import toon_format as toon
+        return rich_markdown(DOC.read_text(encoding="utf-8"), res(), toon=toon)
+
+    raise SystemExit(template_doc_main(
+        DOC,
+        lambda: report(template(), res()),
+        _rich,
+        __doc__,
+        update_doc=lambda source: report(source, res()),
+    ))

@@ -1,7 +1,6 @@
 """Publish still-projection docs for geared five-bar poses."""
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 from fluidlib.geared_five_bar_guide import (
@@ -11,7 +10,7 @@ from fluidlib.geared_five_bar_guide import (
     stages_board,
 )
 from fluidlib.geared_five_bar_sim import simulate_geared_five_bar
-from fluidlib.timeline import still_projection
+from fluidlib.timeline import still_projection, template_doc_main
 
 DOC = Path(__file__).resolve().parents[1] / "docs/geared-five-bar.md"
 
@@ -64,16 +63,8 @@ python -m unittest discover -s tests -p 'test_geared_five_bar.py'
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rich-markdown", action="store_true")
-    mode.add_argument("--init", action="store_true")
-    args = parser.parse_args()
-    if args.init or not DOC.exists():
-        DOC.write_text(template(), encoding="utf-8")
-    if args.rich_markdown:
+    def _rich():
         import toon_format as toon
+        return rich_markdown(toon=toon)
 
-        print(rich_markdown(toon=toon), end="")
-        raise SystemExit(0)
-    DOC.write_text(template(), encoding="utf-8")
+    raise SystemExit(template_doc_main(DOC, template, _rich, __doc__))
