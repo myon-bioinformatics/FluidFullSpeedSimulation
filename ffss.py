@@ -5591,6 +5591,9 @@ def build_parser() -> argparse.ArgumentParser:
     plasma.add_argument("--blood-litres", type=_positive, default=5.0, help="成人全血量 [L]")
     plasma.add_argument("--plasma-percent", type=_positive, default=55.0, help="全血に占める血漿の割合 [%%]")
     sub.add_parser("fluids", help="🧪 流体の物性", allow_abbrev=False)
+    quiz = sub.add_parser("quiz", help="📚 ffss: クイズ TOON を検証し、開くリンクを付ける", allow_abbrev=False)
+    quiz.add_argument("path", help="クイズの .toon か、ffss-quiz/1 フェンスを1つ持つ Markdown")
+    quiz.add_argument("--json", action="store_true", help="UI 向け JSON を出す")
     thermometer = sub.add_parser("thermometer", help="🌡️ 静止温度計をSVGまたはJSONで出力", allow_abbrev=False)
     thermometer.add_argument("temp_c", type=float, help="温度 [°C]")
     thermometer.add_argument("--minimum-c", type=float)
@@ -5705,6 +5708,20 @@ def main(argv=None) -> int:
         return 0
     if args.command == "fluids":
         print(render_fluids())
+        return 0
+    if args.command == "quiz":
+        from fluidlib.quiz_contract import load_quiz, quiz_ui_payload
+        try:
+            payload = quiz_ui_payload(load_quiz(args.path))
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"{payload['id']}  {payload['title']}  {len(payload['items'])}問")
+            for item in payload["items"]:
+                href = item.get("open", {}).get("href", "")
+                print(f"{item['id']}  {item['format']}  {href}".rstrip())
         return 0
     if args.command == "draw":
         return _draw(args)
