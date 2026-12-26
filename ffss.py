@@ -46,6 +46,7 @@ from fluidlib.fluids import AZEOTROPE_X, abv, bubble_t, mix_volume, mole_fractio
 from fluidlib.moniac_engine import OUTLET_MODES, Network, build, critical_gain, inverse_table, jsonable, peak_to_peak, register_law, settling_time, window
 from fluidlib.moniac_engine import model_ttl, read_ttl, spec_ttl, ttl_model
 import fluidlib.pixelwater as pw
+from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 from fluidlib.thermometer import thermometer_spec, thermometer_svg
 from fluidlib.transit_response import simulate_transit_response
 
@@ -2032,10 +2033,7 @@ def _front_fit(xs: list[float], ts: list[float]) -> float | None:
 
 
 def dam_break_report(h0: float, slope: float, dt: float = 0.02, t_end: float = 30.0, fluid: str = "water") -> dict:
-    reference = load_cli_args().load_vendored(
-        "fluidfullspeedsimulation_shallow_water_reference",
-        Path(__file__).resolve().parent / "vendor/ssis_shallow_water_reference.py",
-    )
+    reference = load_ssis_reference("shallow_water")
     net, info = dam_break(h0=h0, slope=slope, dt=dt, fluid=fluid)
     res = net.run(t_end, sample_every=1)
     xs, n_res = info["x"], info["n_res"]
