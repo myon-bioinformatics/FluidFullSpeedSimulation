@@ -183,39 +183,20 @@ class ConsolidatedRuntimeTests(unittest.TestCase):
         self.assertIn("python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml", test_job)
         # 🐺 Err-o-RoadRunner's sentinel wraps the suite and returns the runner's exit code; the propositions are declared
         # on the command. 🎭 NagoyAction gates that observation in the next step (PythDRagoras judges each condition).
+        # The wiring (fetch → exact command → gate, the action's default path and observation build/sentinel-deps,
+        # build/sentinel) is the parent's fleet_check.sentinel_gate; this caller pins its values and the order around the suite.
+        wired = fleet.sentinel_gate(test_job, "python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml",
+                                    timeout=600, silence=300, junit="build/test-results/pytest-3.15.xml", lane="py3.15",
+                                    runner="python -S")
         steps = test_job.split("\n      - ")
-        suite = next(step for step in steps if step.startswith("name: Test with JUnit\n"))
-        self.assertEqual(" ".join(suite.partition("run: >-\n")[2].split()), (
-            "python -S build/sentinel-deps/erroroadrunner/erroroadrunner.py run --timeout 600 --summary"
-            " --junit build/test-results/pytest-3.15.xml"
-            " --report-json build/sentinel/sentinel.json --facts-json build/sentinel/sentinel-facts.json"
-            ' --require "finishes=timed_out == false" --require "not_hung=hung == false"'
-            ' --expect "keeps_talking=longest_silence_seconds < 300" --'
-            " python -S ci/run_tests.py --junitxml build/test-results/pytest-3.15.xml"))
-        self.assertNotIn("continue-on-error", suite)
-        self.assertNotIn("\n        if:", suite)
-        # 🤝 The parent's shared action holds the provider fetch, the role-report arguments and the artifact upload (its
-        # own test pins them); this caller pins the action, the stage, its identity and the order around the suite.
-        shared = "uses: myon-bioinformatics/myon-bioinformatics/.github/actions/sentinel@main\n"
-        gate = steps[steps.index(suite) + 1]
-        self.assertEqual(gate.split("\n      #", 1)[0].rstrip("\n"), (
-            "name: Gate and preserve the suite observation\n"
-            "        if: ${{ !cancelled() && hashFiles('build/sentinel/sentinel-facts.json') != '' }}\n"
-            "        " + shared +
-            "        with:\n"
-            "          stage: gate\n"
-            "          scope: ${{ github.run_id }}/attempt-${{ github.run_attempt }}/py3.15\n"
-            # Not junit-*: the collector's expected report and the bound raw artifact stay as they are.
-            "          artifact: sentinel-py3.15"))
+        suite = steps.index(wired["run"])
+        self.assertEqual((steps[suite - 1], steps[suite + 1]), (wired["fetch"], wired["gate"]))
+        self.assertTrue(wired["run"].startswith("name: Test with JUnit\n"))
+        for step in (wired["fetch"], wired["run"]):
+            self.assertNotIn("continue-on-error", step)
+            self.assertNotIn("\n        if:", step)
         self.assertNotIn("build/sentinel", test_job.split("- name: Preserve raw JUnit", 1)[1])
-        # The action's default path and observation (build/sentinel-deps, build/sentinel) are the ones the suite uses.
-        fetched = steps[steps.index(suite) - 1]
-        self.assertEqual(fetched.rstrip("\n"), (
-            "name: Fetch the sentinel and its gate providers\n"
-            "        " + shared +
-            "        with:\n"
-            "          stage: fetch"))
-        self.assertEqual(test_job.count(shared), 2)
+        self.assertEqual(test_job.count("uses: myon-bioinformatics/myon-bioinformatics/.github/actions/sentinel@main\n"), 2)
         self.assertNotIn("uv sync", test_job)
         self.assertIn('UV_PYTHON: "3.15"', test_job)
         # ♻️ Experiment results come back only outside the daily full run and are saved only from main, after a green suite.
