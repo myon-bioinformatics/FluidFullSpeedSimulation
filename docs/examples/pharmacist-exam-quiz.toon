@@ -73,7 +73,7 @@ ffss:
       format: text
       prompt: 弱酸とその塩の比から pH を読む式の名前を書け。
       hints[1]: pH = pKa + log(A-/HA)
-      answer: Henderson-Hasselbalch
+      answer[2]: Henderson-Hasselbalch,Henderson–Hasselbalch
       explanation: 弱酸とその塩の比から pH を読む Henderson–Hasselbalch の式。
       case: pharmacist-exam-formulas
       tags[2]: 薬剤師,緩衝液

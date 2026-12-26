@@ -28,6 +28,7 @@ __all__ = [
     "attach_quiz_to_categories",
     "classify_ffss",
     "dump_quiz_toon",
+    "dump_quiz_ui_toon",
     "load_quiz",
     "parse_ffss_toon",
     "quiz_from_markdown",
@@ -424,6 +425,11 @@ def quiz_ui_payload(pack):
     payload["items"] = items
     json.dumps(payload, ensure_ascii=False, allow_nan=False)
     return payload
+
+
+def dump_quiz_ui_toon(pack):
+    """Portable, prevalidated UI payload; the ffss_quiz_ui envelope is not an editable quiz pack."""
+    return _toon().dump_toon({"ffss_quiz_ui": quiz_ui_payload(pack)})
 
 
 def _category_row(row, seen_ids, members):
