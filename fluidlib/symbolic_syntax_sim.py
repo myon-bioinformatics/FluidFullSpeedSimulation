@@ -19,7 +19,7 @@ from .simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
-from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 DEFAULT_WAVELENGTHS_M = (4.0e-7, 8.0e-7, 3.0e-2)
 DEFAULT_TV_SAMPLES = (
@@ -33,11 +33,6 @@ DEFAULT_HIGGS_LAM = 1.0
 
 
 def _ssis():
-    bind_ssis_submodule(
-        "maxwell_vacuum_reference",
-        ssis_vendor_path("maxwell_vacuum_reference"),
-        alias="ffss_ssis_maxwell_vacuum",
-    )
     return load_ssis_reference("symbolic_syntax")
 
 

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .observation_axis import declared_walk
 from .ssis_fresnel_afir_bind import load_ssis_reference
 
 BUILD_ORDER = (
@@ -40,35 +41,10 @@ def _reference():
     return load_ssis_reference("rocket_build")
 
 
-def _advance(state: str, proposed: str) -> str:
-    index = BUILD_ORDER.index(state)
-    if index + 1 >= len(BUILD_ORDER) or BUILD_ORDER[index + 1] != proposed:
-        raise ValueError(f"{proposed} is not the successor of {state}")
-    return proposed
-
-
 def simulate_rocket_build() -> dict[str, Any]:
     """Walk the declared assembly. The horizontal axis is the step count."""
     reference = _reference()
-    state = BUILD_ORDER[0]
-    last = len(BUILD_ORDER) - 1
-    frames = [{
-        "step": 0,
-        "progress": 0.0,
-        "state": state,
-        "rate": None,
-    }]
-    for step, nxt in enumerate(BUILD_ORDER[1:], start=1):
-        state = _advance(state, nxt)
-        frames.append({
-            "step": step,
-            "progress": step / last,
-            "state": state,
-            "rate": None,
-        })
-    steps = [frame["step"] for frame in frames]
-    if steps != list(range(len(BUILD_ORDER))):
-        raise ValueError("walk stopped before the last declared step")
+    frames = [{**frame, "rate": None} for frame in declared_walk(BUILD_ORDER)]
     facts = reference.rocket_build_display_facts()
     printed_exhaust = reference.printed_exhaust_mps()
     printed_orbit = reference.printed_orbit_mps()

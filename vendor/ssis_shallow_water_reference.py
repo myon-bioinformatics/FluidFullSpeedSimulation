@@ -13,19 +13,7 @@ See https://wolf.hece.uliege.be/tutorials/wolfgpu_ritter.html.
 
 import math
 
-
-def _finite(value, name, *, positive=False, nonnegative=False):
-    if type(value) not in (int, float):
-        raise ValueError(f"{name} must be a finite real number")
-    try:
-        value = float(value)
-    except OverflowError as error:
-        raise ValueError(f"{name} must be a finite real number") from error
-    if not math.isfinite(value):
-        raise ValueError(f"{name} must be a finite real number")
-    if (positive and value <= 0) or (nonnegative and value < 0):
-        raise ValueError(f"{name} is out of range")
-    return value
+from ssislib.vacuum_validation import _finite
 
 
 def _celerity(h0, g):

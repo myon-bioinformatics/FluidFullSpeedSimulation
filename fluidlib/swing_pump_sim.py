@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
 DEFAULT_LENGTH_M = 2.0
@@ -19,7 +19,6 @@ DEFAULT_CYCLES = 5
 
 
 def _ssis():
-    bind_ssis_submodule("archimedes_buoyancy_reference", ssis_vendor_path("archimedes_buoyancy_reference"))
     return load_ssis_reference("swing_pump")
 
 

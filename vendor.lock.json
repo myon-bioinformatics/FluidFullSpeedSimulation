@@ -57,12 +57,12 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "main",
-      "commit": "a39e0c031c40c2a953af8256312b180df1f124e7",
+      "ref": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
+      "commit": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
       "source": "ssislib/shallow_water_reference.py",
       "destination": "vendor/ssis_shallow_water_reference.py",
-      "blob_sha": "59286505605e9fea6015ab5f9f3bf0b7dc2c1dbb",
-      "sha256": "f5af8dab9ba54ced855c3168d72c84b59e0c26e7081c7bee40973dfdd2097161"
+      "blob_sha": "9ea33009033fecfa6b7270558892a27d2d4a9288",
+      "sha256": "5392013933eb8252a11e01609fdd60c549cd74b1d8d26eb5af4c10eeedfa69e6"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
@@ -147,12 +147,12 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "main",
-      "commit": "8258d2e17e6bf910fc8fccaba2109c8963418ea8",
+      "ref": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
+      "commit": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
       "source": "ssislib/bernoulli_potential_flow_reference.py",
       "destination": "vendor/ssis_bernoulli_potential_flow_reference.py",
-      "blob_sha": "2b54eae1d5f857be78e3f5701282b231a24d3e9f",
-      "sha256": "418d8a6873bfee4a94c91211b8e9037462487068031e87d4dd1cabf7f355bc52"
+      "blob_sha": "6197c53788648a07f3c7c186c60e28dedc6e7c2b",
+      "sha256": "2608f894d26d4eb7c7a016b136b29f5b9cd7f6478660356119b7ff110920f711"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
@@ -165,12 +165,12 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "main",
-      "commit": "0d13a0545b8f8fd3897814b4b512a47c2f3eafa6",
+      "ref": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
+      "commit": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
       "source": "ssislib/einstein_gr_reference.py",
       "destination": "vendor/ssis_einstein_gr_reference.py",
-      "blob_sha": "53c395ffe032b37ba92ae8503602818614088af0",
-      "sha256": "45bf54581573a0a6c2a2db0286a1631d32a6203833542f65e9b202801eb031ad"
+      "blob_sha": "d1c50ca7297e2f45209ecc22f0bbcecec43d6e21",
+      "sha256": "8c3037450d91e31bf3f8869b6b1c8fd580aa92a6903c26293888cead958a45d5"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
@@ -183,12 +183,12 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "main",
-      "commit": "8258d2e17e6bf910fc8fccaba2109c8963418ea8",
+      "ref": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
+      "commit": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
       "source": "ssislib/maxwell_vacuum_reference.py",
       "destination": "vendor/ssis_maxwell_vacuum_reference.py",
-      "blob_sha": "a85dd3057173f782bf1b8d03d90ea93cd9d7c8ec",
-      "sha256": "fe1bb0aed88efb42a04e1b9067e2d80cbd7a2275220792f05c32633ca73ac92c"
+      "blob_sha": "6d52ea70e10791fabbdd253e7a900e57d1bb4c5b",
+      "sha256": "0188b270d998da1867a4ed6ea4e96e075b89c0fd3bdd4e3434e30b62058b98b9"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
@@ -201,12 +201,12 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "main",
-      "commit": "9ec8843529f8eff9570dd232edbccbcd14450a5c",
+      "ref": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
+      "commit": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
       "source": "ssislib/klein_gordon_reference.py",
       "destination": "vendor/ssis_klein_gordon_reference.py",
-      "blob_sha": "21a3c92d70fa3d3f09ebdac3a7d1147e69bd6883",
-      "sha256": "623e3c3389f7ebb33745a30cd6f79e75ddd20009099abd56ae3bf6cff0a52630"
+      "blob_sha": "2405d88859cc28d3dec9082253c3e9ff78875c4e",
+      "sha256": "61c7fb8bfbb0cb5b0dc0e3933217c785a42222bc69b62ade7a7b69461a8a0165"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
@@ -1092,12 +1092,12 @@
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
-      "ref": "97c3874ce9b2083e6b8a0189cef0df537923d5d4",
-      "commit": "97c3874ce9b2083e6b8a0189cef0df537923d5d4",
+      "ref": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
+      "commit": "9ec7d89d940c39c9debe7a23f0c3482281a2dba6",
       "source": "ssislib/observatory_reference.py",
       "destination": "vendor/ssis_observatory_reference.py",
-      "blob_sha": "03ac37fa481acd0a64a05c1cc2f5f3969e82cff6",
-      "sha256": "d439550a7d34930510e1da18f950a8ca429515cae93b04b8d6ddd900e9c3d2ec"
+      "blob_sha": "b619e0d3c74f123559ba88d601196e5482a2d78c",
+      "sha256": "8eab62d6494cde986592ef7e6745060d220725b78a1ad663338840b1f79208ca"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",

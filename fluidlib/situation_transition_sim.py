@@ -18,9 +18,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from .observation_axis import numbered_observations
+from .observation_axis import declared_walk, numbered_observations
 from .simulation_inputs import validate_finite, validate_positive_int
-from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 BOOT_ORDER = (
     "off",
@@ -82,11 +82,6 @@ def _fiber():
 
 
 def _faraday():
-    bind_ssis_submodule(
-        "maxwell_vacuum_reference",
-        ssis_vendor_path("maxwell_vacuum_reference"),
-        alias="ffss_ssis_maxwell_vacuum",
-    )
     return load_ssis_reference("faraday_induction")
 
 
@@ -97,13 +92,6 @@ def model_seal(payload: bytes, key: bytes = MODEL_KEY) -> bytes:
     return bytes(byte ^ key[index % len(key)] for index, byte in enumerate(payload))
 
 
-def _advance(order: tuple[str, ...], state: str, proposed: str) -> str:
-    index = order.index(state)
-    if index + 1 >= len(order) or order[index + 1] != proposed:
-        raise ValueError(f"{proposed} is not the successor of {state}")
-    return proposed
-
-
 def _rate(delay_s: float) -> float | None:
     if delay_s <= 0.0:
         return None
@@ -112,32 +100,14 @@ def _rate(delay_s: float) -> float | None:
 
 def _walk(order: tuple[str, ...], delays: dict[str, float]) -> list[dict[str, Any]]:
     """Advance one declared successor per step. Step is the axis when no clock is printed."""
-    state = order[0]
-    last = len(order) - 1
     elapsed = 0.0
-    frames = [{
-        "step": 0,
-        "progress": 0.0,
-        "state": state,
-        "delay_s": 0.0,
-        "rate_per_s": None,
-        "elapsed_delay_s": elapsed,
-    }]
-    for step, nxt in enumerate(order[1:], start=1):
-        state = _advance(order, state, nxt)
-        delay = validate_finite(delays.get(state, 0.0), f"delay:{state}", nonnegative=True)
+    frames = []
+    for frame in declared_walk(order):
+        state = frame["state"]
+        delay = 0.0 if frame["step"] == 0 else validate_finite(
+            delays.get(state, 0.0), f"delay:{state}", nonnegative=True)
         elapsed += delay
-        frames.append({
-            "step": step,
-            "progress": step / last,
-            "state": state,
-            "delay_s": delay,
-            "rate_per_s": _rate(delay),
-            "elapsed_delay_s": elapsed,
-        })
-    steps = [frame["step"] for frame in frames]
-    if steps != list(range(len(order))):
-        raise ValueError("walk stopped before the last declared step")
+        frames.append({**frame, "delay_s": delay, "rate_per_s": _rate(delay), "elapsed_delay_s": elapsed})
     return frames
 
 

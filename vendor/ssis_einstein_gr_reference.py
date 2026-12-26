@@ -4,11 +4,16 @@ Closed-form identities for Lorentz time dilation and the Schwarzschild horizon /
 photon-sphere shadow radii. These functions do not run, fit or validate a
 particular simulation engine. White-hole and wormhole metrics are named only as
 out-of-scope topology flags for Aoi; no numeric spacetime solvers live here.
+
+Callers that need derivatives or path integrals of these closed forms should use
+``ssislib.calculus`` rather than reimplementing elementary calculus locally.
 """
 
 from __future__ import annotations
 
 import math
+
+from ssislib.vacuum_validation import _finite
 
 # CODATA-consistent SI defaults (same values as exam_science_common).
 G_NEWTON = 6.67430e-11
@@ -17,20 +22,6 @@ C_MPS = 299792458.0
 # Named topology flags for Aoi / docs — not numeric solvers.
 WHITE_HOLE_FLAG = "white_hole"
 WORMHOLE_FLAG = "wormhole"
-
-
-def _finite(value, name, *, positive=False, nonnegative=False):
-    if type(value) not in (int, float):
-        raise ValueError(f"{name} must be a finite real number")
-    try:
-        value = float(value)
-    except OverflowError as error:
-        raise ValueError(f"{name} must be a finite real number") from error
-    if not math.isfinite(value):
-        raise ValueError(f"{name} must be a finite real number")
-    if (positive and value <= 0) or (nonnegative and value < 0):
-        raise ValueError(f"{name} is out of range")
-    return value
 
 
 def lorentz_time_factor(beta: float) -> float:

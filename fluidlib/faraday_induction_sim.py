@@ -19,7 +19,7 @@ from .simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
-from .ssis_fresnel_afir_bind import bind_ssis_submodule, load_ssis_reference, ssis_vendor_path
+from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
 # Documented model values. Video B, L, N are infographic labels; A, ω and
@@ -43,11 +43,6 @@ DISPLAY_GENERATOR_TOL = 0.01
 
 
 def _ssis():
-    bind_ssis_submodule(
-        "maxwell_vacuum_reference",
-        ssis_vendor_path("maxwell_vacuum_reference"),
-        alias="ffss_ssis_maxwell_vacuum",
-    )
     return load_ssis_reference("faraday_induction")
 
 
