@@ -16,18 +16,12 @@ from __future__ import annotations
 import math, random
 from itertools import combinations
 
-from fluidlib.simulation_inputs import validate_positive_int
+from fluidlib.simulation_inputs import validate_nonnegative_int, validate_positive_int
 
 
 EXACT_ORDER_LIMIT = 20000
 VIDEO_RED = 51
 VIDEO_BLUE = 49
-
-
-def _seed(value: int) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError("seed must be a nonnegative integer")
-    return value
 
 
 def _vote_counts(red_votes: int, blue_votes: int) -> tuple[int, int]:
@@ -152,7 +146,7 @@ def simulate_ballot_lead(
     """Count random orders and record one sample lead path."""
     red, blue = _vote_counts(red_votes, blue_votes)
     count = validate_positive_int(trials, "trials")
-    rng = random.Random(_seed(seed))
+    rng = random.Random(validate_nonnegative_int(seed, "seed"))
     order_count = math.comb(red + blue, red)
     exact = None
     if order_count <= EXACT_ORDER_LIMIT:
@@ -174,7 +168,7 @@ def simulate_ballot_lead(
         sampled = count
         method = "sample"
 
-    sample_order = _sample_order(red, blue, random.Random(_seed(seed)))
+    sample_order = _sample_order(red, blue, random.Random(validate_nonnegative_int(seed, "seed")))
     frames = _frames(sample_order)
     conservation_ok = all(
         frame["red_counted"] + frame["blue_counted"] == frame["step"] for frame in frames
