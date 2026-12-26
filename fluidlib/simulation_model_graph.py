@@ -141,6 +141,7 @@ def _new_graphs():
         ("ffss-einstein", "einstein_predictions_sim", ("clock", "observer", "horizon", "shadow"), (("clock", "observer"), ("horizon", "shadow"))),
         ("ffss-epicycle", "epicycle_fourier_sim", ("deferent", "epicycle", "mars"), (("deferent", "epicycle"), ("epicycle", "mars"))),
         ("ffss-etch", "etch_sketch_sim", ("dial-x", "stylus", "dial-y"), _both((("dial-x", "stylus"), ("dial-y", "stylus")))),
+        ("ffss-em-induction-panels", "em_induction_panels_sim", ("generator", "load", "secondary"), (("generator", "load"), ("load", "secondary"))),
         ("ffss-faraday", "faraday_induction_sim", ("magnet", "coil", "current"), (("magnet", "coil"), ("coil", "current"))),
         ("ffss-fermat", "fermat_refraction_sim", ("source", "interface", "observer"), (("source", "interface"), ("interface", "observer"))),
         ("ffss-wave-return", "five_magic_experiments_sim", ("outward", "jolt", "refocus"), (("outward", "jolt"), ("jolt", "refocus"))),
