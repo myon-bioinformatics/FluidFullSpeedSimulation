@@ -158,6 +158,7 @@ def _new_graphs():
         ("ffss-jacobian-fold", "jacobian_fold_sim", ("square", "fold", "envelope"), (("square", "fold"), ("fold", "envelope"))),
         ("ffss-jacobian", "jacobian_hessian_sim", ("start", "iterate", "minimum"), (("start", "iterate"), ("iterate", "minimum"))),
         ("ffss-linear-transform-3d", "linear_transform_3d_sim", ("mesh", "matrix", "image"), (("mesh", "matrix"), ("matrix", "image"))),
+        ("ffss-math-trees", "math_trees_sim", ("lattice", "rule", "pattern"), (("lattice", "rule"), ("rule", "pattern"))),
         ("ffss-klein-gordon", "klein_gordon_packet_sim", ("packet", "medium"), _both((("packet", "medium"),))),
         ("ffss-maxwell", "maxwell_vacuum_wave_sim", maxwell[0], maxwell[1]),
         ("ffss-auxetic", "negative_poisson_sim", ("lattice", "load"), _both((("lattice", "load"),))),
