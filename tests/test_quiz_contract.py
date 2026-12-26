@@ -12,6 +12,7 @@ from fluidlib.quiz_contract import (
     attach_quiz_to_categories,
     classify_ffss,
     dump_quiz_toon,
+    dump_quiz_ui_toon,
     load_quiz,
     parse_ffss_toon,
     quiz_from_markdown,
@@ -160,6 +161,27 @@ class QuizContractTests(unittest.TestCase):
         )
         self.assertEqual(plain.returncode, 0, plain.stderr)
         self.assertIn("pharmacist-exam-quiz", plain.stdout)
+
+    def test_generated_ui_toon_is_the_canonical_payload(self):
+        from fluidlib.quiz_contract import _toon
+
+        pack = load_quiz(EXAMPLE)
+        encoded = dump_quiz_ui_toon(pack)
+        self.assertEqual(_toon().parse_toon(encoded), {"ffss_quiz_ui": quiz_ui_payload(pack)})
+        self.assertEqual((ROOT / "docs/quiz-ui.toon").read_bytes(), encoded.encode("utf-8"))
+        with self.assertRaises(ValueError):
+            parse_ffss_toon(encoded)
+        for flags in (["--toon"], ["--json", "--toon"]):
+            result = subprocess.run(
+                [sys.executable, "-S", str(ROOT / "ffss.py"), "quiz", str(EXAMPLE), *flags],
+                check=False, capture_output=True,
+            )
+            if flags == ["--toon"]:
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, encoded.encode("utf-8"))
+            else:
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, b"")
 
     def test_reserved_param_keys_are_rejected(self):
         pack = load_quiz(EXAMPLE)

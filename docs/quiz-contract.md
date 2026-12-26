@@ -8,6 +8,13 @@
 python -S ffss.py quiz docs/examples/pharmacist-exam-quiz.toon --json
 ```
 
+
+静的な利用側は、検証済みの生成物 [quiz-ui.toon](quiz-ui.toon) を固定して読む。設問の正本は上記の元 TOON のみで、生成物の手編集はしない。ffss_quiz_ui: の外枠は生成済み UI データを示し、回路や元のクイズとして再解釈しない。生成時にモデル ID・回路・開くリンクまで正本の検証器が確認する。
+
+```sh
+python -S ffss.py quiz docs/examples/pharmacist-exam-quiz.toon --toon > docs/quiz-ui.toon
+```
+
 ## 回路フェンスとの見分け
 
 どちらも先頭が `ffss:` の TOON。
