@@ -43,13 +43,13 @@ python -S ffss.py quiz docs/examples/pharmacist-exam-quiz.toon --json
 | `explanation` | はい | 解説 |
 | `model` | いいえ | `fluidlib.simulation_model_graph.models()` の `name`（例 `ffss-pk`） |
 | `case` | いいえ | 工房の実験・解説 ID（例 `pharmacist-exam-formulas`、`circuit-0`） |
-| `conditions` | いいえ | 開くときのパラメータ。有限の数、文字列、それらの列 |
+| `conditions` | いいえ | 開くときのパラメータ。有限の数、文字列、それらの列。入れ子の列は不可。キー `case` / `model` / `experiment` は予約 |
 | `tags` | いいえ | 重複なしの札 |
 | `difficulty` | いいえ | `easy` / `medium` / `hard` |
 | `circuit` | いいえ | 既存の回路 `ffss:` ブロック。`checkpoints` も可 |
 | `open` | いいえ | 解説から開く先。省略時は `case` / `model` / `circuit` から組む |
 
-`open` は `case`・`model`・`experiment`（`E34` など）・`params`・`circuit` を取る。どれか 1 つの参照が要る。
+`open` は `case`・`model`・`experiment`（`E34` など）・`params`・`circuit` を取る。どれか 1 つの参照が要る。`params` も `conditions` と同じ値と予約キーの規則。`model` は文字列のモデル ID。
 
 ## `categories` 互換
 
@@ -63,6 +63,8 @@ python -S ffss.py quiz docs/examples/pharmacist-exam-quiz.toon --json
 
 - `href`: `#simulation?case=…&model=…&パラメータ`
 - `case` / `model` / `experiment` / `params` / `circuit`
+
+href の予約キーは `case`・`model`・`experiment` だけ。パラメータの文字列は通常の query 符号化で、カンマは `%2C`。列は JSON 配列（例 `openings=%5B1%2C0.5%5D`）なので、文字列 `"a,b"` と列 `["a","b"]` は別の href になる。`circuit` だけの項目は href が `#simulation` で、回路本体は `open.circuit` に入る。JSON の `open.params` は構造を保つ。
 
 `quiz_ui_payload` は UI 向け JSON。各問の `open.href` が入る。
 

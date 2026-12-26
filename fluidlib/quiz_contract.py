@@ -46,6 +46,7 @@ PACK_OPTIONAL = {"note"}
 ITEM_REQUIRED = {"id", "format", "prompt", "answer", "explanation"}
 ITEM_OPTIONAL = {"hints", "choices", "model", "case", "conditions", "tags", "difficulty", "open", "circuit"}
 OPEN_KEYS = {"case", "model", "experiment", "params", "circuit"}
+RESERVED_PARAM_KEYS = {"case", "model", "experiment"}
 CIRCUIT_KEYS = CASE_KEYS | {"x", "label", "scale", "checkpoints"}
 CATEGORY_KEYS = {"id", "label", "members"}
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,22 +100,38 @@ def _params(value, name):
     for key, item in value.items():
         if not isinstance(key, str) or not key.strip() or not key.isprintable():
             raise ValueError(f"{name} keys must be nonempty single-line strings")
+        if key in RESERVED_PARAM_KEYS:
+            raise ValueError(f"{name} must not use reserved key {key!r}")
         out[key] = _param_value(item, f"{name}.{key}")
     return out
 
 
-def _param_value(value, name):
+def _param_scalar(value, name):
     if isinstance(value, bool) or value is None:
         raise ValueError(f"{name} must be a number, string, or list of those")
     if isinstance(value, (int, float)):
         return _finite(value, name)
     if isinstance(value, str):
         return _text(value, name)
+    raise ValueError(f"{name} must be a number, string, or list of those")
+
+
+def _param_value(value, name):
     if isinstance(value, list):
         if not value:
             raise ValueError(f"{name} must be a nonempty list")
-        return [_param_value(item, f"{name}[]") for item in value]
-    raise ValueError(f"{name} must be a number, string, or list of those")
+        if any(isinstance(item, list) for item in value):
+            raise ValueError(f"{name} must not nest lists")
+        return [_param_scalar(item, f"{name}[]") for item in value]
+    return _param_scalar(value, name)
+
+
+def _model_id(value, name):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{name} must be a simulation model graph name")
+    if value not in model_ids():
+        raise ValueError(f"{name} is not a simulation model graph: {value!r}")
+    return value
 
 
 def _circuit(block, name):
@@ -199,10 +216,7 @@ def _open(value, item, name):
     if "case" in value:
         out["case"] = _slug(value["case"], f"{name}.case")
     if "model" in value:
-        model = value["model"]
-        if model not in model_ids():
-            raise ValueError(f"{name}.model is not a simulation model graph: {model!r}")
-        out["model"] = model
+        out["model"] = _model_id(value["model"], f"{name}.model")
     if "experiment" in value:
         experiment = value["experiment"]
         if not isinstance(experiment, str) or not EXPERIMENT.fullmatch(experiment):
@@ -249,9 +263,7 @@ def _item(row, index, seen):
     if "hints" in row:
         item["hints"] = _string_list(row["hints"], f"{name}.hints")
     if "model" in row:
-        if row["model"] not in model_ids():
-            raise ValueError(f"{name}.model is not a simulation model graph: {row['model']!r}")
-        item["model"] = row["model"]
+        item["model"] = _model_id(row["model"], f"{name}.model")
     if "case" in row:
         item["case"] = _slug(row["case"], f"{name}.case")
     if "conditions" in row:
@@ -346,8 +358,13 @@ def quiz_from_markdown(text):
 
 
 def _query_value(value):
+    """Encode one href parameter so a string and a list never share a spelling.
+
+    Lists are JSON arrays. Scalar commas stay in the value and ``urlencode``
+    writes them as ``%2C``, so ``"a,b"`` and ``["a","b"]`` differ.
+    """
     if isinstance(value, list):
-        return ",".join(_query_value(item) for item in value)
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     return str(value)
@@ -366,6 +383,9 @@ def simulation_open(item):
         target["circuit"] = item["circuit"]
     params = dict(item.get("conditions") or {})
     params.update(target.get("params") or {})
+    reserved = RESERVED_PARAM_KEYS & params.keys()
+    if reserved:
+        raise ValueError(f"params must not use reserved keys {sorted(reserved)}")
     if not ({"case", "model", "experiment", "circuit"} & target.keys()) and not params:
         raise ValueError(f"{item.get('id', 'item')} has no simulation to open")
     query = []
@@ -379,7 +399,7 @@ def simulation_open(item):
         query.append((key, _query_value(params[key])))
     href = "#simulation"
     if query:
-        href += "?" + urlencode(query, safe=",")
+        href += "?" + urlencode(query)
     opened = {"href": href, "params": params}
     for key in ("case", "model", "experiment"):
         if target.get(key):
@@ -419,7 +439,7 @@ def _category_row(row, seen_ids, members):
     for key in row["members"]:
         member = _slug(key, "category.members[]")
         if member in members:
-            raise ValueError(f"unknown or duplicate experiment in categories: {member!r}")
+            raise ValueError(f"duplicate experiment in categories: {member!r}")
         members.add(member)
         choices.append(member)
     return {"id": category_id, "label": row["label"], "members": choices}
