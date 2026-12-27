@@ -92,7 +92,7 @@ def stable_vs_intermediate_compare(res: dict | None = None) -> list:
             "verdict": "初期軸の近く",
             "metrics": {
                 "max_tilt_deg": round(data["axis1_max_tilt_deg"], 6),
-                "max_|L|_err": data["stable_1"]["max_l_error"],
+                "max_|L|_err / kg·m²·s⁻¹": data["stable_1"]["max_l_error"],
             },
         },
         right={
@@ -118,17 +118,17 @@ def omega_tilt_frames(res: dict | None = None) -> list:
     return state_frames_records(
         {
             "始点": {
-                "ω2": round(start["omega2_rad_s"], 6),
+                "ω2 / rad·s⁻¹": round(start["omega2_rad_s"], 6),
                 "tilt2_deg": round(start["tilt2_deg"], 6),
                 "tilt1_deg": round(start["tilt1_deg"], 6),
             },
             "初回反転": {
-                "ω2": round(flip_row["omega2_rad_s"], 6),
+                "ω2 / rad·s⁻¹": round(flip_row["omega2_rad_s"], 6),
                 "tilt2_deg": round(flip_row["tilt2_deg"], 6),
                 "tilt1_deg": round(flip_row["tilt1_deg"], 6),
             },
             "t=1.5 s": {
-                "ω2": round(late["omega2_rad_s"], 6),
+                "ω2 / rad·s⁻¹": round(late["omega2_rad_s"], 6),
                 "tilt2_deg": round(late["tilt2_deg"], 6),
                 "tilt1_deg": round(late["tilt1_deg"], 6),
             },
@@ -164,8 +164,8 @@ def residual_bento(res: dict | None = None) -> list:
         }],
     }
     panels = (
-        {"id": "l", "y": "l_err", "label": "|Δ|L||", "unit": "", "tone": "accent"},
-        {"id": "ke", "y": "ke_err", "label": "|ΔT|", "unit": ""},
+        {"id": "l", "y": "l_err", "label": "|Δ|L||", "unit": "kg·m²·s⁻¹", "tone": "accent"},
+        {"id": "ke", "y": "ke_err", "label": "|ΔT|", "unit": "J"},
         {"id": "tilt", "y": "tilt", "label": "最大傾き", "unit": "deg"},
     )
     return bento_records(cases, title="保存と傾きの残差", panels=panels, columns=3)

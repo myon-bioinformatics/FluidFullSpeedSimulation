@@ -51,13 +51,13 @@ def circuit_state_frames(cases: dict | None = None) -> list:
     packs.extend(state_frames_records(
         {
             "平衡": {
-                "V_bridge": round(data["wheatstone"]["平衡"]["v_bridge_v"], 12),
-                "I_total": round(data["wheatstone"]["平衡"]["i_total_a"], 6),
+                "V_bridge / V": round(data["wheatstone"]["平衡"]["v_bridge_v"], 12),
+                "I_total / A": round(data["wheatstone"]["平衡"]["i_total_a"], 6),
                 "比誤差": round(data["wheatstone"]["平衡"]["balance_ratio_error"], 12),
             },
             "不平衡": {
-                "V_bridge": round(data["wheatstone"]["不平衡"]["v_bridge_v"], 6),
-                "I_total": round(data["wheatstone"]["不平衡"]["i_total_a"], 6),
+                "V_bridge / V": round(data["wheatstone"]["不平衡"]["v_bridge_v"], 6),
+                "I_total / A": round(data["wheatstone"]["不平衡"]["i_total_a"], 6),
                 "比誤差": round(data["wheatstone"]["不平衡"]["balance_ratio_error"], 6),
             },
         },
@@ -68,12 +68,12 @@ def circuit_state_frames(cases: dict | None = None) -> list:
     packs.extend(state_frames_records(
         {
             "正入力": {
-                "Vin": round(data["rectifier"]["正入力"]["v_in_v"], 4),
-                "Vout": round(data["rectifier"]["正入力"]["v_out_v"], 4),
+                "Vin / V": round(data["rectifier"]["正入力"]["v_in_v"], 4),
+                "Vout / V": round(data["rectifier"]["正入力"]["v_out_v"], 4),
             },
             "負入力": {
-                "Vin": round(data["rectifier"]["負入力"]["v_in_v"], 4),
-                "Vout": round(data["rectifier"]["負入力"]["v_out_v"], 4),
+                "Vin / V": round(data["rectifier"]["負入力"]["v_in_v"], 4),
+                "Vout / V": round(data["rectifier"]["負入力"]["v_out_v"], 4),
             },
         },
         title="理想整流の端点",

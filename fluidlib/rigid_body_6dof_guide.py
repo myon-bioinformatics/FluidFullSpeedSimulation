@@ -112,9 +112,9 @@ def pose_state_frames(res: dict | None = None) -> list:
             "surge": round(p["surge"], 6),
             "sway": round(p["sway"], 6),
             "heave": round(p["heave"], 6),
-            "roll": round(p["roll"], 6),
-            "pitch": round(p["pitch"], 6),
-            "yaw": round(p["yaw"], 6),
+            "roll / rad": round(p["roll"], 6),
+            "pitch / rad": round(p["pitch"], 6),
+            "yaw / rad": round(p["yaw"], 6),
             "R_ortho": round(frame["orthonormal_residual"], 12),
         }
     return state_frames_records(
@@ -136,9 +136,9 @@ def mode_mask_state_frames(res: dict | None = None, *, step: int | None = None) 
             "surge": round(p["surge"], 6),
             "sway": round(p["sway"], 6),
             "heave": round(p["heave"], 6),
-            "roll": round(p["roll"], 6),
-            "pitch": round(p["pitch"], 6),
-            "yaw": round(p["yaw"], 6),
+            "roll / rad": round(p["roll"], 6),
+            "pitch / rad": round(p["pitch"], 6),
+            "yaw / rad": round(p["yaw"], 6),
             "active_dof": float(frame["active_dof"]),
         }
     return state_frames_records(

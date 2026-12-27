@@ -199,17 +199,17 @@ frames:
         sections[1]:
           - heading: 内寄せ
             items[3]{label,state}:
-              θ  0.15,info
-              スリーブ高さ  0.4112,info
-              ボール半径  0.1494,info
+              θ / rad  0.15,info
+              スリーブ高さ / m  0.4112,info
+              ボール半径 / m  0.1494,info
     - label: 外開き
       checklist:
         sections[1]:
           - heading: 外開き
             items[3]{label,state}:
-              θ  0.85,info
-              スリーブ高さ  0.74,info
-              ボール半径  0.7513,info
+              θ / rad  0.85,info
+              スリーブ高さ / m  0.74,info
+              ボール半径 / m  0.7513,info
 ```
 ```toon
 frames:
@@ -222,17 +222,17 @@ frames:
         sections[1]:
           - heading: ラック左
             items[3]{label,state}:
-              クランク  -1.5708,info
-              アーム  -0.3178,info
-              ラック  -0.2543,info
+              クランク / rad  -1.5708,info
+              アーム / rad  -0.3178,info
+              ラック / m  -0.2543,info
     - label: ラック右
       checklist:
         sections[1]:
           - heading: ラック右
             items[3]{label,state}:
-              クランク  1.5708,info
-              アーム  0.3178,info
-              ラック  0.2543,info
+              クランク / rad  1.5708,info
+              アーム / rad  0.3178,info
+              ラック / m  0.2543,info
 ```
 ```toon
 frames:
@@ -245,17 +245,17 @@ frames:
         sections[1]:
           - heading: 踏込み
             items[3]{label,state}:
-              踏板  -0.35,info
-              クランク  -1.0299,info
-              フライホイール  -1.0299,info
+              踏板 / rad  -0.35,info
+              クランク / rad  -1.0299,info
+              フライホイール / rad  -1.0299,info
     - label: 戻り
       checklist:
         sections[1]:
           - heading: 戻り
             items[3]{label,state}:
-              踏板  0.35,info
-              クランク  1.0299,info
-              フライホイール  1.0299,info
+              踏板 / rad  0.35,info
+              クランク / rad  1.0299,info
+              フライホイール / rad  1.0299,info
 ```
 ```toon
 frames:
@@ -268,17 +268,17 @@ frames:
         sections[1]:
           - heading: 軽い荷
             items[3]{label,state}:
-              荷重  0.5,info
-              おもり位置  0.1,info
-              モーメント  0.1,info
+              荷重 / N  0.5,info
+              おもり位置 / m  0.1,info
+              モーメント / N·m  0.1,info
     - label: 重い荷
       checklist:
         sections[1]:
           - heading: 重い荷
             items[3]{label,state}:
-              荷重  2.0,info
-              おもり位置  0.4,info
-              モーメント  0.4,info
+              荷重 / N  2.0,info
+              おもり位置 / m  0.4,info
+              モーメント / N·m  0.4,info
 ```
 
 ## 再現手順

@@ -9,7 +9,7 @@ E/B の断面は `spatial` の折れ線で残す。
 
 ## 数値受け入れ
 
-SSIS 正本の真空定数（μ₀ = 1.25663706212e-06、ε₀ = 8.8541878128e-12）で
+SSIS 正本の真空定数（μ₀ = 1.25663706212e-06 N/A²、ε₀ = 8.8541878128e-12 F/m）で
 c = 1/√(μ₀ε₀) ≈ 2.997925e+08 m/s を取る。複数波長の平面波標本で位相速度と
 |E|/|B| = c、E と B の同位相を確認する。
 
@@ -17,9 +17,9 @@ c = 1/√(μ₀ε₀) ≈ 2.997925e+08 m/s を取る。複数波長の平面波�
 | 検査 | 値 |
 |:---|---:|
 | c = 1/√(μ₀ε₀) | 2.997925e+08 m/s |
-| 位相速度の |v−c| 最大 | `< 1e-12` |
+| 位相速度の |v−c| 最大 | `< 1e-12` m/s |
 | |E/B − c|/c 最大 | `< 1e-12` |
-| |E − cB| 最大（同位相） | `< 1e-12` |
+| |E − cB| 最大（同位相） | `< 1e-12` V/m |
 | 波長数 | 3 |
 <!-- /errors -->
 
@@ -27,7 +27,7 @@ c = 1/√(μ₀ε₀) ≈ 2.997925e+08 m/s を取る。複数波長の平面波�
 
 ## 計算条件
 
-- μ₀ = 1.25663706212e-06、ε₀ = 8.8541878128e-12
+- μ₀ = 1.25663706212e-06 N/A²、ε₀ = 8.8541878128e-12 F/m
 - 既定波長: 4×10⁻⁷ m、8×10⁻⁷ m、3×10⁻² m
 - 各波長で経路長 2λ を 64 分割し、観測は既存格子点のみ
 
@@ -43,8 +43,8 @@ c = 1/√(μ₀ε₀) ≈ 2.997925e+08 m/s を取る。複数波長の平面波�
 
 ### 過去の観測と定数の更新
 
-2026-12-18 の初版では歴史的 SI 対 μ₀ = 1.2566370614359173e-06（4π×10⁻⁷）、
-ε₀ = 8.854187817e-12 を使用し、計算値は約 299792458.0105029 m/s（表示 299792458.011 m/s）だった。
+2026-12-18 の初版では歴史的 SI 対 μ₀ = 1.2566370614359173e-06 N/A²（4π×10⁻⁷ N/A²）、
+ε₀ = 8.854187817e-12 F/m を使用し、計算値は約 299792458.0105029 m/s（表示 299792458.011 m/s）だった。
 [初版の説明と条件](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/675b263bfc8a5ce004dd716a47ff96375ca2e4e9/docs/maxwell-vacuum-wave.md) と
 [初版の全 TOON 観測値](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/675b263bfc8a5ce004dd716a47ff96375ca2e4e9/docs/maxwell-vacuum-wave-rich.md) は固定コミットを原本とする。
 [SSIS 正本への移行](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/commit/dcc254ac9b985339894da7b5218f06c95a7034c4) の直後の定数での計算値は約 299792458.0000065 m/s（表示 299792458.0 m/s）。
@@ -327,27 +327,27 @@ frames:
           - heading: 定数から
             items[4]{label,state}:
               c / m·s⁻¹  299792458.0,info
-              |v−c| 最大  0.0,info
+              |v−c| 最大 / m·s⁻¹  0.0,info
               |E/B−c|/c 最大  0.0,info
-              |E−cB| 最大  0.0,info
+              |E−cB| 最大 / V·m⁻¹  0.0,info
     - label: 全波長
       checklist:
         sections[1]:
           - heading: 全波長
             items[4]{label,state}:
               c / m·s⁻¹  299792458.0,info
-              |v−c| 最大  0.0,info
+              |v−c| 最大 / m·s⁻¹  0.0,info
               |E/B−c|/c 最大  0.0,info
-              |E−cB| 最大  0.0,info
+              |E−cB| 最大 / V·m⁻¹  0.0,info
     - label: E∥ŷ B∥ẑ
       checklist:
         sections[1]:
           - heading: E∥ŷ B∥ẑ
             items[4]{label,state}:
               c / m·s⁻¹  299792458.0,info
-              |v−c| 最大  0.0,info
+              |v−c| 最大 / m·s⁻¹  0.0,info
               |E/B−c|/c 最大  0.0,info
-              |E−cB| 最大  0.0,info
+              |E−cB| 最大 / V·m⁻¹  0.0,info
 ```
 
 ### 波長対比
@@ -362,7 +362,7 @@ compare:
           sections[1]:
             - heading: λ = 4e-07 m
               items[1]{label,state}:
-                位相速度  299792458.0,info
+                位相速度 / m·s⁻¹  299792458.0,info
       tone: info
       verdict: v = c
     - label: λ = 8e-07 m
@@ -371,7 +371,7 @@ compare:
           sections[1]:
             - heading: λ = 8e-07 m
               items[1]{label,state}:
-                位相速度  299792458.0,info
+                位相速度 / m·s⁻¹  299792458.0,info
       tone: warning
       verdict: v = c
   caption: どちらの λ でも ω/k = 1/√(μ₀ε₀)。

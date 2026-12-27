@@ -114,19 +114,19 @@ frames:
         sections[1]:
           - heading: 開始
             items[4]{label,state}:
-              E  -1.153993,info
-              max|ΔE|  0.0,info
-              |Δx|  0.0,info
-              |Δφ|  0.0,info
+              E / J  -1.153993,info
+              max|ΔE| / J  0.0,info
+              |Δx| / m  0.0,info
+              |Δφ| / rad  0.0,info
     - label: 終了
       checklist:
         sections[1]:
           - heading: 終了
             items[4]{label,state}:
-              E  -1.153993,info
-              max|ΔE|  1.998401e-15,info
-              |Δx|  3.5e-05,info
-              |Δφ|  0.001976,info
+              E / J  -1.153993,info
+              max|ΔE| / J  1.998401e-15,info
+              |Δx| / m  3.5e-05,info
+              |Δφ| / rad  0.001976,info
 ```
 
 ## 再現手順

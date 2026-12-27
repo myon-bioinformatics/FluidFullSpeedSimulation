@@ -78,9 +78,9 @@ def falling_vs_rest_compare(res: dict | None = None) -> list:
             "tone": "warning",
             "verdict": "1.59 Mg は表示",
             "metrics": {
-                "動画ラベル": data["video_falling_mg"],
-                "閉形式ピーク": data["closed_peak_scale_mass_kg"],
-                "離散ピーク": data["discrete_peak_scale_mass_kg"],
+                "動画ラベル / Mg": data["video_falling_mg"],
+                "閉形式ピーク / kg": data["closed_peak_scale_mass_kg"],
+                "離散ピーク / kg": data["discrete_peak_scale_mass_kg"],
             },
         },
         right={
@@ -88,9 +88,9 @@ def falling_vs_rest_compare(res: dict | None = None) -> list:
             "tone": "success",
             "verdict": "1.00 Mg は表示",
             "metrics": {
-                "動画ラベル": data["video_rest_mg"],
-                "閉形式静止": data["closed_rest_scale_mass_kg"],
-                "離散平均": data["discrete_mean_scale_mass_kg"],
+                "動画ラベル / Mg": data["video_rest_mg"],
+                "閉形式静止 / kg": data["closed_rest_scale_mass_kg"],
+                "離散平均 / kg": data["discrete_mean_scale_mass_kg"],
             },
         },
     )
@@ -101,14 +101,14 @@ def five_table_frames(res: dict | None = None) -> list:
     return state_frames_records(
         {
             "落下中閉形式": {
-                "閉形式質量": data["closed_peak_scale_mass_kg"],
-                "模型質量": data["discrete_peak_scale_mass_kg"],
-                "動画ラベル": data["video_falling_mg"],
+                "閉形式質量 / kg": data["closed_peak_scale_mass_kg"],
+                "模型質量 / kg": data["discrete_peak_scale_mass_kg"],
+                "動画ラベル / Mg": data["video_falling_mg"],
             },
             "静止閉形式": {
-                "閉形式質量": data["closed_rest_scale_mass_kg"],
-                "模型質量": data["discrete_mean_scale_mass_kg"],
-                "動画ラベル": data["video_rest_mg"],
+                "閉形式質量 / kg": data["closed_rest_scale_mass_kg"],
+                "模型質量 / kg": data["discrete_mean_scale_mass_kg"],
+                "動画ラベル / Mg": data["video_rest_mg"],
             },
         },
         title="落下鎖の静止表",

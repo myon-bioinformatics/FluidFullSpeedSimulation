@@ -18,12 +18,12 @@ def table_rows(res: dict) -> list[str]:
     return [
         f"| 1 項の中央 | {res['partials'][0]['midpoint']:.12g} |",
         f"| 40 項の中央 | {res['forty_term_midpoint']:.12g} |",
-        f"| モード 1 の差分ピーク | {res['mode1_peak']:.12g} |",
-        f"| モード 1 の閉形式 | {res['mode1_closed']:.12g} |",
-        f"| モード 1 の差 | {res['mode1_error']:.12g} |",
-        f"| モード 2 の差分ピーク | {res['mode2_peak']:.12g} |",
-        f"| モード 2 の閉形式 | {res['mode2_closed']:.12g} |",
-        f"| モード 2 の差 | {res['mode2_error']:.12g} |",
+        f"| モード 1 の差分ピーク | {res['mode1_peak']:.12g} K |",
+        f"| モード 1 の閉形式 | {res['mode1_closed']:.12g} K |",
+        f"| モード 1 の差 | {res['mode1_error']:.12g} K |",
+        f"| モード 2 の差分ピーク | {res['mode2_peak']:.12g} K |",
+        f"| モード 2 の閉形式 | {res['mode2_closed']:.12g} K |",
+        f"| モード 2 の差 | {res['mode2_error']:.12g} K |",
         f"| モード 2 の方が小さいか | {str(res['mode2_smaller']).lower()} |",
         f"| アニメーションしたか | {str(res['animation_played']).lower()} |",
     ]
@@ -59,7 +59,7 @@ def document(res: dict) -> str:
 ## 計算条件
 
 - 方形波の部分和は 1, 2, 4, 8, 40 項
-- 熱は長さ 1、拡散率 1e-4、時刻 20、400 ステップ
+- 熱は長さ 1 m、拡散率 1e-4 m²/s、時刻 20 s、400 ステップ
 
 ### 四枚
 

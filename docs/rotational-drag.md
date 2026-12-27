@@ -11,12 +11,12 @@ b > 0 ではエネルギーが減り、離散エネルギーは E0 exp(-2 (b/I) 
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| 真空の b | 0 |
-| 真空の終わりの ω | 10 |
-| 真空の終わりの E | 50 |
+| 真空の b | 0 N·m·s |
+| 真空の終わりの ω | 10 rad/s |
+| 真空の終わりの E | 50 J |
 | 真空で ω と E が一定か | true |
-| 正の抵抗の b | 0.2 |
-| 正の抵抗の終わりの E | 10.0948258997 |
+| 正の抵抗の b | 0.2 N·m·s |
+| 正の抵抗の終わりの E | 10.0948258997 J |
 | 正の抵抗で E が減ったか | true |
 | 正の抵抗の E 相対誤差 | 4.553e-15 |
 | 閉形式に近いか | true |
@@ -29,9 +29,9 @@ b > 0 ではエネルギーが減り、離散エネルギーは E0 exp(-2 (b/I) 
 
 ## 計算条件
 
-- I = 1、ω0 = 10、t ∈ [0, 4]
-- 真空は b = 0、正の抵抗は b = 0.2
-- 強い風の対照は b = 1（真空ではない）
+- I = 1 kg·m²、ω0 = 10 rad/s、t ∈ [0, 4] s
+- 真空は b = 0 N·m·s、正の抵抗は b = 0.2 N·m·s
+- 強い風の対照は b = 1 N·m·s（真空ではない）
 - 観測は既存格子点のみ
 
 ### 四枚
@@ -52,8 +52,8 @@ b > 0 ではエネルギーが減り、離散エネルギーは E0 exp(-2 (b/I) 
 ```toon
 spatial:
   title: 真空のエネルギー
-  x_title: t
-  y_title: E(t)
+  x_title: t / s
+  y_title: E(t) / J
   anchors:
     "始め"[2]: 0,50
     "終わり"[2]: 4,50
@@ -109,8 +109,8 @@ spatial:
 ```toon
 spatial:
   title: 正の抵抗のエネルギー
-  x_title: t
-  y_title: E(t)
+  x_title: t / s
+  y_title: E(t) / J
   anchors:
     "始め"[2]: 0,50
     "終わり"[2]: 4,10.094825899732777
@@ -295,17 +295,17 @@ frames:
         sections[1]:
           - heading: 真空
             items[3]{label,state}:
-              b  0.0,info
-              終わりの ω  10.0,info
-              終わりの E  50.0,info
+              b / N·m·s  0.0,info
+              終わりの ω / rad·s⁻¹  10.0,info
+              終わりの E / J  50.0,info
     - label: 正の抵抗
       checklist:
         sections[1]:
           - heading: 正の抵抗
             items[3]{label,state}:
-              b  0.2,info
-              終わりの ω  4.493289641172217,info
-              終わりの E  10.094825899732777,info
+              b / N·m·s  0.2,info
+              終わりの ω / rad·s⁻¹  4.493289641172217,info
+              終わりの E / J  10.094825899732777,info
 ```
 
 ### 真空と正の抵抗
@@ -320,8 +320,8 @@ compare:
           sections[1]:
             - heading: b = 0
               items[3]{label,state}:
-                終わりの ω  10.0,info
-                終わりの E  50.0,info
+                終わりの ω / rad·s⁻¹  10.0,info
+                終わりの E / J  50.0,info
                 E の相対誤差  0.0,info
       tone: info
       verdict: 一定
@@ -331,8 +331,8 @@ compare:
           sections[1]:
             - heading: b > 0
               items[3]{label,state}:
-                終わりの ω  4.493289641172217,info
-                終わりの E  10.094825899732777,info
+                終わりの ω / rad·s⁻¹  4.493289641172217,info
+                終わりの E / J  10.094825899732777,info
                 E の相対誤差  4.553418896046522e-15,info
       tone: warning
       verdict: 減衰
@@ -350,18 +350,18 @@ bento:
       body:
         checklist:
           sections[1]:
-            - heading: 真空の終わりの E
+            - heading: 真空の終わりの E（J）
               items[1]{label,state}:
-                受入  50.0,info
+                受入  50.0 J,info
       tone: accent
     - id: pos_e
       label: 正の抵抗の終わりの E
       body:
         checklist:
           sections[1]:
-            - heading: 正の抵抗の終わりの E
+            - heading: 正の抵抗の終わりの E（J）
               items[1]{label,state}:
-                受入  10.094825899732777,info
+                受入  10.094825899732777 J,info
     - id: rel
       label: 正の抵抗の相対誤差
       body:

@@ -14,10 +14,10 @@ Bernoulli で静圧が下がり、パッドは非接触で薄板を吸い上げ�
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| 内縁 v_r | 318.309886 |
-| 内縁 Δp | 62059.224981 |
-| 吸着力 F | 62.756750 |
-| Bernoulli ΔH | `< 1e-12` |
+| 内縁 v_r | 318.309886 m/s |
+| 内縁 Δp | 62059.224981 Pa |
+| 吸着力 F | 62.756750 N |
+| Bernoulli ΔH | `< 1e-12` Pa |
 | 放射流路の保存 | True |
 <!-- /errors -->
 
@@ -95,7 +95,7 @@ compare:
             - heading: h=0.001 m
               items[2]{label,state}:
                 揚力 N  62.75675,info
-                内縁 Δp  62059.225,info
+                内縁 Δp Pa  62059.225,info
       verdict: 基準隙間
     - label: h=0.0005 m
       body:
@@ -104,7 +104,7 @@ compare:
             - heading: h=0.0005 m
               items[2]{label,state}:
                 揚力 N  251.026999,info
-                内縁 Δp  248236.9,info
+                内縁 Δp Pa  248236.9,info
       verdict: F ∝ 1/h²
   caption: 機械チャックのカタログ対比はしない。隙間高さだけを変えた流体モデル。
 ```
@@ -122,37 +122,37 @@ frames:
         sections[1]:
           - heading: 内縁速度
             items[4]{label,state}:
-              v_r  318.309886,info
-              Δp  62059.225,info
-              F  62.75675,info
-              ΔH  0.0,info
+              v_r / m·s⁻¹  318.309886,info
+              Δp / Pa  62059.225,info
+              F / N  62.75675,info
+              ΔH / Pa  0.0,info
     - label: 吸着力
       checklist:
         sections[1]:
           - heading: 吸着力
             items[4]{label,state}:
-              v_r  318.309886,info
-              Δp  62059.225,info
-              F  62.75675,info
-              ΔH  0.0,info
+              v_r / m·s⁻¹  318.309886,info
+              Δp / Pa  62059.225,info
+              F / N  62.75675,info
+              ΔH / Pa  0.0,info
     - label: 放射流頭
       checklist:
         sections[1]:
           - heading: 放射流頭
             items[4]{label,state}:
-              v_r  318.309886,info
-              Δp  62059.225,info
-              F  62.75675,info
-              ΔH  0.0,info
+              v_r / m·s⁻¹  318.309886,info
+              Δp / Pa  62059.225,info
+              F / N  62.75675,info
+              ΔH / Pa  0.0,info
     - label: パケット保存
       checklist:
         sections[1]:
           - heading: パケット保存
             items[4]{label,state}:
-              v_r  318.309886,info
-              Δp  62059.225,info
-              F  62.75675,info
-              ΔH  0.0,info
+              v_r / m·s⁻¹  318.309886,info
+              Δp / Pa  62059.225,info
+              F / N  62.75675,info
+              ΔH / Pa  0.0,info
 ```
 
 ### パッド外形

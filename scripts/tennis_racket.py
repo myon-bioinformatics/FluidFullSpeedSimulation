@@ -27,18 +27,18 @@ def observations():
 
 def table_rows(res: dict) -> list[str]:
     return [
-        f"| 軸写像 ω2=q, I2=Iy | {res['mapped_axis2']['q_rad_s']:.6g} / {res['mapped_axis2']['iy_kg_m2']:.6g} |",
+        f"| 軸写像 ω2=q, I2=Iy | {res['mapped_axis2']['q_rad_s']:.6g} rad/s / {res['mapped_axis2']['iy_kg_m2']:.6g} kg·m² |",
         f"| λ | {res['lambda_s_inv']:.6g} s⁻¹ |",
-        f"| |λ − 印刷 6.5| | {display_error(res['lambda_vs_printed'])} |",
-        f"| 最大 |Δ|L|| | {display_error(res['max_l_error'])} |",
-        f"| 最大 |ΔT| | {display_error(res['max_ke_error'])} |",
+        f"| |λ − 印刷 6.5| | {display_error(res['lambda_vs_printed'])} s⁻¹ |",
+        f"| 最大 |Δ|L|| | {display_error(res['max_l_error'])} kg·m²/s |",
+        f"| 最大 |ΔT| | {display_error(res['max_ke_error'])} J |",
         f"| 保存を受け入れ | {str(res['conservation_accepted']).lower()} |",
         f"| 軸2 の ω2 が反転 | {str(res['omega2_reversed']).lower()} |",
         f"| 軸2 の最大傾き | {res['axis2_max_tilt_deg']:.6g}° |",
         f"| 軸1 の最大傾き | {res['axis1_max_tilt_deg']:.6g}° |",
         f"| 軸3 の最大傾き | {res['axis3_max_tilt_deg']:.6g}° |",
         f"| 測定した平均反転間隔 | {res['mean_flip_interval_s']:.6g} s |",
-        f"| |測定間隔 − 印刷 1.7| | {display_error(res['flip_vs_printed_s'])} |",
+        f"| |測定間隔 − 印刷 1.7| | {display_error(res['flip_vs_printed_s'])} s |",
         f"| 模型 nudge 比 | {res['nudge_fraction']:.6g} |",
         f"| nudge は動画印刷か | {str(res['nudge_printed_on_video']).lower()} |",
     ]
@@ -103,10 +103,10 @@ def template() -> str:
 
 ## 計算条件
 
-- 模型: I = (0.42, 0.75, 1.15)、Ω = 4π rad/s（2 turns/s）
+- 模型: I = (0.42, 0.75, 1.15) kg·m²、Ω = 4π rad/s（2 turns/s）
 - 格子: dt = 0.001 s、8000 歩
 - nudge 比 0.01 は模型値。動画の測定ではない
-- |L| の許容 1e-8、回転エネルギーの許容 1e-8
+- |L| の許容 1e-8 kg·m²/s、回転エネルギーの許容 1e-8 J
 - 安定軸の傾き許容 5°。傾きは保存された L 方向との角
 - 観測は既存格子点のみ
 

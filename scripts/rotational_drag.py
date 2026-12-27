@@ -28,12 +28,12 @@ def table_rows(res: dict) -> list[str]:
     vacuum = res["vacuum"]
     positive = res["positive"]
     return [
-        f"| 真空の b | {vacuum['drag_b']:.12g} |",
-        f"| 真空の終わりの ω | {vacuum['final_omega_rad_s']:.12g} |",
-        f"| 真空の終わりの E | {vacuum['final_energy_j']:.12g} |",
+        f"| 真空の b | {vacuum['drag_b']:.12g} N·m·s |",
+        f"| 真空の終わりの ω | {vacuum['final_omega_rad_s']:.12g} rad/s |",
+        f"| 真空の終わりの E | {vacuum['final_energy_j']:.12g} J |",
         f"| 真空で ω と E が一定か | {str(vacuum['zero_drag_constant']).lower()} |",
-        f"| 正の抵抗の b | {positive['drag_b']:.12g} |",
-        f"| 正の抵抗の終わりの E | {positive['final_energy_j']:.12g} |",
+        f"| 正の抵抗の b | {positive['drag_b']:.12g} N·m·s |",
+        f"| 正の抵抗の終わりの E | {positive['final_energy_j']:.12g} J |",
         f"| 正の抵抗で E が減ったか | {str(positive['positive_drag_decayed']).lower()} |",
         f"| 正の抵抗の E 相対誤差 | {positive['max_energy_rel_err']:.3e} |",
         f"| 閉形式に近いか | {str(positive['energy_matches_closed']).lower()} |",
@@ -93,9 +93,9 @@ b > 0 ではエネルギーが減り、離散エネルギーは E0 exp(-2 (b/I) 
 
 ## 計算条件
 
-- I = 1、ω0 = 10、t ∈ [0, 4]
-- 真空は b = 0、正の抵抗は b = 0.2
-- 強い風の対照は b = 1（真空ではない）
+- I = 1 kg·m²、ω0 = 10 rad/s、t ∈ [0, 4] s
+- 真空は b = 0 N·m·s、正の抵抗は b = 0.2 N·m·s
+- 強い風の対照は b = 1 N·m·s（真空ではない）
 - 観測は既存格子点のみ
 
 ### 四枚

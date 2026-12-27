@@ -22,7 +22,7 @@ def table_rows(res: dict) -> list[str]:
         f"| RMS誤差が減ったか | {str(res['error_falls']).lower()} |",
         f"| 会合周期 | {res['synodic_years']:.12g} 年 |",
         f"| 逆行の標本 | {res['retrograde_samples']} |",
-        f"| 衝の経度差 | {res['opposition_step_rad']:.12g} |",
+        f"| 衝の経度差 | {res['opposition_step_rad']:.12g} rad |",
         f"| 衝が逆行か | {str(res['opposition_retrograde']).lower()} |",
         f"| アニメーションしたか | {str(res['animation_played']).lower()} |",
     ]

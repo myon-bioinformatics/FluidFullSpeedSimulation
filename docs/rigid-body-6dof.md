@@ -343,9 +343,9 @@ frames:
               surge  0.0,info
               sway  0.257687,info
               heave  0.344907,info
-              roll  0.132984,info
-              pitch  0.311923,info
-              yaw  0.47315,info
+              roll / rad  0.132984,info
+              pitch / rad  0.311923,info
+              yaw / rad  0.47315,info
               R_ortho  0.0,info
     - label: t=0.25
       checklist:
@@ -355,9 +355,9 @@ frames:
               surge  0.55,info
               sway  0.305937,info
               heave  0.059489,info
-              roll  0.429901,info
-              pitch  0.158759,info
-              yaw  -0.161645,info
+              roll / rad  0.429901,info
+              pitch / rad  0.158759,info
+              yaw / rad  -0.161645,info
               R_ortho  0.0,info
     - label: t=0.50
       checklist:
@@ -367,9 +367,9 @@ frames:
               surge  0.0,info
               sway  -0.257687,info
               heave  -0.344907,info
-              roll  -0.132984,info
-              pitch  -0.311923,info
-              yaw  -0.47315,info
+              roll / rad  -0.132984,info
+              pitch / rad  -0.311923,info
+              yaw / rad  -0.47315,info
               R_ortho  0.0,info
     - label: t=0.75
       checklist:
@@ -379,9 +379,9 @@ frames:
               surge  -0.55,info
               sway  -0.305937,info
               heave  -0.059489,info
-              roll  -0.429901,info
-              pitch  -0.158759,info
-              yaw  0.161645,info
+              roll / rad  -0.429901,info
+              pitch / rad  -0.158759,info
+              yaw / rad  0.161645,info
               R_ortho  0.0,info
     - label: t=1.00
       checklist:
@@ -391,9 +391,9 @@ frames:
               surge  -0.0,info
               sway  0.257687,info
               heave  0.344907,info
-              roll  0.132984,info
-              pitch  0.311923,info
-              yaw  0.47315,info
+              roll / rad  0.132984,info
+              pitch / rad  0.311923,info
+              yaw / rad  0.47315,info
               R_ortho  0.0,info
 ```
 
@@ -413,9 +413,9 @@ frames:
               surge  -0.0,info
               sway  0.257687,info
               heave  0.344907,info
-              roll  0.0,info
-              pitch  0.0,info
-              yaw  0.0,info
+              roll / rad  0.0,info
+              pitch / rad  0.0,info
+              yaw / rad  0.0,info
               active_dof  3.0,info
     - label: rotation
       checklist:
@@ -425,9 +425,9 @@ frames:
               surge  0.0,info
               sway  0.0,info
               heave  0.0,info
-              roll  0.132984,info
-              pitch  0.311923,info
-              yaw  0.47315,info
+              roll / rad  0.132984,info
+              pitch / rad  0.311923,info
+              yaw / rad  0.47315,info
               active_dof  3.0,info
     - label: combined
       checklist:
@@ -437,9 +437,9 @@ frames:
               surge  -0.0,info
               sway  0.257687,info
               heave  0.344907,info
-              roll  0.132984,info
-              pitch  0.311923,info
-              yaw  0.47315,info
+              roll / rad  0.132984,info
+              pitch / rad  0.311923,info
+              yaw / rad  0.47315,info
               active_dof  6.0,info
 ```
 

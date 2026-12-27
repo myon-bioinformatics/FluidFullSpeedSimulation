@@ -70,14 +70,14 @@ def mechanism_phase_frames(poses: dict | None = None) -> list:
     packs.extend(state_frames_records(
         {
             "位相0": {
-                "入力角": round(data["oldham"]["位相0"]["crank_rad"], 4),
-                "出力角": round(data["oldham"]["位相0"]["output_rad"], 4),
-                "中間半径": round(data["oldham"]["位相0"]["mid_radius_m"], 4),
+                "入力角 / rad": round(data["oldham"]["位相0"]["crank_rad"], 4),
+                "出力角 / rad": round(data["oldham"]["位相0"]["output_rad"], 4),
+                "中間半径 / m": round(data["oldham"]["位相0"]["mid_radius_m"], 4),
             },
             "位相π/2": {
-                "入力角": round(data["oldham"]["位相π/2"]["crank_rad"], 4),
-                "出力角": round(data["oldham"]["位相π/2"]["output_rad"], 4),
-                "中間半径": round(data["oldham"]["位相π/2"]["mid_radius_m"], 4),
+                "入力角 / rad": round(data["oldham"]["位相π/2"]["crank_rad"], 4),
+                "出力角 / rad": round(data["oldham"]["位相π/2"]["output_rad"], 4),
+                "中間半径 / m": round(data["oldham"]["位相π/2"]["mid_radius_m"], 4),
             },
         },
         title="Oldham 継手の端点",
@@ -87,14 +87,14 @@ def mechanism_phase_frames(poses: dict | None = None) -> list:
     packs.extend(state_frames_records(
         {
             "低い": {
-                "開角": round(data["scissor"]["低い"]["open_rad"], 4),
-                "高さ": round(data["scissor"]["低い"]["height_m"], 4),
-                "底辺": round(data["scissor"]["低い"]["base_span_m"], 4),
+                "開角 / rad": round(data["scissor"]["低い"]["open_rad"], 4),
+                "高さ / m": round(data["scissor"]["低い"]["height_m"], 4),
+                "底辺 / m": round(data["scissor"]["低い"]["base_span_m"], 4),
             },
             "高い": {
-                "開角": round(data["scissor"]["高い"]["open_rad"], 4),
-                "高さ": round(data["scissor"]["高い"]["height_m"], 4),
-                "底辺": round(data["scissor"]["高い"]["base_span_m"], 4),
+                "開角 / rad": round(data["scissor"]["高い"]["open_rad"], 4),
+                "高さ / m": round(data["scissor"]["高い"]["height_m"], 4),
+                "底辺 / m": round(data["scissor"]["高い"]["base_span_m"], 4),
             },
         },
         title="剪叉の端点",
@@ -104,14 +104,14 @@ def mechanism_phase_frames(poses: dict | None = None) -> list:
     packs.extend(state_frames_records(
         {
             "位相−": {
-                "クランク": round(data["hoeken"]["位相−"]["crank_rad"], 4),
-                "接点x": round(data["hoeken"]["位相−"]["coupler_x_m"], 4),
-                "接点y": round(data["hoeken"]["位相−"]["coupler_y_m"], 4),
+                "クランク / rad": round(data["hoeken"]["位相−"]["crank_rad"], 4),
+                "接点x / m": round(data["hoeken"]["位相−"]["coupler_x_m"], 4),
+                "接点y / m": round(data["hoeken"]["位相−"]["coupler_y_m"], 4),
             },
             "位相＋": {
-                "クランク": round(data["hoeken"]["位相＋"]["crank_rad"], 4),
-                "接点x": round(data["hoeken"]["位相＋"]["coupler_x_m"], 4),
-                "接点y": round(data["hoeken"]["位相＋"]["coupler_y_m"], 4),
+                "クランク / rad": round(data["hoeken"]["位相＋"]["crank_rad"], 4),
+                "接点x / m": round(data["hoeken"]["位相＋"]["coupler_x_m"], 4),
+                "接点y / m": round(data["hoeken"]["位相＋"]["coupler_y_m"], 4),
             },
         },
         title="Hoeken の端点",
@@ -121,14 +121,14 @@ def mechanism_phase_frames(poses: dict | None = None) -> list:
     packs.extend(state_frames_records(
         {
             "左端": {
-                "転がり角": round(data["cardan"]["左端"]["roll_rad"], 4),
-                "x": round(data["cardan"]["左端"]["x_m"], 4),
-                "直径ずれ": round(data["cardan"]["左端"]["dev_from_diameter_m"], 12),
+                "転がり角 / rad": round(data["cardan"]["左端"]["roll_rad"], 4),
+                "x / m": round(data["cardan"]["左端"]["x_m"], 4),
+                "直径ずれ / m": round(data["cardan"]["左端"]["dev_from_diameter_m"], 12),
             },
             "右端": {
-                "転がり角": round(data["cardan"]["右端"]["roll_rad"], 4),
-                "x": round(data["cardan"]["右端"]["x_m"], 4),
-                "直径ずれ": round(data["cardan"]["右端"]["dev_from_diameter_m"], 12),
+                "転がり角 / rad": round(data["cardan"]["右端"]["roll_rad"], 4),
+                "x / m": round(data["cardan"]["右端"]["x_m"], 4),
+                "直径ずれ / m": round(data["cardan"]["右端"]["dev_from_diameter_m"], 12),
             },
         },
         title="Cardan の端点",

@@ -36,15 +36,15 @@ def concentration_state_frames(cases: dict | None = None) -> list:
     return state_frames_records(
         {
             "薄い": {
-                "M": round(data["薄い"]["molarity_mol_l"], 4),
-                "m": round(data["薄い"]["molality_mol_kg"], 4),
+                "M / mol·L⁻¹": round(data["薄い"]["molarity_mol_l"], 4),
+                "m / mol·kg⁻¹": round(data["薄い"]["molality_mol_kg"], 4),
                 "x": round(data["薄い"]["mole_fraction"], 4),
                 "mass%": round(data["薄い"]["mass_percent"], 4),
                 "粒子合計": int(data["薄い"]["total_particles"]),
             },
             "濃い": {
-                "M": round(data["濃い"]["molarity_mol_l"], 4),
-                "m": round(data["濃い"]["molality_mol_kg"], 4),
+                "M / mol·L⁻¹": round(data["濃い"]["molarity_mol_l"], 4),
+                "m / mol·kg⁻¹": round(data["濃い"]["molality_mol_kg"], 4),
                 "x": round(data["濃い"]["mole_fraction"], 4),
                 "mass%": round(data["濃い"]["mass_percent"], 4),
                 "粒子合計": int(data["濃い"]["total_particles"]),

@@ -40,7 +40,7 @@ def template(cases=None) -> str:
 
 ## 標本
 
-| 状態 | 粒子合計 | M | m | x | mass% |
+| 状態 | 粒子合計 | M / (mol/L) | m / (mol/kg) | x | mass% |
 |:---|---:|---:|---:|---:|---:|
 | 薄い | {int(dilute['total_particles'])} | {dilute['molarity_mol_l']:.4f} | {dilute['molality_mol_kg']:.4f} | {dilute['mole_fraction']:.4f} | {dilute['mass_percent']:.4f} |
 | 濃い | {int(rich['total_particles'])} | {rich['molarity_mol_l']:.4f} | {rich['molality_mol_kg']:.4f} | {rich['mole_fraction']:.4f} | {rich['mass_percent']:.4f} |
