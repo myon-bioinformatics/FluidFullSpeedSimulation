@@ -13,7 +13,7 @@ ffss:
         value: 2
         unit: mg/mL
         tolerance: 0
-      explanation: C1 V1 = C2 V2 より 10×5 = C2×25 なので 2 mg/mL。
+      explanation: C1 V1 = C2 V2 より 10 mg/mL × 5 mL = C2 × 25 mL なので 2 mg/mL。
       model: ffss-concentration
       case: pharmacist-exam-formulas
       conditions:
