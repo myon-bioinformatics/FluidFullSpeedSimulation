@@ -19,13 +19,13 @@ def numeric_frames(result: dict | None = None) -> list:
     return state_frames_records(
         {
             "円": {
-                "中心": round(data["centre_m"], 6),
-                "半径": round(data["radius_m"], 6),
+                "中心 / m": round(data["centre_m"], 6),
+                "半径 / m": round(data["radius_m"], 6),
                 "比の幅": data["ratio_spread"],
             },
             "直交": {
-                "中心": round(data["centre_m"], 6),
-                "半径": round(data["radius_m"], 6),
+                "中心 / m": round(data["centre_m"], 6),
+                "半径 / m": round(data["radius_m"], 6),
                 "比の幅": data["orthogonal_gap_m2"],
             },
         },

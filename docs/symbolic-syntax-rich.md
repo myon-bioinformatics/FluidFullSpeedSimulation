@@ -23,7 +23,7 @@ c≈299792458 m/s、Mexican-hat の VEV 残差を確認する。
 | |L − (T−V)| 最大 | `< 1e-12` |
 | |H − (T+V)| 最大 | `< 1e-12` |
 | c = 1/√(μ₀ε₀) | 2.997925e+08 m/s |
-| |c − 299792458| | 6.497e-06 m/s |
+| |c − 299792458 m/s| | 6.497e-06 m/s |
 | Higgs VEV 残差 | `< 1e-12` |
 <!-- /errors -->
 
@@ -356,7 +356,7 @@ frames:
           - heading: 03 光速
             items[2]{label,state}:
               c = 1/√(μ₀ε₀),info
-              光子の速さは Maxwell 正本へ委譲。|c−299792458| を受入。,info
+              光子の速さは Maxwell 正本へ委譲。|c−299792458 m/s| を受入。,info
     - label: 04 核子電荷
       checklist:
         sections[1]:

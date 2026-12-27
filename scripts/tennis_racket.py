@@ -29,7 +29,7 @@ def table_rows(res: dict) -> list[str]:
     return [
         f"| 軸写像 ω2=q, I2=Iy | {res['mapped_axis2']['q_rad_s']:.6g} rad/s / {res['mapped_axis2']['iy_kg_m2']:.6g} kg·m² |",
         f"| λ | {res['lambda_s_inv']:.6g} s⁻¹ |",
-        f"| |λ − 印刷 6.5| | {display_error(res['lambda_vs_printed'])} s⁻¹ |",
+        f"| |λ − 印刷 6.5 s⁻¹| | {display_error(res['lambda_vs_printed'])} s⁻¹ |",
         f"| 最大 |Δ|L|| | {display_error(res['max_l_error'])} kg·m²/s |",
         f"| 最大 |ΔT| | {display_error(res['max_ke_error'])} J |",
         f"| 保存を受け入れ | {str(res['conservation_accepted']).lower()} |",
@@ -38,7 +38,7 @@ def table_rows(res: dict) -> list[str]:
         f"| 軸1 の最大傾き | {res['axis1_max_tilt_deg']:.6g}° |",
         f"| 軸3 の最大傾き | {res['axis3_max_tilt_deg']:.6g}° |",
         f"| 測定した平均反転間隔 | {res['mean_flip_interval_s']:.6g} s |",
-        f"| |測定間隔 − 印刷 1.7| | {display_error(res['flip_vs_printed_s'])} s |",
+        f"| |測定間隔 − 印刷 1.7 s| | {display_error(res['flip_vs_printed_s'])} s |",
         f"| 模型 nudge 比 | {res['nudge_fraction']:.6g} |",
         f"| nudge は動画印刷か | {str(res['nudge_printed_on_video']).lower()} |",
     ]
@@ -99,7 +99,7 @@ def template() -> str:
 | λ | 0 |
 <!-- /errors -->
 
-差は離散標本の丸めであり、連続極限の証明ではない。印刷 6.5 と 1.7 は画面の桁である。
+差は離散標本の丸めであり、連続極限の証明ではない。印刷 6.5 s⁻¹ と 1.7 s は画面の桁である。
 
 ## 計算条件
 

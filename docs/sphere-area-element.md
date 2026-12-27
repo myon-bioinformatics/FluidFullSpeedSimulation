@@ -46,7 +46,7 @@ dA = r² sin θ dθ dφ。述べた半径で面積要素を離散格子に足し
 ```toon
 spatial:
   title: 球面帯の離散面積
-  x_title: θ
+  x_title: θ / rad
   y_title: band area
   anchors:
     "赤道付近"[2]: 1.6144295580947547,0.5477894847013767
@@ -227,7 +227,7 @@ frames:
         sections[1]:
           - heading: 極付近
             items[3]{label,state}:
-              θ  0.04363323129985824,info
+              θ / rad  0.04363323129985824,info
               帯面積  0.023917005417430102,info
               平行辺  0.043619387365336,info
     - label: 赤道付近
@@ -235,7 +235,7 @@ frames:
         sections[1]:
           - heading: 赤道付近
             items[3]{label,state}:
-              θ  1.6144295580947547,info
+              θ / rad  1.6144295580947547,info
               帯面積  0.5477894847013767,info
               平行辺  0.9990482215818578,info
 ```

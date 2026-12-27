@@ -109,9 +109,9 @@ def pose_state_frames(res: dict | None = None) -> list:
         label = f"t={frame['t']:.2f}"
         p = frame["params"]
         states[label] = {
-            "surge": round(p["surge"], 6),
-            "sway": round(p["sway"], 6),
-            "heave": round(p["heave"], 6),
+            "surge / m": round(p["surge"], 6),
+            "sway / m": round(p["sway"], 6),
+            "heave / m": round(p["heave"], 6),
             "roll / rad": round(p["roll"], 6),
             "pitch / rad": round(p["pitch"], 6),
             "yaw / rad": round(p["yaw"], 6),
@@ -133,9 +133,9 @@ def mode_mask_state_frames(res: dict | None = None, *, step: int | None = None) 
         frame = pack["modes"][mode]["frames"][k]
         p = frame["params"]
         states[mode] = {
-            "surge": round(p["surge"], 6),
-            "sway": round(p["sway"], 6),
-            "heave": round(p["heave"], 6),
+            "surge / m": round(p["surge"], 6),
+            "sway / m": round(p["sway"], 6),
+            "heave / m": round(p["heave"], 6),
             "roll / rad": round(p["roll"], 6),
             "pitch / rad": round(p["pitch"], 6),
             "yaw / rad": round(p["yaw"], 6),

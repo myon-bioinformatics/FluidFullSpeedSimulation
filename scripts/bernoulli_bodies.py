@@ -25,7 +25,7 @@ def table_rows(res: dict) -> list[str]:
         f"| 赤道 Cp | {res['equator_cp']:.6f} |",
         f"| Cd（非循環） | {display_error(abs(res['drag_coefficient']))} |",
         f"| Cl（非循環） | {display_error(abs(res['lift_coefficient']))} |",
-        f"| Bernoulli ΔH | {display_error(abs(res['head_residual_pa']))} |",
+        f"| Bernoulli ΔH | {display_error(abs(res['head_residual_pa']))} Pa |",
         f"| バイパス保存 | {res['all_channels_conserved']} |",
     ]
 

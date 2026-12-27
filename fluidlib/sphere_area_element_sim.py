@@ -85,7 +85,7 @@ def polar_band_spatial_record(res: dict[str, Any] | None = None) -> dict[str, An
         raise ValueError("polar still needs at least two bands")
     return {
         "title": "球面帯の離散面積",
-        "x_title": "θ",
+        "x_title": "θ / rad",
         "y_title": "band area",
         "anchors": {
             "赤道付近": points[len(points) // 2],

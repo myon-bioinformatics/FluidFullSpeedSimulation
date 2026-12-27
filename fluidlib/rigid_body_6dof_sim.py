@@ -406,8 +406,8 @@ def panel_spatial_record(
         elements.append({"type": "polyline", "name": "yaw", "points": arc})
     return {
         "title": title,
-        "x_title": "surge (本体 x)",
-        "y_title": "sway (本体 y)",
+        "x_title": "surge (本体 x) / m",
+        "y_title": "sway (本体 y) / m",
         "anchors": {
             "origin": origin,
             "heave": params["heave"],

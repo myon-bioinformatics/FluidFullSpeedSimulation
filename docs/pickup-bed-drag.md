@@ -115,7 +115,7 @@ frames:
           - heading: ゲート上げ
             items[3]{label,state}:
               Cd  0.280463,info
-              D  408.915179,info
+              D / N  408.915179,info
               ΔCd/Cd  0.0,info
     - label: ゲート下げ
       checklist:
@@ -123,7 +123,7 @@ frames:
           - heading: ゲート下げ
             items[3]{label,state}:
               Cd  0.454736,info
-              D  663.005566,info
+              D / N  663.005566,info
               ΔCd/Cd  0.621377,info
 ```
 
@@ -140,7 +140,7 @@ compare:
             - heading: 上げ（閉じた荷台）
               items[2]{label,state}:
                 Cd  0.2805,info
-                D  408.9152,info
+                D / N  408.9152,info
       tone: success
       verdict: 細い後流
     - label: 下げ（開いた荷台）
@@ -150,7 +150,7 @@ compare:
             - heading: 下げ（開いた荷台）
               items[2]{label,state}:
                 Cd  0.4547,info
-                D  663.0056,info
+                D / N  663.0056,info
       tone: warning
       verdict: 太い後流
   caption: 下げたほうが後流欠損が大きく、相対 ΔCd は正。

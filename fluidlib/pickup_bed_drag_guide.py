@@ -62,12 +62,12 @@ def bed_numeric_frames(res: dict | None = None) -> list:
         {
             "ゲート上げ": {
                 "Cd": round(data["cd_up"], 6),
-                "D": round(data["drag_up_n"], 6),
+                "D / N": round(data["drag_up_n"], 6),
                 "ΔCd/Cd": 0.0,
             },
             "ゲート下げ": {
                 "Cd": round(data["cd_down"], 6),
-                "D": round(data["drag_down_n"], 6),
+                "D / N": round(data["drag_down_n"], 6),
                 "ΔCd/Cd": round(data["relative_delta_cd"], 6),
             },
         },
@@ -88,7 +88,7 @@ def bed_compare(res: dict | None = None) -> list:
             "verdict": "細い後流",
             "metrics": {
                 "Cd": round(data["cd_up"], 4),
-                "D": round(data["drag_up_n"], 4),
+                "D / N": round(data["drag_up_n"], 4),
             },
         },
         right={
@@ -97,7 +97,7 @@ def bed_compare(res: dict | None = None) -> list:
             "verdict": "太い後流",
             "metrics": {
                 "Cd": round(data["cd_down"], 4),
-                "D": round(data["drag_down_n"], 4),
+                "D / N": round(data["drag_down_n"], 4),
             },
         },
     )

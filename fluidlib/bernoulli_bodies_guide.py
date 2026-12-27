@@ -72,25 +72,25 @@ def numeric_frames(res: dict | None = None):
             "Cp": round(data["stagnation_cp"], 6),
             "Cd": 0.0,
             "Cl": 0.0,
-            "ΔH": round(data["head_residual_pa"], 6),
+            "ΔH / Pa": round(data["head_residual_pa"], 6),
         },
         "赤道 θ=π/2": {
             "Cp": round(data["equator_cp"], 6),
             "Cd": 0.0,
             "Cl": 0.0,
-            "ΔH": round(data["head_residual_pa"], 6),
+            "ΔH / Pa": round(data["head_residual_pa"], 6),
         },
         "力係数": {
             "Cp": round(data["stagnation_cp"], 6),
             "Cd": round(data["drag_coefficient"], 6),
             "Cl": round(data["lift_coefficient"], 6),
-            "ΔH": round(data["head_residual_pa"], 6),
+            "ΔH / Pa": round(data["head_residual_pa"], 6),
         },
         "Bernoulli": {
             "Cp": round(data["equator_cp"], 6),
             "Cd": round(data["drag_coefficient"], 6),
             "Cl": round(data["lift_coefficient"], 6),
-            "ΔH": round(data["head_residual_pa"], 6),
+            "ΔH / Pa": round(data["head_residual_pa"], 6),
         },
     }
     return state_frames_records(

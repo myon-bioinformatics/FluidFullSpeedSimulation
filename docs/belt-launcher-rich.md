@@ -35,7 +35,7 @@ fired + remaining = magazine、隣り合う発射の遅れ T、空倉後の追�
 
 ## 計算条件
 
-- マガジン: 12（ショートの有限レール。SSIS 既定 30 も有限）
+- マガジン: 12 発（ショートの有限レール。SSIS 既定 30 発も有限）
 - ω = 2 rad/s、pitch = 0.032 m、sprocket r = 0.016 m → T = 1 s
 - 送り角 32°、許容 40°。詰まり例は 55°（等号は詰まらない）
 - 格子 dt = 0.1 s。観測は既存格子点のみ。空倉後 2 s まで保持
@@ -60,7 +60,7 @@ fired + remaining = magazine、隣り合う発射の遅れ T、空倉後の追�
 spatial:
   title: 残弾と時刻（有限マガジン）
   x_title: t / s
-  y_title: remaining
+  y_title: remaining / 発
   anchors:
     "初弾"[2]: 0,11
     "空"[2]: 11,0

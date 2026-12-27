@@ -17,12 +17,12 @@ def joint_state_frames(result: dict) -> list:
     return state_frames_records(
         {
             "不足減衰": {
-                "山": float(result["underdamped"]["peak_deg"]),
-                "整定": float(result["underdamped"]["settling_time_s"]),
+                "山 / 度": float(result["underdamped"]["peak_deg"]),
+                "整定 / s": float(result["underdamped"]["settling_time_s"]),
             },
             "臨界減衰": {
-                "山": float(result["critical"]["peak_deg"]),
-                "整定": float(result["critical"]["settling_time_s"]),
+                "山 / 度": float(result["critical"]["peak_deg"]),
+                "整定 / s": float(result["critical"]["settling_time_s"]),
             },
         },
         title="二つの関節",
