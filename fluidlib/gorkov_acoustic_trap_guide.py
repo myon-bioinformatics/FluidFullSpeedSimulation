@@ -62,15 +62,15 @@ def trap_numeric_frames(res: dict | None = None) -> list:
         {
             "罠中心": {
                 "z/λ": round(data["trap_z_m"] / data["wavelength_m"], 6),
-                "|F|": round(data["trap_force_abs_n"], 6),
-                "曲率": round(data["curvature_at_trap"], 6),
-                "復元積": round(data["restoring_product"], 6),
+                "|F| / N": round(data["trap_force_abs_n"], 6),
+                "曲率 / J": round(data["curvature_at_trap"], 6),
+                "復元積 / N·m": round(data["restoring_product"], 6),
             },
             "参照帯": {
                 "z/λ": 0.25,
-                "|F|": round(data["closed_form_trap_force_abs_n"], 6),
-                "曲率": round(data["curvature_at_trap"], 6),
-                "復元積": round(data["restoring_product"], 6),
+                "|F| / N": round(data["closed_form_trap_force_abs_n"], 6),
+                "曲率 / J": round(data["curvature_at_trap"], 6),
+                "復元積 / N·m": round(data["restoring_product"], 6),
             },
         },
         title="Gor'kov 離散標本",
@@ -89,8 +89,8 @@ def trap_compare(res: dict | None = None) -> list:
             "tone": "success",
             "verdict": "U 極小",
             "metrics": {
-                "U": round(data["trap_potential_j"], 6),
-                "|F|": round(data["trap_force_abs_n"], 6),
+                "U / J": round(data["trap_potential_j"], 6),
+                "|F| / N": round(data["trap_force_abs_n"], 6),
             },
         },
         right={
@@ -98,8 +98,8 @@ def trap_compare(res: dict | None = None) -> list:
             "tone": "info",
             "verdict": "F が中心向き",
             "metrics": {
-                "復元積": round(data["restoring_product"], 6),
-                "曲率": round(data["curvature_at_trap"], 6),
+                "復元積 / N·m": round(data["restoring_product"], 6),
+                "曲率 / J": round(data["curvature_at_trap"], 6),
             },
         },
     )

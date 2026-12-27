@@ -10,8 +10,8 @@
 | 波長 λ | 8.575000e-03 m |
 | 罠 z/λ | 0.250000 |
 | 罠での \|F\| | 1.289607e-22 N |
-| 復元積 | -4.491267e-11 |
-| 曲率 | 2.761435e-11 |
+| 復元積 | -4.491267e-11 N·m |
+| 曲率（U の 2 階差分） | 2.761435e-11 J |
 
 [計算コード](../fluidlib/gorkov_acoustic_trap_sim.py)
 
@@ -115,18 +115,18 @@ frames:
           - heading: 罠中心
             items[4]{label,state}:
               z/λ  0.25,info
-              |F|  0.0,info
-              曲率  0.0,info
-              復元積  -0.0,info
+              |F| / N  0.0,info
+              曲率 / J  0.0,info
+              復元積 / N·m  -0.0,info
     - label: 参照帯
       checklist:
         sections[1]:
           - heading: 参照帯
             items[4]{label,state}:
               z/λ  0.25,info
-              |F|  0.0,info
-              曲率  0.0,info
-              復元積  -0.0,info
+              |F| / N  0.0,info
+              曲率 / J  0.0,info
+              復元積 / N·m  -0.0,info
 ```
 
 ### 比較
@@ -141,8 +141,8 @@ compare:
           sections[1]:
             - heading: 罠（ノード）
               items[2]{label,state}:
-                U  -0.0,info
-                |F|  0.0,info
+                U / J  -0.0,info
+                |F| / N  0.0,info
       tone: success
       verdict: U 極小
     - label: 復元検査
@@ -151,8 +151,8 @@ compare:
           sections[1]:
             - heading: 復元検査
               items[2]{label,state}:
-                復元積  -0.0,info
-                曲率  0.0,info
+                復元積 / N·m  -0.0,info
+                曲率 / J  0.0,info
       tone: info
       verdict: F が中心向き
   caption: 復元積が負・曲率が正ならトラクター受入。

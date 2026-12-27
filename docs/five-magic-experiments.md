@@ -22,10 +22,10 @@
 | 結晶成長を捏造したか | false |
 | 波長を捏造したか | false |
 | スナップ遅れを捏造したか | false |
-| 閉形式ピーク質量 | 3 |
-| 閉形式静止質量 | 1 |
-| 離散ピーク質量 | 2.9985 |
-| 離散平均質量 | 1 |
+| 閉形式ピーク質量 | 3 kg |
+| 閉形式静止質量 | 1 kg |
+| 離散ピーク質量 | 2.9985 kg |
+| 離散平均質量 | 1 kg |
 | 動画ラベル 1.59 Mg | 1.59 |
 | 動画ラベル 1.00 Mg | 1.00 |
 | 模型が 1.59 を再現するか | false |
@@ -60,7 +60,7 @@
 ```toon
 spatial:
   title: 落下鎖の秤読み（閉形式標本）
-  x_title: t
+  x_title: t / s
   y_title: scale mass / M
   anchors:
     "落下中"[2]: 0.45160075575178754,2.9999999999999996
@@ -237,17 +237,17 @@ frames:
         sections[1]:
           - heading: 落下中閉形式
             items[3]{label,state}:
-              閉形式質量  2.9999999999999996,info
-              模型質量  2.9985002499999998,info
-              動画ラベル  1.59,info
+              閉形式質量 / kg  2.9999999999999996,info
+              模型質量 / kg  2.9985002499999998,info
+              動画ラベル / Mg  1.59,info
     - label: 静止閉形式
       checklist:
         sections[1]:
           - heading: 静止閉形式
             items[3]{label,state}:
-              閉形式質量  1.0,info
-              模型質量  0.9999999999999998,info
-              動画ラベル  1.0,info
+              閉形式質量 / kg  1.0,info
+              模型質量 / kg  0.9999999999999998,info
+              動画ラベル / Mg  1.0,info
 ```
 
 ### 落下と静止
@@ -262,9 +262,9 @@ compare:
           sections[1]:
             - heading: 動画ラベル 落下中
               items[3]{label,state}:
-                動画ラベル  1.59,info
-                閉形式ピーク  2.9999999999999996,info
-                離散ピーク  2.9985002499999998,info
+                動画ラベル / Mg  1.59,info
+                閉形式ピーク / kg  2.9999999999999996,info
+                離散ピーク / kg  2.9985002499999998,info
       tone: warning
       verdict: 1.59 Mg は表示
     - label: 動画ラベル 静止
@@ -273,9 +273,9 @@ compare:
           sections[1]:
             - heading: 動画ラベル 静止
               items[3]{label,state}:
-                動画ラベル  1.0,info
-                閉形式静止  1.0,info
-                離散平均  0.9999999999999998,info
+                動画ラベル / Mg  1.0,info
+                閉形式静止 / kg  1.0,info
+                離散平均 / kg  0.9999999999999998,info
       tone: success
       verdict: 1.00 Mg は表示
   caption: 左の 1.59 Mg と右の 1.00 Mg は動画ラベル。離散模型のピークは約 3M、時間平均は約 1M。

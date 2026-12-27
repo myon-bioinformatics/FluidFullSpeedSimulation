@@ -60,16 +60,16 @@ def disk_numeric_frames(res: dict | None = None) -> list:
     return state_frames_records(
         {
             "開始": {
-                "E": round(data["energy_0_j"], 6),
-                "max|ΔE|": 0.0,
-                "|Δx|": 0.0,
-                "|Δφ|": 0.0,
+                "E / J": round(data["energy_0_j"], 6),
+                "max|ΔE| / J": 0.0,
+                "|Δx| / m": 0.0,
+                "|Δφ| / rad": 0.0,
             },
             "終了": {
-                "E": round(data["energy_final_j"], 6),
-                "max|ΔE|": float(f"{data['max_energy_error_j']:.6e}"),
-                "|Δx|": round(data["modal_x_error"], 6),
-                "|Δφ|": round(data["modal_phi_error"], 6),
+                "E / J": round(data["energy_final_j"], 6),
+                "max|ΔE| / J": float(f"{data['max_energy_error_j']:.6e}"),
+                "|Δx| / m": round(data["modal_x_error"], 6),
+                "|Δφ| / rad": round(data["modal_phi_error"], 6),
             },
         },
         title="円盤ラグランジュの離散標本",

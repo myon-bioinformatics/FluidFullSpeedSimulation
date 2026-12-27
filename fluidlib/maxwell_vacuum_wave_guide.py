@@ -111,13 +111,13 @@ def wavelength_compare(res: dict | None = None) -> list:
             "label": f"λ = {left_lam:g} m",
             "tone": "info",
             "verdict": "v = c",
-            "metrics": {"位相速度": round(c, 3)},
+            "metrics": {"位相速度 / m·s⁻¹": round(c, 3)},
         },
         right={
             "label": f"λ = {right_lam:g} m",
             "tone": "warning",
             "verdict": "v = c",
-            "metrics": {"位相速度": round(c, 3)},
+            "metrics": {"位相速度 / m·s⁻¹": round(c, 3)},
         },
     )
 
@@ -129,21 +129,21 @@ def numeric_frames(res: dict | None = None) -> list:
     states = {
         "定数から": {
             "c / m·s⁻¹": round(vacuum_light_speed(), 3),
-            "|v−c| 最大": round(data["max_phase_speed_error"], 12),
+            "|v−c| 最大 / m·s⁻¹": round(data["max_phase_speed_error"], 12),
             "|E/B−c|/c 最大": round(data["max_e_over_b_error"], 12),
-            "|E−cB| 最大": round(data["max_phase_mismatch"], 12),
+            "|E−cB| 最大 / V·m⁻¹": round(data["max_phase_mismatch"], 12),
         },
         "全波長": {
             "c / m·s⁻¹": round(c, 3),
-            "|v−c| 最大": round(data["max_phase_speed_error"], 12),
+            "|v−c| 最大 / m·s⁻¹": round(data["max_phase_speed_error"], 12),
             "|E/B−c|/c 最大": round(data["max_e_over_b_error"], 12),
-            "|E−cB| 最大": round(data["max_phase_mismatch"], 12),
+            "|E−cB| 最大 / V·m⁻¹": round(data["max_phase_mismatch"], 12),
         },
         "E∥ŷ B∥ẑ": {
             "c / m·s⁻¹": round(c, 3),
-            "|v−c| 最大": round(data["max_phase_speed_error"], 12),
+            "|v−c| 最大 / m·s⁻¹": round(data["max_phase_speed_error"], 12),
             "|E/B−c|/c 最大": round(data["max_e_over_b_error"], 12),
-            "|E−cB| 最大": round(data["max_phase_mismatch"], 12),
+            "|E−cB| 最大 / V·m⁻¹": round(data["max_phase_mismatch"], 12),
         },
     }
     return state_frames_records(

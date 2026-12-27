@@ -28,13 +28,13 @@ def table_rows(res: dict) -> list[str]:
     return [
         f"| u1（弾性・衝突経由） | {res['u1_mps']:.6g} m/s |",
         f"| u2（弾性・衝突経由） | {res['u2_mps']:.6g} m/s |",
-        f"| |u1 − 弾性閉形式| | {display_error(res['u1_error'])} |",
-        f"| |u2 − 弾性閉形式| | {display_error(res['u2_error'])} |",
-        f"| |Δ運動量| | {display_error(res['momentum_error'])} |",
-        f"| |ΔKE| | {display_error(res['kinetic_energy_error'])} |",
-        f"| |Δ重心速度| | {display_error(res['com_error'])} |",
-        f"| |u1 − (−v1/2)| | {display_error(res['exam_u1_error'])} |",
-        f"| |u2 − v1/2| | {display_error(res['exam_u2_error'])} |",
+        f"| |u1 − 弾性閉形式| | {display_error(res['u1_error'])} m/s |",
+        f"| |u2 − 弾性閉形式| | {display_error(res['u2_error'])} m/s |",
+        f"| |Δ運動量| | {display_error(res['momentum_error'])} kg·m/s |",
+        f"| |ΔKE| | {display_error(res['kinetic_energy_error'])} J |",
+        f"| |Δ重心速度| | {display_error(res['com_error'])} m/s |",
+        f"| |u1 − (−v1/2)| | {display_error(res['exam_u1_error'])} m/s |",
+        f"| |u2 − v1/2| | {display_error(res['exam_u2_error'])} m/s |",
         f"| 撃力後に糸がたるむ | {str(res['slack_after']).lower()} |",
     ]
 
@@ -91,7 +91,7 @@ def template() -> str:
 ## 計算条件
 
 - 質量: 上球 1 kg、下球 3 kg（試験の m と 3m）
-- 張る直前: v1 = 2 m/s、v2 = 0
+- 張る直前: v1 = 2 m/s、v2 = 0 m/s
 - 糸の自然長 1 m、時間刻み 0.05 s、張る前 4 歩・張ったあと 4 歩
 - 観測は既存格子点のみ。撃力は張った瞬間の離散イベント
 

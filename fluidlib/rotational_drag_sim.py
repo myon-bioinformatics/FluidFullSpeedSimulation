@@ -185,8 +185,8 @@ def energy_spatial_record(
         raise ValueError("energy still needs at least two samples")
     return {
         "title": title,
-        "x_title": "t",
-        "y_title": "E(t)",
+        "x_title": "t / s",
+        "y_title": "E(t) / J",
         "anchors": {
             "始め": points[0],
             "終わり": points[-1],

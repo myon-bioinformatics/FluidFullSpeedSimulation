@@ -201,17 +201,17 @@ frames:
         sections[1]:
           - heading: 位相0
             items[3]{label,state}:
-              入力角  0.0,info
-              出力角  0.0,info
-              中間半径  0.025,info
+              入力角 / rad  0.0,info
+              出力角 / rad  0.0,info
+              中間半径 / m  0.025,info
     - label: 位相π/2
       checklist:
         sections[1]:
           - heading: 位相π/2
             items[3]{label,state}:
-              入力角  1.5708,info
-              出力角  1.5708,info
-              中間半径  0.025,info
+              入力角 / rad  1.5708,info
+              出力角 / rad  1.5708,info
+              中間半径 / m  0.025,info
 ```
 ```toon
 frames:
@@ -224,17 +224,17 @@ frames:
         sections[1]:
           - heading: 低い
             items[3]{label,state}:
-              開角  0.25,info
-              高さ  0.3958,info
-              底辺  0.7751,info
+              開角 / rad  0.25,info
+              高さ / m  0.3958,info
+              底辺 / m  0.7751,info
     - label: 高い
       checklist:
         sections[1]:
           - heading: 高い
             items[3]{label,state}:
-              開角  0.85,info
-              高さ  1.202,info
-              底辺  0.528,info
+              開角 / rad  0.85,info
+              高さ / m  1.202,info
+              底辺 / m  0.528,info
 ```
 ```toon
 frames:
@@ -247,17 +247,17 @@ frames:
         sections[1]:
           - heading: 位相−
             items[3]{label,state}:
-              クランク  -0.4,info
-              接点x  1.6038,info
-              接点y  -1.4365,info
+              クランク / rad  -0.4,info
+              接点x / m  1.6038,info
+              接点y / m  -1.4365,info
     - label: 位相＋
       checklist:
         sections[1]:
           - heading: 位相＋
             items[3]{label,state}:
-              クランク  0.4,info
-              接点x  0.7777,info
-              接点y  -0.8523,info
+              クランク / rad  0.4,info
+              接点x / m  0.7777,info
+              接点y / m  -0.8523,info
 ```
 ```toon
 frames:
@@ -270,17 +270,17 @@ frames:
         sections[1]:
           - heading: 左端
             items[3]{label,state}:
-              転がり角  3.1416,info
-              x  -1.0,info
-              直径ずれ  0.0,info
+              転がり角 / rad  3.1416,info
+              x / m  -1.0,info
+              直径ずれ / m  0.0,info
     - label: 右端
       checklist:
         sections[1]:
           - heading: 右端
             items[3]{label,state}:
-              転がり角  0.0,info
-              x  1.0,info
-              直径ずれ  0.0,info
+              転がり角 / rad  0.0,info
+              x / m  1.0,info
+              直径ずれ / m  0.0,info
 ```
 
 ## 再現手順

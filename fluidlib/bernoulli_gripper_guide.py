@@ -46,7 +46,7 @@ def lift_compare_records(res: dict | None = None):
             "label": f"h={data['gap_m']:.3g} m",
             "metrics": {
                 "揚力 N": round(data["lift_n"], 6),
-                "内縁 Δp": round(data["inner_pressure_drop_pa"], 3),
+                "内縁 Δp Pa": round(data["inner_pressure_drop_pa"], 3),
             },
             "verdict": "基準隙間",
         },
@@ -54,7 +54,7 @@ def lift_compare_records(res: dict | None = None):
             "label": f"h={narrow['gap_m']:.3g} m",
             "metrics": {
                 "揚力 N": round(narrow["lift_n"], 6),
-                "内縁 Δp": round(narrow["inner_pressure_drop_pa"], 3),
+                "内縁 Δp Pa": round(narrow["inner_pressure_drop_pa"], 3),
             },
             "verdict": "F ∝ 1/h²",
         },
@@ -66,28 +66,28 @@ def numeric_frames(res: dict | None = None):
     data = res or simulate_bernoulli_gripper()
     states = {
         "内縁速度": {
-            "v_r": round(data["inner_speed_mps"], 6),
-            "Δp": round(data["inner_pressure_drop_pa"], 3),
-            "F": round(data["lift_n"], 6),
-            "ΔH": round(data["head_residual_pa"], 6),
+            "v_r / m·s⁻¹": round(data["inner_speed_mps"], 6),
+            "Δp / Pa": round(data["inner_pressure_drop_pa"], 3),
+            "F / N": round(data["lift_n"], 6),
+            "ΔH / Pa": round(data["head_residual_pa"], 6),
         },
         "吸着力": {
-            "v_r": round(data["inner_speed_mps"], 6),
-            "Δp": round(data["inner_pressure_drop_pa"], 3),
-            "F": round(data["lift_n"], 6),
-            "ΔH": round(data["head_residual_pa"], 6),
+            "v_r / m·s⁻¹": round(data["inner_speed_mps"], 6),
+            "Δp / Pa": round(data["inner_pressure_drop_pa"], 3),
+            "F / N": round(data["lift_n"], 6),
+            "ΔH / Pa": round(data["head_residual_pa"], 6),
         },
         "放射流頭": {
-            "v_r": round(data["inner_speed_mps"], 6),
-            "Δp": round(data["inner_pressure_drop_pa"], 3),
-            "F": round(data["lift_n"], 6),
-            "ΔH": round(data["head_residual_pa"], 6),
+            "v_r / m·s⁻¹": round(data["inner_speed_mps"], 6),
+            "Δp / Pa": round(data["inner_pressure_drop_pa"], 3),
+            "F / N": round(data["lift_n"], 6),
+            "ΔH / Pa": round(data["head_residual_pa"], 6),
         },
         "パケット保存": {
-            "v_r": round(data["inner_speed_mps"], 6),
-            "Δp": round(data["inner_pressure_drop_pa"], 3),
-            "F": round(data["lift_n"], 6),
-            "ΔH": round(data["head_residual_pa"], 6),
+            "v_r / m·s⁻¹": round(data["inner_speed_mps"], 6),
+            "Δp / Pa": round(data["inner_pressure_drop_pa"], 3),
+            "F / N": round(data["lift_n"], 6),
+            "ΔH / Pa": round(data["head_residual_pa"], 6),
         },
     }
     return state_frames_records(

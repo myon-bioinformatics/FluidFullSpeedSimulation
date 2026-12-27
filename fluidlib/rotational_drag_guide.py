@@ -69,8 +69,8 @@ def vacuum_vs_positive_compare(pack: dict | None = None) -> list:
             "tone": "info",
             "verdict": "一定",
             "metrics": {
-                "終わりの ω": vacuum["final_omega_rad_s"],
-                "終わりの E": vacuum["final_energy_j"],
+                "終わりの ω / rad·s⁻¹": vacuum["final_omega_rad_s"],
+                "終わりの E / J": vacuum["final_energy_j"],
                 "E の相対誤差": vacuum["max_energy_rel_err"],
             },
         },
@@ -79,8 +79,8 @@ def vacuum_vs_positive_compare(pack: dict | None = None) -> list:
             "tone": "warning",
             "verdict": "減衰",
             "metrics": {
-                "終わりの ω": positive["final_omega_rad_s"],
-                "終わりの E": positive["final_energy_j"],
+                "終わりの ω / rad·s⁻¹": positive["final_omega_rad_s"],
+                "終わりの E / J": positive["final_energy_j"],
                 "E の相対誤差": positive["max_energy_rel_err"],
             },
         },
@@ -94,14 +94,14 @@ def drag_table_frames(pack: dict | None = None) -> list:
     return state_frames_records(
         {
             "真空": {
-                "b": vacuum["drag_b"],
-                "終わりの ω": vacuum["final_omega_rad_s"],
-                "終わりの E": vacuum["final_energy_j"],
+                "b / N·m·s": vacuum["drag_b"],
+                "終わりの ω / rad·s⁻¹": vacuum["final_omega_rad_s"],
+                "終わりの E / J": vacuum["final_energy_j"],
             },
             "正の抵抗": {
-                "b": positive["drag_b"],
-                "終わりの ω": positive["final_omega_rad_s"],
-                "終わりの E": positive["final_energy_j"],
+                "b / N·m·s": positive["drag_b"],
+                "終わりの ω / rad·s⁻¹": positive["final_omega_rad_s"],
+                "終わりの E / J": positive["final_energy_j"],
             },
         },
         title="回転抵抗の静止表",
@@ -124,8 +124,8 @@ def drag_label_bento(pack: dict | None = None) -> list:
         }],
     }
     panels = (
-        {"id": "vac_e", "y": "vac_e", "label": "真空の終わりの E", "unit": "", "tone": "accent"},
-        {"id": "pos_e", "y": "pos_e", "label": "正の抵抗の終わりの E", "unit": ""},
+        {"id": "vac_e", "y": "vac_e", "label": "真空の終わりの E", "unit": "J", "tone": "accent"},
+        {"id": "pos_e", "y": "pos_e", "label": "正の抵抗の終わりの E", "unit": "J"},
         {"id": "rel", "y": "rel", "label": "正の抵抗の相対誤差", "unit": ""},
     )
     return bento_records(cases, title="回転抵抗の離散受入", panels=panels, columns=3)

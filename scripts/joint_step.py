@@ -18,13 +18,13 @@ def table_rows(res: dict) -> list[str]:
     under = res["underdamped"]
     critical = res["critical"]
     return [
-        f"| 不足減衰の山 | {under['peak_deg']:.12g} |",
-        f"| 不足減衰の初回到達 | {under['first_band_entry_s']:.12g} |",
-        f"| 不足減衰の整定 | {under['settling_time_s']:.12g} |",
-        f"| 不足減衰の閉形式との最大差 | {under['max_closed_form_error_deg']:.12g} |",
-        f"| 臨界減衰の山 | {critical['peak_deg']:.12g} |",
-        f"| 臨界減衰の整定 | {critical['settling_time_s']:.12g} |",
-        f"| 臨界減衰の閉形式との最大差 | {critical['max_closed_form_error_deg']:.12g} |",
+        f"| 不足減衰の山 | {under['peak_deg']:.12g} 度 |",
+        f"| 不足減衰の初回到達 | {under['first_band_entry_s']:.12g} s |",
+        f"| 不足減衰の整定 | {under['settling_time_s']:.12g} s |",
+        f"| 不足減衰の閉形式との最大差 | {under['max_closed_form_error_deg']:.12g} 度 |",
+        f"| 臨界減衰の山 | {critical['peak_deg']:.12g} 度 |",
+        f"| 臨界減衰の整定 | {critical['settling_time_s']:.12g} s |",
+        f"| 臨界減衰の閉形式との最大差 | {critical['max_closed_form_error_deg']:.12g} 度 |",
         f"| 不足減衰の方が先に帯へ入るか | {str(res['underdamped_arrives_sooner']).lower()} |",
         f"| 不足減衰の方が遅く整定するか | {str(res['underdamped_settles_later']).lower()} |",
         f"| 臨界減衰に行き過ぎがないか | {str(res['critical_has_no_overshoot']).lower()} |",

@@ -47,8 +47,8 @@ def template(result=None) -> str:
 | 波長 λ | {result['wavelength_m']:.6e} m |
 | 罠 z/λ | {result['trap_z_m'] / result['wavelength_m']:.6f} |
 | 罠での \\|F\\| | {result['trap_force_abs_n']:.6e} N |
-| 復元積 | {result['restoring_product']:.6e} |
-| 曲率 | {result['curvature_at_trap']:.6e} |
+| 復元積 | {result['restoring_product']:.6e} N·m |
+| 曲率（U の 2 階差分） | {result['curvature_at_trap']:.6e} J |
 
 [計算コード](../fluidlib/gorkov_acoustic_trap_sim.py)
 

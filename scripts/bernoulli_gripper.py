@@ -21,10 +21,10 @@ def observations():
 
 def table_rows(res: dict) -> list[str]:
     return [
-        f"| 内縁 v_r | {res['inner_speed_mps']:.6f} |",
-        f"| 内縁 Δp | {res['inner_pressure_drop_pa']:.6f} |",
-        f"| 吸着力 F | {res['lift_n']:.6f} |",
-        f"| Bernoulli ΔH | {display_error(abs(res['head_residual_pa']))} |",
+        f"| 内縁 v_r | {res['inner_speed_mps']:.6f} m/s |",
+        f"| 内縁 Δp | {res['inner_pressure_drop_pa']:.6f} Pa |",
+        f"| 吸着力 F | {res['lift_n']:.6f} N |",
+        f"| Bernoulli ΔH | {display_error(abs(res['head_residual_pa']))} Pa |",
         f"| 放射流路の保存 | {res['channel_conserved']} |",
     ]
 

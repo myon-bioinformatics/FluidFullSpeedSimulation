@@ -17,13 +17,13 @@
 |:---|---:|
 | u1（弾性・衝突経由） | -1 m/s |
 | u2（弾性・衝突経由） | 1 m/s |
-| |u1 − 弾性閉形式| | `< 1e-12` |
-| |u2 − 弾性閉形式| | `< 1e-12` |
-| |Δ運動量| | `< 1e-12` |
-| |ΔKE| | `< 1e-12` |
-| |Δ重心速度| | `< 1e-12` |
-| |u1 − (−v1/2)| | `< 1e-12` |
-| |u2 − v1/2| | `< 1e-12` |
+| |u1 − 弾性閉形式| | `< 1e-12` m/s |
+| |u2 − 弾性閉形式| | `< 1e-12` m/s |
+| |Δ運動量| | `< 1e-12` kg·m/s |
+| |ΔKE| | `< 1e-12` J |
+| |Δ重心速度| | `< 1e-12` m/s |
+| |u1 − (−v1/2)| | `< 1e-12` m/s |
+| |u2 − v1/2| | `< 1e-12` m/s |
 | 撃力後に糸がたるむ | true |
 <!-- /errors -->
 
@@ -32,7 +32,7 @@
 ## 計算条件
 
 - 質量: 上球 1 kg、下球 3 kg（試験の m と 3m）
-- 張る直前: v1 = 2 m/s、v2 = 0
+- 張る直前: v1 = 2 m/s、v2 = 0 m/s
 - 糸の自然長 1 m、時間刻み 0.05 s、張る前 4 歩・張ったあと 4 歩
 - 観測は既存格子点のみ。撃力は張った瞬間の離散イベント
 
@@ -213,31 +213,31 @@ frames:
         sections[1]:
           - heading: 張る直前
             items[5]{label,state}:
-              上球の速さ  2.0,info
-              下球の速さ  0.0,info
-              運動量  2.0,info
-              運動エネルギー  2.0,info
-              重心速度  0.5,info
+              上球の速さ / m·s⁻¹  2.0,info
+              下球の速さ / m·s⁻¹  0.0,info
+              運動量 / kg·m·s⁻¹  2.0,info
+              運動エネルギー / J  2.0,info
+              重心速度 / m·s⁻¹  0.5,info
     - label: 弾性撃力の直後
       checklist:
         sections[1]:
           - heading: 弾性撃力の直後
             items[5]{label,state}:
-              上球の速さ  -1.0,info
-              下球の速さ  1.0,info
-              運動量  2.0,info
-              運動エネルギー  2.0,info
-              重心速度  0.5,info
+              上球の速さ / m·s⁻¹  -1.0,info
+              下球の速さ / m·s⁻¹  1.0,info
+              運動量 / kg·m·s⁻¹  2.0,info
+              運動エネルギー / J  2.0,info
+              重心速度 / m·s⁻¹  0.5,info
     - label: 再びたるむ
       checklist:
         sections[1]:
           - heading: 再びたるむ
             items[5]{label,state}:
-              上球の速さ  -1.0,info
-              下球の速さ  1.0,info
-              運動量  2.0,info
-              運動エネルギー  2.0,info
-              重心速度  0.5,info
+              上球の速さ / m·s⁻¹  -1.0,info
+              下球の速さ / m·s⁻¹  1.0,info
+              運動量 / kg·m·s⁻¹  2.0,info
+              運動エネルギー / J  2.0,info
+              重心速度 / m·s⁻¹  0.5,info
 ```
 
 ### 弾性と共通速度
@@ -252,9 +252,9 @@ compare:
           sections[1]:
             - heading: 弾性 e=1
               items[3]{label,state}:
-                u1  -1.0,info
-                u2  1.0,info
-                KE  2.0,info
+                u1 / m·s⁻¹  -1.0,info
+                u2 / m·s⁻¹  1.0,info
+                KE / J  2.0,info
       tone: info
       verdict: KE 保存
     - label: 共通速度 v_cm
@@ -263,9 +263,9 @@ compare:
           sections[1]:
             - heading: 共通速度 v_cm
               items[3]{label,state}:
-                u1  0.5,info
-                u2  0.5,info
-                KE  0.5,info
+                u1 / m·s⁻¹  0.5,info
+                u2 / m·s⁻¹  0.5,info
+                KE / J  0.5,info
       tone: warning
       verdict: KE 減少
   caption: e=1 は KE を保つ。共通速度 v1/4 は運動量だけ合わせ、KE が減る。

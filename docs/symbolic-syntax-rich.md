@@ -23,7 +23,7 @@ c≈299792458 m/s、Mexican-hat の VEV 残差を確認する。
 | |L − (T−V)| 最大 | `< 1e-12` |
 | |H − (T+V)| 最大 | `< 1e-12` |
 | c = 1/√(μ₀ε₀) | 2.997925e+08 m/s |
-| |c − 299792458| | 6.497e-06 |
+| |c − 299792458| | 6.497e-06 m/s |
 | Higgs VEV 残差 | `< 1e-12` |
 <!-- /errors -->
 
@@ -397,7 +397,7 @@ frames:
               |Q_p−1|  0.0,info
               |Q_n|  0.0,info
               |λk−2π| 最大  0.0,info
-              |c−299792458|  6.497e-06,info
+              |c−299792458| / m·s⁻¹  6.497e-06,info
               VEV 残差  0.0,info
     - label: 核子電荷
       checklist:
@@ -408,7 +408,7 @@ frames:
               |Q_p−1|  0.0,info
               |Q_n|  0.0,info
               |λk−2π| 最大  0.0,info
-              |c−299792458|  6.497e-06,info
+              |c−299792458| / m·s⁻¹  6.497e-06,info
               VEV 残差  0.0,info
     - label: 波と Higgs
       checklist:
@@ -419,7 +419,7 @@ frames:
               |Q_p−1|  0.0,info
               |Q_n|  0.0,info
               |λk−2π| 最大  0.0,info
-              |c−299792458|  6.497e-06,info
+              |c−299792458| / m·s⁻¹  6.497e-06,info
               VEV 残差  0.0,info
 ```
 

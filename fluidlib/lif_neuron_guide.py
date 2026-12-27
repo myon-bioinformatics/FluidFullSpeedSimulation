@@ -43,13 +43,13 @@ def lif_sample_frames(result: dict | None = None) -> list:
     return state_frames_records(
         {
             "開始": {
-                "t": round(first["time_s"], 6),
-                "V": round(first["voltage_v"], 6),
+                "t / s": round(first["time_s"], 6),
+                "膜電位 / V": round(first["voltage_v"], 6),
                 "spikes": int(first["spike_count"]),
             },
             "終了": {
-                "t": round(last["time_s"], 6),
-                "V": round(last["voltage_v"], 6),
+                "t / s": round(last["time_s"], 6),
+                "膜電位 / V": round(last["voltage_v"], 6),
                 "spikes": int(last["spike_count"]),
             },
         },

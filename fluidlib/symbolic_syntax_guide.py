@@ -165,7 +165,7 @@ def numeric_frames(res: dict | None = None) -> list:
         "|Q_p−1|": round(data["proton_charge_error"], 12),
         "|Q_n|": round(data["neutron_charge_error"], 12),
         "|λk−2π| 最大": round(data["max_lambda_k_residual"], 12),
-        "|c−299792458|": round(data["c_error"], 9),
+        "|c−299792458| / m·s⁻¹": round(data["c_error"], 9),
         "VEV 残差": round(data["higgs_vev_residual"], 12),
     }
     states = {

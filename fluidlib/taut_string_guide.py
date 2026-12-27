@@ -100,9 +100,9 @@ def restitution_compare(res: dict | None = None) -> list:
             "tone": "info",
             "verdict": "KE 保存",
             "metrics": {
-                "u1": round(data["u1_mps"], 12),
-                "u2": round(data["u2_mps"], 12),
-                "KE": round(data["after"]["kinetic_energy_j"], 12),
+                "u1 / m·s⁻¹": round(data["u1_mps"], 12),
+                "u2 / m·s⁻¹": round(data["u2_mps"], 12),
+                "KE / J": round(data["after"]["kinetic_energy_j"], 12),
             },
         },
         right={
@@ -110,9 +110,9 @@ def restitution_compare(res: dict | None = None) -> list:
             "tone": "warning",
             "verdict": "KE 減少",
             "metrics": {
-                "u1": round(data["inelastic_u_mps"], 12),
-                "u2": round(data["inelastic_u_mps"], 12),
-                "KE": round(data["inelastic_kinetic_energy_j"], 12),
+                "u1 / m·s⁻¹": round(data["inelastic_u_mps"], 12),
+                "u2 / m·s⁻¹": round(data["inelastic_u_mps"], 12),
+                "KE / J": round(data["inelastic_kinetic_energy_j"], 12),
             },
         },
     )
@@ -122,26 +122,26 @@ def numeric_frames(res: dict | None = None) -> list:
     """Guide frames of acceptance metrics (shared checklist keys)."""
     data = res if res is not None else simulate_taut_string(sample_count=5)
     shared_before = {
-        "上球の速さ": round(data["before"]["v1_mps"], 12),
-        "下球の速さ": round(data["before"]["v2_mps"], 12),
-        "運動量": round(data["before"]["momentum_kg_mps"], 12),
-        "運動エネルギー": round(data["before"]["kinetic_energy_j"], 12),
-        "重心速度": round(data["before"]["com_velocity_mps"], 12),
+        "上球の速さ / m·s⁻¹": round(data["before"]["v1_mps"], 12),
+        "下球の速さ / m·s⁻¹": round(data["before"]["v2_mps"], 12),
+        "運動量 / kg·m·s⁻¹": round(data["before"]["momentum_kg_mps"], 12),
+        "運動エネルギー / J": round(data["before"]["kinetic_energy_j"], 12),
+        "重心速度 / m·s⁻¹": round(data["before"]["com_velocity_mps"], 12),
     }
     shared_after = {
-        "上球の速さ": round(data["after"]["v1_mps"], 12),
-        "下球の速さ": round(data["after"]["v2_mps"], 12),
-        "運動量": round(data["after"]["momentum_kg_mps"], 12),
-        "運動エネルギー": round(data["after"]["kinetic_energy_j"], 12),
-        "重心速度": round(data["after"]["com_velocity_mps"], 12),
+        "上球の速さ / m·s⁻¹": round(data["after"]["v1_mps"], 12),
+        "下球の速さ / m·s⁻¹": round(data["after"]["v2_mps"], 12),
+        "運動量 / kg·m·s⁻¹": round(data["after"]["momentum_kg_mps"], 12),
+        "運動エネルギー / J": round(data["after"]["kinetic_energy_j"], 12),
+        "重心速度 / m·s⁻¹": round(data["after"]["com_velocity_mps"], 12),
     }
     post = data["path"][data["taut_index"] + 1]
     slack_metrics = {
-        "上球の速さ": round(post["v1_mps"], 12),
-        "下球の速さ": round(post["v2_mps"], 12),
-        "運動量": round(post["momentum_kg_mps"], 12),
-        "運動エネルギー": round(post["kinetic_energy_j"], 12),
-        "重心速度": round(post["com_velocity_mps"], 12),
+        "上球の速さ / m·s⁻¹": round(post["v1_mps"], 12),
+        "下球の速さ / m·s⁻¹": round(post["v2_mps"], 12),
+        "運動量 / kg·m·s⁻¹": round(post["momentum_kg_mps"], 12),
+        "運動エネルギー / J": round(post["kinetic_energy_j"], 12),
+        "重心速度 / m·s⁻¹": round(post["com_velocity_mps"], 12),
     }
     return state_frames_records(
         {

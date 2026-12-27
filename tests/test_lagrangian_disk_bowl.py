@@ -56,8 +56,8 @@ class LagrangianDiskBowlDocsTests(unittest.TestCase):
         self.assertEqual(list(frames[0]), ["frames"])
         drift = f"{res['max_energy_error_j']:.6e}"
         self.assertGreater(res["max_energy_error_j"], 0)
-        self.assertIn("max|ΔE|  0.0", str(frames))
-        self.assertIn(f"max|ΔE|  {drift}", str(frames))
+        self.assertIn("max|ΔE| / J  0.0", str(frames))
+        self.assertIn(f"max|ΔE| / J  {drift}", str(frames))
         self.assertIn(f"{drift} J", template())
         self.assertNotIn("gif-series", str(board) + str(lesson))
 

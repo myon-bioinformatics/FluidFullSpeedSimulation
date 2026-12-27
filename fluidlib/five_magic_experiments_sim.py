@@ -139,7 +139,7 @@ def chain_spatial_record(res: dict[str, Any] | None = None) -> dict[str, Any]:
         raise ValueError("chain still needs at least two samples")
     return {
         "title": "落下鎖の秤読み（閉形式標本）",
-        "x_title": "t",
+        "x_title": "t / s",
         "y_title": "scale mass / M",
         "anchors": {
             "落下中": points[-2],

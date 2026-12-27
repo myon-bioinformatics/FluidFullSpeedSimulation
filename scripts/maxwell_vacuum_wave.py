@@ -29,9 +29,9 @@ def observations():
 def table_rows(res: dict) -> list[str]:
     return [
         f"| c = 1/√(μ₀ε₀) | {res['c_mps']:.6e} m/s |",
-        f"| 位相速度の |v−c| 最大 | {display_error(res['max_phase_speed_error'])} |",
+        f"| 位相速度の |v−c| 最大 | {display_error(res['max_phase_speed_error'])} m/s |",
         f"| |E/B − c|/c 最大 | {display_error(res['max_e_over_b_error'])} |",
-        f"| |E − cB| 最大（同位相） | {display_error(res['max_phase_mismatch'])} |",
+        f"| |E − cB| 最大（同位相） | {display_error(res['max_phase_mismatch'])} V/m |",
         f"| 波長数 | {res['wavelength_count']} |",
     ]
 
@@ -75,7 +75,7 @@ E/B の断面は `spatial` の折れ線で残す。
 
 ## 数値受け入れ
 
-SSIS 正本の真空定数（μ₀ = {MU0}、ε₀ = {EPS0}）で
+SSIS 正本の真空定数（μ₀ = {MU0} N/A²、ε₀ = {EPS0} F/m）で
 c = 1/√(μ₀ε₀) ≈ {c:.6e} m/s を取る。複数波長の平面波標本で位相速度と
 |E|/|B| = c、E と B の同位相を確認する。
 
@@ -89,7 +89,7 @@ c = 1/√(μ₀ε₀) ≈ {c:.6e} m/s を取る。複数波長の平面波標本
 
 ## 計算条件
 
-- μ₀ = {MU0}、ε₀ = {EPS0}
+- μ₀ = {MU0} N/A²、ε₀ = {EPS0} F/m
 - 既定波長: 4×10⁻⁷ m、8×10⁻⁷ m、3×10⁻² m
 - 各波長で経路長 2λ を 64 分割し、観測は既存格子点のみ
 
@@ -101,8 +101,8 @@ c = 1/√(μ₀ε₀) ≈ {c:.6e} m/s を取る。複数波長の平面波標本
 
 ### 過去の観測と定数の更新
 
-2026-12-18 の初版では歴史的 SI 対 μ₀ = 1.2566370614359173e-06（4π×10⁻⁷）、
-ε₀ = 8.854187817e-12 を使用し、計算値は約 299792458.0105029 m/s（表示 299792458.011 m/s）だった。
+2026-12-18 の初版では歴史的 SI 対 μ₀ = 1.2566370614359173e-06 N/A²（4π×10⁻⁷ N/A²）、
+ε₀ = 8.854187817e-12 F/m を使用し、計算値は約 299792458.0105029 m/s（表示 299792458.011 m/s）だった。
 [初版の説明と条件](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/675b263bfc8a5ce004dd716a47ff96375ca2e4e9/docs/maxwell-vacuum-wave.md) と
 [初版の全 TOON 観測値](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/675b263bfc8a5ce004dd716a47ff96375ca2e4e9/docs/maxwell-vacuum-wave-rich.md) は固定コミットを原本とする。
 [SSIS 正本への移行](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/commit/dcc254ac9b985339894da7b5218f06c95a7034c4) の直後の定数での計算値は約 299792458.0000065 m/s（表示 299792458.0 m/s）。

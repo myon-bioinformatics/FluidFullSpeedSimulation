@@ -66,16 +66,16 @@ frames:
         sections[1]:
           - heading: 開始
             items[3]{label,state}:
-              t  0.0,info
-              V  -0.07,info
+              t / s  0.0,info
+              膜電位 / V  -0.07,info
               spikes  0,info
     - label: 終了
       checklist:
         sections[1]:
           - heading: 終了
             items[3]{label,state}:
-              t  0.05,info
-              V  -0.05654,info
+              t / s  0.05,info
+              膜電位 / V  -0.05654,info
               spikes  1,info
 ```
 

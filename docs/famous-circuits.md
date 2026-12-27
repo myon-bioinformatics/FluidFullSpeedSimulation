@@ -120,16 +120,16 @@ frames:
         sections[1]:
           - heading: 平衡
             items[3]{label,state}:
-              V_bridge  0.0,info
-              I_total  0.005,info
+              V_bridge / V  0.0,info
+              I_total / A  0.005,info
               比誤差  0.0,info
     - label: 不平衡
       checklist:
         sections[1]:
           - heading: 不平衡
             items[3]{label,state}:
-              V_bridge  -0.227273,info
-              I_total  0.004773,info
+              V_bridge / V  -0.227273,info
+              I_total / A  0.004773,info
               比誤差  0.166667,info
 ```
 ```toon
@@ -143,15 +143,15 @@ frames:
         sections[1]:
           - heading: 正入力
             items[2]{label,state}:
-              Vin  3.0,info
-              Vout  2.3,info
+              Vin / V  3.0,info
+              Vout / V  2.3,info
     - label: 負入力
       checklist:
         sections[1]:
           - heading: 負入力
             items[2]{label,state}:
-              Vin  -3.0,info
-              Vout  2.3,info
+              Vin / V  -3.0,info
+              Vout / V  2.3,info
 ```
 
 ## 再現手順

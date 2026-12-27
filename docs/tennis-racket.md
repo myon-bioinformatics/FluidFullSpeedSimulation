@@ -20,18 +20,18 @@
 <!-- errors -->
 | 検査 | 値 |
 |:---|---:|
-| 軸写像 ω2=q, I2=Iy | 12.5664 / 0.75 |
+| 軸写像 ω2=q, I2=Iy | 12.5664 rad/s / 0.75 kg·m² |
 | λ | 6.56936 s⁻¹ |
-| |λ − 印刷 6.5| | 6.936e-02 |
-| 最大 |Δ|L|| | 5.334e-11 |
-| 最大 |ΔT| | 6.702e-10 |
+| |λ − 印刷 6.5| | 6.936e-02 s⁻¹ |
+| 最大 |Δ|L|| | 5.334e-11 kg·m²/s |
+| 最大 |ΔT| | 6.702e-10 J |
 | 保存を受け入れ | true |
 | 軸2 の ω2 が反転 | true |
 | 軸2 の最大傾き | 179.679° |
 | 軸1 の最大傾き | 1.02303° |
 | 軸3 の最大傾き | 0.373663° |
 | 測定した平均反転間隔 | 1.82067 s |
-| |測定間隔 − 印刷 1.7| | 1.207e-01 |
+| |測定間隔 − 印刷 1.7| | 1.207e-01 s |
 | 模型 nudge 比 | 0.01 |
 | nudge は動画印刷か | false |
 <!-- /errors -->
@@ -40,10 +40,10 @@
 
 ## 計算条件
 
-- 模型: I = (0.42, 0.75, 1.15)、Ω = 4π rad/s（2 turns/s）
+- 模型: I = (0.42, 0.75, 1.15) kg·m²、Ω = 4π rad/s（2 turns/s）
 - 格子: dt = 0.001 s、8000 歩
 - nudge 比 0.01 は模型値。動画の測定ではない
-- |L| の許容 1e-8、回転エネルギーの許容 1e-8
+- |L| の許容 1e-8 kg·m²/s、回転エネルギーの許容 1e-8 J
 - 安定軸の傾き許容 5°。傾きは保存された L 方向との角
 - 観測は既存格子点のみ
 
@@ -340,7 +340,7 @@ frames:
         sections[1]:
           - heading: 始点
             items[3]{label,state}:
-              ω2  12.566371,info
+              ω2 / rad·s⁻¹  12.566371,info
               tilt2_deg  0.320853,info
               tilt1_deg  89.679147,info
     - label: 初回反転
@@ -348,7 +348,7 @@ frames:
         sections[1]:
           - heading: 初回反転
             items[3]{label,state}:
-              ω2  -0.053198,info
+              ω2 / rad·s⁻¹  -0.053198,info
               tilt2_deg  90.242552,info
               tilt1_deg  56.361269,info
     - label: t=1.5 s
@@ -356,7 +356,7 @@ frames:
         sections[1]:
           - heading: t=1.5 s
             items[3]{label,state}:
-              ω2  -12.55584,info
+              ω2 / rad·s⁻¹  -12.55584,info
               tilt2_deg  177.632322,info
               tilt1_deg  88.661766,info
 ```
@@ -374,7 +374,7 @@ compare:
             - heading: 軸1（安定）
               items[2]{label,state}:
                 max_tilt_deg  1.02303,info
-                max_|L|_err  3.197442310920451e-14,info
+                max_|L|_err / kg·m²·s⁻¹  3.197442310920451e-14,info
       tone: success
       verdict: 初期軸の近く
     - label: 軸2（中間）
@@ -401,22 +401,22 @@ bento:
       body:
         checklist:
           sections[1]:
-            - heading: |Δ|L||
+            - heading: |Δ|L||（kg·m²·s⁻¹）
               items[3]{label,state}:
-                軸2  5.333689045983192e-11,info
-                軸1  3.197442310920451e-14,info
-                軸3  1.2967404927621828e-13,info
+                軸2  5.333689045983192e-11 kg·m²·s⁻¹,info
+                軸1  3.197442310920451e-14 kg·m²·s⁻¹,info
+                軸3  1.2967404927621828e-13 kg·m²·s⁻¹,info
       tone: accent
     - id: ke
       label: |ΔT|
       body:
         checklist:
           sections[1]:
-            - heading: |ΔT|
+            - heading: |ΔT|（J）
               items[3]{label,state}:
-                軸2  6.702478572151449e-10,info
-                軸1  4.405364961712621e-13,info
-                軸3  1.2363443602225743e-12,info
+                軸2  6.702478572151449e-10 J,info
+                軸1  4.405364961712621e-13 J,info
+                軸3  1.2363443602225743e-12 J,info
     - id: tilt
       label: 最大傾き
       body:

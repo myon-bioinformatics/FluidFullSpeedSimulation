@@ -71,14 +71,14 @@ def mechanism_phase_frames(poses: dict | None = None) -> list:
     packs.extend(state_frames_records(
         {
             "内寄せ": {
-                "θ": round(data["governor"]["内寄せ"]["theta_rad"], 4),
-                "スリーブ高さ": round(data["governor"]["内寄せ"]["sleeve_height_m"], 4),
-                "ボール半径": round(data["governor"]["内寄せ"]["ball_radius_m"], 4),
+                "θ / rad": round(data["governor"]["内寄せ"]["theta_rad"], 4),
+                "スリーブ高さ / m": round(data["governor"]["内寄せ"]["sleeve_height_m"], 4),
+                "ボール半径 / m": round(data["governor"]["内寄せ"]["ball_radius_m"], 4),
             },
             "外開き": {
-                "θ": round(data["governor"]["外開き"]["theta_rad"], 4),
-                "スリーブ高さ": round(data["governor"]["外開き"]["sleeve_height_m"], 4),
-                "ボール半径": round(data["governor"]["外開き"]["ball_radius_m"], 4),
+                "θ / rad": round(data["governor"]["外開き"]["theta_rad"], 4),
+                "スリーブ高さ / m": round(data["governor"]["外開き"]["sleeve_height_m"], 4),
+                "ボール半径 / m": round(data["governor"]["外開き"]["ball_radius_m"], 4),
             },
         },
         title="調速器の端点",
@@ -88,14 +88,14 @@ def mechanism_phase_frames(poses: dict | None = None) -> list:
     packs.extend(state_frames_records(
         {
             "ラック左": {
-                "クランク": round(data["sector_rack"]["ラック左"]["crank_rad"], 4),
-                "アーム": round(data["sector_rack"]["ラック左"]["arm_rad"], 4),
-                "ラック": round(data["sector_rack"]["ラック左"]["rack_m"], 4),
+                "クランク / rad": round(data["sector_rack"]["ラック左"]["crank_rad"], 4),
+                "アーム / rad": round(data["sector_rack"]["ラック左"]["arm_rad"], 4),
+                "ラック / m": round(data["sector_rack"]["ラック左"]["rack_m"], 4),
             },
             "ラック右": {
-                "クランク": round(data["sector_rack"]["ラック右"]["crank_rad"], 4),
-                "アーム": round(data["sector_rack"]["ラック右"]["arm_rad"], 4),
-                "ラック": round(data["sector_rack"]["ラック右"]["rack_m"], 4),
+                "クランク / rad": round(data["sector_rack"]["ラック右"]["crank_rad"], 4),
+                "アーム / rad": round(data["sector_rack"]["ラック右"]["arm_rad"], 4),
+                "ラック / m": round(data["sector_rack"]["ラック右"]["rack_m"], 4),
             },
         },
         title="扇形歯車とラックの端点",
@@ -105,14 +105,14 @@ def mechanism_phase_frames(poses: dict | None = None) -> list:
     packs.extend(state_frames_records(
         {
             "踏込み": {
-                "踏板": round(data["treadle"]["踏込み"]["treadle_rad"], 4),
-                "クランク": round(data["treadle"]["踏込み"]["crank_rad"], 4),
-                "フライホイール": round(data["treadle"]["踏込み"]["flywheel_rad"], 4),
+                "踏板 / rad": round(data["treadle"]["踏込み"]["treadle_rad"], 4),
+                "クランク / rad": round(data["treadle"]["踏込み"]["crank_rad"], 4),
+                "フライホイール / rad": round(data["treadle"]["踏込み"]["flywheel_rad"], 4),
             },
             "戻り": {
-                "踏板": round(data["treadle"]["戻り"]["treadle_rad"], 4),
-                "クランク": round(data["treadle"]["戻り"]["crank_rad"], 4),
-                "フライホイール": round(data["treadle"]["戻り"]["flywheel_rad"], 4),
+                "踏板 / rad": round(data["treadle"]["戻り"]["treadle_rad"], 4),
+                "クランク / rad": round(data["treadle"]["戻り"]["crank_rad"], 4),
+                "フライホイール / rad": round(data["treadle"]["戻り"]["flywheel_rad"], 4),
             },
         },
         title="踏板クランクの端点",
@@ -122,14 +122,14 @@ def mechanism_phase_frames(poses: dict | None = None) -> list:
     packs.extend(state_frames_records(
         {
             "軽い荷": {
-                "荷重": round(data["balance"]["軽い荷"]["load_n"], 4),
-                "おもり位置": round(data["balance"]["軽い荷"]["rider_arm_m"], 4),
-                "モーメント": round(data["balance"]["軽い荷"]["moment_n_m"], 4),
+                "荷重 / N": round(data["balance"]["軽い荷"]["load_n"], 4),
+                "おもり位置 / m": round(data["balance"]["軽い荷"]["rider_arm_m"], 4),
+                "モーメント / N·m": round(data["balance"]["軽い荷"]["moment_n_m"], 4),
             },
             "重い荷": {
-                "荷重": round(data["balance"]["重い荷"]["load_n"], 4),
-                "おもり位置": round(data["balance"]["重い荷"]["rider_arm_m"], 4),
-                "モーメント": round(data["balance"]["重い荷"]["moment_n_m"], 4),
+                "荷重 / N": round(data["balance"]["重い荷"]["load_n"], 4),
+                "おもり位置 / m": round(data["balance"]["重い荷"]["rider_arm_m"], 4),
+                "モーメント / N·m": round(data["balance"]["重い荷"]["moment_n_m"], 4),
             },
         },
         title="差動秤の端点",

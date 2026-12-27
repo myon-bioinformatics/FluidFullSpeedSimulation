@@ -5,7 +5,7 @@
 
 ## 標本
 
-| 状態 | 粒子合計 | M | m | x | mass% |
+| 状態 | 粒子合計 | M / (mol/L) | m / (mol/kg) | x | mass% |
 |:---|---:|---:|---:|---:|---:|
 | 薄い | 100 | 2.0000 | 2.0000 | 0.0200 | 5.5267 |
 | 濃い | 100 | 20.0000 | 20.0000 | 0.2000 | 36.9085 |
@@ -65,8 +65,8 @@ frames:
         sections[1]:
           - heading: 薄い
             items[5]{label,state}:
-              M  2.0,info
-              m  2.0,info
+              M / mol·L⁻¹  2.0,info
+              m / mol·kg⁻¹  2.0,info
               x  0.02,info
               mass%  5.5267,info
               粒子合計  100,info
@@ -75,8 +75,8 @@ frames:
         sections[1]:
           - heading: 濃い
             items[5]{label,state}:
-              M  20.0,info
-              m  20.0,info
+              M / mol·L⁻¹  20.0,info
+              m / mol·kg⁻¹  20.0,info
               x  0.2,info
               mass%  36.9085,info
               粒子合計  100,info
