@@ -49,7 +49,7 @@ python -S ffss.py quiz docs/examples/pharmacist-exam-quiz.toon --toon > docs/qui
 | `hints` | いいえ | 段階ヒント。書いた順に開く |
 | `explanation` | はい | 解説 |
 | `model` | いいえ | `fluidlib.simulation_model_graph.models()` の `name`（例 `ffss-pk`） |
-| `case` | いいえ | 工房の実験・解説 ID（例 `pharmacist-exam-formulas`、`circuit-0`） |
+| `case` | いいえ | 工房の実験・解説 ID（例 `pharmacist-exam-formulas`、`oral-dose`） |
 | `conditions` | いいえ | 開くときのパラメータ。有限の数、文字列、それらの列。入れ子の列は不可。キー `case` / `model` / `experiment` は予約 |
 | `tags` | いいえ | 重複なしの札 |
 | `difficulty` | いいえ | `easy` / `medium` / `hard` |
@@ -62,14 +62,14 @@ python -S ffss.py quiz docs/examples/pharmacist-exam-quiz.toon --toon > docs/qui
 
 工房の行は今までどおり `{id, label, members}`。`attach_quiz_to_categories` はパックの `category` の `members` にパック `id` を足す。既存の実験 ID は動かさない。クイズを工房の選択肢にするときは、github.io 側がその ID を登録する。
 
-既存の資格・学習 6 項目（`circuit-4`、`pharmacist-exam-formulas`、`nursing-exam-formulas`、`care-worker-exam-formulas`、`nursery-teacher-exam-formulas`、`civil-service-exam-formulas`）はそのまま残る。
+既存の資格・学習 6 項目（`how-to-write`、`pharmacist-exam-formulas`、`nursing-exam-formulas`、`care-worker-exam-formulas`、`nursery-teacher-exam-formulas`、`civil-service-exam-formulas`）はそのまま残る。
 
 ## シミュレーションを開く
 
 `simulation_open(item)` は次を返す。
 
 - `href`: `#simulation?case=…&model=…&パラメータ`
-- `case` / `model` / `experiment` / `params` / `circuit`
+- `case` / `model` / `experiment` / `params` / `circuit`（`params` の名前は、github.io の題材 `case` の条件欄 `params[n]{name,…}` と同じ。押すとその値で計算し直す）
 
 href の予約キーは `case`・`model`・`experiment` だけ。パラメータの文字列は通常の query 符号化で、カンマは `%2C`。列は JSON 配列（例 `openings=%5B1%2C0.5%5D`）なので、文字列 `"a,b"` と列 `["a","b"]` は別の href になる。`circuit` だけの項目は href が `#simulation` で、回路本体は `open.circuit` に入る。JSON の `open.params` は構造を保つ。
 
