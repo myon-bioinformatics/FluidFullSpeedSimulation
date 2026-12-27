@@ -114,7 +114,7 @@ blocks[3]:
                     items[11]:
                       - title: D01 🏛️ moniac-rig
                         blocks[1]{type,src,alt}:
-                          image,./demos/D01_moniac-rig_water.gif,D01 moniac-rig
+                          image,./demos/D01_moniac-rig_water.gif,MONIAC 型水理試験台（弁の分流と槽の水位変化）
                       - title: D02 🕳️ moniac-drain
                         blocks[1]{type,src,alt}:
                           image,./demos/D02_moniac-drain_water.gif,D02 moniac-drain
