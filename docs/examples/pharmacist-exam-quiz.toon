@@ -15,7 +15,7 @@ ffss:
         tolerance: 0
       explanation: C1 V1 = C2 V2 より 10 mg/mL × 5 mL = C2 × 25 mL なので 2 mg/mL。
       model: ffss-concentration
-      case: pharmacist-exam-formulas
+      case: dilution
       conditions:
         c1_mg_ml: 10
         v1_ml: 5
@@ -33,18 +33,16 @@ ffss:
       hints[1]: 半減期は 0.693 を消失速度定数で割る
       explanation: 半減期が 2 倍なら、同じ割合まで減る時間も 2 倍になる。
       model: ffss-pk
-      case: circuit-0
+      case: oral-dose
       conditions:
-        ke_per_h: 0.15
-        openings[2]: 1,0.5
+        half_life_h: 8
       tags[2]: 薬剤師,体内動態
       difficulty: medium
       open:
-        case: circuit-0
+        case: oral-dose
         model: ffss-pk
         params:
-          ke_per_h: 0.15
-          openings[2]: 1,0.5
+          half_life_h: 8
         circuit:
           quantity: volume
           unit: 薬の量（モデル量）
@@ -75,6 +73,6 @@ ffss:
       hints[1]: pH = pKa + log(A-/HA)
       answer[2]: Henderson-Hasselbalch,Henderson–Hasselbalch
       explanation: 弱酸とその塩の比から pH を読む Henderson–Hasselbalch の式。
-      case: pharmacist-exam-formulas
+      case: buffer-ph
       tags[2]: 薬剤師,緩衝液
       difficulty: easy

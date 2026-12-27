@@ -37,9 +37,9 @@ CIRCUIT = {
     "cases": [{"label": "RC = 2", "openings": [1]}],
 }
 CATEGORIES = [
-    {"id": "health", "label": "生命・医療", "members": ["circuit-0"]},
+    {"id": "health", "label": "生命・医療", "members": ["oral-dose"]},
     {"id": "study", "label": "資格・学習", "members": [
-        "circuit-4", "pharmacist-exam-formulas", "nursing-exam-formulas",
+        "how-to-write", "pharmacist-exam-formulas", "nursing-exam-formulas",
         "care-worker-exam-formulas", "nursery-teacher-exam-formulas", "civil-service-exam-formulas",
     ]},
 ]
@@ -64,18 +64,20 @@ class QuizContractTests(unittest.TestCase):
         self.assertNotIn("Henderson", text_answer)
         dilution = pack["items"][0]
         opened = simulation_open(dilution)
-        self.assertEqual(opened["case"], "pharmacist-exam-formulas")
+        self.assertEqual(opened["case"], "dilution")
         self.assertEqual(opened["model"], "ffss-concentration")
         self.assertEqual(opened["params"]["c1_mg_ml"], 10)
-        self.assertIn("case=pharmacist-exam-formulas", opened["href"])
+        self.assertIn("case=dilution", opened["href"])
         self.assertIn("model=ffss-concentration", opened["href"])
         self.assertIn("c1_mg_ml=10", opened["href"])
         half = pack["items"][1]
         self.assertEqual(half["answer"], "double")
         opened_half = simulation_open(half)
-        self.assertEqual(opened_half["case"], "circuit-0")
-        self.assertEqual(opened_half["params"]["openings"], [1, 0.5])
-        self.assertIn("openings=%5B1%2C0.5%5D", opened_half["href"])
+        self.assertEqual(opened_half["case"], "oral-dose")
+        self.assertEqual(opened_half["params"], {"half_life_h": 8})
+        self.assertIn("half_life_h=8", opened_half["href"])
+        listed = simulation_open({"id": "x", "case": "oral-dose", "conditions": {"openings": [1, 0.5]}})
+        self.assertIn("openings=%5B1%2C0.5%5D", listed["href"])
         views = case_views({key: half["open"]["circuit"][key]
                             for key in half["open"]["circuit"] if key != "checkpoints"})
         self.assertEqual({case["conservation_error_q"] for case in views["simulation"]["cases"]}, {0})
@@ -117,12 +119,12 @@ class QuizContractTests(unittest.TestCase):
         study = next(row for row in attached if row["id"] == "study")
         self.assertEqual(study["members"][:6], CATEGORIES[1]["members"])
         self.assertEqual(study["members"][-1], "pharmacist-exam-quiz")
-        self.assertEqual(attached[0]["members"], ["circuit-0"])
+        self.assertEqual(attached[0]["members"], ["oral-dose"])
         self.assertEqual(set(study), {"id", "label", "members"})
         with self.assertRaises(ValueError):
             attach_quiz_to_categories(CATEGORIES, {**pack, "category": "missing"})
         with self.assertRaises(ValueError):
-            attach_quiz_to_categories(CATEGORIES, {**pack, "id": "circuit-4"})
+            attach_quiz_to_categories(CATEGORIES, {**pack, "id": "how-to-write"})
 
     def test_ui_payload_is_json_and_keeps_answers_for_grading(self):
         payload = quiz_ui_payload(load_quiz(EXAMPLE))
@@ -203,7 +205,7 @@ class QuizContractTests(unittest.TestCase):
         self.assertEqual(href.count("case="), 1)
         self.assertNotIn("case=evil", href)
         with self.assertRaises(ValueError):
-            simulation_open({"id": "x", "case": "circuit-0", "conditions": {"case": "evil"}})
+            simulation_open({"id": "x", "case": "oral-dose", "conditions": {"case": "evil"}})
 
     def test_href_distinguishes_strings_lists_and_rejects_nested_lists(self):
         pack = load_quiz(EXAMPLE)
@@ -341,7 +343,7 @@ class QuizContractTests(unittest.TestCase):
         bad_open["items"][0]["open"] = {"params": {"x": 1}}
         cases.append(bad_open)
         extra_open = json.loads(json.dumps(pack))
-        extra_open["items"][0]["open"] = {"case": "circuit-0", "href": "#x"}
+        extra_open["items"][0]["open"] = {"case": "oral-dose", "href": "#x"}
         cases.append(extra_open)
         bad_experiment = json.loads(json.dumps(pack))
         bad_experiment["items"][0]["open"] = {"experiment": "tank"}
@@ -437,18 +439,18 @@ class QuizContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             attach_quiz_to_categories([], load_quiz(EXAMPLE))
         with self.assertRaises(ValueError):
-            attach_quiz_to_categories([{"id": "study", "label": "資格", "members": ["circuit-4", "circuit-4"]}], load_quiz(EXAMPLE))
+            attach_quiz_to_categories([{"id": "study", "label": "資格", "members": ["how-to-write", "how-to-write"]}], load_quiz(EXAMPLE))
         with self.assertRaises(ValueError):
-            attach_quiz_to_categories([{"id": "study", "label": "", "members": ["circuit-4"]}], load_quiz(EXAMPLE))
+            attach_quiz_to_categories([{"id": "study", "label": "", "members": ["how-to-write"]}], load_quiz(EXAMPLE))
         with self.assertRaises(ValueError):
             attach_quiz_to_categories(
-                [{"id": "study", "label": "資格", "members": ["circuit-4"]},
+                [{"id": "study", "label": "資格", "members": ["how-to-write"]},
                  {"id": "study", "label": "学習", "members": ["pharmacist-exam-formulas"]}],
                 load_quiz(EXAMPLE),
             )
         opened = simulation_open({
             "id": "scaled",
-            "case": "circuit-0",
+            "case": "oral-dose",
             "conditions": {"ratio": 2.0, "name": "水 槽"},
         })
         self.assertIn("ratio=2", opened["href"])

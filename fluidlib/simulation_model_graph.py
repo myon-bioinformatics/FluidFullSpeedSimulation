@@ -206,6 +206,12 @@ def _new_graphs():
         ("ffss-rocket-build-mass", "rocket_build_sim", ("propellant", "oxygen", "structure"), (("propellant", "structure"), ("oxygen", "structure"))),
         ("ffss-rocket-build-stage", "rocket_build_sim", ("lower", "upper"), (("lower", "upper"),)),
         ("ffss-rocket-build-orbit", "rocket_build_sim", ("exhaust", "orbit-speed"), (("exhaust", "orbit-speed"),)),
+        ("ffss-three-box", "three_box_sim", ("a", "b", "c"), (("a", "b"), ("b", "a"), ("b", "c"))),
+        ("ffss-heat-plate", "heat_plate_sim", ("cell", "neighbours", "edge"), (("cell", "neighbours"), ("neighbours", "cell"), ("neighbours", "edge"))),
+        ("ffss-three-body", "three_body_sim", ("star-1", "star-2", "star-3"), _both((("star-1", "star-2"), ("star-2", "star-3"), ("star-1", "star-3")))),
+        ("ffss-brownian", "brownian_particles_sim", ("kick", "particle", "msd"), (("kick", "particle"), ("particle", "msd"))),
+        ("ffss-forest-fire", "forest_fire_sim", ("bare", "tree", "fire"), (("bare", "tree"), ("tree", "fire"), ("fire", "bare"))),
+        ("ffss-beat", "beat_tone_sim", ("tone-a", "tone-b", "envelope"), (("tone-a", "envelope"), ("tone-b", "envelope"))),
     )
     return [
         {"name": name, "module": module, "nodes": nodes, "edges": edges, "source": "simulation"}

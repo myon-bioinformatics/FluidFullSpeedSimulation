@@ -17,8 +17,12 @@ def simulate_domain_flow(
     capacity_per_step: int = 4,
     buffer_limit: int = 18,
     steps: int = 10,
+    record: bool = False,
 ) -> dict:
-    """Run ``steps`` discrete inflow/buffer/outflow steps with exact packet conservation."""
+    """Run ``steps`` discrete inflow/buffer/outflow steps with exact packet conservation.
+
+    ``record`` adds ``samples``: the running totals after every step, from step 0.
+    """
     if domain not in ("traffic", "network", "supply"):
         raise ValueError(f"unknown domain: {domain!r}")
     for name, value in (
@@ -36,8 +40,9 @@ def simulate_domain_flow(
     processed = 0
     dropped = 0
     total_in = 0
+    samples = [{"step": 0, "total_in": 0, "processed": 0, "queued": 0, "dropped": 0}]
 
-    for _ in range(steps):
+    for step in range(1, steps + 1):
         total_in += inflow_per_step
         available = queued + inflow_per_step
         if domain == "network" and available > buffer_limit:
@@ -46,6 +51,8 @@ def simulate_domain_flow(
         out = min(available, capacity_per_step)
         processed += out
         queued = available - out
+        samples.append({"step": step, "total_in": total_in, "processed": processed, "queued": queued,
+                        "dropped": dropped})
 
     return {
         "domain": domain,
@@ -54,4 +61,5 @@ def simulate_domain_flow(
         "queued": queued,
         "dropped": dropped,
         "conserved": total_in == (processed + queued + dropped),
+        **({"samples": samples} if record else {}),
     }
