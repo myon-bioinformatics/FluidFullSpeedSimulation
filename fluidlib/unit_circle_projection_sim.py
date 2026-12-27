@@ -148,7 +148,7 @@ def cos_spatial_record(res: dict[str, Any] | None = None) -> dict[str, Any]:
     points = list(zip(pack["theta"], pack["cos"], strict=True))
     return {
         "title": "コサイン = 横",
-        "x_title": "θ",
+        "x_title": "θ / rad",
         "y_title": "cos θ",
         "anchors": {"start": (points[0][0], points[0][1])},
         "elements": [{"type": "polyline", "name": "cos", "points": points}],
@@ -161,7 +161,7 @@ def sin_spatial_record(res: dict[str, Any] | None = None) -> dict[str, Any]:
     points = list(zip(pack["theta"], pack["sin"], strict=True))
     return {
         "title": "サイン = 高さ",
-        "x_title": "θ",
+        "x_title": "θ / rad",
         "y_title": "sin θ",
         "anchors": {"start": (points[0][0], points[0][1])},
         "elements": [{"type": "polyline", "name": "sin", "points": points}],

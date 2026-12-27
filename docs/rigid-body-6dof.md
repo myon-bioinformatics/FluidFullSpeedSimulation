@@ -60,8 +60,8 @@ python -m scripts.rigid_body_6dof --spatial-json
 ```toon
 spatial:
   title: Translation（surge / sway）
-  x_title: surge (本体 x)
-  y_title: sway (本体 y)
+  x_title: surge (本体 x) / m
+  y_title: sway (本体 y) / m
   anchors:
     origin[2]: -1.3471114790620887e-16,0.2576870748950764
     heave: 0.34490740549596105
@@ -85,8 +85,8 @@ spatial:
 ```toon
 spatial:
   title: Rotation（yaw 平面弧）
-  x_title: surge (本体 x)
-  y_title: sway (本体 y)
+  x_title: surge (本体 x) / m
+  y_title: sway (本体 y) / m
   anchors:
     origin[2]: 0,0
     heave: 0
@@ -128,8 +128,8 @@ spatial:
 ```toon
 spatial:
   title: Translation + Rotation
-  x_title: surge (本体 x)
-  y_title: sway (本体 y)
+  x_title: surge (本体 x) / m
+  y_title: sway (本体 y) / m
   anchors:
     origin[2]: -1.3471114790620887e-16,0.2576870748950764
     heave: 0.34490740549596105
@@ -340,9 +340,9 @@ frames:
         sections[1]:
           - heading: t=0.00
             items[7]{label,state}:
-              surge  0.0,info
-              sway  0.257687,info
-              heave  0.344907,info
+              surge / m  0.0,info
+              sway / m  0.257687,info
+              heave / m  0.344907,info
               roll / rad  0.132984,info
               pitch / rad  0.311923,info
               yaw / rad  0.47315,info
@@ -352,9 +352,9 @@ frames:
         sections[1]:
           - heading: t=0.25
             items[7]{label,state}:
-              surge  0.55,info
-              sway  0.305937,info
-              heave  0.059489,info
+              surge / m  0.55,info
+              sway / m  0.305937,info
+              heave / m  0.059489,info
               roll / rad  0.429901,info
               pitch / rad  0.158759,info
               yaw / rad  -0.161645,info
@@ -364,9 +364,9 @@ frames:
         sections[1]:
           - heading: t=0.50
             items[7]{label,state}:
-              surge  0.0,info
-              sway  -0.257687,info
-              heave  -0.344907,info
+              surge / m  0.0,info
+              sway / m  -0.257687,info
+              heave / m  -0.344907,info
               roll / rad  -0.132984,info
               pitch / rad  -0.311923,info
               yaw / rad  -0.47315,info
@@ -376,9 +376,9 @@ frames:
         sections[1]:
           - heading: t=0.75
             items[7]{label,state}:
-              surge  -0.55,info
-              sway  -0.305937,info
-              heave  -0.059489,info
+              surge / m  -0.55,info
+              sway / m  -0.305937,info
+              heave / m  -0.059489,info
               roll / rad  -0.429901,info
               pitch / rad  -0.158759,info
               yaw / rad  0.161645,info
@@ -388,9 +388,9 @@ frames:
         sections[1]:
           - heading: t=1.00
             items[7]{label,state}:
-              surge  -0.0,info
-              sway  0.257687,info
-              heave  0.344907,info
+              surge / m  -0.0,info
+              sway / m  0.257687,info
+              heave / m  0.344907,info
               roll / rad  0.132984,info
               pitch / rad  0.311923,info
               yaw / rad  0.47315,info
@@ -410,9 +410,9 @@ frames:
         sections[1]:
           - heading: translation
             items[7]{label,state}:
-              surge  -0.0,info
-              sway  0.257687,info
-              heave  0.344907,info
+              surge / m  -0.0,info
+              sway / m  0.257687,info
+              heave / m  0.344907,info
               roll / rad  0.0,info
               pitch / rad  0.0,info
               yaw / rad  0.0,info
@@ -422,9 +422,9 @@ frames:
         sections[1]:
           - heading: rotation
             items[7]{label,state}:
-              surge  0.0,info
-              sway  0.0,info
-              heave  0.0,info
+              surge / m  0.0,info
+              sway / m  0.0,info
+              heave / m  0.0,info
               roll / rad  0.132984,info
               pitch / rad  0.311923,info
               yaw / rad  0.47315,info
@@ -434,9 +434,9 @@ frames:
         sections[1]:
           - heading: combined
             items[7]{label,state}:
-              surge  -0.0,info
-              sway  0.257687,info
-              heave  0.344907,info
+              surge / m  -0.0,info
+              sway / m  0.257687,info
+              heave / m  0.344907,info
               roll / rad  0.132984,info
               pitch / rad  0.311923,info
               yaw / rad  0.47315,info

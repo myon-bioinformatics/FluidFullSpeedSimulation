@@ -35,7 +35,7 @@ class HarmonicAdditionSimTests(unittest.TestCase):
         result = simulate_harmonic_addition()
         self.assertEqual(result["weighted_peak_angle_deg"], 37.0)
         frames = numeric_frames(result)[0]["frames"]["frames"]
-        self.assertEqual(frames[1]["checklist"]["sections"][0]["items"][1]["label"], "角  37.0")
+        self.assertEqual(frames[1]["checklist"]["sections"][0]["items"][1]["label"], "角 / 度  37.0")
 
     def test_rejects_bad_inputs(self) -> None:
         with self.assertRaises(ValueError):

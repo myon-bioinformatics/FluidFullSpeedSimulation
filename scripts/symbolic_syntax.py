@@ -36,7 +36,7 @@ def table_rows(res: dict) -> list[str]:
         f"| |L − (T−V)| 最大 | {display_error(res['max_lagrangian_error'])} |",
         f"| |H − (T+V)| 最大 | {display_error(res['max_hamiltonian_error'])} |",
         f"| c = 1/√(μ₀ε₀) | {res['c_mps']:.6e} m/s |",
-        f"| |c − 299792458| | {display_error(res['c_error'])} m/s |",
+        f"| |c − 299792458 m/s| | {display_error(res['c_error'])} m/s |",
         f"| Higgs VEV 残差 | {display_error(res['higgs_vev_residual'])} |",
     ]
 

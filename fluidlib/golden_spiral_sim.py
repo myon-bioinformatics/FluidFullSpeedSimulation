@@ -113,7 +113,7 @@ def radius_spatial_record(res: dict[str, Any] | None = None) -> dict[str, Any]:
     points = [(row["theta_rad"], row["radius"]) for row in data["samples"]]
     return {
         "title": "黄金螺旋の半径 r(θ)",
-        "x_title": "θ",
+        "x_title": "θ / rad",
         "y_title": "r(θ)",
         "anchors": {
             "θ=0": points[0],

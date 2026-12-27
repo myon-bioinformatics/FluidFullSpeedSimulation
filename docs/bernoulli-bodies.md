@@ -18,7 +18,7 @@
 | 赤道 Cp | -3.000000 |
 | Cd（非循環） | `< 1e-12` |
 | Cl（非循環） | `< 1e-12` |
-| Bernoulli ΔH | `< 1e-12` |
+| Bernoulli ΔH | `< 1e-12` Pa |
 | バイパス保存 | True |
 <!-- /errors -->
 
@@ -134,7 +134,7 @@ frames:
               Cp  1.0,info
               Cd  0.0,info
               Cl  0.0,info
-              ΔH  0.0,info
+              ΔH / Pa  0.0,info
     - label: 赤道 θ=π/2
       checklist:
         sections[1]:
@@ -143,7 +143,7 @@ frames:
               Cp  -3.0,info
               Cd  0.0,info
               Cl  0.0,info
-              ΔH  0.0,info
+              ΔH / Pa  0.0,info
     - label: 力係数
       checklist:
         sections[1]:
@@ -152,7 +152,7 @@ frames:
               Cp  1.0,info
               Cd  0.0,info
               Cl  -0.0,info
-              ΔH  0.0,info
+              ΔH / Pa  0.0,info
     - label: Bernoulli
       checklist:
         sections[1]:
@@ -161,7 +161,7 @@ frames:
               Cp  -3.0,info
               Cd  0.0,info
               Cl  -0.0,info
-              ΔH  0.0,info
+              ΔH / Pa  0.0,info
 ```
 
 ### シルエット

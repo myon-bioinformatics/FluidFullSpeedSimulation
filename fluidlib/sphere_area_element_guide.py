@@ -92,12 +92,12 @@ def sphere_table_frames(res: dict | None = None) -> list:
     return state_frames_records(
         {
             "極付近": {
-                "θ": pole["theta"],
+                "θ / rad": pole["theta"],
                 "帯面積": pole["band_area"],
                 "平行辺": pole["parallel_side_per_dphi"],
             },
             "赤道付近": {
-                "θ": mid["theta"],
+                "θ / rad": mid["theta"],
                 "帯面積": mid["band_area"],
                 "平行辺": mid["parallel_side_per_dphi"],
             },

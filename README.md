@@ -381,7 +381,7 @@ uv run python ffss.py run E31 --jsonl e31.jsonl       # 📒 静止の図の元�
 uv run python ffss.py run 🥢                             # 実験はアイコンでも選べる
 uv run python ffss.py draw 🏛️ 🟩                         # 場面と流体（ブロック）を絵文字のまま
 uv run python ffss.py draw 🥢 🟥                          # 流体でない絵文字は、その色で塗るだけ
-uv run python ffss.py draw 🧊 --temp-c 5                  # 🧊 水温を変えて細い流れ（場面: 🏛️ 🥢 🧊 🪵 🎋 🫙 🌊 🕳️）
+uv run python ffss.py draw 🧊 --temp-c 5                  # 🧊 水温を 5 °C に変えて細い流れ（場面: 🏛️ 🥢 🧊 🪵 🎋 🫙 🌊 🕳️）
 uv run python ffss.py draw 🥢 --viscosity-scale 8         # 🍯 粘度を 8 倍（--mu 8 なら 8 mPa·s を直接）
 uv run python ffss.py draw 🏺 --frames 4                   # 🏺 水時計（4 次の放物面 / 筒 / 円すい）
 uv run python ffss.py draw ⚗️ --frames 4                   # ⚗️ 釜と前留・ハート・セコンド・後留
@@ -457,7 +457,7 @@ block = {
     "circuit": {"dt": 0.5, "t_end": 10,
                 "tanks": [{"name": "c", "area": 2, "volume": 100}, {"name": "g", "area": 1}],
                 "links": [{"law": "valve", "src": "c", "dst": "g", "tau": 2}]},
-    "cases": [{"label": "RC = 2", "openings": [1]}, {"label": "RC = 8", "openings": [0.25]}],
+    "cases": [{"label": "RC = 2 s", "openings": [1]}, {"label": "RC = 8 s", "openings": [0.25]}],
 }
 views = case_views(block)
 fast, slow = views["simulation"]["cases"]
@@ -589,9 +589,9 @@ uv run python ffss.py draw bamboo-wear                         # 🎋 節の手�
 🟦⬜🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜
 ```
 
-- 列: じょうご ｜ 管（🍜 が中にいる間 ⏳）｜ 樋の 20 区間。行: 高さ（上が深い）
+- 列: じょうご ｜ 管（🍜 が中にいる間 ⏳）｜ 樋の 20 区間。行: 高さ（上が深い）。⏱️ は時刻（秒）
 - 📏 段数 = round(水深 / 縦いっぱい × rows)。1 段 = 縦いっぱい / rows なので、段数から水深を ±½ 段で読み戻せる（E09 で確かめる）
-- 縦いっぱいは `--cap-mode run-max`（走らせた中の最大。樋は全区間で共通）か `rim`（樋の縁）。`rows` の既定は 8
+- 縦いっぱいは `--cap-mode run-max`（走らせた中の最大。樋は全区間で共通）か `rim`（樋の縁）。`rows` の既定は 8 段
 - 🍜 は水面の段に置く。ブロックの色は自由（`--fill`）。既定は 🟦 水・🟨 エタノール・🟧 メタノール・🟩 Namekian Water・🟪 Poison Water
 - 🎞️ `--view files` で同じ格子を GIF（時刻を追う）・PNG（最後の時刻）に。名前は `<prefix><場面>_<流体>_n<時刻の数>_h<段数>_r<NN><suffix>`、既定は 40 時刻・16 段。水槽の列は 4 マス幅、樋の区間・管は 1 マス、組の間は 1 マス空ける。`--fill` の 🟦 🟨 🟧 🟩 🟪 🟥 🟫 は塗る色にも効く
 
@@ -1296,7 +1296,7 @@ FFSS は `vendor.lock.json` に記録した同一のソースを読み込み、�
 `tests/test_exam_science_sims.py` は位相 π/6 の 4 Hz 振動子を一度だけ計算し、
 全時刻、解析解との差、周波数・振幅・位相、FFT/IFFT の復元誤差を同じ観測から検査する。
 1024 ステップの両端を含む 1025 点から、周期末尾の重複する端点を明示して除き、
-半開区間 `[0, 1)` の 1024 点を解析する。物理積分の離散化誤差と変換の丸め誤差は
+半開区間 `[0, 1)` 秒の 1024 点を解析する。物理積分の離散化誤差と変換の丸め誤差は
 別の閾値で評価し、複素出力の虚部も確認する。
 
 `sample_count` による間引きは丸めたステップ番号を選ぶため、任意の設定で

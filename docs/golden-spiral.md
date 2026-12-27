@@ -26,7 +26,7 @@ r(θ) = a exp(k θ)、k = 2 ln(φ)/π。四分の一回転で半径が φ 倍に
 ## 計算条件
 
 - a = 1
-- θ ∈ [0, 2π]、17 点
+- θ ∈ [0, 2π] rad、17 点
 - 観測は既存格子点と四分の一回転の対のみ
 
 ### 四枚
@@ -80,7 +80,7 @@ spatial:
 ```toon
 spatial:
   title: 黄金螺旋の半径 r(θ)
-  x_title: θ
+  x_title: θ / rad
   y_title: r(θ)
   anchors:
     "θ=0"[2]: 0,1
@@ -242,7 +242,7 @@ frames:
         sections[1]:
           - heading: 始め
             items[3]{label,state}:
-              θ  0.0,info
+              θ / rad  0.0,info
               半径  1.0,info
               x  1.0,info
     - label: 四分の一回転
@@ -250,7 +250,7 @@ frames:
         sections[1]:
           - heading: 四分の一回転
             items[3]{label,state}:
-              θ  1.5707963267948966,info
+              θ / rad  1.5707963267948966,info
               半径  1.618033988749895,info
               x  9.907600726170916e-17,info
 ```
@@ -267,7 +267,7 @@ compare:
           sections[1]:
             - heading: θ
               items[2]{label,state}:
-                θ  0.0,info
+                θ / rad  0.0,info
                 半径  1.0,info
       tone: info
       verdict: r(θ)
@@ -277,7 +277,7 @@ compare:
           sections[1]:
             - heading: θ+π/2
               items[3]{label,state}:
-                θ  1.5707963267948966,info
+                θ / rad  1.5707963267948966,info
                 半径  1.618033988749895,info
                 比  1.618033988749895,info
       tone: success

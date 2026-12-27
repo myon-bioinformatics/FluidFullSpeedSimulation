@@ -146,7 +146,7 @@ def theta_state_frames(res: dict | None = None) -> list:
     states = {}
     for target in targets:
         k = min(range(pack["samples"]), key=lambda i: abs(pack["theta"][i] - target))
-        label = f"θ≈{target:.2f}"
+        label = f"θ≈{target:.2f} rad"
         states[label] = {
             "cos": round(pack["cos"][k], 6),
             "sin": round(pack["sin"][k], 6),

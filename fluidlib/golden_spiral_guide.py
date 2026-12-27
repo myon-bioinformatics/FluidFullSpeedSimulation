@@ -70,7 +70,7 @@ def quarter_turn_compare(res: dict | None = None) -> list:
             "tone": "info",
             "verdict": "r(θ)",
             "metrics": {
-                "θ": first["theta_rad"],
+                "θ / rad": first["theta_rad"],
                 "半径": first["radius"],
             },
         },
@@ -79,7 +79,7 @@ def quarter_turn_compare(res: dict | None = None) -> list:
             "tone": "success",
             "verdict": "φ 倍",
             "metrics": {
-                "θ": first["theta_rad"] + 0.5 * math.pi,
+                "θ / rad": first["theta_rad"] + 0.5 * math.pi,
                 "半径": first["quarter_radius"],
                 "比": first["ratio"],
             },
@@ -94,12 +94,12 @@ def spiral_table_frames(res: dict | None = None) -> list:
     return state_frames_records(
         {
             "始め": {
-                "θ": start["theta_rad"],
+                "θ / rad": start["theta_rad"],
                 "半径": start["radius"],
                 "x": start["x"],
             },
             "四分の一回転": {
-                "θ": quarter["theta_rad"],
+                "θ / rad": quarter["theta_rad"],
                 "半径": quarter["radius"],
                 "x": quarter["x"],
             },

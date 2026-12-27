@@ -33,7 +33,7 @@ def table_rows(res: dict) -> list[str]:
         f"| 発電機標本と NBA ω sin(ωt) | {display_error(res['max_generator_sample_error_v'])} V |",
         f"| 棒の |Δx/Δt − v| | {display_error(res['max_bar_speed_error_mps'])} m/s |",
         f"| 棒の |ε − BLv| | {display_error(res['max_bar_emf_error_v'])} V |",
-        f"| 例 0.5×0.2×2.20 | {res['motional_example_v']:.6g} V |",
+        f"| 例 0.5 T × 0.2 m × 2.20 m/s | {res['motional_example_v']:.6g} V |",
         f"| ωt=72° の ε/ε_max | {res['panel_generator_eps_over_max']:.6g} |",
         f"| |ε/ε_max − 0.95| | {display_error(res['panel_generator_display_error'])} |",
         f"| 有限差分の許容 | {res['fd_tolerance_v']:.1e} V |",
@@ -76,7 +76,7 @@ def template() -> str:
 場のソルバや相互インダクタンスの RK4（`mutual_inductance_sim`）は使わない。
 アニメーションエンジンや中割は置かない。
 
-表示値は θ=40° で Φ=0.76 BA、N=8、B=0.5 T、L=0.2 m、例 0.5×0.2×2.20=0.22 V、
+表示値は θ=40° で Φ=0.76 BA、N=8、B=0.5 T、L=0.2 m、例 0.5 T × 0.2 m × 2.20 m/s = 0.22 V、
 ωt=72° で ε=0.95 ε_max。面積 A と角速度 ω は動画に印刷されないので模型値として置く。
 
 ## 数値受け入れ

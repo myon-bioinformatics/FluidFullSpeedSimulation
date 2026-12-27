@@ -265,7 +265,7 @@ def remaining_spatial_record(res: dict[str, Any] | None = None) -> dict[str, Any
     return {
         "title": "残弾と時刻（有限マガジン）",
         "x_title": "t / s",
-        "y_title": "remaining",
+        "y_title": "remaining / 発",
         "anchors": {
             "初弾": (path[0]["t_s"], float(path[0]["remaining"])),
             "空": (empty_t, 0.0),
