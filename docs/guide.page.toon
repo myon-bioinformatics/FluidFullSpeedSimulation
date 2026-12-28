@@ -304,34 +304,35 @@ blocks[3]:
                       🌀 Bernoulli グリッパ,隙間の放射流 v_r=Q/(2πrh)、動圧で負圧、吸着力 F=(ρQ²/(4πh²))ln(R/r₀)。数式は Aoi、物理参照は SSIS、保存は E39。機械チャックのカタログや再生ループは使わない。段階は card-board、隙間対比は compare、外形は spatial。,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/bernoulli-gripper.md"
                       ⛰ AFIR 模型の離散降下,SSIS の二重井戸に線形バイアスを足し、離散降下で傾いた障壁を下る。力を外すと模型障壁が戻る。DFT は走らせない。0/96、67/96、2.1 eV、1.2 eV は動画ラベル。段階は card-board と guide、二つの障壁は spatial と compare、静止表は state_frames。,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/afir-model.md"
                       ✦ 魔法のように見える五つの実験,戻る波、NaCl 結晶、波打つ裂け目、遅れて弾ける殻は印刷ラベルだけを残す。落下鎖は既存 falling_chain_sim と SSIS 閉形式。動画の 1.59 Mg と 1.00 Mg は表示ラベル。段階は card-board と guide、落下鎖の閉形式標本は spatial、静止表は state_frames、落下と静止は compare。,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/five-magic-experiments.md"
-          - type: details
-            summary: 🧪 回帰テスト
-            blocks[1]:
-              - type: links
-                look: buttons
-                items[22]{label,href}:
-                  📐 測度空間,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_measure_space_guide.py"
-                  🔵 単位円と sin / cos,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_unit_circle_projection.py"
-                  ◯ 球面の面積要素,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_sphere_area_element.py"
-                  φ 黄金螺旋,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_golden_spiral.py"
-                  Γ ガンマ関数の離散求積,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_gamma_quadrature.py"
-                  🥣 ヤコビアン・ヘッセ・Newton,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_jacobian_hessian.py"
-                  ✈️ 剛体 6DOF,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_rigid_body_6dof.py"
-                  🎯 発射機ベルト,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_belt_launcher.py"
-                  🧵 糸がピンと張った瞬間,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_taut_string.py"
-                  🎾 テニスラケットの中間軸,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_tennis_racket.py"
-                  ◇ 負のポアソン比の離散圧縮,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_negative_poisson.py"
-                  ω 回転抵抗,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_rotational_drag.py"
-                  ⚙️ 古典機構の四枚,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_classical_mechanisms.py"
-                  ⚡ 光速,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_maxwell_vacuum_wave.py"
-                  🔣 The Symbolic Syntax,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_symbolic_syntax.py"
-                  🧲 ファラデー誘導,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_faraday_induction.py"
-                  ∿ フレネル回折の離散強度,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_fresnel_diffraction.py"
-                  ψ 自由 Schrödinger 波束,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_schrodinger_packet.py"
-                  ✈️ Bernoulli と物体まわり,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_bernoulli_bodies.py"
-                  🌀 Bernoulli グリッパ,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_bernoulli_gripper.py"
-                  ⛰ AFIR 模型の離散降下,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_afir_model.py"
-                  ✦ 魔法のように見える五つの実験,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_five_magic_experiments.py"
+          - type: accordion
+            items[1]:
+              - text: 🧪 回帰テスト
+                blocks[1]:
+                  - type: links
+                    look: buttons
+                    items[22]{label,href}:
+                      📐 測度空間,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_measure_space_guide.py"
+                      🔵 単位円と sin / cos,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_unit_circle_projection.py"
+                      ◯ 球面の面積要素,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_sphere_area_element.py"
+                      φ 黄金螺旋,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_golden_spiral.py"
+                      Γ ガンマ関数の離散求積,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_gamma_quadrature.py"
+                      🥣 ヤコビアン・ヘッセ・Newton,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_jacobian_hessian.py"
+                      ✈️ 剛体 6DOF,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_rigid_body_6dof.py"
+                      🎯 発射機ベルト,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_belt_launcher.py"
+                      🧵 糸がピンと張った瞬間,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_taut_string.py"
+                      🎾 テニスラケットの中間軸,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_tennis_racket.py"
+                      ◇ 負のポアソン比の離散圧縮,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_negative_poisson.py"
+                      ω 回転抵抗,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_rotational_drag.py"
+                      ⚙️ 古典機構の四枚,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_classical_mechanisms.py"
+                      ⚡ 光速,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_maxwell_vacuum_wave.py"
+                      🔣 The Symbolic Syntax,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_symbolic_syntax.py"
+                      🧲 ファラデー誘導,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_faraday_induction.py"
+                      ∿ フレネル回折の離散強度,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_fresnel_diffraction.py"
+                      ψ 自由 Schrödinger 波束,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_schrodinger_packet.py"
+                      ✈️ Bernoulli と物体まわり,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_bernoulli_bodies.py"
+                      🌀 Bernoulli グリッパ,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_bernoulli_gripper.py"
+                      ⛰ AFIR 模型の離散降下,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_afir_model.py"
+                      ✦ 魔法のように見える五つの実験,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/tests/test_five_magic_experiments.py"
   - type: section
     title: 🔗 リンク
     blocks[1]:
