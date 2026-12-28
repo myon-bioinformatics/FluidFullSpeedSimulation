@@ -31,6 +31,7 @@ from ssislib.vacuum_validation import _finite
 __all__ = (
     "rigid_rotor_linear_drag_facts",
     "rigid_rotor_linear_drag_state",
+    "rigid_rotor_linear_drag_rotation",
     "rigid_rotor_vacuum_limit",
 )
 
@@ -81,6 +82,52 @@ def rigid_rotor_linear_drag_state(
         "golden_ratio_in_drag_law": False,
         "golden_spin_conserves_energy": False,
         "strong_wind_is_vacuum_limit": False,
+    }
+
+
+
+def rigid_rotor_linear_drag_rotation(
+    time_s: float,
+    *,
+    inertia_kg_m2: float = 1.0,
+    drag_b: float = 0.2,
+    omega0_rad_s: float = 10.0,
+) -> dict[str, float | bool]:
+    """Signed angle (from zero), energy lost, and instantaneous drag power.
+
+    The prior state API remains unchanged. The angle integrates its angular
+    velocity: theta = omega0 * tau * (1 - exp(-t/tau)) with tau = I/b,
+    and theta = omega0*t in the zero-drag limit. Use the existing stable
+    relaxation weight, not subtraction of nearly equal floats. Loss means
+    mechanical energy dissipated, not an optimization objective or a supply.
+    """
+    state = rigid_rotor_linear_drag_state(
+        time_s, inertia_kg_m2=inertia_kg_m2, drag_b=drag_b,
+        omega0_rad_s=omega0_rad_s,
+    )
+    t = state["time_s"]
+    drag = state["drag_b"]
+    omega0 = state["omega0_rad_s"]
+    omega = state["omega_rad_s"]
+    energy0 = state["energy0_j"]
+    if drag == 0.0:
+        angle = omega0 * t
+        loss = 0.0
+    else:
+        tau = state["tau_s"]
+        reduced = t / tau
+        _, rise = relaxation_weights(reduced)
+        _, energy_rise = relaxation_weights(2.0 * reduced)
+        # Scale by t rather than tau near the ideal limit; tau can overflow
+        # even though the finite-duration angular displacement is finite.
+        angle = omega0 * (t if reduced == 0.0 else t * (rise / reduced))
+        loss = energy0 * energy_rise
+    power = drag * omega * omega
+    return {
+        **state,
+        "angle_rad": _finite(angle, "angle_rad"),
+        "energy_lost_j": _finite(loss, "energy_lost_j", nonnegative=True),
+        "loss_power_w": _finite(power, "loss_power_w", nonnegative=True),
     }
 
 
