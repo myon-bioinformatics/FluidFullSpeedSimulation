@@ -110,8 +110,11 @@ def load_ssis_reference(stem: str):
         _parallel_plate_capacitor()
     elif stem == "schwarzschild_ray":
         bind_ssis_submodule("einstein_gr_reference")
-    elif stem in ("fiber_propagation", "faraday_induction", "symbolic_syntax"):
+    elif stem in ("fiber_propagation", "symbolic_syntax"):
         bind_ssis_submodule("maxwell_vacuum_reference", alias="ffss_ssis_maxwell_vacuum")
+    elif stem == "faraday_induction":
+        bind_ssis_submodule("maxwell_vacuum_reference", alias="ffss_ssis_maxwell_vacuum")
+        bind_ssis_submodule("circuit_law_reference")
     elif stem == "belt_launcher":
         bind_ssis_submodule("spring_launch_reference", alias="ffss_ssis_spring_launch")
     elif stem == "tennis_racket":
