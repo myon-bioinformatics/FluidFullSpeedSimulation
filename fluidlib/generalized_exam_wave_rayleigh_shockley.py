@@ -5,7 +5,7 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
-from fluidlib import E_CHARGE, K_B
+from fluidlib.exam_science_common import E_CHARGE, K_BOLTZMANN, STANDARD_GRAVITY_MPS2
 
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
@@ -50,7 +50,7 @@ def _sim_physical_pendulum_pivot_sweep(duration_s: float = 0.8, steps: int = 160
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
     m = validate_finite(params.get("mass_kg", 2.0), "mass_kg", positive=True)
     i_cm = validate_finite(params.get("i_cm_kg_m2", 0.125), "i_cm_kg_m2", positive=True)
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
 
     d_opt = math.sqrt(i_cm / m)
     analytic_min_period = 2.0 * math.pi * math.sqrt((2.0 * d_opt) / g)
@@ -192,7 +192,7 @@ def _sim_shockley_diode_voltage_sweep(duration_s: float = 0.7, steps: int = 100,
     i_s = validate_finite(params.get("saturation_current_a", 1.0e-12), "saturation_current_a", positive=True)
     n_id = validate_finite(params.get("ideality_n", 1.0), "ideality_n", positive=True)
     temp = validate_finite(params.get("temperature_k", 300.0), "temperature_k", positive=True)
-    v_t = (n_id * K_B * temp) / E_CHARGE
+    v_t = (n_id * K_BOLTZMANN * temp) / E_CHARGE
     if not math.isfinite(v_t) or v_t <= 0.0:
         raise ValueError("thermal voltage is outside representable range")
     if v_max / v_t > 100.0:

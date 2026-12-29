@@ -1,7 +1,8 @@
 """Bind flat SSIS vendors used by Fresnel, Poisson-ratio, AFIR, chain, sphere, packet, golden-spiral, rigid-rotor, hydrogen-orbital, radiation-shield, and heat-series stills.
 
 The vendored blobs stay byte-identical to SciSeqInfSuites and still import
-``ssislib.calculus`` / ``ssislib.vacuum_validation`` / ``ssislib.math_primitives``
+``ssislib.calculus`` / ``ssislib.vacuum_validation`` / ``ssislib.math_primitives`` /
+``ssislib.exam_science_common`` (``fluidlib/exam_science_common.py``, the constants the models read too)
 and, for the five-experiment labels, ``ssislib.afir_linear_bias_reference`` /
 ``ssislib.falling_chain_reference``. Flat FFSS vendors are not a package tree,
 so those names are registered before ``load_vendored``.
@@ -15,7 +16,7 @@ import types
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
-from fluidlib import C_LIGHT, E_CHARGE, H_PLANCK, load_cli_args
+from fluidlib import exam_science_common, load_cli_args
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -63,6 +64,7 @@ def bind_ssis_package_imports() -> None:
         vv = types.ModuleType(vv_name)
         vv._finite = _finite_ssis  # type: ignore[attr-defined]
         sys.modules[vv_name] = vv
+    sys.modules.setdefault("ssislib.exam_science_common", exam_science_common)
 
     calc_name = "ssislib.calculus"
     if calc_name not in sys.modules:
@@ -104,9 +106,7 @@ def load_ssis_reference(stem: str):
     Every reference's prerequisites are bound here, so a model only calls ``load_ssis_reference(stem)``.
     """
     bind_ssis_package_imports()
-    if stem in ("flux_quantum", "radar_echo"):
-        _exam_science_common()
-    elif stem == "cockcroft_walton":
+    if stem == "cockcroft_walton":
         _parallel_plate_capacitor()
     elif stem == "schwarzschild_ray":
         bind_ssis_submodule("einstein_gr_reference")
@@ -130,42 +130,10 @@ def load_ssis_reference(stem: str):
             bind_ssis_submodule("resistivity_reference")
             bind_ssis_submodule("circuit_law_reference")
     elif stem == "rocket_build":
-        _bind_exam_science_common_vendor()
         for subname in ("archimedes_buoyancy_reference", "newton_gravitation_reference", "work_energy_reference",
                         "orbital_speed_reference", "rocket_ascent_reference"):
             bind_ssis_submodule(subname)
     return load_cli_args().load_vendored(f"ffss_ssis_{stem}", ssis_vendor_path(f"{stem}_reference"))
-
-
-def _bind_exam_science_common_vendor():
-    """Load the vendored exam constants, keeping a stub another loader already filled."""
-    bind_ssis_package_imports()
-    name = "ssislib.exam_science_common"
-    existing = sys.modules.get(name)
-    if existing is not None and hasattr(existing, "G_GRAV"):
-        return existing
-    loaded = _load_flat("ffss_ssis_exam_science_common", ssis_vendor_path("exam_science_common"))
-    if existing is None:
-        sys.modules[name] = loaded
-        return loaded
-    existing.G_GRAV = loaded.G_GRAV
-    return existing
-
-
-def _exam_science_common():
-    """Fill the flat exam-constant stub without dropping constants another loader already set."""
-    exam_name = "ssislib.exam_science_common"
-    exam = sys.modules.get(exam_name)
-    if exam is None:
-        exam = types.ModuleType(exam_name)
-        sys.modules[exam_name] = exam
-    if not hasattr(exam, "E_CHARGE"):
-        exam.E_CHARGE = E_CHARGE
-    if not hasattr(exam, "H_PLANCK"):
-        exam.H_PLANCK = H_PLANCK
-    if not hasattr(exam, "C_LIGHT"):
-        exam.C_LIGHT = C_LIGHT
-    return exam
 
 
 def _parallel_plate_capacitor():

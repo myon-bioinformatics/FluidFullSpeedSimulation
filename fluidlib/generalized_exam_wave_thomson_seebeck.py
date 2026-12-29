@@ -5,7 +5,7 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
-from fluidlib import E_CHARGE, R_GAS
+from fluidlib.exam_science_common import E_CHARGE, M_ELECTRON, R_GAS, STANDARD_GRAVITY_MPS2
 
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -15,7 +15,7 @@ def _sim_thomson_em_trajectory(duration_s: float = 2.0e-8, steps: int = 200, sam
     e_val = validate_finite(params.get("e_field_v_m", 2.0e4), "e_field_v_m", nonnegative=True)
     b_val = validate_finite(params.get("b_field_t", 1.0e-3), "b_field_t", positive=True)
     q = validate_finite(params.get("charge_c", E_CHARGE), "charge_c", positive=True)
-    m = validate_finite(params.get("mass_kg", 9.1093837015e-31), "mass_kg", positive=True)
+    m = validate_finite(params.get("mass_kg", M_ELECTRON), "mass_kg", positive=True)
     v0 = e_val / b_val
     omega_c = (q * b_val) / m
     return run_generalized_rk4(
@@ -131,7 +131,7 @@ def _sim_gravity_wave_wavelength_sweep(duration_s: float = 200.0, steps: int = 1
         raise ValueError("lam_min_m must be < duration_s")
     n_steps = validate_positive_int(steps, "steps")
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []

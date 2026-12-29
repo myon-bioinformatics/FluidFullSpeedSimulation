@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from . import E_CHARGE
+from .exam_science_common import EPSILON_0, E_CHARGE
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import (
@@ -24,7 +24,7 @@ def simulate_hall_charge_buildup(
     carrier_density_per_m3: float = 1.0e21,
     carrier_charge_c: float = E_CHARGE,
     mobility_m2_per_vs: float = 0.14,
-    permittivity_f_per_m: float = 8.8541878128e-12,
+    permittivity_f_per_m: float = EPSILON_0,
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate transverse Hall field relaxation eps * dEy/dt = sigma * (vd*Bz - Ey) via RK4."""

@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from . import C_LIGHT as SI_C_MPS
+from .exam_science_common import C_LIGHT as SI_C_MPS
 from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,

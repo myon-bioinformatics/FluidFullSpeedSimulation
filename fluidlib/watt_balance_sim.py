@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict
 
+from .exam_science_common import STANDARD_GRAVITY_MPS2
 from .simulation_inputs import validate_finite
 
 
@@ -20,7 +21,7 @@ def simulate_watt_balance_sweep(
     v_peak_mps: float = 0.004,
     duration_s: float = 2.0,
     steps: int = 200,
-    gravity: float = 9.80665,
+    gravity: float = STANDARD_GRAVITY_MPS2,
 ) -> Dict[str, Any]:
     """Integrate a smooth sinusoidal velocity sweep v(t) = v_peak * sin^2(pi*t/T)."""
     m = validate_finite(mass_kg, "mass_kg", positive=True)

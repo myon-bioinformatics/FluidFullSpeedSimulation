@@ -6,13 +6,13 @@ belongs in FluidFullSpeedSimulation; tetromino C₄ geometry belongs in Aoi.
 
 from __future__ import annotations
 
+from ssislib.exam_science_common import STANDARD_GRAVITY_MPS2
 from ssislib.math_primitives import quadratic_largest_nonneg_root
 from ssislib.vacuum_validation import _finite
 
 # Screen-style defaults: +y downward, g > 0, lock on a lower shelf.
 DEFAULT_Y0_M = 0.0
 DEFAULT_V0_MPS = 0.0
-DEFAULT_G_MPS2 = 9.80665
 DEFAULT_LOCK_HEIGHT_M = 20.0
 
 
@@ -20,7 +20,7 @@ def time_to_lock(
     *,
     y0_m: float = DEFAULT_Y0_M,
     v0_mps: float = DEFAULT_V0_MPS,
-    g_mps2: float = DEFAULT_G_MPS2,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
     lock_height_m: float = DEFAULT_LOCK_HEIGHT_M,
 ) -> dict[str, float]:
     """Return the first t ≥ 0 with y(t) = lock_height under y = y0 + v0 t + ½ g t².
@@ -59,7 +59,7 @@ def velocity_at_lock(
     *,
     y0_m: float = DEFAULT_Y0_M,
     v0_mps: float = DEFAULT_V0_MPS,
-    g_mps2: float = DEFAULT_G_MPS2,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
     lock_height_m: float = DEFAULT_LOCK_HEIGHT_M,
 ) -> dict[str, float]:
     """Return free-fall velocity vy = v0 + g t_lock at the lock instant."""
@@ -87,7 +87,7 @@ def free_fall_center(
     *,
     y0_m: float = DEFAULT_Y0_M,
     v0_mps: float = DEFAULT_V0_MPS,
-    g_mps2: float = DEFAULT_G_MPS2,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
     lock_height_m: float = DEFAULT_LOCK_HEIGHT_M,
     inelastic_lock: bool = True,
 ) -> dict[str, float]:

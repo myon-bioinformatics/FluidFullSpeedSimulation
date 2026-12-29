@@ -5,7 +5,7 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
-from fluidlib import E_CHARGE, FARADAY, H_PLANCK, R_GAS
+from fluidlib.exam_science_common import E_CHARGE, FARADAY_C_PER_MOL, H_PLANCK, M_ELECTRON, R_GAS
 
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -52,7 +52,7 @@ def _sim_davisson_germer_voltage_sweep(duration_s: float = 200.0, steps: int = 1
     n_steps = validate_positive_int(steps, "steps")
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
     h_planck = H_PLANCK
-    m_e = 9.1093837015e-31
+    m_e = M_ELECTRON
     e_charge = E_CHARGE
     target_const = h_planck / math.sqrt(2.0 * m_e * e_charge)
 
@@ -102,7 +102,7 @@ def _sim_chemiosmotic_ph_gradient_sweep(duration_s: float = 2.5, steps: int = 10
     dpsi_mv = validate_finite(params.get("membrane_potential_mv", 150.0), "membrane_potential_mv")
     temp = validate_finite(params.get("temperature_k", 310.15), "temperature_k", positive=True)
     r_gas = R_GAS
-    faraday = FARADAY
+    faraday = FARADAY_C_PER_MOL
     nernst_mv = (1000.0 * math.log(10.0) * r_gas * temp) / faraday
 
     sample_idx = sample_indices(n_steps, n_samples)

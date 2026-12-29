@@ -3,7 +3,7 @@
 import math
 from typing import Any
 
-from . import R_GAS
+from .exam_science_common import R_GAS
 
 
 from .observation_axis import numbered_observations

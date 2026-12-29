@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 
+from .exam_science_common import STANDARD_GRAVITY_MPS2
 from .simulation_inputs import validate_finite
 
 
@@ -16,7 +17,7 @@ def simulate_loop(
     v_launch_mps: float,
     radius_m: float,
     *,
-    gravity: float = 9.80665,
+    gravity: float = STANDARD_GRAVITY_MPS2,
     dt: float = 1e-4,
     max_time_s: float = 10.0,
     sample_stride: int = 50,

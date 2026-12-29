@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .exam_science_common import STANDARD_GRAVITY_MPS2
 from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,
@@ -18,7 +19,7 @@ def simulate_bouncing_ball(
     *,
     height_m: float = 5.0,
     restitution: float = 0.8,
-    g_mps2: float = 9.8,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
     mass_kg: float = 1.0,
     sample_count: int = 0,
 ) -> dict[str, Any]:

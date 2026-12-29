@@ -13,11 +13,8 @@ from __future__ import annotations
 
 import math
 
+from ssislib.exam_science_common import C_LIGHT as C_MPS, G_GRAV as G_NEWTON
 from ssislib.vacuum_validation import _finite
-
-# CODATA-consistent SI defaults (same values as exam_science_common).
-G_NEWTON = 6.67430e-11
-C_MPS = 299792458.0
 
 # Named topology flags for Aoi / docs — not numeric solvers.
 WHITE_HOLE_FLAG = "white_hole"

@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .exam_science_common import STANDARD_GRAVITY_MPS2
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import (
@@ -20,7 +21,7 @@ def simulate_cart_pendulum(
     cart_mass_kg: float = 2.0,
     bob_mass_kg: float = 1.0,
     length_m: float = 0.8,
-    g_mps2: float = 9.8,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
     x_cart_0_m: float = 0.0,
     v_cart_0_mps: float = 0.0,
     theta_0_rad: float = 0.4,

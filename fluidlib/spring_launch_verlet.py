@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 
+from .exam_science_common import STANDARD_GRAVITY_MPS2
 from .simulation_inputs import validate_finite
 
 
@@ -18,7 +19,7 @@ def simulate_spring_launch(
     spring_k: float = 200.0,
     compression_m: float = 0.25,
     natural_length_m: float = 0.0,
-    gravity: float = 9.80665,
+    gravity: float = STANDARD_GRAVITY_MPS2,
     dt: float = 1e-4,
     sample_stride: int = 50,
 ) -> dict[str, object]:

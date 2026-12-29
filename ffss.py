@@ -953,7 +953,7 @@ def clog_prediction(q: float, strands: int, size: float, length: float, density:
     from fluidlib.moniac_engine import PACKING
     sec = Section(BAMBOO["shape"], BAMBOO["size"])
     w = sec.top_width(lip)
-    g = 9.80665
+    g = G
     k = cd * (2.0 / 3.0) * w * math.sqrt(2.0 * g)
     head = (q / k) ** (2.0 / 3.0)
     d1 = strands * math.pi * size ** 2 / 4.0 / (PACKING * w)
@@ -1215,7 +1215,7 @@ def e16_bamboo_wear(q_flow: float = 5e-5, q_trickle: float = 3e-6) -> dict:
     crack_ln = next(ln for ln in res["links"] if ln["kind"] == "orifice")
     h_c = net.head(crack_cell)
     leak = res["final"][f"q:{crack_ln['index']}"]
-    leak_want = WEAR_CRACK["cd"] * WEAR_CRACK["area"] * math.sqrt(2 * 9.80665 * h_c)
+    leak_want = WEAR_CRACK["cd"] * WEAR_CRACK["area"] * math.sqrt(2 * G * h_c)
     to_floor = [ln for ln in res["links"] if ln["dst"] == "floor"]
     checks += [
         close("flow:node-pond", "🎋", net.head(node_cell), lip_head(sec, q_flow, WEAR_NODE["height"]), 2e-3,
@@ -1566,7 +1566,7 @@ def cone_area(h0: float, r_top: float, r_bottom: float):
     return lambda h: math.pi * (r_bottom + (r_top - r_bottom) * max(h, 0.0) / h0) ** 2
 
 
-def clock_rate(h0: float, r_top: float, orifice_d: float, cd: float, g: float = 9.80665) -> float:
+def clock_rate(h0: float, r_top: float, orifice_d: float, cd: float, g: float = G) -> float:
     """水位の下がる速さ k = Cd·a·√(2g h0) / (π r_top²) [m/s]。空になる時間 T = h0 / k。"""
     a = math.pi * (orifice_d / 2) ** 2
     return cd * a * math.sqrt(2.0 * g * h0) / (math.pi * r_top * r_top)
@@ -1642,7 +1642,7 @@ def e22_water_clock(dt_list=(1.0, 0.25, 0.05), samples_list=(64, 512, 4096), see
                             "dt": net.dt, "samples": res["profile_samples"]["clock"]}
 
     # 🥫 同じ上の半径の筒: Torricelli で h = (√h0 − c t)²。目盛りの間隔は 23:21:…:1 に詰まる
-    c_cyl = CLOCK["cd"] * a * math.sqrt(2.0 * 9.80665) / (2.0 * area_cyl)
+    c_cyl = CLOCK["cd"] * a * math.sqrt(2.0 * G) / (2.0 * area_cyl)
     t_cyl = math.sqrt(h0) / c_cyl  # 筒が空になる時間（= 2 T。筒は 🏺 の 1.5 倍の水を持ち、下では遅い）
     net = water_clock("cylinder")
     res = net.run(t_cyl * 1.02, trace=["clock"], sample_every=1)

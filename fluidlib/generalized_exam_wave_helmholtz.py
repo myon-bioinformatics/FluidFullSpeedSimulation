@@ -9,6 +9,7 @@ the simulation function; duplicate system_ids fail at import time.
 import math
 from typing import Any
 
+from fluidlib.exam_science_common import EARTH_OMEGA_RAD_S, STANDARD_GRAVITY_MPS2
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -61,8 +62,8 @@ def _sim_coriolis_deflection(duration_s: float | None = None, steps: int = 200, 
     if abs(lat) > 90.0:
         raise ValueError("latitude_deg must be in [-90, 90]")
     h = validate_finite(params.get("drop_height_m", 100.0), "drop_height_m", nonnegative=True)
-    omega = validate_finite(params.get("earth_omega_rad_s", 7.2921159e-5), "earth_omega_rad_s", positive=True)
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    omega = validate_finite(params.get("earth_omega_rad_s", EARTH_OMEGA_RAD_S), "earth_omega_rad_s", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     t_fall = math.sqrt((2.0 * h) / g) if duration_s is None else duration_s
     lat_rad = math.radians(lat)
     omega_y = omega * math.cos(lat_rad)
@@ -153,7 +154,7 @@ def _sim_water_wave_packet_sweep(duration_s: float = 400.0, steps: int = 200, sa
     h = validate_finite(params.get("depth_m", 10.0), "depth_m", positive=True)
     sigma = validate_finite(params.get("surface_tension_n_m", 0.0728), "surface_tension_n_m", nonnegative=True)
     rho = validate_finite(params.get("density_kg_m3", 1000.0), "density_kg_m3", positive=True)
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     sig_rho = sigma / rho
 
     sample_idx = sample_indices(n_steps, n_samples)

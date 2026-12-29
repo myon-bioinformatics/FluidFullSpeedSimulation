@@ -5,7 +5,7 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
-from fluidlib import E_CHARGE, H_PLANCK
+from fluidlib.exam_science_common import E_CHARGE, H_PLANCK, M_ELECTRON, STANDARD_GRAVITY_MPS2
 
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -19,7 +19,7 @@ def _sim_zeeman_magnetic_field_sweep(duration_s: float = 5.0, steps: int = 100, 
     if isinstance(ml, bool) or not isinstance(ml, int):
         raise ValueError("magnetic_quantum_ml must be an integer")
     hbar = H_PLANCK / (2.0 * math.pi)
-    mu_b = (E_CHARGE * hbar) / (2.0 * 9.1093837015e-31)
+    mu_b = (E_CHARGE * hbar) / (2.0 * M_ELECTRON)
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
@@ -44,7 +44,7 @@ def _sim_zeeman_magnetic_field_sweep(duration_s: float = 5.0, steps: int = 100, 
 def _sim_quadratic_drag_fall(duration_s: float = 2.0, steps: int = 200, sample_count: int = 0, **params: Any) -> dict[str, Any]:
     m = validate_finite(params.get("mass_kg", 1.0), "mass_kg", positive=True)
     c2 = validate_finite(params.get("drag_coeff_kg_m", 0.25), "drag_coeff_kg_m", positive=True)
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     v_term = math.sqrt((m * g) / c2)
     return run_generalized_rk4(
         duration_s=duration_s,

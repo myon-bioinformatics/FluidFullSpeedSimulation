@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import math
 
+from ssislib.exam_science_common import EPSILON_0
 from ssislib.vacuum_validation import _finite
 
 # SI vacuum constants (CODATA-style defaults used elsewhere in ssislib).
 MU_0 = 1.25663706212e-6
-EPSILON_0 = 8.8541878128e-12
 
 
 def vacuum_light_speed_mps(

@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.exam_science_common import STANDARD_GRAVITY_MPS2
 from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -17,7 +18,7 @@ def simulate_nonlinear_pendulum(
     steps: int = 2000,
     *,
     length_m: float = 1.0,
-    gravity_mps2: float = 9.80665,
+    gravity_mps2: float = STANDARD_GRAVITY_MPS2,
     theta0_rad: float = 1.2,
     omega0_rad_s: float = 0.0,
     mass_kg: float = 1.0,

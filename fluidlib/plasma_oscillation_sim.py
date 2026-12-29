@@ -3,7 +3,7 @@
 import math
 from typing import Any
 
-from fluidlib import E_CHARGE
+from fluidlib.exam_science_common import EPSILON_0, E_CHARGE, M_ELECTRON
 from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -11,9 +11,6 @@ from fluidlib.simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
-
-EPSILON_0 = 8.8541878128e-12
-M_ELECTRON = 9.1093837015e-31
 
 
 def simulate_plasma_oscillation(

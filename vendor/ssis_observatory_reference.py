@@ -20,6 +20,7 @@ from __future__ import annotations
 import math
 
 from ssislib.circuit_law_reference import ohm_current
+from ssislib.exam_science_common import STANDARD_GRAVITY_MPS2
 from ssislib.friction_reference import static_friction_limit
 from ssislib.resistivity_reference import resistance_from_resistivity
 from ssislib.stave_roof_reference import _pitch, roof_downslope_n, roof_normal_n
@@ -29,7 +30,6 @@ MODEL_MU_S = 0.5
 MODEL_SHALLOW_PITCH_DEG = 15.0
 MODEL_STEEP_PITCH_DEG = 40.0
 MODEL_MASS_KG = 1.0
-MODEL_G_MPS2 = 9.80665
 MODEL_COPPER_RESISTIVITY_OHM_M = 1.724e-8
 MODEL_CONDUCTOR_LENGTH_M = 20.0
 MODEL_CONDUCTOR_AREA_M2 = 1.0e-5
@@ -37,7 +37,7 @@ MODEL_LIGHTNING_VOLTAGE_V = 1.0
 SOURCE_LINE = "https://youtube.com/shorts/yBizPqCA41w"
 
 
-def chute_slides(pitch_rad: float, mu_s: float, *, mass_kg: float = MODEL_MASS_KG, g_mps2: float = MODEL_G_MPS2) -> bool:
+def chute_slides(pitch_rad: float, mu_s: float, *, mass_kg: float = MODEL_MASS_KG, g_mps2: float = STANDARD_GRAVITY_MPS2) -> bool:
     """True when the downslope weight exceeds the static friction limit (the pitched roof's incline forces)."""
     pitch = _pitch(pitch_rad)
     mu = _finite(mu_s, "mu_s", nonnegative=True)

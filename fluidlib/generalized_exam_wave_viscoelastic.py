@@ -9,6 +9,7 @@ the simulation function; duplicate system_ids fail at import time.
 import math
 from typing import Any
 
+from fluidlib.exam_science_common import EPSILON_0, G_GRAV, SOLAR_MASS_KG
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -45,7 +46,7 @@ def _sim_dielectric_capacitor_sweep(duration_s: float = 0.1, steps: int = 200, s
     if kappa < 1.0:
         raise ValueError("dielectric_kappa must be >= 1.0")
     v0 = validate_finite(params.get("voltage_v", 100.0), "voltage_v", nonnegative=True)
-    eps0 = 8.8541878128e-12
+    eps0 = EPSILON_0
     c0 = ((eps0 * w_p) / d_p) * l_p
     u0 = 0.5 * c0 * v0 * v0
     f_pull = 0.5 * ((eps0 * w_p) / d_p) * (kappa - 1.0) * v0 * v0
@@ -141,9 +142,9 @@ def _sim_eddington_radiation_sweep(duration_s: float = 1.5, steps: int = 200, sa
         raise ValueError("min_gamma must be < duration_s")
     n_steps = validate_positive_int(steps, "steps")
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
-    mass = validate_finite(params.get("stellar_mass_kg", 1.98847e30), "stellar_mass_kg", positive=True)
+    mass = validate_finite(params.get("stellar_mass_kg", SOLAR_MASS_KG), "stellar_mass_kg", positive=True)
     r_ref = validate_finite(params.get("radius_m", 6.9634e8), "radius_m", positive=True)
-    g_grav = (6.67430e-11 * mass) / (r_ref * r_ref)
+    g_grav = (G_GRAV * mass) / (r_ref * r_ref)
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []

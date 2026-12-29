@@ -9,7 +9,7 @@ the simulation function; duplicate system_ids fail at import time.
 import math
 from typing import Any
 
-from fluidlib import E_CHARGE, K_B
+from fluidlib.exam_science_common import EPSILON_0, E_CHARGE, K_BOLTZMANN, STANDARD_GRAVITY_MPS2
 
 from fluidlib.generalized_exam_engine import run_generalized_rk4, run_generalized_verlet
 from fluidlib.rk4 import rk4_step
@@ -28,7 +28,7 @@ def _sim_gauss_sphere_radial(duration_s: float = 0.3, steps: int = 300, sample_c
     q = validate_finite(params.get("total_charge_c", 1.0e-6), "total_charge_c")
     r_sph = validate_finite(params.get("sphere_radius_m", 0.1), "sphere_radius_m", positive=True)
     eps_r = validate_finite(params.get("relative_permittivity", 1.0), "relative_permittivity", positive=True)
-    k_coul = 1.0 / (4.0 * math.pi * 8.8541878128e-12)
+    k_coul = 1.0 / (4.0 * math.pi * EPSILON_0)
 
     def e_at(r_val: float) -> float:
         if r_val <= r_sph:
@@ -68,7 +68,7 @@ def _sim_coupled_pendulum_verlet(duration_s: float = 10.0, steps: int = 500, sam
     m = validate_finite(params.get("mass_kg", 0.5), "mass_kg", positive=True)
     l_m = validate_finite(params.get("length_m", 1.0), "length_m", positive=True)
     k_c = validate_finite(params.get("coupling_k_n_per_m", 1.0), "coupling_k_n_per_m", positive=True)
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     th1_0 = validate_finite(params.get("theta1_0_rad", 0.1), "theta1_0_rad")
     th2_0 = validate_finite(params.get("theta2_0_rad", 0.0), "theta2_0_rad")
     omega_g = g / l_m
@@ -100,7 +100,7 @@ def _sim_marcus_driving_force_sweep(duration_s: float = 1.6, steps: int = 200, s
     lam = validate_finite(params.get("reorganization_ev", 0.8), "reorganization_ev", positive=True)
     k0 = validate_finite(params.get("prefactor_per_s", 1.0e12), "prefactor_per_s", positive=True)
     temp = validate_finite(params.get("temperature_k", 298.15), "temperature_k", positive=True)
-    e_kb_t = E_CHARGE / (K_B * temp)
+    e_kb_t = E_CHARGE / (K_BOLTZMANN * temp)
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
@@ -172,7 +172,7 @@ def _sim_mantle_rayleigh_sweep(duration_s: float = 3000.0, steps: int = 200, sam
     n_steps = validate_positive_int(steps, "steps")
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
     alpha = validate_finite(params.get("thermal_expansivity_per_k", 3.0e-5), "thermal_expansivity_per_k", positive=True)
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     depth = validate_finite(params.get("layer_depth_m", 2.9e6), "layer_depth_m", positive=True)
     kappa = validate_finite(params.get("thermal_diffusivity_m2_s", 1.0e-6), "thermal_diffusivity_m2_s", positive=True)
     nu = validate_finite(params.get("kinematic_viscosity_m2_s", 1.0e17), "kinematic_viscosity_m2_s", positive=True)

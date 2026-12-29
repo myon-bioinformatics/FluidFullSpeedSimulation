@@ -2,6 +2,7 @@
 
 import math
 
+from ssislib.exam_science_common import EXAM_GRAVITY_MPS2
 from ssislib.math_primitives import log1p_ramp
 from ssislib.vacuum_validation import _finite
 
@@ -12,7 +13,7 @@ def rocket_tsiolkovsky_burnout(
     dry_mass_kg: float = 200.0,
     exhaust_vel_mps: float = 2500.0,
     burn_rate_kg_s: float = 20.0,
-    g_mps2: float = 9.8,
+    g_mps2: float = EXAM_GRAVITY_MPS2,
 ) -> dict[str, float]:
     """Return burn time, burnout velocity, and burnout altitude for vertical ascent."""
     m0 = _finite(initial_mass_kg, "initial_mass_kg", positive=True)

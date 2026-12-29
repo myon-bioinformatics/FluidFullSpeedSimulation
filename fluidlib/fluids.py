@@ -16,8 +16,9 @@ from __future__ import annotations
 import math
 from dataclasses import asdict, dataclass, replace
 
+from fluidlib.exam_science_common import STANDARD_GRAVITY_MPS2 as G  # 標準重力加速度 [m/s²]
 
-G = 9.80665  # 標準重力加速度 [m/s²]
+
 RE_LAMINAR = 2300.0
 
 
@@ -509,7 +510,6 @@ def mariotte_constant_time(h0: float, h_air: float, tank_area: float, cd: float,
 
 M_ETHANOL, M_WATER = 46.068e-3, 18.015e-3  # モル質量 [kg/mol]
 LATENT_ETHANOL, LATENT_WATER = 38.56e3, 40.66e3  # 沸点での蒸発熱 [J/mol]
-RHO_WATER_20 = 998.203  # 20 °C の水 [kg/m³]（密度表は 20 °C の水に対する比）
 
 # 101.3 kPa のエタノール（x: 液、y: 蒸気のモル分率）と沸点 [°C]。Perry's Chemical Engineers' Handbook Table 13-1
 ETHANOL_WATER_VLE = (
@@ -568,7 +568,7 @@ def density_20(mass_fraction: float) -> float:
     w = min(max(mass_fraction, 0.0), 1.0) * 100.0
     i = min(int(w), 99)
     rel = _DENSITY_REL_20[i] + (w - i) * (_DENSITY_REL_20[i + 1] - _DENSITY_REL_20[i])
-    return rel * RHO_WATER_20
+    return rel * FLUIDS["water"].rho  # 密度表は 20 °C の水に対する比
 
 
 def mix_mass(n_ethanol: float, n_water: float) -> float:

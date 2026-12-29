@@ -13,6 +13,7 @@ reproduction values, not measurements from the video.
 
 from __future__ import annotations
 
+from ssislib.exam_science_common import EARTH_MASS_KG, EARTH_RADIUS_M
 from ssislib.orbital_speed_reference import circular_orbit_speed, escape_speed
 from ssislib.rocket_ascent_reference import rocket_tsiolkovsky_burnout
 from ssislib.vacuum_validation import _finite
@@ -20,8 +21,6 @@ from ssislib.vacuum_validation import _finite
 PRINTED_EXHAUST_KMH = 10000.0
 PRINTED_ORBIT_KMH = 28000.0
 PRINTED_OXYGEN_C = -183.0
-MODEL_EARTH_MASS_KG = 5.972e24
-MODEL_EARTH_RADIUS_M = 6.371e6
 SOURCE_LINE = "https://youtube.com/shorts/YCPWPdO_HzM"
 
 
@@ -41,12 +40,12 @@ def printed_orbit_mps() -> float:
 
 def model_circular_orbit_mps() -> float:
     """Circular speed at the model Earth radius. Not a measured orbit."""
-    return circular_orbit_speed(MODEL_EARTH_MASS_KG, MODEL_EARTH_RADIUS_M)
+    return circular_orbit_speed(EARTH_MASS_KG, EARTH_RADIUS_M)
 
 
 def model_escape_mps() -> float:
     """Escape speed at the model Earth radius. Not printed by the short."""
-    return escape_speed(MODEL_EARTH_MASS_KG, MODEL_EARTH_RADIUS_M)
+    return escape_speed(EARTH_MASS_KG, EARTH_RADIUS_M)
 
 
 def model_burnout() -> dict[str, float]:
@@ -61,7 +60,7 @@ def rocket_build_display_facts() -> dict[str, object]:
         "printed_exhaust_kmh": PRINTED_EXHAUST_KMH,
         "printed_orbit_kmh": PRINTED_ORBIT_KMH,
         "printed_oxygen_c": PRINTED_OXYGEN_C,
-        "model_earth_mass_kg": MODEL_EARTH_MASS_KG,
-        "model_earth_radius_m": MODEL_EARTH_RADIUS_M,
+        "model_earth_mass_kg": EARTH_MASS_KG,
+        "model_earth_radius_m": EARTH_RADIUS_M,
         "source": SOURCE_LINE,
     }

@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .exam_science_common import EARTH_OMEGA_RAD_S
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import (
@@ -17,7 +18,7 @@ def simulate_coriolis_inertial(
     duration_s: float = 86400.0,
     steps: int = 2000,
     *,
-    omega_earth_rad_s: float = 7.292115e-5,
+    omega_earth_rad_s: float = EARTH_OMEGA_RAD_S,
     latitude_deg: float = 35.0,
     vx0_mps: float = 10.0,
     vy0_mps: float = 0.0,

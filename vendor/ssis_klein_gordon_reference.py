@@ -16,7 +16,6 @@ import math
 from ssislib.vacuum_validation import _finite
 
 # CODATA-consistent SI defaults (same spirit as einstein_gr_reference / Maxwell).
-C_MPS = 299792458.0
 HBAR_J_S = 1.054571817e-34
 
 

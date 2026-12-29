@@ -40,6 +40,7 @@ from ssislib.afir_linear_bias_reference import (
     REACTANT_X,
     double_well_model_energy,
 )
+from ssislib.exam_science_common import STANDARD_GRAVITY_MPS2
 from ssislib.falling_chain_reference import falling_chain_scale
 from ssislib.vacuum_validation import _finite
 
@@ -105,7 +106,7 @@ def falling_chain_video_reference(
     *,
     mass_kg: float = 1.0,
     length_m: float = 1.0,
-    gravity: float = 9.80665,
+    gravity: float = STANDARD_GRAVITY_MPS2,
 ) -> dict[str, float | bool | str]:
     """Return the existing falling-chain scale, with video ``x`` identified as ``y``."""
     state = falling_chain_scale(

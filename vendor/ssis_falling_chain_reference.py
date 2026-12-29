@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 
+from ssislib.exam_science_common import STANDARD_GRAVITY_MPS2
 from ssislib.vacuum_validation import _finite
 
 
@@ -24,7 +25,7 @@ def falling_chain_scale(
     *,
     mass_kg: float = 1.0,
     length_m: float = 1.0,
-    gravity: float = 9.80665,
+    gravity: float = STANDARD_GRAVITY_MPS2,
 ) -> dict[str, float | bool]:
     """Return closed-form static, impulse, and total scale mass at ``time_s``."""
     t = _finite(time_s, "time_s", nonnegative=True)

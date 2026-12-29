@@ -5,7 +5,7 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
-from fluidlib import E_CHARGE, K_B
+from fluidlib.exam_science_common import EARTH_OMEGA_RAD_S, E_CHARGE, K_BOLTZMANN, STANDARD_GRAVITY_MPS2
 
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -136,8 +136,8 @@ def _sim_thermal_wind_altitude_sweep(duration_s: float = 5000.0, steps: int = 10
     dt_dy = validate_finite(params.get("meridional_temp_grad_k_m", -8.0e-6), "meridional_temp_grad_k_m")
     t0 = validate_finite(params.get("ref_temp_k", 270.0), "ref_temp_k", positive=True)
     u0 = validate_finite(params.get("surface_u_mps", 5.0), "surface_u_mps")
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
-    f_cor = 2.0 * 7.2921159e-5 * math.sin(math.radians(lat))
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
+    f_cor = 2.0 * EARTH_OMEGA_RAD_S * math.sin(math.radians(lat))
     du_dz = -(g / (f_cor * t0)) * dt_dy
     return run_generalized_rk4(
         duration_s=duration_s,
@@ -156,7 +156,7 @@ def _sim_fermi_dirac_energy_sweep(duration_s: float = 0.2, steps: int = 100, sam
     n_samples = validate_nonnegative_int(sample_count, "sample_count")
     mu = validate_finite(params.get("fermi_ev", 0.0), "fermi_ev")
     temp = validate_finite(params.get("temperature_k", 300.0), "temperature_k", positive=True)
-    kb_ev_k = K_B / E_CHARGE
+    kb_ev_k = K_BOLTZMANN / E_CHARGE
     kt = kb_ev_k * temp
 
     def fermi(e_val: float) -> float:

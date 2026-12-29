@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 
+from ssislib.exam_science_common import STANDARD_GRAVITY_MPS2
 from ssislib.math_primitives import quadratic_largest_nonneg_root
 from ssislib.vacuum_validation import _finite
 
@@ -23,7 +24,7 @@ def analytic_launch(
     spring_k: float = 200.0,
     compression_m: float = 0.25,
     natural_length_m: float = 0.0,
-    gravity: float = 9.80665,
+    gravity: float = STANDARD_GRAVITY_MPS2,
 ) -> dict[str, float]:
     """Return closed-form projectile quantities for launch angle ``theta_deg``.
 
@@ -88,7 +89,7 @@ def find_analytic_optimum(
     spring_k: float = 200.0,
     compression_m: float = 0.25,
     natural_length_m: float = 0.0,
-    gravity: float = 9.80665,
+    gravity: float = STANDARD_GRAVITY_MPS2,
     step_deg: float = 0.05,
 ) -> dict[str, float]:
     """Grid-search the maximizing launch angle over ``(0, 90)`` degrees."""

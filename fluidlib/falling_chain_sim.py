@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict
 
+from .exam_science_common import STANDARD_GRAVITY_MPS2
 from .simulation_inputs import validate_finite
 
 
@@ -17,7 +18,7 @@ def simulate_falling_chain(
     *,
     mass_kg: float = 1.0,
     length_m: float = 1.0,
-    gravity: float = 9.80665,
+    gravity: float = STANDARD_GRAVITY_MPS2,
     steps: int = 2000,
 ) -> Dict[str, Any]:
     """Integrate falling-chain scale force over ``steps`` uniform time intervals."""

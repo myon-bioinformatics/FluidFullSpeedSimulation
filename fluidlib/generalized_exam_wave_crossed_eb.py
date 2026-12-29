@@ -9,7 +9,7 @@ the simulation function; duplicate system_ids fail at import time.
 import math
 from typing import Any
 
-from fluidlib import E_CHARGE
+from fluidlib.exam_science_common import E_CHARGE, M_ELECTRON
 
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import (
@@ -24,7 +24,7 @@ def _sim_crossed_eb_cycloid(duration_s: float = 1.0e-7, steps: int = 400, sample
     e_y = validate_finite(params.get("e_field_v_m", 1000.0), "e_field_v_m", nonnegative=True)
     b_z = validate_finite(params.get("b_field_t", 0.01), "b_field_t", positive=True)
     q = validate_finite(params.get("charge_c", E_CHARGE), "charge_c", positive=True)
-    m = validate_finite(params.get("mass_kg", 9.1093837015e-31), "mass_kg", positive=True)
+    m = validate_finite(params.get("mass_kg", M_ELECTRON), "mass_kg", positive=True)
     qm = q / m
     return run_generalized_rk4(
         duration_s=duration_s,

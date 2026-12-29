@@ -3,7 +3,7 @@
 import math
 from typing import Any
 
-from . import FARADAY, R_GAS
+from .exam_science_common import FARADAY_C_PER_MOL, R_GAS
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -38,11 +38,11 @@ def simulate_nernst_cell_discharge(
     max_mass_error = 0.0
 
     def _voltage(sca: float, scc: float) -> float:
-        return ((R_GAS * temp) / (z * FARADAY)) * math.log(scc / sca)
+        return ((R_GAS * temp) / (z * FARADAY_C_PER_MOL)) * math.log(scc / sca)
 
     def _deriv(sca: float, scc: float) -> tuple[float, float]:
         current = _voltage(sca, scc) / r_load
-        dc = current / (z * FARADAY * vol)
+        dc = current / (z * FARADAY_C_PER_MOL * vol)
         return dc, -dc
 
     sample_idx = sample_indices(n_steps, n_samples)

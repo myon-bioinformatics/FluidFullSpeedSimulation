@@ -3,7 +3,7 @@
 import math
 from typing import Any
 
-from fluidlib import R_GAS
+from fluidlib.exam_science_common import R_GAS
 from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,

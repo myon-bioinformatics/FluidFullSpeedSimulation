@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .exam_science_common import EXAM_GRAVITY_MPS2
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import (
@@ -20,7 +21,7 @@ def simulate_rocket_ascent(
     dry_mass_kg: float = 200.0,
     exhaust_vel_mps: float = 2500.0,
     burn_rate_kg_s: float = 20.0,
-    g_mps2: float = 9.8,
+    g_mps2: float = EXAM_GRAVITY_MPS2,
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate vertical variable-mass rocket ascent and coasting via RK4."""
