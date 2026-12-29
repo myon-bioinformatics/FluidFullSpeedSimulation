@@ -2,9 +2,9 @@
 
 from typing import Any
 
-
 from .exam_science_common import STEFAN_BOLTZMANN
 from .observation_axis import numbered_observations
+from .rk4 import rk4_step
 from .simulation_inputs import (
     sample_indices,
     validate_finite,
@@ -48,6 +48,10 @@ def simulate_planetary_energy_balance(
     def _net_flux(t_val: float) -> float:
         return f_in - eff_eps * STEFAN_BOLTZMANN * (t_val**4)
 
+    def rhs(_t: float, state: tuple[float, ...]) -> tuple[float, float]:
+        flux = _net_flux(state[0])
+        return flux / c_s, flux
+
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
     if 0 in sample_idx:
@@ -60,15 +64,7 @@ def simulate_planetary_energy_balance(
         )
 
     for step in range(1, n_steps + 1):
-        f1 = _net_flux(temp)
-        f2 = _net_flux(temp + 0.5 * dt * (f1 / c_s))
-        f3 = _net_flux(temp + 0.5 * dt * (f2 / c_s))
-        f4 = _net_flux(temp + dt * (f3 / c_s))
-
-        dq = (dt / 6.0) * (f1 + 2.0 * f2 + 2.0 * f3 + f4)
-        temp += dq / c_s
-        q_net += dq
-
+        temp, q_net = rk4_step(rhs, 0.0, (temp, q_net), dt)
         max_energy_error = max(max_energy_error, abs((c_s * temp - q_net) - e0))
 
         if step in sample_idx:

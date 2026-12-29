@@ -5,6 +5,7 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
+from fluidlib import bisection
 from fluidlib.exam_science_common import H_PLANCK, K_BOLTZMANN, R_GAS
 
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -62,14 +63,7 @@ def _sim_acid_base_titration_sweep(duration_s: float = 0.05, steps: int = 100, s
             h = 10.0 ** (-ph)
             return (h + cb_eff) - ((kw / h) + ca_eff * (ka / (h + ka)))
 
-        lo, hi = 0.0, 14.0
-        for _ in range(70):
-            mid = 0.5 * (lo + hi)
-            if residual(mid) > 0.0:
-                lo = mid
-            else:
-                hi = mid
-        ph_val = 0.5 * (lo + hi)
+        ph_val = bisection(lambda ph: residual(ph) > 0.0, 0.0, 14.0, 70)
         return ph_val, abs(residual(ph_val))
 
     sample_idx = sample_indices(n_steps, n_samples)

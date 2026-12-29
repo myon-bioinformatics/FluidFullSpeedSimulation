@@ -2,7 +2,6 @@
 
 from typing import Any
 
-
 from .exam_science_common import STEFAN_BOLTZMANN
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step

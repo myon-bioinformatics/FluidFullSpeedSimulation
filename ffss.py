@@ -28,7 +28,7 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 
-from fluidlib import guide_tables, load_cli_args, load_thermal_reference
+from fluidlib import bisection, guide_tables, load_cli_args, load_thermal_reference
 from fluidlib.atom_fluid import SCENARIOS as ATOM_FLUID_SCENARIOS, simulate_atom_fluid
 from fluidlib.bernoulli_bodies_sim import BODIES as BERNOULLI_BODIES, simulate_bernoulli_bodies
 from fluidlib.bernoulli_gripper_sim import simulate_bernoulli_gripper
@@ -36,7 +36,7 @@ from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
 from fluidlib.fluid_coupling import simulate_fluid_coupling
 from fluidlib.fluids import FLUIDS, PLACEHOLDER_MU_SCALE, REAL_FLUIDS, RE_LAMINAR, Section, channel_reynolds, fall_time
-from fluidlib.fluids import bisection, fluid_table, get_fluid, lip_head
+from fluidlib.fluids import fluid_table, get_fluid, lip_head
 from fluidlib.fluids import ORIFICE_DELTA, TEMP_TABLES, normal_depth, superelevation, table_value, viscous_orifice
 from fluidlib.fluids import overland_equilibrium, overland_power_law, overland_recession, overland_rise, overland_t_e_power_law
 from fluidlib.fluids import G, poiseuille_head, poiseuille_tau, torricelli_empty_time, torricelli_head, transport_delay
@@ -2417,12 +2417,7 @@ def cask_state(t_years: float, rates: dict, rh: float, f: float = 1.0, fill_abv:
 def fit_temperature(rates: dict, rh: float, loss: float, volume: float = CASK["volume"]) -> float:
     """1 年目の体積の減り loss に合う温度の倍率 f（二分法、🎯 較正）。"""
     v0 = mix_volume(*cask_state(0.0, rates, rh, volume=volume))
-    lo, hi = 1e-3, 1e3
-    for _ in range(200):
-        mid = math.sqrt(lo * hi)
-        lost = 1.0 - mix_volume(*cask_state(1.0, rates, rh, mid, volume=volume)) / v0
-        lo, hi = (mid, hi) if lost < loss else (lo, mid)
-    return math.sqrt(lo * hi)
+    return 10.0 ** bisection(lambda e: 1.0 - mix_volume(*cask_state(1.0, rates, rh, 10.0 ** e, volume=volume)) / v0 < loss, -3.0, 3.0)
 
 
 def years_to_abv(limit: float, rates: dict, rh: float, f: float = 1.0, t_max: float = 500.0) -> float | None:

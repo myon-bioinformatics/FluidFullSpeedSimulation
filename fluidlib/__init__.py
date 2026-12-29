@@ -4,6 +4,15 @@ from functools import cache
 
 __all__ = ["fixedq", "fluids", "moniac_engine", "pixelwater"]
 
+
+def bisection(below, lo: float, hi: float, steps: int = 200) -> float:
+    """単調な条件の境目を二分法で探す。``below(x)`` が真なら境目は x より上（lo を x へ）。``steps`` 回後の中点。"""
+    for _ in range(steps):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if below(mid) else (lo, mid)
+    return 0.5 * (lo + hi)
+
+
 def load_cli_args():
     """vendor/cli_args.py as "fluidfullspeedsimulation_cli_args", loaded and source-checked by its own load_vendored."""
     import runpy, sys

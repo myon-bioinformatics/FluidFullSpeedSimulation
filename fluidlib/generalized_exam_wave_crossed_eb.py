@@ -9,6 +9,7 @@ the simulation function; duplicate system_ids fail at import time.
 import math
 from typing import Any
 
+from fluidlib import bisection
 from fluidlib.exam_science_common import E_CHARGE, M_ELECTRON
 
 from fluidlib.generalized_exam_engine import run_generalized_rk4
@@ -148,16 +149,7 @@ def _sim_davenport_co2_titration(duration_s: float = 60.0, steps: int = 120, sam
     hco3 = hco3_0
     for step in range(n_steps + 1):
         pco2 = pco2_min + (pco2_span * step) / n_steps
-        lo, hi = 6.0, 8.5
-        for _ in range(50):
-            mid = 0.5 * (lo + hi)
-            lhs = hco3_0 + beta_buf * (mid - ph_0)
-            rhs = alpha * pco2 * (10.0 ** (mid - pka))
-            if lhs > rhs:
-                lo = mid
-            else:
-                hi = mid
-        ph = 0.5 * (lo + hi)
+        ph = bisection(lambda x: hco3_0 + beta_buf * (x - ph_0) > alpha * pco2 * (10.0 ** (x - pka)), 6.0, 8.5, 50)
         hco3 = hco3_0 + beta_buf * (ph - ph_0)
         if step in sample_idx:
             samples.append({"pco2_mmhg": pco2, "ph": ph, "hco3_meq_l": hco3})

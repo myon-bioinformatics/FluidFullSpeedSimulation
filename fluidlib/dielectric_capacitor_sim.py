@@ -2,7 +2,6 @@
 
 from typing import Any
 
-
 from .exam_science_common import EPSILON_0
 from .observation_axis import numbered_observations
 from .simulation_inputs import (

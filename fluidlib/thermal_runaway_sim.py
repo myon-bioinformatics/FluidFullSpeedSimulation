@@ -5,7 +5,6 @@ from typing import Any
 
 from .exam_science_common import R_GAS
 
-
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import (

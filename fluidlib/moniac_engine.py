@@ -46,9 +46,10 @@ from typing import Callable
 
 from fractions import Fraction
 
+from fluidlib import bisection
 from fluidlib.fixedq import ONE, Cam, DelayLine, clamp, exp_neg_q, from_q, lag_gain, lag_step, qdiv, qmul, qsqrt, to_q
 from fluidlib.fluids import (
-    G, RE_LAMINAR, Section, bisection, channel_flow, fall_time, get_fluid, lip_flow, plan_width, reynolds, side_spill,
+    G, RE_LAMINAR, Section, channel_flow, fall_time, get_fluid, lip_flow, plan_width, reynolds, side_spill,
     superelevation, viscous_orifice,
 )
 

@@ -16,18 +16,12 @@ from __future__ import annotations
 import math
 from dataclasses import asdict, dataclass, replace
 
+from fluidlib import bisection
 from fluidlib.exam_science_common import STANDARD_GRAVITY_MPS2 as G  # 標準重力加速度 [m/s²]
+from fluidlib.rk4 import rk4_step
 
 
 RE_LAMINAR = 2300.0
-
-
-def bisection(below, lo: float, hi: float, steps: int = 200) -> float:
-    """単調な条件の境目を二分法で探す。``below(x)`` が真なら境目は x より上（lo を x へ）。``steps`` 回後の中点。"""
-    for _ in range(steps):
-        mid = 0.5 * (lo + hi)
-        lo, hi = (mid, hi) if below(mid) else (lo, mid)
-    return 0.5 * (lo + hi)
 
 
 @dataclass(frozen=True)
@@ -476,17 +470,13 @@ def siphon_drain_time_with_inflow(tank_area: float, cd: float, tube_area: float,
     if siphon_flow(cd, tube_area, h_to + h_drop, g) <= q_in:
         raise ValueError("inflow exceeds the siphon at the intake; the cup never empties")
 
-    def f(h: float) -> float:
-        return (q_in - siphon_flow(cd, tube_area, h + h_drop, g)) / tank_area
+    def rhs(_t: float, y: tuple[float, ...]) -> tuple[float]:
+        return ((q_in - siphon_flow(cd, tube_area, y[0] + h_drop, g)) / tank_area,)
 
     h, t = h_from, 0.0
     dt = siphon_drain_time(tank_area, cd, tube_area, h_from, h_to, h_drop, g) / steps
     for _ in range(10 * steps):
-        k1 = f(h)
-        k2 = f(h + 0.5 * dt * k1)
-        k3 = f(h + 0.5 * dt * k2)
-        k4 = f(h + dt * k3)
-        h_next = h + dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6.0
+        h_next, = rk4_step(rhs, t, (h,), dt)
         if h_next <= h_to:  # 最後は線形に補間
             return t + dt * (h - h_to) / (h - h_next)
         h, t = h_next, t + dt

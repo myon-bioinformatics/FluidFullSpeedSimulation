@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib import bisection
 from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -52,14 +53,7 @@ def simulate_acid_base_titration(
             h = 10.0 ** (-ph)
             return (h + cb_eff) - (K_W / h + ca_eff * ka_val / (h + ka_val))
 
-        lo, hi = 0.0, 14.0
-        for _ in range(70):
-            mid = 0.5 * (lo + hi)
-            if _res(mid) > 0.0:
-                lo = mid
-            else:
-                hi = mid
-        ph = 0.5 * (lo + hi)
+        ph = bisection(lambda ph: _res(ph) > 0.0, 0.0, 14.0, 70)
         max_res = max(max_res, abs(_res(ph)))
         if prev_ph is not None:
             slope = (ph - prev_ph) / dv

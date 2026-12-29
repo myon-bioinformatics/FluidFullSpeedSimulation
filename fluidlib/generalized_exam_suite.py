@@ -16,6 +16,7 @@ import pkgutil
 from collections.abc import Callable
 from typing import Any
 
+from fluidlib import bisection
 from fluidlib.exam_science_common import (
     C_LIGHT,
     EARTH_MASS_KG,
@@ -1096,14 +1097,7 @@ def _sim_buffer_perturbation(duration_s: float = 0.02, steps: int = 100, sample_
             h = 10.0 ** (-ph_val)
             return (h + cb) - (1.0e-14 / h + c_tot * ka / (h + ka))
 
-        lo, hi = 0.0, 14.0
-        for _ in range(70):
-            mid = 0.5 * (lo + hi)
-            if _res(mid) > 0.0:
-                lo = mid
-            else:
-                hi = mid
-        ph_cur = 0.5 * (lo + hi)
+        ph_cur = bisection(lambda ph: _res(ph) > 0.0, 0.0, 14.0, 70)
         max_res = max(max_res, abs(_res(ph_cur)))
         if step in sample_idx:
             samples.append({"added_base_mol_l": cb - c_base0, "ph": ph_cur})
