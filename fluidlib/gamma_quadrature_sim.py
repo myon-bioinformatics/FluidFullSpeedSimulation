@@ -13,6 +13,7 @@ from functools import cache, partial
 from typing import Any
 
 from .simulation_inputs import validate_finite, validate_positive_int
+from .ssis_fresnel_afir_bind import bind_ssis_submodule
 
 DEFAULT_Z_VALUES = (0.5, 1.5, 2.5, 3.7)
 DEFAULT_U_MAX = 8.0
@@ -21,28 +22,6 @@ DEFAULT_QUAD_TOL = 1e-10
 DEFAULT_FACTORIAL_N = (1, 2, 3, 4, 5)
 DEFAULT_HALF_TOL = 1e-12
 DEFAULT_FACTORIAL_TOL = 1e-12
-
-
-def _simpson_u(z: float, u_max: float, panels: int) -> float:
-    """Composite Simpson of 2 ∫ u^(2z−1) e^(−u²) du, equal to the Euler integral."""
-    if panels % 2:
-        panels += 1
-    h = u_max / panels
-    power = 2.0 * z - 1.0
-
-    def f(u: float) -> float:
-        if u == 0.0:
-            if power > 0.0:
-                return 0.0
-            if power == 0.0:
-                return 2.0
-            raise ValueError("quadrature needs z >= 1/2 so the u=0 integrand stays finite")
-        return 2.0 * (u ** power) * math.exp(-u * u)
-
-    total = f(0.0) + f(u_max)
-    for i in range(1, panels):
-        total += (4.0 if i % 2 else 2.0) * f(i * h)
-    return total * h / 3.0
 
 
 def quadrature_gamma(
@@ -59,7 +38,10 @@ def quadrature_gamma(
     panels = validate_positive_int(panels, "panels")
     if panels < 2:
         raise ValueError("panels must be at least 2")
-    return _simpson_u(z, u_max, panels)
+    # Simpson of 2 ∫ u^(2z−1) e^(−u²) du, equal to the Euler integral; an odd panel count is rounded up.
+    power = 2.0 * z - 1.0
+    return bind_ssis_submodule("calculus").integrate_simpson(
+        lambda u: 2.0 * (u ** power) * math.exp(-u * u), 0.0, u_max, steps=panels + panels % 2)
 
 
 def simulate_gamma_quadrature(

@@ -3,10 +3,9 @@
 import math
 from typing import Any
 
-from . import E_CHARGE as E_CHARGE_C
+from .exam_science_common import E_CHARGE as E_CHARGE_C, M_ELECTRON as M_ELECTRON_KG
 
 HC_EV_NM = 1239.8419843320026
-M_ELECTRON_KG = 9.1093837015e-31
 
 from .observation_axis import numbered_observations
 from .simulation_inputs import (

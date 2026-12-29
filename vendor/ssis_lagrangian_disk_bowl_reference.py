@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 
+from ssislib.exam_science_common import EXAM_GRAVITY_MPS2
 from ssislib.vacuum_validation import _finite
 
 
@@ -39,7 +40,7 @@ def kinetic_potential(
     rim_mass_kg: float = 0.2,
     radius_m: float = 0.15,
     spring_k_n_m: float = 80.0,
-    g_mps2: float = 9.8,
+    g_mps2: float = EXAM_GRAVITY_MPS2,
 ) -> dict[str, float]:
     """Return T, V, L, E for the spring-bowl + rim-mass model.
 
@@ -78,7 +79,7 @@ def small_oscillation_freqs(
     rim_mass_kg: float = 0.2,
     radius_m: float = 0.15,
     spring_k_n_m: float = 80.0,
-    g_mps2: float = 9.8,
+    g_mps2: float = EXAM_GRAVITY_MPS2,
 ) -> dict[str, float]:
     """Return decoupled small-angle frequencies ω_x, ω_φ about equilibrium."""
     m_b, m_r, r, k, g = _params(
@@ -112,7 +113,7 @@ def manufactured_modal_state(
     rim_mass_kg: float = 0.2,
     radius_m: float = 0.15,
     spring_k_n_m: float = 80.0,
-    g_mps2: float = 9.8,
+    g_mps2: float = EXAM_GRAVITY_MPS2,
 ) -> dict[str, float]:
     """Evaluate a small-oscillation product solution (x about x_eq, φ about 0)."""
     t = _finite(t_s, "t_s", nonnegative=True)

@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.exam_science_common import EARTH_OMEGA_RAD_S
 from fluidlib.observation_axis import numbered_observations
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
@@ -11,8 +12,6 @@ from fluidlib.simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
-
-EARTH_OMEGA_RAD_S = 7.2921159e-5
 
 
 def simulate_geostrophic_adjustment(

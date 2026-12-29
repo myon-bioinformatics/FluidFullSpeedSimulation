@@ -5,17 +5,10 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from .ssis_fresnel_afir_bind import bind_ssis_submodule
+
 
 TWO_PI = 2.0 * math.pi
-
-
-def _simpson(fn, lo: float, hi: float, steps: int) -> float:
-    width = (hi - lo) / steps
-    total = fn(lo) + fn(hi)
-    for index in range(1, steps):
-        weight = 4.0 if index % 2 else 2.0
-        total += weight * fn(lo + index * width)
-    return total * width / 3.0
 
 
 def _rim_circulation(samples: int = 2000) -> float:
@@ -40,7 +33,7 @@ def _triangle(t: float, terms: int) -> float:
 def simulate_six_posts() -> dict[str, Any]:
     stokes = 7.0 * math.pi / 4.0
     gauss = 44.0 * math.pi / 15.0
-    laplace = _simpson(lambda x: math.cos(x) / (1.0 + x * x), -80.0, 80.0, 12000)
+    laplace = bind_ssis_submodule("calculus").integrate_simpson(lambda x: math.cos(x) / (1.0 + x * x), -80.0, 80.0, steps=12000)
     return {
         "rim_circulation": _rim_circulation(),
         "stokes_exact": stokes,

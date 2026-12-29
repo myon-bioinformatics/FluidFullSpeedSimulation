@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from fluidlib.exam_science_common import STANDARD_GRAVITY_MPS2
 from fluidlib.observation_axis import numbered_observations
 from fluidlib.simulation_inputs import (
     sample_indices,
@@ -19,7 +20,7 @@ def simulate_shallow_water_1d(
     num_nodes: int = 81,
     length_m: float = 4000.0,
     depth_m: float = 40.0,
-    gravity_mps2: float = 9.80665,
+    gravity_mps2: float = STANDARD_GRAVITY_MPS2,
     amplitude_m: float = 0.5,
     sample_count: int = 0,
 ) -> dict[str, Any]:

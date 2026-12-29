@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from . import R_GAS
+from .exam_science_common import R_GAS, STANDARD_GRAVITY_MPS2
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -17,7 +17,7 @@ def simulate_osmotic_rise(
     vant_hoff_i: float = 2.0,
     temp_k: float = 298.15,
     density_kg_m3: float = 1000.0,
-    g_mps2: float = 9.8,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
     hydraulic_k: float = 1.0e-5,
     initial_height_m: float = 0.0,
     sample_count: int = 0,

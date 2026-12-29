@@ -2,8 +2,7 @@
 
 from typing import Any
 
-from . import R_GAS
-
+from .exam_science_common import R_GAS, STANDARD_GRAVITY_MPS2
 
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
@@ -23,7 +22,7 @@ def simulate_atmospheric_profile(
     t0_k: float = 288.15,
     lapse_rate_k_per_m: float = 0.0065,
     molar_mass_kg_per_mol: float = 0.0289644,
-    g_mps2: float = 9.80665,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate dP/dz = -rho * g and column mass dSigma/dz = rho via RK4."""

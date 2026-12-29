@@ -2,8 +2,7 @@
 
 from typing import Any
 
-EPSILON_0 = 8.8541878128e-12
-
+from .exam_science_common import EPSILON_0
 from .observation_axis import numbered_observations
 from .simulation_inputs import (
     sample_indices,

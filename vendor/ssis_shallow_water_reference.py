@@ -13,6 +13,7 @@ See https://wolf.hece.uliege.be/tutorials/wolfgpu_ritter.html.
 
 import math
 
+from ssislib.exam_science_common import STANDARD_GRAVITY_MPS2
 from ssislib.vacuum_validation import _finite
 
 
@@ -24,7 +25,7 @@ def _celerity(h0, g):
     return speed
 
 
-def ritter_depth(x, t, h0, g=9.80665):
+def ritter_depth(x, t, h0, g=STANDARD_GRAVITY_MPS2):
     """Return water depth at x,t for Ritter's idealized dry-bed release.
 
     h0 and g must be positive; t must be nonnegative. At t=0 the chosen
@@ -51,7 +52,7 @@ def ritter_depth(x, t, h0, g=9.80665):
     return h0 * relative_depth
 
 
-def ritter_isoline_speed(fraction, h0, g=9.80665):
+def ritter_isoline_speed(fraction, h0, g=STANDARD_GRAVITY_MPS2):
     """Return the signed speed of the h/h0=fraction contour.
 
     fraction must lie in [0,1]. Endpoints select the dry front (0) and

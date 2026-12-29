@@ -28,7 +28,7 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 
-from fluidlib import guide_tables, load_cli_args, load_thermal_reference
+from fluidlib import bisection, guide_tables, load_cli_args, load_thermal_reference
 from fluidlib.atom_fluid import SCENARIOS as ATOM_FLUID_SCENARIOS, simulate_atom_fluid
 from fluidlib.bernoulli_bodies_sim import BODIES as BERNOULLI_BODIES, simulate_bernoulli_bodies
 from fluidlib.bernoulli_gripper_sim import simulate_bernoulli_gripper
@@ -36,7 +36,7 @@ from fluidlib.daniell_cell import simulate_daniell_cell
 from fluidlib.fixedq import ONE, from_q, lag_gain, lag_step, qdiv, qmul, random_scales, shift_lag_step, to_q
 from fluidlib.fluid_coupling import simulate_fluid_coupling
 from fluidlib.fluids import FLUIDS, PLACEHOLDER_MU_SCALE, REAL_FLUIDS, RE_LAMINAR, Section, channel_reynolds, fall_time
-from fluidlib.fluids import bisection, fluid_table, get_fluid, lip_head
+from fluidlib.fluids import fluid_table, get_fluid, lip_head
 from fluidlib.fluids import ORIFICE_DELTA, TEMP_TABLES, normal_depth, superelevation, table_value, viscous_orifice
 from fluidlib.fluids import overland_equilibrium, overland_power_law, overland_recession, overland_rise, overland_t_e_power_law
 from fluidlib.fluids import G, poiseuille_head, poiseuille_tau, torricelli_empty_time, torricelli_head, transport_delay
@@ -953,7 +953,7 @@ def clog_prediction(q: float, strands: int, size: float, length: float, density:
     from fluidlib.moniac_engine import PACKING
     sec = Section(BAMBOO["shape"], BAMBOO["size"])
     w = sec.top_width(lip)
-    g = 9.80665
+    g = G
     k = cd * (2.0 / 3.0) * w * math.sqrt(2.0 * g)
     head = (q / k) ** (2.0 / 3.0)
     d1 = strands * math.pi * size ** 2 / 4.0 / (PACKING * w)
@@ -1215,7 +1215,7 @@ def e16_bamboo_wear(q_flow: float = 5e-5, q_trickle: float = 3e-6) -> dict:
     crack_ln = next(ln for ln in res["links"] if ln["kind"] == "orifice")
     h_c = net.head(crack_cell)
     leak = res["final"][f"q:{crack_ln['index']}"]
-    leak_want = WEAR_CRACK["cd"] * WEAR_CRACK["area"] * math.sqrt(2 * 9.80665 * h_c)
+    leak_want = WEAR_CRACK["cd"] * WEAR_CRACK["area"] * math.sqrt(2 * G * h_c)
     to_floor = [ln for ln in res["links"] if ln["dst"] == "floor"]
     checks += [
         close("flow:node-pond", "🎋", net.head(node_cell), lip_head(sec, q_flow, WEAR_NODE["height"]), 2e-3,
@@ -1566,7 +1566,7 @@ def cone_area(h0: float, r_top: float, r_bottom: float):
     return lambda h: math.pi * (r_bottom + (r_top - r_bottom) * max(h, 0.0) / h0) ** 2
 
 
-def clock_rate(h0: float, r_top: float, orifice_d: float, cd: float, g: float = 9.80665) -> float:
+def clock_rate(h0: float, r_top: float, orifice_d: float, cd: float, g: float = G) -> float:
     """水位の下がる速さ k = Cd·a·√(2g h0) / (π r_top²) [m/s]。空になる時間 T = h0 / k。"""
     a = math.pi * (orifice_d / 2) ** 2
     return cd * a * math.sqrt(2.0 * g * h0) / (math.pi * r_top * r_top)
@@ -1642,7 +1642,7 @@ def e22_water_clock(dt_list=(1.0, 0.25, 0.05), samples_list=(64, 512, 4096), see
                             "dt": net.dt, "samples": res["profile_samples"]["clock"]}
 
     # 🥫 同じ上の半径の筒: Torricelli で h = (√h0 − c t)²。目盛りの間隔は 23:21:…:1 に詰まる
-    c_cyl = CLOCK["cd"] * a * math.sqrt(2.0 * 9.80665) / (2.0 * area_cyl)
+    c_cyl = CLOCK["cd"] * a * math.sqrt(2.0 * G) / (2.0 * area_cyl)
     t_cyl = math.sqrt(h0) / c_cyl  # 筒が空になる時間（= 2 T。筒は 🏺 の 1.5 倍の水を持ち、下では遅い）
     net = water_clock("cylinder")
     res = net.run(t_cyl * 1.02, trace=["clock"], sample_every=1)
@@ -2417,12 +2417,7 @@ def cask_state(t_years: float, rates: dict, rh: float, f: float = 1.0, fill_abv:
 def fit_temperature(rates: dict, rh: float, loss: float, volume: float = CASK["volume"]) -> float:
     """1 年目の体積の減り loss に合う温度の倍率 f（二分法、🎯 較正）。"""
     v0 = mix_volume(*cask_state(0.0, rates, rh, volume=volume))
-    lo, hi = 1e-3, 1e3
-    for _ in range(200):
-        mid = math.sqrt(lo * hi)
-        lost = 1.0 - mix_volume(*cask_state(1.0, rates, rh, mid, volume=volume)) / v0
-        lo, hi = (mid, hi) if lost < loss else (lo, mid)
-    return math.sqrt(lo * hi)
+    return 10.0 ** bisection(lambda e: 1.0 - mix_volume(*cask_state(1.0, rates, rh, 10.0 ** e, volume=volume)) / v0 < loss, -3.0, 3.0)
 
 
 def years_to_abv(limit: float, rates: dict, rh: float, f: float = 1.0, t_max: float = 500.0) -> float | None:

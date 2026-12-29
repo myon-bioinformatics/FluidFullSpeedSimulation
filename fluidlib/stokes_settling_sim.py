@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .exam_science_common import STANDARD_GRAVITY_MPS2
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -16,7 +17,7 @@ def simulate_stokes_settling(
     rho_particle_kg_m3: float = 2500.0,
     rho_fluid_kg_m3: float = 1000.0,
     viscosity_pa_s: float = 0.05,
-    g_mps2: float = 9.8,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
     v0_mps: float = 0.0,
     sample_count: int = 0,
 ) -> dict[str, Any]:

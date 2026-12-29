@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import math
 
+from ssislib.exam_science_common import STANDARD_GRAVITY_MPS2
 from ssislib.friction_reference import static_friction_limit
 from ssislib.vacuum_validation import _finite
 
@@ -29,7 +30,6 @@ MODEL_MU_S = 0.5
 MODEL_SHALLOW_PITCH_DEG = 20.0
 MODEL_STEEP_PITCH_DEG = 60.0
 MODEL_MASS_KG = 1.0
-MODEL_G_MPS2 = 9.80665
 SOURCE_LINE = "https://youtube.com/shorts/cZUy0j0VU38"
 
 
@@ -40,7 +40,7 @@ def _pitch(pitch_rad: float) -> float:
     return pitch
 
 
-def roof_normal_n(mass_kg: float, pitch_rad: float, *, g_mps2: float = MODEL_G_MPS2) -> float:
+def roof_normal_n(mass_kg: float, pitch_rad: float, *, g_mps2: float = STANDARD_GRAVITY_MPS2) -> float:
     """Return ``N = m g cos θ`` [N]."""
     mass = _finite(mass_kg, "mass_kg", positive=True)
     pitch = _pitch(pitch_rad)
@@ -48,7 +48,7 @@ def roof_normal_n(mass_kg: float, pitch_rad: float, *, g_mps2: float = MODEL_G_M
     return mass * gravity * math.cos(pitch)
 
 
-def roof_downslope_n(mass_kg: float, pitch_rad: float, *, g_mps2: float = MODEL_G_MPS2) -> float:
+def roof_downslope_n(mass_kg: float, pitch_rad: float, *, g_mps2: float = STANDARD_GRAVITY_MPS2) -> float:
     """Return the downslope weight component ``m g sin θ`` [N]."""
     mass = _finite(mass_kg, "mass_kg", positive=True)
     pitch = _pitch(pitch_rad)
@@ -56,7 +56,7 @@ def roof_downslope_n(mass_kg: float, pitch_rad: float, *, g_mps2: float = MODEL_
     return mass * gravity * math.sin(pitch)
 
 
-def snow_slides(pitch_rad: float, mu_s: float, *, mass_kg: float = MODEL_MASS_KG, g_mps2: float = MODEL_G_MPS2) -> bool:
+def snow_slides(pitch_rad: float, mu_s: float, *, mass_kg: float = MODEL_MASS_KG, g_mps2: float = STANDARD_GRAVITY_MPS2) -> bool:
     """True when the downslope component exceeds the static friction limit."""
     pitch = _pitch(pitch_rad)
     coefficient = _finite(mu_s, "mu_s", nonnegative=True)

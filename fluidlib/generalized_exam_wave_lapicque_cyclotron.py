@@ -5,7 +5,7 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
-from fluidlib import C_LIGHT, E_CHARGE, H_PLANCK
+from fluidlib.exam_science_common import C_LIGHT, EPSILON_0, E_CHARGE, H_PLANCK, M_ELECTRON
 
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -224,8 +224,8 @@ def _sim_cyclotron_radiation_damping(duration_s: float = 1.0e-9, steps: int = 20
     if v0 >= c_light:
         raise ValueError("speed_mps must be < speed of light")
     q = validate_finite(params.get("charge_c", E_CHARGE), "charge_c", positive=True)
-    m = validate_finite(params.get("mass_kg", 9.1093837015e-31), "mass_kg", positive=True)
-    eps0 = 8.8541878128e-12
+    m = validate_finite(params.get("mass_kg", M_ELECTRON), "mass_kg", positive=True)
+    eps0 = EPSILON_0
     tau_rad = (3.0 * math.pi * eps0 * (m ** 3) * (c_light ** 3)) / ((q ** 4) * b * b)
     gamma_v = 1.0 / (2.0 * tau_rad)
     return run_generalized_rk4(

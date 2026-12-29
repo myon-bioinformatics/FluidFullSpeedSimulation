@@ -64,7 +64,7 @@ ACCEPTED = {
     "vendor/ssis_resistivity_reference.py",
     "vendor/ssis_circuit_law_reference.py",
     "vendor/ssis_observatory_reference.py",
-    "vendor/ssis_exam_science_common.py",
+    "fluidlib/exam_science_common.py",
     "vendor/ssis_newton_gravitation_reference.py",
     "vendor/ssis_work_energy_reference.py",
     "vendor/ssis_orbital_speed_reference.py",

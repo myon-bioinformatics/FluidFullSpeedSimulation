@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from fluidlib.exam_science_common import EXAM_GRAVITY_MPS2
 from fluidlib.observation_axis import numbered_observations
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
@@ -33,7 +34,7 @@ def simulate_lagrangian_disk_bowl(
     rim_mass_kg: float = 0.2,
     radius_m: float = 0.15,
     spring_k_n_m: float = 80.0,
-    g_mps2: float = 9.8,
+    g_mps2: float = EXAM_GRAVITY_MPS2,
     amp_x_m: float = 0.01,
     amp_phi_rad: float = 0.05,
     sample_count: int = 0,

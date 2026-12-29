@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from .rk4 import rk4_step
 from .ssis_fresnel_afir_bind import load_ssis_reference
 
 
@@ -14,18 +15,10 @@ def _deflection_deg(impact: float, step: float = 2.0e-4) -> float:
         value = radius ** 3 - impact * impact * radius + 2.0 * impact * impact
         deriv = 3.0 * radius * radius - impact * impact
         radius -= value / deriv
-    u = 1.0 / radius
-    up = 0.0
+    ray = (1.0 / radius, 0.0)
     phi = 0.0
-    while u > 0.0 and phi < 20.0:
-        def rhs(uu, upp):
-            return upp, 3.0 * uu * uu - uu
-        k1u, k1p = rhs(u, up)
-        k2u, k2p = rhs(u + 0.5 * step * k1u, up + 0.5 * step * k1p)
-        k3u, k3p = rhs(u + 0.5 * step * k2u, up + 0.5 * step * k2p)
-        k4u, k4p = rhs(u + step * k3u, up + step * k3p)
-        u += step * (k1u + 2.0 * k2u + 2.0 * k3u + k4u) / 6.0
-        up += step * (k1p + 2.0 * k2p + 2.0 * k3p + k4p) / 6.0
+    while ray[0] > 0.0 and phi < 20.0:
+        ray = rk4_step(lambda _phi, y: (y[1], 3.0 * y[0] * y[0] - y[0]), phi, ray, step)
         phi += step
     return math.degrees(2.0 * phi - math.pi)
 

@@ -16,17 +16,12 @@ from __future__ import annotations
 import math
 from dataclasses import asdict, dataclass, replace
 
+from fluidlib import bisection
+from fluidlib.exam_science_common import STANDARD_GRAVITY_MPS2 as G  # 標準重力加速度 [m/s²]
+from fluidlib.rk4 import rk4_step
 
-G = 9.80665  # 標準重力加速度 [m/s²]
+
 RE_LAMINAR = 2300.0
-
-
-def bisection(below, lo: float, hi: float, steps: int = 200) -> float:
-    """単調な条件の境目を二分法で探す。``below(x)`` が真なら境目は x より上（lo を x へ）。``steps`` 回後の中点。"""
-    for _ in range(steps):
-        mid = 0.5 * (lo + hi)
-        lo, hi = (mid, hi) if below(mid) else (lo, mid)
-    return 0.5 * (lo + hi)
 
 
 @dataclass(frozen=True)
@@ -475,17 +470,13 @@ def siphon_drain_time_with_inflow(tank_area: float, cd: float, tube_area: float,
     if siphon_flow(cd, tube_area, h_to + h_drop, g) <= q_in:
         raise ValueError("inflow exceeds the siphon at the intake; the cup never empties")
 
-    def f(h: float) -> float:
-        return (q_in - siphon_flow(cd, tube_area, h + h_drop, g)) / tank_area
+    def rhs(_t: float, y: tuple[float, ...]) -> tuple[float]:
+        return ((q_in - siphon_flow(cd, tube_area, y[0] + h_drop, g)) / tank_area,)
 
     h, t = h_from, 0.0
     dt = siphon_drain_time(tank_area, cd, tube_area, h_from, h_to, h_drop, g) / steps
     for _ in range(10 * steps):
-        k1 = f(h)
-        k2 = f(h + 0.5 * dt * k1)
-        k3 = f(h + 0.5 * dt * k2)
-        k4 = f(h + dt * k3)
-        h_next = h + dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6.0
+        h_next, = rk4_step(rhs, t, (h,), dt)
         if h_next <= h_to:  # 最後は線形に補間
             return t + dt * (h - h_to) / (h - h_next)
         h, t = h_next, t + dt
@@ -509,7 +500,6 @@ def mariotte_constant_time(h0: float, h_air: float, tank_area: float, cd: float,
 
 M_ETHANOL, M_WATER = 46.068e-3, 18.015e-3  # モル質量 [kg/mol]
 LATENT_ETHANOL, LATENT_WATER = 38.56e3, 40.66e3  # 沸点での蒸発熱 [J/mol]
-RHO_WATER_20 = 998.203  # 20 °C の水 [kg/m³]（密度表は 20 °C の水に対する比）
 
 # 101.3 kPa のエタノール（x: 液、y: 蒸気のモル分率）と沸点 [°C]。Perry's Chemical Engineers' Handbook Table 13-1
 ETHANOL_WATER_VLE = (
@@ -568,7 +558,7 @@ def density_20(mass_fraction: float) -> float:
     w = min(max(mass_fraction, 0.0), 1.0) * 100.0
     i = min(int(w), 99)
     rel = _DENSITY_REL_20[i] + (w - i) * (_DENSITY_REL_20[i + 1] - _DENSITY_REL_20[i])
-    return rel * RHO_WATER_20
+    return rel * FLUIDS["water"].rho  # 密度表は 20 °C の水に対する比
 
 
 def mix_mass(n_ethanol: float, n_water: float) -> float:

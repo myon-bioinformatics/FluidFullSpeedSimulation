@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .exam_science_common import STANDARD_GRAVITY_MPS2
 from .falling_chain_sim import simulate_falling_chain
 from .observation_axis import numbered_observations
 from .simulation_inputs import validate_finite, validate_positive_int
@@ -42,7 +43,7 @@ def falling_chain_closed_samples(
     *,
     mass_kg: float = 1.0,
     length_m: float = 1.0,
-    gravity: float = 9.80665,
+    gravity: float = STANDARD_GRAVITY_MPS2,
     sample_count: int = DEFAULT_CHAIN_SAMPLES,
 ) -> list[dict[str, Any]]:
     """Sample the vendored closed-form scale mass at existing time fractions."""
@@ -73,7 +74,7 @@ def observe_five_magic_experiments(
     *,
     mass_kg: float = 1.0,
     length_m: float = 1.0,
-    gravity: float = 9.80665,
+    gravity: float = STANDARD_GRAVITY_MPS2,
     steps: int = DEFAULT_CHAIN_STEPS,
     sample_count: int = DEFAULT_CHAIN_SAMPLES,
 ) -> dict[str, Any]:

@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fluidlib.exam_science_common import STEFAN_BOLTZMANN
 from fluidlib.observation_axis import numbered_observations
 from fluidlib.rk4 import rk4_step
 from fluidlib.simulation_inputs import (
@@ -10,8 +11,6 @@ from fluidlib.simulation_inputs import (
     validate_nonnegative_int,
     validate_positive_int,
 )
-
-STEFAN_BOLTZMANN = 5.670374419e-8
 
 
 def simulate_joule_radiative(

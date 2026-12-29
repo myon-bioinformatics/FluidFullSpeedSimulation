@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .exam_science_common import EXAM_GRAVITY_MPS2
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import (
@@ -21,7 +22,7 @@ def simulate_double_pendulum(
     m2_kg: float = 1.0,
     l1_m: float = 1.0,
     l2_m: float = 1.0,
-    g_mps2: float = 9.8,
+    g_mps2: float = EXAM_GRAVITY_MPS2,
     theta1_0_rad: float = 0.6,
     theta2_0_rad: float = 0.2,
     omega1_0_rad_s: float = 0.0,

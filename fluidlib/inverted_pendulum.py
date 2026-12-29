@@ -10,13 +10,15 @@ from __future__ import annotations
 
 import math
 
+from fluidlib.exam_science_common import STANDARD_GRAVITY_MPS2
+
 
 def simulate_inverted_pendulum(
     theta0: float,
     length: float,
     *,
     theta1: float | None = None,
-    g: float = 9.80665,
+    g: float = STANDARD_GRAVITY_MPS2,
     half_period: float = 0.5,
     steps_per_phase: int = 100,
 ) -> dict:

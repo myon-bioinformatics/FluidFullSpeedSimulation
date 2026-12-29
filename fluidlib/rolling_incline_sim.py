@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from .exam_science_common import EXAM_GRAVITY_MPS2
 from .observation_axis import numbered_observations
 from .simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
 
@@ -16,7 +17,7 @@ def simulate_rolling_incline(
     shape_factor: float = 0.5,
     incline_deg: float = 30.0,
     length_m: float = 2.0,
-    g_mps2: float = 9.8,
+    g_mps2: float = EXAM_GRAVITY_MPS2,
     sample_count: int = 0,
 ) -> dict[str, Any]:
     """Integrate rolling-without-slipping down an incline via Velocity Verlet."""

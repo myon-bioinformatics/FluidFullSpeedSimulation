@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .exam_science_common import EXAM_GRAVITY_MPS2
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import (
@@ -18,7 +19,7 @@ def simulate_viscous_projectile(
     *,
     mass_kg: float = 1.0,
     drag_coeff: float = 0.2,
-    g_mps2: float = 9.8,
+    g_mps2: float = EXAM_GRAVITY_MPS2,
     vx0_mps: float = 10.0,
     vy0_mps: float = 12.0,
     sample_count: int = 0,

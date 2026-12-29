@@ -16,7 +16,22 @@ import pkgutil
 from collections.abc import Callable
 from typing import Any
 
-from fluidlib import C_LIGHT, E_CHARGE, FARADAY, H_PLANCK, K_B, R_GAS
+from fluidlib import bisection
+from fluidlib.exam_science_common import (
+    C_LIGHT,
+    EARTH_MASS_KG,
+    EARTH_OMEGA_RAD_S,
+    EARTH_RADIUS_M,
+    E_CHARGE,
+    FARADAY_C_PER_MOL,
+    G_GRAV,
+    H_PLANCK,
+    K_BOLTZMANN,
+    M_ELECTRON,
+    R_GAS,
+    STANDARD_GRAVITY_MPS2,
+    STEFAN_BOLTZMANN,
+)
 
 import fluidlib
 from fluidlib.generalized_exam_engine import run_generalized_rk4, run_generalized_verlet
@@ -44,7 +59,7 @@ def _sim_atwood_incline(duration_s: float = 2.0, steps: int = 500, sample_count:
     incline_deg = validate_finite(params.get("incline_deg", 90.0), "incline_deg", positive=True)
     if incline_deg > 90.0:
         raise ValueError("incline_deg must be <= 90")
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     sin_th = math.sin(math.radians(incline_deg))
     acc = (m1 * sin_th - m2) * g / (m1 + m2)
     return run_generalized_verlet(
@@ -65,7 +80,7 @@ def _sim_conical_pendulum(duration_s: float = 4.0, steps: int = 1000, sample_cou
     angle_deg = validate_finite(params.get("angle_deg", 30.0), "angle_deg", positive=True)
     if angle_deg >= 90.0:
         raise ValueError("angle_deg must be < 90")
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     theta0 = math.radians(angle_deg)
     r = length * math.sin(theta0)
     omega = math.sqrt(g / (length * math.cos(theta0)))
@@ -236,7 +251,7 @@ def _sim_banked_curve(duration_s: float = 10.0, steps: int = 1000, sample_count:
     bank_deg = validate_finite(params.get("bank_deg", 20.0), "bank_deg", positive=True)
     if bank_deg >= 90.0:
         raise ValueError("bank_deg must be < 90")
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     a_c = g * math.tan(math.radians(bank_deg))
     v_design = math.sqrt(a_c * r)
     k_eff = a_c / r
@@ -311,7 +326,7 @@ def _sim_two_body_collision(duration_s: float = 2.0, steps: int = 400, sample_co
 
 def _sim_planetary_escape(duration_s: float = 2000.0, steps: int = 2000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
     mu_grav = validate_finite(params.get("gm_m3_per_s2", 3.986004418e14), "gm_m3_per_s2", positive=True)
-    r0 = validate_finite(params.get("r0_m", 6.371e6), "r0_m", positive=True)
+    r0 = validate_finite(params.get("r0_m", EARTH_RADIUS_M), "r0_m", positive=True)
     v_r0 = validate_finite(params.get("vr0_mps", 12000.0), "vr0_mps", nonnegative=True)
     v_t0 = validate_finite(params.get("vt0_mps", 0.0), "vt0_mps", nonnegative=True)
 
@@ -362,7 +377,7 @@ def _sim_compton_sweep(duration_s: float = 180.0, steps: int = 180, sample_count
     lam = validate_finite(params.get("wavelength_m", 1.0e-10), "wavelength_m", positive=True)
 
     h_p = H_PLANCK
-    m_e = 9.1093837015e-31
+    m_e = M_ELECTRON
     c_l = C_LIGHT
     lam_c = h_p / (m_e * c_l)
     e_in = (h_p * c_l) / lam
@@ -557,7 +572,7 @@ def _sim_faraday_electrolysis(duration_s: float = 964.8533212, steps: int = 1000
     omega = validate_finite(params.get("ripple_omega_rad_s", 0.05), "ripple_omega_rad_s", nonnegative=True)
     mm = validate_finite(params.get("molar_mass_g_per_mol", 63.546), "molar_mass_g_per_mol", positive=True)
     z = validate_positive_int(params.get("valence", 2), "valence")
-    faraday = FARADAY
+    faraday = FARADAY_C_PER_MOL
 
     return run_generalized_rk4(
         duration_s=duration_s,
@@ -794,7 +809,7 @@ def _sim_ghk_relaxation(duration_s: float = 0.02, steps: int = 500, sample_count
 
     num = p_k * 5.0 + p_na * 145.0 + p_cl * 10.0
     den = p_k * 140.0 + p_na * 15.0 + p_cl * 110.0
-    v_ghk = (R_GAS * temp / FARADAY) * math.log(num / den)
+    v_ghk = (R_GAS * temp / FARADAY_C_PER_MOL) * math.log(num / den)
 
     return run_generalized_rk4(
         duration_s=duration_s,
@@ -836,7 +851,7 @@ def _sim_rigid_rolling(duration_s: float = 1.5, steps: int = 500, sample_count: 
         raise ValueError("incline_deg must be < 90")
     beta = validate_finite(params.get("inertia_beta", 0.5), "inertia_beta", nonnegative=True)
     mass = validate_finite(params.get("mass_kg", 1.0), "mass_kg", positive=True)
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     sin_th = math.sin(math.radians(ang))
     acc = (g * sin_th) / (1.0 + beta)
 
@@ -985,7 +1000,7 @@ def _sim_two_layer_greenhouse(duration_s: float = 200.0, steps: int = 1000, samp
         raise ValueError("emissivity must be <= 1.0")
     cs = validate_finite(params.get("c_surface", 10.0), "c_surface", positive=True)
     ca = validate_finite(params.get("c_atm", 2.0), "c_atm", positive=True)
-    sigma = 5.670374419e-8
+    sigma = STEFAN_BOLTZMANN
 
     def rhs(_t: float, s: tuple[float, ...]) -> tuple[float, ...]:
         ts, t1, t2 = s
@@ -1082,14 +1097,7 @@ def _sim_buffer_perturbation(duration_s: float = 0.02, steps: int = 100, sample_
             h = 10.0 ** (-ph_val)
             return (h + cb) - (1.0e-14 / h + c_tot * ka / (h + ka))
 
-        lo, hi = 0.0, 14.0
-        for _ in range(70):
-            mid = 0.5 * (lo + hi)
-            if _res(mid) > 0.0:
-                lo = mid
-            else:
-                hi = mid
-        ph_cur = 0.5 * (lo + hi)
+        ph_cur = bisection(lambda ph: _res(ph) > 0.0, 0.0, 14.0, 70)
         max_res = max(max_res, abs(_res(ph_cur)))
         if step in sample_idx:
             samples.append({"added_base_mol_l": cb - c_base0, "ph": ph_cur})
@@ -1173,7 +1181,7 @@ def _sim_ekman_spiral(duration_s: float = 120.0, steps: int = 600, sample_count:
         raise ValueError("latitude_deg must be non-zero in [-90, 90]")
     rho = validate_finite(params.get("water_density_kg_m3", 1025.0), "water_density_kg_m3", positive=True)
 
-    f = 2.0 * 7.2921159e-5 * math.sin(math.radians(lat))
+    f = 2.0 * EARTH_OMEGA_RAD_S * math.sin(math.radians(lat))
     d_e = math.pi * math.sqrt((2.0 * az) / abs(f))
     a_scale = math.pi / d_e
     v0 = tau0 / (rho * math.sqrt(az * abs(f)))
@@ -1220,8 +1228,8 @@ def _sim_planck_spectrum(duration_s: float = 9.9e-6, steps: int = 500, sample_co
 
     h_p = H_PLANCK
     c_l = C_LIGHT
-    k_b = K_B
-    sigma = 5.670374419e-8
+    k_b = K_BOLTZMANN
+    sigma = STEFAN_BOLTZMANN
 
     dlam = span / n_steps
     sample_idx = sample_indices(n_steps, n_samples)
@@ -1253,7 +1261,7 @@ def _sim_torricelli_drain(duration_s: float = 30.0, steps: int = 600, sample_cou
     if a_orif > a_tank:
         raise ValueError("orifice_area_m2 must be <= tank_area_m2")
     h0 = validate_finite(params.get("initial_height_m", 2.0), "initial_height_m", nonnegative=True)
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     coeff = a_orif / a_tank
 
     message = "RK4 produced a negative water height; use more steps or end before the tank empties"
@@ -1739,7 +1747,7 @@ def _sim_magnetic_rail_braking(duration_s: float = 2.0, steps: int = 400, sample
     ang = validate_finite(params.get("incline_deg", 30.0), "incline_deg", positive=True)
     if ang > 90.0:
         raise ValueError("incline_deg must be <= 90")
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     sin_th = math.sin(math.radians(ang))
     k_damp = (b * b * l_m * l_m) / (m * r_ohm)
     return run_generalized_rk4(
@@ -1786,7 +1794,7 @@ def _sim_stefan_boltzmann_cooling(duration_s: float = 200.0, steps: int = 400, s
     eps = validate_finite(params.get("emissivity", 1.0), "emissivity", positive=True)
     if eps > 1.0:
         raise ValueError("emissivity must be <= 1.0")
-    k_rad = eps * 5.670374419e-8 * area
+    k_rad = eps * STEFAN_BOLTZMANN * area
     return run_generalized_rk4(
         duration_s=duration_s,
         steps=steps,
@@ -1902,7 +1910,7 @@ def _sim_hydrostatic_atmosphere(duration_s: float = 5000.0, steps: int = 250, sa
     t0 = validate_finite(params.get("surface_temp_k", 288.15), "surface_temp_k", positive=True)
     gamma = validate_finite(params.get("lapse_rate_k_per_m", 0.0065), "lapse_rate_k_per_m", nonnegative=True)
     m_air = validate_finite(params.get("molar_mass_kg_mol", 0.0289644), "molar_mass_kg_mol", positive=True)
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     if t0 - gamma * z_max <= 0.0:
         raise ValueError("altitude exceeds polytropic atmosphere top (T <= 0 K)")
 
@@ -2041,7 +2049,7 @@ def _sim_butler_volmer_sweep(duration_s: float = 0.25, steps: int = 200, sample_
         raise ValueError("alpha_transfer must be < 1.0")
     n_e = validate_positive_int(params.get("n_electrons", 1), "n_electrons")
     temp = validate_finite(params.get("temperature_k", 298.15), "temperature_k", positive=True)
-    f_rt = (n_e * FARADAY) / (R_GAS * temp)
+    f_rt = (n_e * FARADAY_C_PER_MOL) / (R_GAS * temp)
 
     sample_idx = sample_indices(n_steps, n_samples)
     samples: list[dict[str, float]] = []
@@ -2169,7 +2177,7 @@ def _sim_quantum_tunneling_sweep(duration_s: float = 4.8, steps: int = 200, samp
     if max_e_ev >= v0_ev:
         raise ValueError("duration_s (max particle energy eV) must be < barrier_height_ev")
     width_m = validate_finite(params.get("barrier_width_m", 5.0e-10), "barrier_width_m", positive=True)
-    mass_kg = validate_finite(params.get("particle_mass_kg", 9.1093837015e-31), "particle_mass_kg", positive=True)
+    mass_kg = validate_finite(params.get("particle_mass_kg", M_ELECTRON), "particle_mass_kg", positive=True)
     e_charge = E_CHARGE
     hbar = H_PLANCK / (2.0 * math.pi)
     min_e = validate_finite(params.get("min_energy_ev", 0.2), "min_energy_ev", positive=True)
@@ -2426,12 +2434,12 @@ def _sim_alveolar_capillary_o2(duration_s: float = 0.75, steps: int = 200, sampl
 
 
 def _sim_hohmann_transfer_verlet(duration_s: float | None = None, steps: int = 2000, sample_count: int = 0, **params: Any) -> dict[str, Any]:
-    mass = validate_finite(params.get("central_mass_kg", 5.9722e24), "central_mass_kg", positive=True)
+    mass = validate_finite(params.get("central_mass_kg", EARTH_MASS_KG), "central_mass_kg", positive=True)
     r1 = validate_finite(params.get("r1_m", 6.771e6), "r1_m", positive=True)
     r2 = validate_finite(params.get("r2_m", 4.2164e7), "r2_m", positive=True)
     if r1 == r2:
         raise ValueError("r1_m and r2_m must differ for orbital transfer")
-    mu = 6.67430e-11 * mass
+    mu = G_GRAV * mass
     a_trans = 0.5 * (r1 + r2)
     t_half = math.pi * math.sqrt((a_trans ** 3) / mu) if duration_s is None else duration_s
     v_peri = math.sqrt(mu * (2.0 / r1 - 1.0 / a_trans))

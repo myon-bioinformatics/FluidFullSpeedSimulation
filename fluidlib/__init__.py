@@ -4,20 +4,14 @@ from functools import cache
 
 __all__ = ["fixedq", "fluids", "moniac_engine", "pixelwater"]
 
-# Exact SI definitions (2019 SI): the Avogadro constant is 6.02214076e23 mol⁻¹,
-# Boltzmann's constant 1.380649e-23 J/K and the elementary charge 1.602176634e-19 C.
-# Keep integer numerators so R = N_A*k_B and F = N_A*e are rounded only once
-# to binary64; no floating-point product or ambient Decimal context is needed.
-_N_A_EXACT = 602214076 * 10**15
-_K_B_NUMERATOR = 1380649
-_E_CHARGE_NUMERATOR = 1602176634
-N_A = float(_N_A_EXACT)
-K_B = _K_B_NUMERATOR / 10**29
-E_CHARGE = _E_CHARGE_NUMERATOR / 10**28
-H_PLANCK = 6.62607015e-34  # J s
-C_LIGHT = 299792458.0  # m/s
-R_GAS = (_N_A_EXACT * _K_B_NUMERATOR) / 10**29  # J/(mol K)
-FARADAY = (_N_A_EXACT * _E_CHARGE_NUMERATOR) / 10**28  # C/mol
+
+def bisection(below, lo: float, hi: float, steps: int = 200) -> float:
+    """単調な条件の境目を二分法で探す。``below(x)`` が真なら境目は x より上（lo を x へ）。``steps`` 回後の中点。"""
+    for _ in range(steps):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if below(mid) else (lo, mid)
+    return 0.5 * (lo + hi)
+
 
 def load_cli_args():
     """vendor/cli_args.py as "fluidfullspeedsimulation_cli_args", loaded and source-checked by its own load_vendored."""

@@ -2,8 +2,7 @@
 
 from typing import Any
 
-STEFAN_BOLTZMANN = 5.670374419e-8
-
+from .exam_science_common import STEFAN_BOLTZMANN
 from .observation_axis import numbered_observations
 from .rk4 import rk4_step
 from .simulation_inputs import (

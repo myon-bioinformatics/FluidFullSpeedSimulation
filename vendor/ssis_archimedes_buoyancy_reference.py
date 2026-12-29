@@ -21,6 +21,7 @@ Sign conventions
 
 from __future__ import annotations
 
+from ssislib.exam_science_common import STANDARD_GRAVITY_MPS2
 from ssislib.vacuum_validation import _finite
 
 __all__ = (
@@ -29,8 +30,6 @@ __all__ = (
     "buoyant_force",
     "floating_equilibrium",
 )
-
-STANDARD_GRAVITY_MPS2 = 9.80665
 
 
 def buoyant_force(

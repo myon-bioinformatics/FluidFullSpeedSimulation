@@ -5,7 +5,7 @@ Auto-discovered by generalized_exam_suite.
 import math
 from typing import Any
 
-from fluidlib import E_CHARGE
+from fluidlib.exam_science_common import E_CHARGE, STANDARD_GRAVITY_MPS2
 
 from fluidlib.generalized_exam_engine import run_generalized_rk4
 from fluidlib.simulation_inputs import sample_indices, validate_finite, validate_nonnegative_int, validate_positive_int
@@ -104,7 +104,7 @@ def _sim_brunt_vaisala_oscillation(duration_s: float = 600.0, steps: int = 400, 
     t0 = validate_finite(params.get("ref_temp_k", 280.0), "ref_temp_k", positive=True)
     dt_dz = validate_finite(params.get("lapse_rate_dt_dz_k_m", -0.0065), "lapse_rate_dt_dz_k_m")
     gamma_d = validate_finite(params.get("dry_adiabatic_lapse_k_m", 0.0098), "dry_adiabatic_lapse_k_m", positive=True)
-    g = validate_finite(params.get("gravity_mps2", 9.80665), "gravity_mps2", positive=True)
+    g = validate_finite(params.get("gravity_mps2", STANDARD_GRAVITY_MPS2), "gravity_mps2", positive=True)
     n_sq = (g / t0) * (dt_dz + gamma_d)
     if n_sq <= 0.0:
         raise ValueError("atmosphere must be statically stable")

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 
+from ssislib.exam_science_common import STANDARD_GRAVITY_MPS2
 from ssislib.vacuum_validation import _finite
 
 
@@ -20,7 +21,7 @@ def bernoulli_head(
     height_m: float = 0.0,
     *,
     density_kg_m3: float = 1.225,
-    g_mps2: float = 9.80665,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
 ) -> float:
     """Return H = p + ½ρ|v|² + ρgh [Pa] for one state on a streamline."""
     p = _finite(pressure_pa, "pressure_pa")
@@ -37,7 +38,7 @@ def pressure_from_bernoulli(
     height_m: float = 0.0,
     *,
     density_kg_m3: float = 1.225,
-    g_mps2: float = 9.80665,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
 ) -> float:
     """Invert Bernoulli for static pressure [Pa] given H, |v| and height."""
     head = _finite(head_pa, "head_pa")
@@ -183,7 +184,7 @@ def streamline_head_residual(
     states: list[dict[str, float]],
     *,
     density_kg_m3: float = 1.225,
-    g_mps2: float = 9.80665,
+    g_mps2: float = STANDARD_GRAVITY_MPS2,
 ) -> float:
     """Max |H − H0| along a list of {pressure_pa, speed_mps, height_m} samples."""
     if not states:
