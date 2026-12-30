@@ -31,6 +31,16 @@ class SimulationModelGraphTests(unittest.TestCase):
                 self.assertIn(left, nodes, row["name"])
                 self.assertIn(right, nodes, row["name"])
 
+    def test_magsafe_graph_follows_coupled_state_and_energy_dependencies(self) -> None:
+        graph, = [row for row in models() if row["module"] == "magsafe_sim"]
+        self.assertEqual(graph["nodes"], ("x", "y", "vx", "vy", "theta", "omega", "w_damp"))
+        incoming = {node: {left for left, right in graph["edges"] if right == node} for node in graph["nodes"]}
+        self.assertEqual(incoming, {
+            "x": {"vx"}, "y": {"vy"}, "theta": {"omega"},
+            "vx": {"x", "y", "theta", "vx"}, "vy": {"x", "y", "theta", "vy"},
+            "omega": {"x", "y", "theta", "omega"}, "w_damp": {"vx", "vy", "omega"},
+        })
+
     def test_ultracentrifuge_uses_the_state_equation_graph_only(self) -> None:
         rows = models()
         names = {row["name"] for row in rows}

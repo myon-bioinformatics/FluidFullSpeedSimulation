@@ -160,6 +160,13 @@ def _new_graphs():
         ("ffss-linear-transform-3d", "linear_transform_3d_sim", ("mesh", "matrix", "image"), (("mesh", "matrix"), ("matrix", "image"))),
         ("ffss-math-trees", "math_trees_sim", ("lattice", "rule", "pattern"), (("lattice", "rule"), ("rule", "pattern"))),
         ("ffss-klein-gordon", "klein_gordon_packet_sim", ("packet", "medium"), _both((("packet", "medium"),))),
+        # MagSafe's coupled x/y/angle potential, damping and dissipated-energy state.
+        ("ffss-magsafe-snap", "magsafe_sim", ("x", "y", "vx", "vy", "theta", "omega", "w_damp"),
+         (("vx", "x"), ("vy", "y"), ("omega", "theta"),
+          ("x", "vx"), ("y", "vx"), ("theta", "vx"), ("vx", "vx"),
+          ("x", "vy"), ("y", "vy"), ("theta", "vy"), ("vy", "vy"),
+          ("x", "omega"), ("y", "omega"), ("theta", "omega"), ("omega", "omega"),
+          ("vx", "w_damp"), ("vy", "w_damp"), ("omega", "w_damp"))),
         ("ffss-maxwell", "maxwell_vacuum_wave_sim", maxwell[0], maxwell[1]),
         ("ffss-auxetic", "negative_poisson_sim", ("lattice", "load"), _both((("lattice", "load"),))),
         ("ffss-pickup", "pickup_bed_drag_sim", ("bed", "wake", "tailgate"), (("bed", "wake"), ("wake", "tailgate"))),
