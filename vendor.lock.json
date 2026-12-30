@@ -94,11 +94,11 @@
     {
       "repository": "myon-bioinformatics/myon-bioinformatics",
       "ref": "main",
-      "commit": "b199d2da1d6938814bb8e03b2852d62a99d5bdf7",
+      "commit": "7e54e4706820ea51c261e76d0cf33007533d257f",
       "source": "templates/agents/FluidFullSpeedSimulation.md",
       "destination": "AGENTS.md",
-      "blob_sha": "e982433bf80b26680db7a48ffc96257d617ab3cb",
-      "sha256": "3d54e005b0e9b008b646db4b1f6c253c99e5005310ccbe18d328cd5973f84c09"
+      "blob_sha": "5e3344b0266ea1f5736f7d128fc1ca334bfd4f6f",
+      "sha256": "7d02e3a8d55d93c808872e332ff825b57b4dab96e734e9448bee1b4f5833171f"
     },
     {
       "repository": "myon-bioinformatics/SciSeqInfSuites",
