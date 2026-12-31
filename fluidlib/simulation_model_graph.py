@@ -177,6 +177,10 @@ def _new_graphs():
         ("ffss-pickup", "pickup_bed_drag_sim", ("bed", "wake", "tailgate"), (("bed", "wake"), ("wake", "tailgate"))),
         ("ffss-radar", "radar_echo_sim", ("transmitter", "target", "echo"), (("transmitter", "target"), ("target", "echo"))),
         ("ffss-residue", "residue_theorem_sim", ("contour", "pole"), (("contour", "pole"),)),
+        # Queue overflow: frame load spills past capacity into adjacent
+        # cells; reaching the control cell makes input read as control.
+        ("ffss-queue-overflow", "queue_overflow_sim", ("frame-load", "queue", "adjacent-cells", "control-cell"),
+         (("frame-load", "queue"), ("queue", "adjacent-cells"), ("adjacent-cells", "control-cell"))),
         ("ffss-rigid-body", "rigid_body_6dof_sim", ("body", "force", "torque"), (("force", "body"), ("torque", "body"))),
         ("ffss-schrodinger", "schrodinger_packet_sim", schrodinger[0], schrodinger[1]),
         ("ffss-shoulder-motion", "shoulder_motion_sim", ("humerus", "scapula", "muscles"), (("muscles", "humerus"), ("humerus", "scapula"))),
