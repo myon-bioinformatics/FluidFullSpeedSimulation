@@ -162,6 +162,10 @@ def _new_graphs():
         ("ffss-klein-gordon", "klein_gordon_packet_sim", ("packet", "medium"), _both((("packet", "medium"),))),
         # MagSafe's coupled x/y/angle potential, damping and dissipated-energy state.
         ("ffss-central-force", "central_force_sim", ("x", "y", "vx", "vy"), _both((("x", "vx"), ("y", "vy"), ("x", "vy"), ("y", "vx")))),
+        # Central-force error comparison: integrated orbit and exact
+        # r(theta) sampled against each other, error as the output.
+        ("ffss-central-force-error", "central_force_error_sim", ("orbit", "exact", "error"),
+         (("orbit", "error"), ("exact", "error"))),
         # Dome ring stacking: laid courses load the thrust line; the open
         # top ring's hoop thrust and joint friction gate each stage.
         ("ffss-dome-ring-stack", "dome_ring_stack_sim", ("courses", "thrust-line", "hoop", "friction"),
