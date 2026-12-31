@@ -161,6 +161,7 @@ def _new_graphs():
         ("ffss-math-trees", "math_trees_sim", ("lattice", "rule", "pattern"), (("lattice", "rule"), ("rule", "pattern"))),
         ("ffss-klein-gordon", "klein_gordon_packet_sim", ("packet", "medium"), _both((("packet", "medium"),))),
         # MagSafe's coupled x/y/angle potential, damping and dissipated-energy state.
+        ("ffss-central-force", "central_force_sim", ("x", "y", "vx", "vy"), _both((("x", "vx"), ("y", "vy"), ("x", "vy"), ("y", "vx")))),
         ("ffss-magsafe-snap", "magsafe_sim", ("x", "y", "vx", "vy", "theta", "omega", "w_damp"),
          (("vx", "x"), ("vy", "y"), ("omega", "theta"),
           ("x", "vx"), ("y", "vx"), ("theta", "vx"), ("vx", "vx"),
