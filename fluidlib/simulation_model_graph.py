@@ -174,6 +174,12 @@ def _new_graphs():
         # sampled against the membrane closed form, error as the output.
         ("ffss-dome-membrane-error", "dome_membrane_error_sim", ("courses", "membrane", "error"),
          (("courses", "error"), ("membrane", "error"))),
+        # Dome support comparison: herringbone friction and chain
+        # capacity gate the same stacking physics four ways.
+        ("ffss-dome-support-comparison", "dome_support_comparison_sim",
+         ("courses", "herringbone", "chain", "thrust-line"),
+         (("herringbone", "courses"), ("courses", "thrust-line"),
+          ("chain", "thrust-line"))),
         ("ffss-magsafe-snap", "magsafe_sim", ("x", "y", "vx", "vy", "theta", "omega", "w_damp"),
          (("vx", "x"), ("vy", "y"), ("omega", "theta"),
           ("x", "vx"), ("y", "vx"), ("theta", "vx"), ("vx", "vx"),
