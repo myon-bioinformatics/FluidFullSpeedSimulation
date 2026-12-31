@@ -232,6 +232,26 @@ def _new_graphs():
         ("ffss-brownian", "brownian_particles_sim", ("kick", "particle", "msd"), (("kick", "particle"), ("particle", "msd"))),
         ("ffss-forest-fire", "forest_fire_sim", ("bare", "tree", "fire"), (("bare", "tree"), ("tree", "fire"), ("fire", "bare"))),
         ("ffss-beat", "beat_tone_sim", ("tone-a", "tone-b", "envelope"), (("tone-a", "envelope"), ("tone-b", "envelope"))),
+        ("ffss-periodic-shell", "periodic_shell_sim",
+         ("atomic-number", "madelung-slots", "microstate", "occupied", "pauli-violations",
+          "subshell-counts", "block-counts", "unpaired-electrons", "period", "noble-closures", "block-transitions"),
+         (("atomic-number", "microstate"), ("madelung-slots", "microstate"),
+          ("microstate", "occupied"), ("occupied", "pauli-violations"), ("microstate", "pauli-violations"),
+          ("microstate", "subshell-counts"), ("microstate", "block-counts"),
+          ("subshell-counts", "unpaired-electrons"), ("subshell-counts", "period"),
+          ("atomic-number", "noble-closures"), ("atomic-number", "block-transitions"),
+          ("microstate", "block-transitions"))),
+        ("ffss-symmetry-walk", "symmetry_walk_sim",
+         ("degree", "generators", "permutations", "transition-table", "lazy-prob", "probabilities",
+          "parity-mask", "uniform", "even-mass", "odd-mass", "total-variation", "entropy", "support"),
+         (("degree", "generators"), ("degree", "permutations"),
+          ("generators", "transition-table"), ("permutations", "transition-table"),
+          ("lazy-prob", "probabilities"), ("transition-table", "probabilities"),
+          ("probabilities", "probabilities"), ("permutations", "parity-mask"), ("permutations", "uniform"),
+          ("probabilities", "even-mass"), ("parity-mask", "even-mass"),
+          ("probabilities", "odd-mass"), ("parity-mask", "odd-mass"),
+          ("probabilities", "total-variation"), ("uniform", "total-variation"),
+          ("probabilities", "entropy"), ("permutations", "support"), ("probabilities", "support"))),
     )
     return [
         {"name": name, "module": module, "nodes": nodes, "edges": edges, "source": "simulation"}
@@ -283,4 +303,3 @@ def covered_modules() -> tuple[str, ...]:
     names = set(CASE_MODULES)
     names.update(row["module"] for row in _new_graphs())
     return tuple(sorted(names))
-

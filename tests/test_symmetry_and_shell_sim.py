@@ -54,5 +54,31 @@ class SymmetryWalkSimTests(unittest.TestCase):
             simulate_symmetry_walk(generator_set="unknown")
 
 
+class SimulationGraphRegistrationTests(unittest.TestCase):
+    def test_two_discrete_models_have_matching_graphs(self) -> None:
+        from fluidlib.simulation_model_graph import _new_graphs, covered_modules
+
+        wanted = {"periodic_shell_sim", "symmetry_walk_sim"}
+        self.assertTrue(wanted.issubset(covered_modules()))
+        rows = [r for r in _new_graphs() if r["module"] in wanted]
+        self.assertEqual(len(rows), 2)
+        by_module = {r["module"]: r for r in rows}
+        self.assertEqual(set(by_module), wanted)
+        for row in rows:
+            nodes = set(row["nodes"])
+            self.assertEqual(len(nodes), len(row["nodes"]))
+            self.assertTrue(all(a in nodes and b in nodes for a, b in row["edges"]))
+            self.assertEqual(row["source"], "simulation")
+        shell = set(by_module["periodic_shell_sim"]["edges"])
+        self.assertIn(("madelung-slots", "microstate"), shell)
+        self.assertIn(("occupied", "pauli-violations"), shell)
+        self.assertIn(("subshell-counts", "unpaired-electrons"), shell)
+        walk = set(by_module["symmetry_walk_sim"]["edges"])
+        self.assertIn(("transition-table", "probabilities"), walk)
+        self.assertIn(("probabilities", "probabilities"), walk)
+        self.assertIn(("parity-mask", "even-mass"), walk)
+        self.assertIn(("uniform", "total-variation"), walk)
+
+
 if __name__ == "__main__":
     unittest.main()
