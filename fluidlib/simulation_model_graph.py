@@ -162,6 +162,10 @@ def _new_graphs():
         ("ffss-klein-gordon", "klein_gordon_packet_sim", ("packet", "medium"), _both((("packet", "medium"),))),
         # MagSafe's coupled x/y/angle potential, damping and dissipated-energy state.
         ("ffss-central-force", "central_force_sim", ("x", "y", "vx", "vy"), _both((("x", "vx"), ("y", "vy"), ("x", "vy"), ("y", "vx")))),
+        # Dome ring stacking: laid courses load the thrust line; the open
+        # top ring's hoop thrust and joint friction gate each stage.
+        ("ffss-dome-ring-stack", "dome_ring_stack_sim", ("courses", "thrust-line", "hoop", "friction"),
+         (("courses", "thrust-line"), ("hoop", "thrust-line"), ("thrust-line", "friction"))),
         ("ffss-magsafe-snap", "magsafe_sim", ("x", "y", "vx", "vy", "theta", "omega", "w_damp"),
          (("vx", "x"), ("vy", "y"), ("omega", "theta"),
           ("x", "vx"), ("y", "vx"), ("theta", "vx"), ("vx", "vx"),
