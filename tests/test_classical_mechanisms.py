@@ -89,7 +89,7 @@ class ClassicalMechanismsDocsTests(unittest.TestCase):
         source = DOC.read_text(encoding="utf-8")
         self.assertIn("古典機構", source)
         self.assertNotIn("gif-series", source)
-        self.assertIn("交叉臂离心调速器", source)
+        self.assertIn("**調速器**", source)
 
     def test_canonical_export_keeps_reproduction_and_records(self) -> None:
         from scripts.classical_mechanisms import rich_markdown, template

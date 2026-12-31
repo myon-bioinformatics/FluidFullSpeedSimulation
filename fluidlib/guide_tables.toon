@@ -372,7 +372,7 @@ focus:
 cards:
   classical_mechanisms[4]:
     - id: governor
-      title: 交叉臂离心调速器
+      title: 調速器
       badge: 調速
       lines[3]:
         - Crossed-arm centrifugal governor
@@ -380,7 +380,7 @@ cards:
         - text: 蒸気機関・旧い原動機の定速
           tone: tip
     - id: sector
-      title: 扇形齿轮齿条曲柄盘
+      title: 扇形歯車とラック
       badge: 往復
       lines[3]:
         - Crank-disk with toothed sector and rack
@@ -388,7 +388,7 @@ cards:
         - text: 旋盤送り・昇降送り
           tone: tip
     - id: treadle
-      title: 脚踏曲柄飞轮
+      title: 踏板クランク
       badge: 踏板
       lines[3]:
         - Crank with treadle
@@ -396,7 +396,7 @@ cards:
         - text: ミシン・足踏み砥石
           tone: tip
     - id: balance
-      title: 差动称重梁
+      title: 差動秤
       badge: てこ
       lines[3]:
         - Differential weighing beam
@@ -464,7 +464,7 @@ cards:
           tone: tip
   rotation_line_mechanisms[4]:
     - id: oldham
-      title: 十字滑块联轴器
+      title: オルダム継手
       badge: Oldham
       lines[3]:
         - Oldham coupling (cross-slider)
@@ -472,7 +472,7 @@ cards:
         - text: 中間盤が十字に滑る
           tone: tip
     - id: scissor
-      title: 剪叉伸缩机构
+      title: シザーリフト
       badge: Scissor
       lines[3]:
         - Scissor lift / lazy tong
@@ -480,7 +480,7 @@ cards:
         - text: 高所作業台・昇降
           tone: tip
     - id: hoeken
-      title: 霍肯直线机构
+      title: ホーケンの直線機構
       badge: Hoeken
       lines[3]:
         - Hoeken straight-line linkage
@@ -488,7 +488,7 @@ cards:
         - text: 歩行機構の足先
           tone: tip
     - id: cardan
-      title: 卡丹圆线机构
+      title: カルダン歯車
       badge: Cardan
       lines[3]:
         - Cardan gear (hypocycloid R/2)

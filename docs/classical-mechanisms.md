@@ -1,14 +1,14 @@
 # 古典機構の四枚（静止投影）
 
-交叉臂の調速器、扇形歯車とラック、踏板クランク、差動秤の四機構を、
+調速器、扇形歯車とラック、踏板クランク、差動秤の四機構を、
 同期ループのギャラリーではなく静止カードと端点コマで残す。
 
 ## 機構一覧
 
-- **交叉臂离心调速器** (`governor`): Crossed-arm centrifugal governor — 蒸気機関・旧い原動機の定速
-- **扇形齿轮齿条曲柄盘** (`sector`): Crank-disk with toothed sector and rack — 旋盤送り・昇降送り
-- **脚踏曲柄飞轮** (`treadle`): Crank with treadle — ミシン・足踏み砥石
-- **差动称重梁** (`balance`): Differential weighing beam — てこ秤・配合秤
+- **調速器** (`governor`): Crossed-arm centrifugal governor — 蒸気機関・旧い原動機の定速
+- **扇形歯車とラック** (`sector`): Crank-disk with toothed sector and rack — 旋盤送り・昇降送り
+- **踏板クランク** (`treadle`): Crank with treadle — ミシン・足踏み砥石
+- **差動秤** (`balance`): Differential weighing beam — てこ秤・配合秤
 
 ## 端点の受け入れ（例: 調速器）
 
@@ -34,7 +34,7 @@
   layout: grid
   cards[4]:
     - id: governor
-      title: 交叉臂离心调速器
+      title: 調速器
       lines[3]:
         - text: Crossed-arm centrifugal governor
         - text: ボールが外へ → スリーブが上がる
@@ -42,7 +42,7 @@
           tone: tip
       badge: 調速
     - id: sector
-      title: 扇形齿轮齿条曲柄盘
+      title: 扇形歯車とラック
       lines[3]:
         - text: Crank-disk with toothed sector and rack
         - text: 回転 → 長い直線の往復
@@ -50,7 +50,7 @@
           tone: tip
       badge: 往復
     - id: treadle
-      title: 脚踏曲柄飞轮
+      title: 踏板クランク
       lines[3]:
         - text: Crank with treadle
         - text: 上下の踏み → フライホイール回転
@@ -58,7 +58,7 @@
           tone: tip
       badge: 踏板
     - id: balance
-      title: 差动称重梁
+      title: 差動秤
       lines[3]:
         - text: Differential weighing beam
         - text: 滑りおもりでモーメントを合わせる
@@ -89,7 +89,7 @@
   layout: grid
   cards[4]:
     - id: governor
-      title: 交叉臂离心调速器
+      title: 調速器
       lines[3]:
         - text: Crossed-arm centrifugal governor
         - text: ボールが外へ → スリーブが上がる
@@ -97,7 +97,7 @@
           tone: tip
       badge: 調速
     - id: sector
-      title: 扇形齿轮齿条曲柄盘
+      title: 扇形歯車とラック
       lines[3]:
         - text: Crank-disk with toothed sector and rack
         - text: 回転 → 長い直線の往復
@@ -105,7 +105,7 @@
           tone: tip
       badge: 往復
     - id: treadle
-      title: 脚踏曲柄飞轮
+      title: 踏板クランク
       lines[3]:
         - text: Crank with treadle
         - text: 上下の踏み → フライホイール回転
@@ -113,7 +113,7 @@
           tone: tip
       badge: 踏板
     - id: balance
-      title: 差动称重梁
+      title: 差動秤
       lines[3]:
         - text: Differential weighing beam
         - text: 滑りおもりでモーメントを合わせる
@@ -141,7 +141,7 @@
   layout: rows
   cards[4]:
     - id: governor
-      title: 交叉臂离心调速器
+      title: 調速器
       lines[3]:
         - text: Crossed-arm centrifugal governor
         - text: ボールが外へ → スリーブが上がる
@@ -149,7 +149,7 @@
           tone: tip
       badge: 調速
     - id: sector
-      title: 扇形齿轮齿条曲柄盘
+      title: 扇形歯車とラック
       lines[3]:
         - text: Crank-disk with toothed sector and rack
         - text: 回転 → 長い直線の往復
@@ -157,7 +157,7 @@
           tone: tip
       badge: 往復
     - id: treadle
-      title: 脚踏曲柄飞轮
+      title: 踏板クランク
       lines[3]:
         - text: Crank with treadle
         - text: 上下の踏み → フライホイール回転
@@ -165,7 +165,7 @@
           tone: tip
       badge: 踏板
     - id: balance
-      title: 差动称重梁
+      title: 差動秤
       lines[3]:
         - text: Differential weighing beam
         - text: 滑りおもりでモーメントを合わせる

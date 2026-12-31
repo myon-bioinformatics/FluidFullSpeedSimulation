@@ -54,7 +54,7 @@ python -S ffss.py run E34 --jsonl daniell.jsonl
 | ポスターの自動ズーム・ハイライト | 手送り `guide` / `tabs`、または `card_board_group_records`（区分ごとの静止板） |
 | 格子↔行のレイアウトモーフ | `card_board_layout_compare_records`（両 `card-board` を並べる） |
 | 同期ループの 2×2 機構ギャラリー | `card_board_records`（番号付き四枚）＋端点は `state_frames_records`。格子／縦並びは `card_board_layout_compare_records` |
-| 回転だけで直線（Oldham / 剪叉 / Hoeken / Cardan） | `card_board_records`＋端点 `state_frames_records`（数学命題は Aoi、閉形式は SSIS） |
+| 回転だけで直線（Oldham / シザーリフト / Hoeken / Cardan） | `card_board_records`＋端点 `state_frames_records`（数学命題は Aoi、閉形式は SSIS） |
 | 生体↔人工ニューロン解説 | LIF 離散は `state_frames`、シグモイド恒等式は Aoi、膜電位閉形式は SSIS |
 | 四つの濃度の式 | 粒子保存の `state_frames`＋`lesson_frames`（定義代数は Aoi） |
 | Famous Circuits の 3D レッスン | 番号付き `card-board`＋手送りレッスン（素子閉形式は SSIS、Kirchhoff は Aoi） |
@@ -308,7 +308,7 @@ python -S ffss.py thermometer -10 --minimum-c -20 --maximum-c 60 --json
 
 [古典機構の四枚](docs/classical-mechanisms.md) は調速器・扇形歯車とラック・踏板クランク・差動秤を番号付き `card-board` と端点コマで残す（同期ループなし）。[生成スクリプト](scripts/classical_mechanisms.py) ｜ [回帰テスト](tests/test_classical_mechanisms.py)
 
-[回転だけで直線を描く](docs/rotation-line-mechanisms.md) は Oldham・剪叉・Hoeken・Cardan の離散幾何受入と静止カード。[生成スクリプト](scripts/rotation_line_mechanisms.py) ｜ [回帰テスト](tests/test_rotation_line_mechanisms.py)。Cardan 直径の数学命題は Aoi、機構閉形式は SSIS。
+[回転だけで直線を描く](docs/rotation-line-mechanisms.md) は Oldham・シザーリフト・Hoeken・Cardan の離散幾何受入と静止カード。[生成スクリプト](scripts/rotation_line_mechanisms.py) ｜ [回帰テスト](tests/test_rotation_line_mechanisms.py)。Cardan 直径の数学命題は Aoi、機構閉形式は SSIS。
 
 [漏れ積分発火の離散受入](docs/lif-neuron.md) ｜ [四つの濃度の式](docs/concentration-formulas.md) ｜ [Famous Circuits の静止レッスン](docs/famous-circuits.md)。数学は Aoi、物理閉形式は SSIS、ここは離散受入と静止投影のみ。
 

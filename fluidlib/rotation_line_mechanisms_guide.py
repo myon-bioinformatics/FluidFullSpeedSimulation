@@ -97,7 +97,7 @@ def mechanism_phase_frames(poses: dict | None = None) -> list:
                 "底辺 / m": round(data["scissor"]["高い"]["base_span_m"], 4),
             },
         },
-        title="剪叉の端点",
+        title="シザーリフトの端点",
         unit="",
         guide=True,
     ))

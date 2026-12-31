@@ -88,7 +88,7 @@ class RotationLineDocsTests(unittest.TestCase):
         source = DOC.read_text(encoding="utf-8")
         self.assertIn("回転だけで直線", source)
         self.assertNotIn("gif-series", source)
-        self.assertIn("卡丹圆线机构", source)
+        self.assertIn("**カルダン歯車**", source)
 
     def test_canonical_export_keeps_reproduction_and_records(self) -> None:
         from scripts.rotation_line_mechanisms import rich_markdown, template
