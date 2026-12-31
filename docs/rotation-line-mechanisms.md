@@ -1,14 +1,14 @@
 # 回転だけで直線を描く（静止投影）
 
-Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく静止カードと端点コマで残す。
+Oldham・シザーリフト・Hoeken・Cardan の四機構を、同期ループではなく静止カードと端点コマで残す。
 純数学の直径恒等式は Aoi、物理パラメータの閉形式は SciSeqInfSuites。
 
 ## 機構一覧
 
-- **十字滑块联轴器** (`oldham`): Oldham coupling (cross-slider) — 中間盤が十字に滑る
-- **剪叉伸缩机构** (`scissor`): Scissor lift / lazy tong — 高所作業台・昇降
-- **霍肯直线机构** (`hoeken`): Hoeken straight-line linkage — 歩行機構の足先
-- **卡丹圆线机构** (`cardan`): Cardan gear (hypocycloid R/2) — 数学命題は Aoi Cardan
+- **オルダム継手** (`oldham`): Oldham coupling (cross-slider) — 中間盤が十字に滑る
+- **シザーリフト** (`scissor`): Scissor lift / lazy tong — 高所作業台・昇降
+- **ホーケンの直線機構** (`hoeken`): Hoeken straight-line linkage — 歩行機構の足先
+- **カルダン歯車** (`cardan`): Cardan gear (hypocycloid R/2) — 数学命題は Aoi Cardan
 
 ## 端点の受け入れ（例: Cardan）
 
@@ -36,7 +36,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
   layout: grid
   cards[4]:
     - id: oldham
-      title: 十字滑块联轴器
+      title: オルダム継手
       lines[3]:
         - text: Oldham coupling (cross-slider)
         - text: "平行軸のずれ → 1:1 等速伝達"
@@ -44,7 +44,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
           tone: tip
       badge: Oldham
     - id: scissor
-      title: 剪叉伸缩机构
+      title: シザーリフト
       lines[3]:
         - text: Scissor lift / lazy tong
         - text: 開角 → 高さ（回転なしの伸縮）
@@ -52,7 +52,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
           tone: tip
       badge: Scissor
     - id: hoeken
-      title: 霍肯直线机构
+      title: ホーケンの直線機構
       lines[3]:
         - text: Hoeken straight-line linkage
         - text: クランク回転 → ほぼ直線の往復
@@ -60,7 +60,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
           tone: tip
       badge: Hoeken
     - id: cardan
-      title: 卡丹圆线机构
+      title: カルダン歯車
       lines[3]:
         - text: Cardan gear (hypocycloid R/2)
         - text: 純回転 → 直径上の完全な直線
@@ -91,7 +91,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
   layout: grid
   cards[4]:
     - id: oldham
-      title: 十字滑块联轴器
+      title: オルダム継手
       lines[3]:
         - text: Oldham coupling (cross-slider)
         - text: "平行軸のずれ → 1:1 等速伝達"
@@ -99,7 +99,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
           tone: tip
       badge: Oldham
     - id: scissor
-      title: 剪叉伸缩机构
+      title: シザーリフト
       lines[3]:
         - text: Scissor lift / lazy tong
         - text: 開角 → 高さ（回転なしの伸縮）
@@ -107,7 +107,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
           tone: tip
       badge: Scissor
     - id: hoeken
-      title: 霍肯直线机构
+      title: ホーケンの直線機構
       lines[3]:
         - text: Hoeken straight-line linkage
         - text: クランク回転 → ほぼ直線の往復
@@ -115,7 +115,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
           tone: tip
       badge: Hoeken
     - id: cardan
-      title: 卡丹圆线机构
+      title: カルダン歯車
       lines[3]:
         - text: Cardan gear (hypocycloid R/2)
         - text: 純回転 → 直径上の完全な直線
@@ -143,7 +143,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
   layout: rows
   cards[4]:
     - id: oldham
-      title: 十字滑块联轴器
+      title: オルダム継手
       lines[3]:
         - text: Oldham coupling (cross-slider)
         - text: "平行軸のずれ → 1:1 等速伝達"
@@ -151,7 +151,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
           tone: tip
       badge: Oldham
     - id: scissor
-      title: 剪叉伸缩机构
+      title: シザーリフト
       lines[3]:
         - text: Scissor lift / lazy tong
         - text: 開角 → 高さ（回転なしの伸縮）
@@ -159,7 +159,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
           tone: tip
       badge: Scissor
     - id: hoeken
-      title: 霍肯直线机构
+      title: ホーケンの直線機構
       lines[3]:
         - text: Hoeken straight-line linkage
         - text: クランク回転 → ほぼ直線の往復
@@ -167,7 +167,7 @@ Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく�
           tone: tip
       badge: Hoeken
     - id: cardan
-      title: 卡丹圆线机构
+      title: カルダン歯車
       lines[3]:
         - text: Cardan gear (hypocycloid R/2)
         - text: 純回転 → 直径上の完全な直線
@@ -215,7 +215,7 @@ frames:
 ```
 ```toon
 frames:
-  title: 剪叉の端点
+  title: シザーリフトの端点
   numbered: false
   guide: true
   frames[2]:

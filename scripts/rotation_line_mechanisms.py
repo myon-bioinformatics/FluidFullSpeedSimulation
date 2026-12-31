@@ -49,7 +49,7 @@ def template(poses=None) -> str:
     right = poses["cardan"]["右端"]
     return f"""# 回転だけで直線を描く（静止投影）
 
-Oldham・剪叉・Hoeken・Cardan の四機構を、同期ループではなく静止カードと端点コマで残す。
+Oldham・シザーリフト・Hoeken・Cardan の四機構を、同期ループではなく静止カードと端点コマで残す。
 純数学の直径恒等式は Aoi、物理パラメータの閉形式は SciSeqInfSuites。
 
 ## 機構一覧

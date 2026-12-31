@@ -282,7 +282,7 @@ blocks[3]:
                       🎾 テニスラケットの中間軸,"I=(0.42, 0.75, 1.15) kg·m²、2 turns/s。軸写像は ω1=p・I1=Ix、ω2=q・I2=Iy、ω3=r・I3=Iz。軸2 は不安定で ω2 が反転し、傾きは約 0° から 180°。軸1 と軸3 は初期軸の近く。1% nudge は模型値。印刷 1.7 s と 6.5 s⁻¹ は照合。段階は card-board と guide、ω と傾きは spatial と state_frames、安定軸と中間軸は compare、残差は bento。閉形式は SSIS。","https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/tennis-racket.md"
                       ◇ 負のポアソン比の離散圧縮,"三つの標識模型格子を同じ圧縮ひずみで押す。菱形は広がり、正方格子は幅がほぼ変わらず、回転正方形は細る。画面の文言は横変化÷縦変化。工学 ν は SSIS。論文値 −2.711 と −1.897、データ数 965,736 は外部ラベル。段階は card-board と guide、幅は spatial、静止表は state_frames、広がると細るは compare。探索は再実行しない。3D 印刷は動画に無い。","https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/negative-poisson.md"
                       ω 回転抵抗,I dω/dt = -b ω を離散積分する。b = 0 では ω とエネルギーが一定、b > 0 ではエネルギーが減り閉形式に近い。強い風はゼロ抵抗ではない。黄金螺旋は減衰を止めない。段階は card-board と guide、真空と正の抵抗のエネルギーは spatial、静止表は state_frames、二条件は compare。,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/rotational-drag.md"
-                      ⚙️ 古典機構の四枚,交叉臂调速器・扇形齿轮齿条・脚踏曲柄・差动称重梁を番号付き card-board に並べ、端点だけ state_frames で残す。同期ループや中割りは書かない。格子と縦並びは layout_compare で両方残す。,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/classical-mechanisms.md"
+                      ⚙️ 古典機構の四枚,調速器・扇形歯車とラック・踏板クランク・差動秤を番号付き card-board に並べ、端点だけ state_frames で残す。同期ループや中割りは書かない。格子と縦並びは layout_compare で両方残す。,"https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/main/docs/classical-mechanisms.md"
               - label: 🧲 電磁・波
                 blocks[1]:
                   - type: gallery

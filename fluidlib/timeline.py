@@ -1124,8 +1124,12 @@ def display_error(value: float) -> str:
 
 
 def errors_report(source: str, rows) -> str:
-    """📋 The published ``<!-- errors -->`` block as a 検査 | 値 table of ``rows``."""
-    return replace_tag(source, "errors", "\n".join(["| 検査 | 値 |\n|:---|---:|", *rows]))
+    """📋 The published ``<!-- errors -->`` block as a 検査 | 値 table of ``rows`` (``| label | value |``).
+
+    Absolute-value bars inside a label are written ``\\|``, so they do not split the cell."""
+    cells = (row[2:-2].rsplit(" | ", 1) for row in rows)
+    body = (f"| {label.replace('|', r'\|')} | {value} |" for label, value in cells)
+    return replace_tag(source, "errors", "\n".join(["| 検査 | 値 |\n|:---|---:|", *body]))
 
 
 def toon_fence(toon, record) -> str:
