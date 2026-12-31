@@ -5,5 +5,6 @@ vendor/** -text
 formal/lean-toolchain -text
 AGENTS.md -text
 fluidlib/simulation_inputs.py -text
+fluidlib/exam_science_common.py -text
 # Generated portable UI payload: preserve the source-verified UTF-8 bytes.
 docs/quiz-ui.toon -text
