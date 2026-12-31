@@ -42,6 +42,48 @@ class CyclotomicOrbitSimTests(unittest.TestCase):
         self.assertEqual(o2d["return_step"], 4)
         self.assertLess(o2d["max_norm_error"], 1e-12)
 
+    def test_vector_period_is_coordinate_relative_and_not_operator_order(self) -> None:
+        for scale in (5e-324, 1e-300, 1e-12, 1.0, 1e100):
+            for fixed in (0.0, 1.0):
+                with self.subTest(scale=scale, fixed=fixed):
+                    result = simulate_complex_monomial_orbit(
+                        m=4, dimension=2, steps=8, perm=(0, 1), phases=(1, 0),
+                        z0=((scale, 0.0), (fixed, 0.0)),
+                    )
+                    self.assertEqual(result["return_step"], 4)
+                    self.assertEqual(result["observations"][0]["z"], result["observations"][4]["z"])
+        for z0, period in (
+            (((0.0, 0.0), (1.0, 0.0)), 1),
+            (((0.0, 0.0), (0.0, 0.0)), 1),
+        ):
+            result = simulate_complex_monomial_orbit(
+                m=4, dimension=2, steps=8, perm=(0, 1), phases=(1, 0), z0=z0,
+            )
+            self.assertEqual(result["return_step"], period)
+        for z0, period in (
+            (((2.0, 0.0), (2.0, 0.0)), 1),
+            (((2.0, 0.0), (2.0, 1e-4)), 2),
+            (((0.0, 0.0), (1e-12, 0.0)), 2),
+        ):
+            result = simulate_complex_monomial_orbit(
+                m=6, dimension=2, steps=4, perm=(1, 0), phases=(0, 0), z0=z0,
+            )
+            self.assertEqual(result["return_step"], period)
+        result = simulate_complex_monomial_orbit(
+            m=6, dimension=1, steps=5, perm=(0,), phases=(1,), z0=((1e-12, 0.0),),
+        )
+        self.assertIsNone(result["return_step"])
+        result = simulate_complex_monomial_orbit(
+            m=6, dimension=1, steps=12, perm=(0,), phases=(1,), z0=((1e-12, 0.0),),
+        )
+        self.assertEqual(result["return_step"], 6)
+
+    def test_monomial_nonfinite_squared_norm_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            simulate_complex_monomial_orbit(
+                dimension=1, perm=(0,), phases=(1,), z0=((1e308, 0.0),),
+            )
+
     def test_invalid_inputs_rejected(self) -> None:
         with self.assertRaises(ValueError):
             simulate_cyclic_quantum_walk(sites=2)

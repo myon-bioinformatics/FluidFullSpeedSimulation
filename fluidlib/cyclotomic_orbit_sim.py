@@ -5,7 +5,7 @@ Reuses ``fluidlib.rk4.rk4_step``, ``fluidlib.observation_axis.numbered_observati
 - ``simulate_cyclic_quantum_walk``: RK4 Schrödinger evolution on a C_N tight-binding ring
   (N=4 square 90°, N=6 benzene 60°, general 3<=N<=32) cross-checked against exact Bloch/DFT evolution.
 - ``simulate_complex_monomial_orbit``: iterates unitary monomial action U in C_m ≀ S_d on C^d,
-  tracking Hermitian norm conservation and exact first-return period.
+  tracking Hermitian norm conservation and numerical vector first-return period.
 """
 
 from __future__ import annotations
@@ -135,6 +135,15 @@ def _validate_perm(perm: Sequence[int], dim: int) -> tuple[int, ...]:
     return tuple(out)
 
 
+def _same_rotated_coordinate(source: complex, target: complex, phase: complex) -> bool:
+    # Normalize before multiplication to avoid underflow even for subnormal
+    # coordinates. A large stationary coordinate cannot mask a tiny moving one.
+    scale = max(abs(source.real), abs(source.imag), abs(target.real), abs(target.imag))
+    if scale == 0.0:
+        return True
+    return abs(phase * (source / scale) - target / scale) <= 1e-9
+
+
 def simulate_complex_monomial_orbit(
     m: int = 6,
     dimension: int = 2,
@@ -145,7 +154,11 @@ def simulate_complex_monomial_orbit(
     z0: Sequence[tuple[float, float]] = ((1.0, 0.0), (0.0, 0.5)),
     sample_count: int = 0,
 ) -> dict[str, Any]:
-    """Iterate unitary monomial action ``U ∈ C_m ≀ S_d`` on C^d and track norm/return period."""
+    """Iterate a unitary monomial action, tracking norm and vector first return.
+
+    The return test is relative to each coordinate (tolerance 1e-9), not
+    the operator order or an absolute distance in C^d.
+    """
     order_m = _check_int_range(m, "m", low=1, high=128)
     dim = _check_int_range(dimension, "dimension", low=1, high=16)
     n_steps = validate_positive_int(steps, "steps")
@@ -170,9 +183,16 @@ def simulate_complex_monomial_orbit(
     p_inv = [0] * dim
     for i, target in enumerate(p):
         p_inv[target] = i
-    phase_factors = [cmath.rect(1.0, math.tau * k / order_m) for k in ph]
+    phase_factors = [cmath.rect(1.0, math.tau * k / order_m) for k in range(order_m)]
+    sources = list(range(dim))
+    phase_indices = [0] * dim
 
-    norm0_sq = sum(abs(v) ** 2 for v in init_vec)
+    try:
+        norm0_sq = sum(abs(v) ** 2 for v in init_vec)
+    except OverflowError as exc:
+        raise ValueError("z0 norm squared must be finite") from exc
+    if not math.isfinite(norm0_sq):
+        raise ValueError("z0 norm squared must be finite")
     cur = list(init_vec)
     max_norm_error = 0.0
     return_step: int | None = None
@@ -190,11 +210,17 @@ def simulate_complex_monomial_orbit(
         )
 
     for step in range(1, n_steps + 1):
-        cur = [phase_factors[i] * cur[p_inv[i]] for i in range(dim)]
+        # Accumulate exact phase indices before projecting to floating coordinates.
+        sources = [sources[p_inv[i]] for i in range(dim)]
+        phase_indices = [(ph[i] + phase_indices[p_inv[i]]) % order_m for i in range(dim)]
+        cur = [phase_factors[k] * init_vec[j] for j, k in zip(sources, phase_indices, strict=True)]
         norm_sq = sum(abs(v) ** 2 for v in cur)
         norm_err = abs(norm_sq - norm0_sq)
         max_norm_error = max(max_norm_error, norm_err)
-        if return_step is None and max(abs(a - b) for a, b in zip(cur, init_vec, strict=True)) <= 1e-9:
+        if return_step is None and all(
+            _same_rotated_coordinate(init_vec[j], target, phase_factors[k])
+            for j, k, target in zip(sources, phase_indices, init_vec, strict=True)
+        ):
             return_step = step
         if step in sample_idx:
             records.append(
