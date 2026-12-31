@@ -18,8 +18,8 @@ def simulate_damped_driven_oscillator(
     steps: int = 3000,
     *,
     mass_kg: float = 1.0,
-    damping_c: float = 0.4,
-    spring_k: float = 16.0,
+    damping_newtons_times_seconds_per_meter: float = 0.4,
+    stiffness_newtons_per_meter: float = 16.0,
     drive_force_n: float = 2.0,
     drive_omega_rad_s: float = 4.0,
     x0_m: float = 0.0,
@@ -30,8 +30,8 @@ def simulate_damped_driven_oscillator(
     t_end = validate_finite(duration_s, "duration_s", nonnegative=True)
     n_steps = validate_positive_int(steps, "steps")
     m = validate_finite(mass_kg, "mass_kg", positive=True)
-    c = validate_finite(damping_c, "damping_c", nonnegative=True)
-    k = validate_finite(spring_k, "spring_k", positive=True)
+    c = validate_finite(damping_newtons_times_seconds_per_meter, "damping_newtons_times_seconds_per_meter", nonnegative=True)
+    k = validate_finite(stiffness_newtons_per_meter, "stiffness_newtons_per_meter", positive=True)
     f0 = validate_finite(drive_force_n, "drive_force_n", nonnegative=True)
     wd = validate_finite(drive_omega_rad_s, "drive_omega_rad_s", positive=True)
     x = validate_finite(x0_m, "x0_m")

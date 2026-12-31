@@ -236,6 +236,22 @@ class TestExamScienceSims(unittest.TestCase):
                     single_shell,
                 )
 
+    def test_damped_driven_oscillator_named_parameters(self) -> None:
+        result = simulate_damped_driven_oscillator(
+            duration_s=math.pi / 8, steps=400, mass_kg=1.0,
+            stiffness_newtons_per_meter=16.0, damping_newtons_times_seconds_per_meter=0.4,
+            drive_force_n=2.0, drive_omega_rad_s=4.0, x0_m=0.0, v0_mps=5.0,
+        )
+        self.assertAlmostEqual(result["x_m"], 1.25, delta=1e-9)
+        self.assertAlmostEqual(result["v_mps"], 0.0, delta=1e-8)
+        for key in ("spring_k", "damping_c"):
+            with self.subTest(key=key), self.assertRaises(TypeError):
+                simulate_damped_driven_oscillator(**{key: 1.0})
+        for key, value in (("stiffness_newtons_per_meter", 0.0),
+                           ("damping_newtons_times_seconds_per_meter", -1.0)):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
+                simulate_damped_driven_oscillator(**{key: value})
+
     def test_ssis_fourier_reconstruction_of_simulated_oscillation(self) -> None:
         root = Path(__file__).resolve().parents[1]
         signal = load_cli_args().load_vendored(
@@ -244,8 +260,8 @@ class TestExamScienceSims(unittest.TestCase):
         frames, frequency_hz, phase = 1024, 4.0, math.pi / 6
         omega = 2 * math.pi * frequency_hz
         result = simulate_damped_driven_oscillator(
-            duration_s=1.0, steps=frames, mass_kg=1.0, spring_k=omega**2,
-            damping_c=0.0, drive_force_n=0.0,
+            duration_s=1.0, steps=frames, mass_kg=1.0, stiffness_newtons_per_meter=omega**2,
+            damping_newtons_times_seconds_per_meter=0.0, drive_force_n=0.0,
             x0_m=math.cos(phase), v0_mps=-omega * math.sin(phase),
             sample_count=frames + 1,
         )
