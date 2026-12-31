@@ -166,6 +166,10 @@ def _new_graphs():
         # top ring's hoop thrust and joint friction gate each stage.
         ("ffss-dome-ring-stack", "dome_ring_stack_sim", ("courses", "thrust-line", "hoop", "friction"),
          (("courses", "thrust-line"), ("hoop", "thrust-line"), ("thrust-line", "friction"))),
+        # Dome error comparison: discrete course weights and hoop sign
+        # sampled against the membrane closed form, error as the output.
+        ("ffss-dome-membrane-error", "dome_membrane_error_sim", ("courses", "membrane", "error"),
+         (("courses", "error"), ("membrane", "error"))),
         ("ffss-magsafe-snap", "magsafe_sim", ("x", "y", "vx", "vy", "theta", "omega", "w_damp"),
          (("vx", "x"), ("vy", "y"), ("omega", "theta"),
           ("x", "vx"), ("y", "vx"), ("theta", "vx"), ("vx", "vx"),
@@ -279,3 +283,4 @@ def covered_modules() -> tuple[str, ...]:
     names = set(CASE_MODULES)
     names.update(row["module"] for row in _new_graphs())
     return tuple(sorted(names))
+
