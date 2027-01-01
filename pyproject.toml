@@ -23,7 +23,13 @@ build-backend = "hatchling.build"
 packages = ["fluidlib"]
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-xdist>=3.8"]  # 🧵 CI spreads the suite over the runner's cores (ci/run_tests.py)
+dev = [
+    "pytest>=8",
+    "pytest-xdist>=3.8",  # 🧵 CI spreads the suite over the runner's cores (ci/run_tests.py)
+    # Opt-in local/PR-precheck test selection only: plain pytest is unchanged
+    # without --selective, and CI/main/weekly lanes always run the full suite.
+    "pytest-selective==1.13.0",
+]
 
 [tool.uv]
 package = false
