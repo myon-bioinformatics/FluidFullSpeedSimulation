@@ -158,6 +158,7 @@ def simulate_central_force_error(
         "outcome": coarse["outcome"],
         "regime": regime,
         "specific_angular_momentum_m2_s": h,
+        "initial_energy_j_per_kg": coarse["initial_energy_j_per_kg"],
         "compared_sample_count": len(rows),
         "exact_undefined_sample_count": undefined,
         "max_radius_error_m": max_error,

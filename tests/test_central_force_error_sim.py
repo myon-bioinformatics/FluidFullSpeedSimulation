@@ -69,6 +69,32 @@ class CentralForceErrorSimTests(unittest.TestCase):
         self.assertLess(out["max_radius_error_m"], 1e-4)
         self.assertGreater(out["samples"][1]["exact_radius_m"], 1.0)
 
+    def test_initial_energy_is_the_existing_coarse_run_value(self) -> None:
+        from unittest.mock import patch
+
+        from fluidlib import central_force_error_sim as overlay
+        from fluidlib.central_force_sim import simulate_central_force
+
+        for kwargs in (
+            {"exponent": 2.0},
+            {"exponent": 3.0},
+            {"exponent": 2.0, "r0_m": 1.4, "k": 0.7,
+             "vr0_mps": 0.2, "v_perp0_mps": -0.9},
+            {"exponent": 3.0, "r0_m": 1.4, "k": 0.7,
+             "vr0_mps": -0.2, "v_perp0_mps": 0.9},
+        ):
+            with self.subTest(kwargs=kwargs):
+                expected = simulate_central_force(0.25, 100, sample_count=9, **kwargs)
+                with patch.object(overlay, "simulate_central_force", wraps=simulate_central_force) as run:
+                    out = simulate_central_force_error(0.25, 100, sample_count=9, **kwargs)
+                self.assertEqual([call.args for call in run.call_args_list], [(0.25, 100), (0.25, 200)])
+                self.assertEqual(out["initial_energy_j_per_kg"], expected["initial_energy_j_per_kg"])
+                self.assertEqual(out["initial_energy_j_per_kg"], expected["samples"][0]["specific_energy_j_per_kg"])
+                self.assertEqual(out["specific_angular_momentum_m2_s"], expected["initial_angular_momentum_m2_s"])
+                self.assertEqual(out["max_energy_error_j_per_kg"], expected["max_energy_error_j_per_kg"])
+                self.assertEqual([row["numeric_radius_m"] for row in out["samples"]],
+                                 [row["radius_m"] for row in expected["samples"]])
+
     def test_invalid_inputs(self) -> None:
         for kwargs in (
             {"exponent": 2.5},
