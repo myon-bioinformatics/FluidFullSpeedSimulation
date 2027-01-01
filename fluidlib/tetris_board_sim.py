@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from fluidlib.grid_placement import cells_fit, rotate_cw
 from fluidlib.simulation_inputs import validate_positive_int
 from fluidlib.ssis_fresnel_afir_bind import load_ssis_reference
 
@@ -27,14 +28,6 @@ SHAPES: dict[str, tuple[tuple[int, int], ...]] = {
 
 def _ssis():
     return load_ssis_reference("tetris_piece_gravity")
-
-
-def rotate_cw(cells: tuple[tuple[int, int], ...]) -> tuple[tuple[int, int], ...]:
-    """C4: (r, c) → (c, −r), then re-base to min corner."""
-    rotated = tuple((c, -r) for r, c in cells)
-    min_r = min(r for r, _ in rotated)
-    min_c = min(c for _, c in rotated)
-    return tuple(sorted((r - min_r, c - min_c) for r, c in rotated))
 
 
 def clear_full_rows(board: list[list[int]]) -> tuple[list[list[int]], int, int]:
@@ -66,13 +59,8 @@ def _lock_row(
     width = len(board[0])
     lock_row = height - 1 - max(r for r, _ in cells)
     for trial in range(height):
-        ok = True
-        for r, c in cells:
-            rr, cc = row0 + trial + r, col0 + c
-            if rr >= height or cc < 0 or cc >= width or board[rr][cc] != 0:
-                ok = False
-                break
-        if not ok:
+        if not cells_fit(cells, row0 + trial, col0, width, height,
+                         lambda cell: board[cell[0]][cell[1]] != 0):
             lock_row = row0 + trial - 1
             break
         lock_row = row0 + trial
