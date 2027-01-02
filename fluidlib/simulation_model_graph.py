@@ -317,6 +317,17 @@ def _new_graphs():
           ("amplitudes", "return-probability"), ("amplitudes", "msd"),
           ("amplitudes", "energy"), ("hopping-rate", "energy"),
           ("amplitudes", "norm-error"), ("amplitudes", "symmetry-error"))),
+        ("ffss-polyhedral-cayley-walk", "polyhedral_walk_sim",
+         ("group", "lazy-prob", "generators", "probabilities", "total-variation", "entropy", "prob-sum-error"),
+         (("group", "generators"), ("group", "probabilities"), ("generators", "probabilities"),
+          ("lazy-prob", "probabilities"), ("probabilities", "probabilities"),
+          ("probabilities", "total-variation"), ("probabilities", "entropy"),
+          ("probabilities", "prob-sum-error"))),
+        ("ffss-polyhedral-spinor-orbit", "polyhedral_walk_sim",
+         ("group", "axis-order", "spinor-state", "bloch-vector", "overlap", "norm-error"),
+         (("group", "spinor-state"), ("axis-order", "spinor-state"),
+          ("spinor-state", "spinor-state"), ("spinor-state", "bloch-vector"),
+          ("spinor-state", "overlap"), ("spinor-state", "norm-error"))),
     )
     return [
         {"name": name, "module": module, "nodes": nodes, "edges": edges, "source": "simulation"}
