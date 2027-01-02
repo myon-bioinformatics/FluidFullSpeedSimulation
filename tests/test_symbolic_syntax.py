@@ -1,5 +1,6 @@
 """Acceptance and still-projection checks for Symbolic Syntax."""
 
+import hashlib
 import unittest
 from pathlib import Path
 
@@ -21,7 +22,7 @@ from fluidlib.symbolic_syntax_sim import (
     simulate_symbolic_syntax,
     wave_spatial_record,
 )
-from scripts.symbolic_syntax import DOC, RICH, observations, report
+from scripts.symbolic_syntax import DOC, observations, report
 
 
 class SymbolicSyntaxSimTests(unittest.TestCase):
@@ -105,11 +106,12 @@ class SymbolicSyntaxDocsTests(unittest.TestCase):
         self.assertIn("`< 1e-12`", source)
 
     def test_rich_export(self) -> None:
-        toon = portfolio_toon(self)
+        toon = portfolio_toon(self, allow_pinned=True)
         from scripts.symbolic_syntax import rich_markdown
 
         text = rich_markdown(DOC.read_text(encoding="utf-8"), observations(), toon=toon)
-        self.assertEqual(text, RICH.read_text(encoding="utf-8"))
+        self.assertEqual(hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                         "ac8ca2e41f3fd773d8e6059914e608a539fe4b65dd90f091b611b7d926a9b877")
         self.assertNotIn(".gif", text)
         self.assertIn("spatial", text)
         self.assertIn("card-board", text)

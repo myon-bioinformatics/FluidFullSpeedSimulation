@@ -2,16 +2,27 @@
 
 import math
 from importlib.machinery import PathFinder
+from pathlib import Path
 
 
-def portfolio_toon(test):
+def portfolio_toon(test, *, allow_pinned=False):
     """The publication checkout's TOON codec (PYTHONPATH=../myon-bioinformatics.github.io/vendor), or skip.
 
     Ask sys.path itself: reading fluidlib/guide_tables.toon registers Ironmate's pinned
     copy as sys.modules["toon_format"], so a bare import no longer says the checkout is there.
     """
     if PathFinder.find_spec("toon_format") is None:
-        test.skipTest("Portfolio TOON required for export verification")
+        if not allow_pinned:
+            test.skipTest("Portfolio TOON required for export verification")
+        # The tracked rich-export duplicate is now replaced by its digest. Run
+        # that check even in ordinary CI, using the source-checked parser that
+        # already reads the canonical guide tables. No external dependency.
+        from fluidlib import guide_tables
+        guide_tables()
+        import toon_format
+        expected = Path(__file__).resolve().parents[1] / "vendor/toon_format/__init__.py"
+        test.assertEqual(Path(toon_format.__file__).resolve(), expected.resolve())
+        return toon_format
     import toon_format
 
     return toon_format
