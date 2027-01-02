@@ -200,6 +200,10 @@ def _new_graphs():
          ("courses", "herringbone", "chain", "thrust-line"),
          (("herringbone", "courses"), ("courses", "thrust-line"),
           ("chain", "thrust-line"))),
+        # Play impulse: a capped strike drives the hanging target's
+        # damped swing; weak contacts never register (github.io #1175).
+        ("ffss-play-impulse", "play_impulse_sim", ("impulse", "swing", "score"),
+         (("impulse", "swing"), ("swing", "score"))),
         ("ffss-magsafe-snap", "magsafe_sim", ("x", "y", "vx", "vy", "theta", "omega", "w_damp"),
          (("vx", "x"), ("vy", "y"), ("omega", "theta"),
           ("x", "vx"), ("y", "vx"), ("theta", "vx"), ("vx", "vx"),
