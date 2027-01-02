@@ -106,7 +106,7 @@ class SymbolicSyntaxDocsTests(unittest.TestCase):
         self.assertIn("`< 1e-12`", source)
 
     def test_rich_export(self) -> None:
-        toon = portfolio_toon(self)
+        toon = portfolio_toon(self, allow_pinned=True)
         from scripts.symbolic_syntax import rich_markdown
 
         text = rich_markdown(DOC.read_text(encoding="utf-8"), observations(), toon=toon)
