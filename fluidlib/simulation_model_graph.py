@@ -210,6 +210,11 @@ def _new_graphs():
           ("x", "vy"), ("y", "vy"), ("theta", "vy"), ("vy", "vy"),
           ("x", "omega"), ("y", "omega"), ("theta", "omega"), ("omega", "omega"),
           ("vx", "w_damp"), ("vy", "w_damp"), ("omega", "w_damp"))),
+        # MagSafe gap cycle: the driven gap and its history state
+        # decide capture/release; attenuation follows the gap.
+        ("ffss-magsafe-gap-cycle", "magsafe_gap_cycle_sim",
+         ("gap", "snapped", "attenuation"),
+         (("gap", "snapped"), ("snapped", "gap"), ("gap", "attenuation"))),
         ("ffss-maxwell", "maxwell_vacuum_wave_sim", maxwell[0], maxwell[1]),
         ("ffss-auxetic", "negative_poisson_sim", ("lattice", "load"), _both((("lattice", "load"),))),
         ("ffss-pickup", "pickup_bed_drag_sim", ("bed", "wake", "tailgate"), (("bed", "wake"), ("wake", "tailgate"))),
