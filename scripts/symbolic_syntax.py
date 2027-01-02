@@ -20,7 +20,6 @@ from fluidlib.symbolic_syntax_sim import (
 from fluidlib.timeline import display_error, errors_report, still_projection, template_doc_main
 
 DOC = Path(__file__).resolve().parents[1] / "docs/symbolic-syntax.md"
-RICH = DOC.with_name("symbolic-syntax-rich.md")
 
 
 def observations():
@@ -105,10 +104,11 @@ c≈299792458 m/s、Mexican-hat の VEV 残差を確認する。
 
 ## 再現手順
 
-[GIF不要の原稿](symbolic-syntax-rich.md) を Better than Word で開ける。Portfolio の TOON を隣に置く。
+GIF不要の原稿は既存生成器から出力して Better than Word で開ける。Portfolio の TOON を隣に置く。
+[生成済みの原本（固定時点）](https://github.com/myon-bioinformatics/FluidFullSpeedSimulation/blob/3b9ade080d3052f65bacc8744fc13e3fbeb7f57b/docs/symbolic-syntax-rich.md) も参照できる。
 
 ```sh
-PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.symbolic_syntax --rich-markdown > docs/symbolic-syntax-rich.md
+PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.symbolic_syntax --rich-markdown > /tmp/symbolic-syntax-rich.md
 python -m scripts.symbolic_syntax
 python -m unittest discover -s tests -p 'test_symbolic_syntax.py'
 ```
