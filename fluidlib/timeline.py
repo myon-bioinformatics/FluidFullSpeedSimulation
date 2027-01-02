@@ -1163,14 +1163,22 @@ def rich_doc_main(doc: Path, build, description: str | None, argv: list[str] | N
 
 
 def template_doc_main(doc: Path, init_doc, build_rich, description: str | None,
-                      *, update_doc=None, argv: list[str] | None = None) -> int:
+                      *, update_doc=None, argv: list[str] | None = None, stdout_modes=None) -> int:
     """🖨 A template-based doc script's CLI: ``--init`` writes ``init_doc()``,
-    ``--rich-markdown`` prints ``build_rich()``, otherwise updates ``doc``."""
+    ``--rich-markdown`` prints ``build_rich()``, otherwise updates ``doc``.
+    Optional named stdout modes share the same mutually exclusive parser and never rewrite the document."""
     parser = argparse.ArgumentParser(description=description)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--rich-markdown", action="store_true", help="Write Markdown+TOON to stdout")
     mode.add_argument("--init", action="store_true", help="Write the base Markdown template")
+    outputs = stdout_modes or {}
+    for flag, (_, help_text) in outputs.items():
+        mode.add_argument(flag, action="store_true", help=help_text)
     args = parser.parse_args(argv)
+    for flag, (emit, _) in outputs.items():
+        if getattr(args, flag.removeprefix("--").replace("-", "_")):
+            print(emit(), end="")
+            return 0
     if args.init or not doc.exists():
         doc.write_text(init_doc(), encoding="utf-8")
     if args.rich_markdown:

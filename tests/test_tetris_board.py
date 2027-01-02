@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -21,7 +23,6 @@ from fluidlib.tetris_board_sim import (
     SHAPES,
 )
 from scripts.tetris_board import DOC, observations, template
-from tetris_board_ffss import record_playback
 
 
 class TetrisBoardSimTests(unittest.TestCase):
@@ -80,7 +81,17 @@ class TetrisBoardSimTests(unittest.TestCase):
         locked = next(frame for frame in trace["frames"] if frame["phase"] == "lock")
         self.assertEqual(locked["active"], [])
         self.assertGreater(locked["t_lock_s"], 0.0)
-        self.assertEqual(record_playback(), trace)
+        root = Path(__file__).resolve().parents[1]
+        before = DOC.read_bytes()
+        command = [sys.executable, "-B", "-m", "scripts.tetris_board", "--playback-json"]
+        completed = subprocess.run(command, cwd=root, capture_output=True, check=True)
+        self.assertEqual(completed.stdout, (json.dumps(trace, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+        self.assertEqual(json.loads(completed.stdout), trace)
+        self.assertEqual(DOC.read_bytes(), before)
+        refused = subprocess.run([*command, "--init"], cwd=root, capture_output=True)
+        self.assertEqual(refused.returncode, 2)
+        self.assertEqual(DOC.read_bytes(), before)
+        self.assertFalse((root / "tetris_board_ffss.py").exists())
         saved = json.loads((Path(__file__).resolve().parents[1] / "docs/tetris-board-trace.json").read_text(encoding="utf-8"))
         self.assertEqual(saved, trace)
 
@@ -105,6 +116,28 @@ class TetrisBoardDocsTests(unittest.TestCase):
         self.assertEqual(list(duel[0]), ["compare"])
         blob = str(board) + str(lesson) + str(frames) + str(duel)
         self.assertNotIn("gif-series", blob)
+
+    def test_template_stdout_mode_never_rewrites_the_document(self) -> None:
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from tempfile import TemporaryDirectory
+        from fluidlib.timeline import template_doc_main
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "example.md"
+            opts = {"--record": (lambda: "record\n", "record")}
+            with redirect_stdout(StringIO()) as out:
+                self.assertEqual(template_doc_main(path, lambda: "base", lambda: "rich", "example",
+                                                   argv=["--record"], stdout_modes=opts), 0)
+            self.assertEqual(out.getvalue(), "record\n")
+            self.assertFalse(path.exists())
+            self.assertEqual(template_doc_main(path, lambda: "base", lambda: "rich", "example", argv=[]), 0)
+            self.assertEqual(path.read_text(), "base")
+            with redirect_stdout(StringIO()) as out:
+                self.assertEqual(template_doc_main(path, lambda: "base", lambda: "rich", "example",
+                                                   argv=["--rich-markdown"], stdout_modes=opts), 0)
+            self.assertEqual(out.getvalue(), "rich")
+            self.assertEqual(path.read_text(), "base")
 
     def test_template(self) -> None:
         text = template()
