@@ -181,6 +181,11 @@ def _new_graphs():
         # r(theta) sampled against each other, error as the output.
         ("ffss-central-force-error", "central_force_error_sim", ("orbit", "exact", "error"),
          (("orbit", "error"), ("exact", "error"))),
+        # Central-force exponent sweep: one initial condition run at a
+        # ladder of exponents, outcome and radius range as the output.
+        ("ffss-central-force-exponent-sweep", "central_force_exponent_sweep_sim",
+         ("exponent", "orbit", "outcome"),
+         (("exponent", "orbit"), ("orbit", "outcome"))),
         # Dome ring stacking: laid courses load the thrust line; the open
         # top ring's hoop thrust and joint friction gate each stage.
         ("ffss-dome-ring-stack", "dome_ring_stack_sim", ("courses", "thrust-line", "hoop", "friction"),
