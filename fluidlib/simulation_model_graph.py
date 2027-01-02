@@ -295,6 +295,14 @@ def _new_graphs():
           ("time", "amplitudes"), ("amplitudes", "amplitudes"),
           ("amplitudes", "probabilities"), ("probabilities", "norm-error"),
           ("amplitudes", "energy"), ("coupling-rate", "energy"))),
+        ("ffss-lattice-2d-walk", "lattice_wavepacket_sim",
+         ("lattice", "size", "hopping-rate", "time", "amplitudes", "return-probability", "msd",
+          "energy", "norm-error", "symmetry-error"),
+         (("lattice", "amplitudes"), ("size", "amplitudes"), ("hopping-rate", "amplitudes"),
+          ("time", "amplitudes"), ("amplitudes", "amplitudes"),
+          ("amplitudes", "return-probability"), ("amplitudes", "msd"),
+          ("amplitudes", "energy"), ("hopping-rate", "energy"),
+          ("amplitudes", "norm-error"), ("amplitudes", "symmetry-error"))),
     )
     return [
         {"name": name, "module": module, "nodes": nodes, "edges": edges, "source": "simulation"}
