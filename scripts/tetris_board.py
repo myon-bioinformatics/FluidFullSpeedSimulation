@@ -1,6 +1,7 @@
 """Publish still-projection docs for Tetris-style board acceptance."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from fluidlib.tetris_board_guide import (
@@ -9,7 +10,7 @@ from fluidlib.tetris_board_guide import (
     numeric_frames,
     stages_board,
 )
-from fluidlib.tetris_board_sim import simulate_tetris_board
+from fluidlib.tetris_board_sim import record_tetris_playback, simulate_tetris_board
 from fluidlib.timeline import still_projection, template_doc_main
 
 DOC = Path(__file__).resolve().parents[1] / "docs/tetris-board.md"
@@ -37,7 +38,7 @@ def template() -> str:
 
 出現・C4回転・自由落下固定・ライン消去の機能部だけを受け入れる。色は任意。
 重力閉形式は SciSeqInfSuites、テトロミノ群は Aoi。
-同じ規則で、落下の各行・固定・消去の盤面を `tetris-board/v1` として記録する（`tetris_board_ffss.record_playback`）。再生の時刻と描画はここには置かない。
+同じ規則で、落下の各行・固定・消去の盤面を `tetris-board/v1` として記録する（`fluidlib.tetris_board_sim.record_tetris_playback`）。再生の時刻と描画はここには置かない。
 
 ## 数値受け入れ
 
@@ -58,6 +59,7 @@ def template() -> str:
 ```sh
 PYTHONPATH=../myon-bioinformatics.github.io/vendor python -m scripts.tetris_board --rich-markdown > docs/tetris-board-rich.md
 python -m scripts.tetris_board
+python -m scripts.tetris_board --playback-json
 python -m unittest discover -s tests -p 'test_tetris_board.py'
 ```
 
@@ -65,9 +67,17 @@ python -m unittest discover -s tests -p 'test_tetris_board.py'
 """
 
 
-if __name__ == "__main__":
+def main(argv=None):
     def _rich():
         import toon_format as toon
         return rich_markdown(toon=toon)
 
-    raise SystemExit(template_doc_main(DOC, template, _rich, __doc__))
+    def playback_json():
+        return json.dumps(record_tetris_playback(), ensure_ascii=False, separators=(",", ":")) + "\n"
+
+    return template_doc_main(DOC, template, _rich, __doc__, argv=argv,
+                             stdout_modes={"--playback-json": (playback_json, "Write tetris-board/v1 frames to stdout")})
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
